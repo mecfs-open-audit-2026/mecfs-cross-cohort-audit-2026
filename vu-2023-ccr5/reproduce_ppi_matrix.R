@@ -1,7 +1,8 @@
 #!/usr/bin/env Rscript
-# Directly verifies the CellChat v1.1.3 human PPI adjacency & exact diffusion
-# identities (CCR1 = 0.5 * CCL5, CCR3 = 2/7 * CCL5 -> ratio = 7/4 = 1.750000
-# when CCR1, CCR3, CCL11 inputs are zero) from CellChat's official GitHub commit.
+# Directly verifies the CellChat v1.1.3 projectData (R/utilities.R#L624) human
+# PPI adjacency & exact diffusion identities (CCR1 = 0.5 * CCL5, CCR3 = 2/7 * CCL5
+# -> ratio = 7/4 = 1.750000 when CCR1, CCR3, CCL11 inputs are zero, restart weight
+# 0.5, row-normalized adjacency) from CellChat's pinned GitHub commit.
 
 suppressPackageStartupMessages(library(Matrix))
 

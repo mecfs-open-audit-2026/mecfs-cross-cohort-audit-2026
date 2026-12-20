@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """
-Reproduce the bimodal ~29-degree image-grid pitch split, Simpson's paradox,
-and six-covariate OLS orientation attenuation directly from the public Zenodo archive:
+Reproduce the non-circular NIfTI header-only orientation check, voxel-array
+white-matter pitch split, Simpson's paradox, and six-covariate OLS orientation
+attenuation directly from the public Zenodo archive:
 
   Yu et al. (2026), Human Brain Mapping, DOI: 10.1002/hbm.70505
+  Published correction: PMC13239124
   Public data: Zenodo 16916830 (NII_Data_sharing_MECFS.zip, 134 scans)
 
 Output contains aggregate statistics only. No atlas or template registration required.
@@ -24,6 +26,7 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy.stats import t as student_t
 
 ZENODO_URL = (
     "https://zenodo.org/api/records/16916830/files/"
@@ -38,6 +41,26 @@ def ensure_zip(zip_path: Path) -> Path:
     print("Downloading NII_Data_sharing_MECFS.zip (~1.05 GB) from Zenodo 16916830...")
     urllib.request.urlretrieve(ZENODO_URL, zip_path)
     return zip_path
+
+
+def split_two_groups(values: np.ndarray) -> tuple[np.ndarray, float]:
+    """Exact 1D two-means split maximizing between-group sum of squares."""
+    u = np.sort(values)
+    s = u.cumsum()[:-1]
+    j = np.arange(1, len(u))
+    between = s * s / j + (u.sum() - s) ** 2 / (len(u) - j)
+    between[np.diff(u) <= 0] = -np.inf
+    idx = int(between.argmax())
+    cut = float((u[idx] + u[idx + 1]) / 2.0)
+    return (values > cut).astype(float), cut
+
+
+def read_header_angle_deg(zf: zipfile.ZipFile, idx: int) -> float:
+    """Read only the NIfTI header 2nd-axis angle without loading image intensities."""
+    with zf.open(f"NII_Data_sharing_MECFS/CFS_{idx:03d}/DTI_FA.nii.gz") as fi:
+        hdr = nib.Nifti1Header.from_fileobj(gzip.GzipFile(fileobj=fi))
+        aff = hdr.get_best_affine()
+        return float(np.degrees(np.arctan2(aff[2, 1], aff[1, 1])))
 
 
 def sagittal_pitch_deg(coords: np.ndarray) -> float:
@@ -86,6 +109,22 @@ def summarize_scan(zf: zipfile.ZipFile, idx: int) -> dict:
     }
 
 
+def fit_hc3_case(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float, np.ndarray]:
+    assert np.linalg.matrix_rank(X) == X.shape[1]
+    res = sm.OLS(y, X).fit(cov_type="HC3", use_t=True)
+    est = float(res.params[1])
+    lo, hi = [float(v) for v in res.conf_int()[1]]
+    H = np.linalg.pinv(X)
+    h = np.einsum("ij,ji->i", X, H)
+    score = res.resid * H[1] / (1.0 - h)
+    assert np.isclose(float(score @ score), float(res.bse[1] ** 2))
+    return est, lo, hi, score
+
+
+def ols_case_coef(y: np.ndarray, X: np.ndarray) -> float:
+    return float(np.linalg.lstsq(X, y, rcond=None)[0][1])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -93,6 +132,12 @@ def main() -> None:
         type=Path,
         default=Path(__file__).resolve().parent / "data" / "NII_Data_sharing_MECFS.zip",
         help="Path to NII_Data_sharing_MECFS.zip from Zenodo 16916830",
+    )
+    ap.add_argument(
+        "--bootstraps",
+        type=int,
+        default=5000,
+        help="Stratified bootstrap resamples for header-split paired shift (default: 5000)",
     )
     args = ap.parse_args()
     zip_path = ensure_zip(args.zip)
@@ -102,14 +147,54 @@ def main() -> None:
         assert "1 is Patient" in str(demo.columns[1])
         demo.columns = ["index_in_release", "case", "sex", "age", "bmi", "met", "anxiety", "depression"]
         assert len(demo) == demo["index_in_release"].nunique() == 134
+
+        # Step 1 (non-circular): classify scans using NIfTI header 2nd-axis angle
+        # alone BEFORE reading any image intensities, diagnosis, or covariates.
+        header_angles = np.array([read_header_angle_deg(zf, int(i)) for i in demo["index_in_release"]])
+        header_high, header_cut = split_two_groups(header_angles)
+
+        # Step 2: read voxel intensities and compute white-matter / MD masks.
         scans = pd.DataFrame([summarize_scan(zf, int(i)) for i in demo["index_in_release"]])
+
+    assert np.allclose(header_angles, scans["header_grid_deg"].to_numpy())
 
     df = pd.concat([demo.drop(columns="index_in_release"), scans], axis=1)
     assert df.notna().all().all() and (df["case"].value_counts().to_numpy() == 67).all()
     df["negative"] = (df["native_pitch_deg"] < 0).astype(int)
+    df["header_high"] = header_high.astype(int)
 
-    print("=== 1. Native-grid vs physical scanner pitch across 134 scans ===")
+    agree = int((df["header_high"] == df["negative"]).sum())
+    n_hdr_case = int(df.loc[df["case"] == 1, "header_high"].sum())
+    n_hdr_ctrl = int(df.loc[df["case"] == 0, "header_high"].sum())
+    n_neg_case = int(df.loc[df["case"] == 1, "negative"].sum())
+    n_neg_ctrl = int(df.loc[df["case"] == 0, "negative"].sum())
+
+    pos_native = df.loc[df["negative"] == 0, "native_pitch_deg"]
+    neg_native = df.loc[df["negative"] == 1, "native_pitch_deg"]
+    pos_world = df.loc[df["negative"] == 0, "world_pitch_deg"]
+    neg_world = df.loc[df["negative"] == 1, "world_pitch_deg"]
+    pos_hdr = df.loc[df["negative"] == 0, "header_grid_deg"]
+    neg_hdr = df.loc[df["negative"] == 1, "header_grid_deg"]
+
+    print("=== 1. Non-circular NIfTI header split & voxel-array geometry (134 scans) ===")
     print("DTI and RF header affines match:", int(df["rf_header_same"].sum()), "of", len(df))
+    print(f"Header-only 2nd-axis angle cutoff (before reading intensities): {header_cut:.2f} deg")
+    print(f"Agreement with anatomy-to-array group (native pitch < 0): {agree} of {len(df)}")
+    print(f"High-angle header group: {n_hdr_case}/67 ME/CFS cases vs {n_hdr_ctrl}/67 controls")
+    print(f"Negative anatomy-to-array group: {n_neg_case}/67 ME/CFS cases vs {n_neg_ctrl}/67 controls")
+    print(
+        f"White-matter axis vs voxel array (0.35 < FA < 1, 0.00012 < MD < 0.0025): "
+        f"mean diff = {pos_native.mean() - neg_native.mean():.2f} deg, "
+        f"non-overlapping gap = {pos_native.min() - neg_native.max():.2f} deg"
+    )
+    print(
+        f"NIfTI header 2nd-axis angle overlap between anatomy-to-array groups: "
+        f"{neg_hdr.min():.2f} deg to {pos_hdr.max():.2f} deg"
+    )
+    print(
+        f"Same white-matter mask axis transformed to world coordinates: "
+        f"mean diff = {abs(neg_world.mean() - pos_world.mean()):.2f} deg"
+    )
     print(
         df.groupby("negative")[["native_pitch_deg", "world_pitch_deg", "header_grid_deg"]]
         .agg(["min", "mean", "max"])
@@ -117,7 +202,7 @@ def main() -> None:
         .to_string()
     )
 
-    print("\n=== 2. Whole-brain white-matter Restricted Fraction (FA > 0.35) by orientation ===")
+    print("\n=== 2. Whole-brain white-matter Restricted Fraction (0.35 < FA < 1, 0.00012 < MD < 0.0025) ===")
     print(df.groupby(["negative", "case"])["RF"].agg(["size", "mean", "std"]).round(6).to_string())
     print("\nCombined unadjusted means (0 = Controls, 1 = ME/CFS):")
     print(df.groupby("case")["RF"].mean().round(6).to_string())
@@ -133,19 +218,78 @@ def main() -> None:
         f"| within_orientation = {within:+.7f} | group_mix = {composition:+.7f}"
     )
 
-    print("\n=== 3. Six-covariate OLS (case, age, sex, bmi, met, anxiety, depression; HC3 95% CI, SD units) ===")
-    covars = ["case", "age", "sex", "bmi", "met", "anxiety", "depression"]
-    for label in ("RF", "RF30", "RF40", "RFmd"):
-        y = (df[label] - df[label].mean()) / df[label].std(ddof=1)
-        for add_grid in (False, True):
-            cols = covars + (["negative"] if add_grid else [])
-            X = sm.add_constant(df[cols].astype(float))
-            assert np.linalg.matrix_rank(X) == X.shape[1]
-            fit = sm.OLS(y, X).fit(cov_type="HC3", use_t=True)
-            est = float(fit.params["case"])
-            lo, hi = [float(v) for v in fit.conf_int().loc["case"]]
-            tag = "with grid   " if add_grid else "without grid"
-            print(f"  {label:<4s} {tag}: {est:+.6f} SD  95% CI [{lo:+.6f}, {hi:+.6f}]")
+    print("\n=== 3. Six-covariate OLS models (age, sex, BMI, MET, anxiety, depression; HC3 95% CI, SD units) ===")
+    X_base = sm.add_constant(
+        df[["case", "sex", "age", "bmi", "met", "anxiety", "depression"]].astype(float)
+    ).to_numpy()
+    assert X_base.shape == (134, 8) and np.isfinite(X_base).all()
+    case_vec = X_base[:, 1]
+    native_vec = df["negative"].to_numpy(dtype=float)
+
+    specs = [
+        ("base", "Six covariates only", None),
+        ("header", "+ Header-only group (>15.59 deg)", header_high),
+        ("angle", "+ Continuous header angle", header_angles),
+        ("native", "+ Anatomy-to-array group", native_vec),
+    ]
+
+    for label, desc in [
+        ("RF", "WM mask (0.35 < FA < 1, 0.00012 < MD < 0.0025)"),
+        ("RF30", "WM mask (0.30 < FA < 1, 0.00012 < MD < 0.0025)"),
+        ("RF40", "WM mask (0.40 < FA < 1, 0.00012 < MD < 0.0025)"),
+        ("RFmd", "MD-defined mask (0.00012 < MD < 0.0025)"),
+    ]:
+        y = df[label].to_numpy(dtype=float)
+        y = (y - y.mean()) / y.std(ddof=1)
+        b_base, lo_base, hi_base, score_base = fit_hc3_case(y, X_base)
+        print(f"\n  [{label}] {desc}")
+        for key, name, extra in specs:
+            X = X_base if extra is None else np.column_stack([X_base, extra])
+            b, lo, hi, score = fit_hc3_case(y, X)
+            if extra is None:
+                print(f"    {name:<34s}: {b:+.3f} SD  95% CI [{lo:+.3f}, {hi:+.3f}]  (exact {b:+.6f})")
+            else:
+                diff = b - b_base
+                hw = float(np.linalg.norm(score - score_base) * student_t.ppf(0.975, len(y) - X.shape[1]))
+                print(
+                    f"    {name:<34s}: {b:+.3f} SD  95% CI [{lo:+.3f}, {hi:+.3f}]  "
+                    f"| paired shift: {diff:+.3f} [{diff - hw:+.3f}, {diff + hw:+.3f}]"
+                )
+            if key == "header" and label in ("RF", "RFmd"):
+                X_int = np.column_stack([X, extra * case_vec])
+                int_fit = sm.OLS(y, X_int).fit(cov_type="HC3", use_t=True)
+                L = np.eye(X_int.shape[1])
+                low_t = int_fit.t_test(L[1])
+                high_t = int_fit.t_test(L[1] + L[-1])
+                diff_t = int_fit.t_test(L[-1])
+                lo_l, hi_l = [float(v) for v in low_t.conf_int()[0]]
+                lo_h, hi_h = [float(v) for v in high_t.conf_int()[0]]
+                lo_d, hi_d = [float(v) for v in diff_t.conf_int()[0]]
+                print(
+                    f"      Within header groups: low={float(low_t.effect[0]):+.3f} [{lo_l:+.3f}, {hi_l:+.3f}], "
+                    f"high={float(high_t.effect[0]):+.3f} [{lo_h:+.3f}, {hi_h:+.3f}], "
+                    f"interaction={float(diff_t.effect[0]):+.3f} [{lo_d:+.3f}, {hi_d:+.3f}]"
+                )
+                if args.bootstraps > 0:
+                    rng = np.random.default_rng(20261220)
+                    idx0 = np.where(case_vec == 0)[0]
+                    idx1 = np.where(case_vec == 1)[0]
+                    reps = []
+                    for _ in range(args.bootstraps):
+                        ii = np.r_[rng.choice(idx0, len(idx0)), rng.choice(idx1, len(idx1))]
+                        g1, cut1 = split_two_groups(header_angles[ii])
+                        x1 = X_base[ii]
+                        z1 = y[ii] / y[ii].std(ddof=1)
+                        b1 = ols_case_coef(z1, np.column_stack([x1, g1]))
+                        b0 = ols_case_coef(z1, x1)
+                        reps.append((b1, b1 - b0, cut1))
+                    q_lo, q_hi = np.quantile(reps, [0.025, 0.975], axis=0)
+                    print(
+                        f"      {args.bootstraps:,} stratified bootstraps (refitting split + models): "
+                        f"paired shift [{q_lo[1]:+.3f}, {q_hi[1]:+.3f}], "
+                        f"adjusted [{q_lo[0]:+.3f}, {q_hi[0]:+.3f}], "
+                        f"cutoff [{q_lo[2]:.2f}, {q_hi[2]:.2f}] deg"
+                    )
 
 
 if __name__ == "__main__":

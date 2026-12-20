@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-Reproduce the raw IDAT vs. released-matrix discrepancy at PTPRN2 (cg19803194)
-directly from public NCBI GEO files and the open-access publication supplement:
+Reproduce the raw IDAT vs. released-matrix discrepancy and within-sample paired
+difference regression at PTPRN2 (cg19803194) directly from public NCBI GEO files
+and the open-access publication supplement:
 
   Chalder et al. (2026), Journal of Translational Medicine,
   DOI: 10.1186/s12967-026-08162-6 (PMC13251012)
   Public data: NCBI GEO GSE327255 (54 ME/CFS, 21 sedentary controls)
 
-Streams all 150 raw .idat.gz scanner files directly from GSE327255_RAW.tar
-without saving the ~1.3 GB archive to disk (or reads a local --raw-tar if supplied).
+Streams the 150-file GSE327255_RAW.tar archive (~1.3 GB) from NCBI GEO FTP and
+parses the 75 green-channel .idat.gz files without saving the tar to disk (or
+reads a local --raw-tar if supplied).
 
 Usage:
   python reproduce.py
@@ -100,7 +102,7 @@ def parse_idat_addresses(gz_bytes: bytes, addresses: list[int]) -> list[float]:
 def read_raw_idats(raw_tar: Path | None, addresses: list[int], expected_files: set[str]) -> dict[str, list[float]]:
     raw: dict[str, list[float]] = {}
     if raw_tar is not None:
-        print(f"Reading raw green IDATs from local archive {raw_tar}...")
+        print(f"Reading 75 green IDATs from local archive {raw_tar}...")
         with tarfile.open(raw_tar, mode="r:*") as ar:
             for member in ar:
                 key = Path(member.name).name
@@ -108,7 +110,7 @@ def read_raw_idats(raw_tar: Path | None, addresses: list[int], expected_files: s
                     assert key not in raw
                     raw[key] = parse_idat_addresses(ar.extractfile(member).read(), addresses)
     else:
-        print("Streaming GSE327255_RAW.tar (~1.3 GB) from NCBI GEO FTP (extracting cg19803194 only)...")
+        print("Streaming 150-file GSE327255_RAW.tar (~1.3 GB) from NCBI GEO FTP (parsing 75 green IDATs for cg19803194)...")
         with requests.get(URLS["raw_tar"], stream=True, timeout=600) as resp:
             resp.raise_for_status()
             resp.raw.decode_content = True
@@ -120,6 +122,19 @@ def read_raw_idats(raw_tar: Path | None, addresses: list[int], expected_files: s
                         raw[key] = parse_idat_addresses(ar.extractfile(member).read(), addresses)
     assert set(raw) == expected_files
     return raw
+
+
+def fit_hc3_case_1d(G: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
+    assert np.linalg.matrix_rank(G) == G.shape[1]
+    A = np.linalg.pinv(G)
+    beta = A @ y
+    resid = y - G @ beta
+    one_minus_h = 1.0 - np.diag(G @ A)
+    ok = one_minus_h > 1e-8
+    assert np.all(np.abs(A[1, ~ok]) < 1e-8)
+    se = float(np.linalg.norm(A[1, ok] * resid[ok] / one_minus_h[ok]))
+    hw = float(student_t.ppf(0.975, len(G) - G.shape[1]) * se)
+    return float(beta[1]), se, hw
 
 
 def main() -> None:
@@ -159,9 +174,17 @@ def main() -> None:
     case = meta["case"].to_numpy().astype(bool)
 
     print("\n=== 1. Unadjusted group means at cg19803194 (percentage points) ===")
-    for label, v in [("Raw IDAT beta (offset=100)", b100), ("Raw IDAT beta (offset=0)", b0), ("Released GEO matrix", y_rel)]:
-        a, c = v[case].mean() * 100.0, v[~case].mean() * 100.0
-        print(f"  {label:<28s}: ME/CFS = {a:6.2f}% | Controls = {c:6.2f}% | diff = {a - c:+7.3f} pp")
+    for label, v, dec in [
+        ("Raw IDAT beta (offset=100)", b100, 2),
+        ("Raw IDAT beta (offset=0)", b0, 2),
+        ("Released GEO matrix", y_rel, 1),
+    ]:
+        a, c = float(v[case].mean() * 100.0), float(v[~case].mean() * 100.0)
+        diff = a - c
+        if dec == 1:
+            print(f"  {label:<28s}: ME/CFS = {a:6.1f}% | Controls = {c:6.1f}% | diff = {diff:+6.1f} pp")
+        else:
+            print(f"  {label:<28s}: ME/CFS = {a:6.2f}% | Controls = {c:6.2f}% | diff = {diff:+6.2f} pp")
 
     print("\n=== 2. BeadChip slide design (mixed slides only: cases, controls, mean diff pp raw100 / raw0 / released, reversed pairs) ===")
     mixed = []
@@ -170,18 +193,22 @@ def main() -> None:
         c = idx[~case[idx]]
         if a.size and c.size:
             delta = lambda v: v[a, None] - v[c]
-            mixed.append([
-                len(a), len(c),
-                round(float(100.0 * delta(b100).mean()), 3),
-                round(float(100.0 * delta(b0).mean()), 3),
-                round(float(100.0 * delta(y_rel).mean()), 3),
+            mixed.append((
+                len(a),
+                len(c),
+                float(100.0 * delta(b100).mean()),
+                float(100.0 * delta(b0).mean()),
+                float(100.0 * delta(y_rel).mean()),
                 int((delta(b100) * delta(y_rel) < 0).sum()),
                 len(a) * len(c),
-            ])
+            ))
     assert len(mixed) == 3
     print(f"  Mixed slides: {len(mixed)} of {meta['slide'].nunique()}")
     for r in sorted(mixed, reverse=True):
-        print(f"    n_ME={r[0]}, n_HC={r[1]} | raw100={r[2]:+6.2f} pp, raw0={r[3]:+6.2f} pp, released={r[4]:+7.2f} pp | reversed={r[5]}/{r[6]}")
+        print(
+            f"    n_ME={r[0]}, n_HC={r[1]} | raw100={r[2]:+6.2f} pp, raw0={r[3]:+6.2f} pp, "
+            f"released={r[4]:+6.1f} pp | reversed={r[5]}/{r[6]}"
+        )
 
     X_cell = np.column_stack([np.ones(len(meta)), case.astype(float), cell])
     demog = np.column_stack([
@@ -189,14 +216,15 @@ def main() -> None:
         meta["sex"].eq("F").astype(float),
         meta["bmi"].astype(float),
     ])
-    slide = pd.get_dummies(meta["slide"], drop_first=True, dtype=float).to_numpy()
-    X_full = np.column_stack([X_cell, demog, slide])
+    slides = meta["slide"].to_numpy()
+    slide_dummies = pd.get_dummies(slides, drop_first=True, dtype=float).to_numpy()
+    X_full = np.column_stack([X_cell, demog, slide_dummies])
     logit2 = lambda v: np.log2(v / (1.0 - v))
     Y = np.column_stack([b100 * 100.0, y_rel * 100.0, logit2(b100), logit2(y_rel)])
     y_names = ["Raw IDAT (pp)", "Released (pp)", "Raw IDAT (log2 odds)", "Released (log2 odds)"]
 
-    print("\n=== 3. Adjusted case-control contrast (HC3 95% t-intervals) ===")
-    for name, Q in [("Cell-adjusted (matches Table S4)", X_cell), ("Cells + age + sex + BMI + slide", X_full)]:
+    print("\n=== 3. Adjusted case-control contrast (HC3 95% t-intervals; Table S4 match is log2 odds, pp intervals ours) ===")
+    for name, Q in [("Cell-adjusted (Table S4 log2-odds match)", X_cell), ("Cells + age + sex + BMI + slide", X_full)]:
         assert np.linalg.matrix_rank(Q) == Q.shape[1]
         A = np.linalg.pinv(Q)
         est = A @ Y
@@ -210,11 +238,43 @@ def main() -> None:
         for j, yn in enumerate(y_names):
             print(f"    {yn:<22s}: {est[1, j]:+7.3f}  95% CI [{est[1, j] - hw[j]:+7.3f}, {est[1, j] + hw[j]:+7.3f}]")
 
+    print("\n=== 4. Within-sample paired difference regression: 100 * (released - raw_scanner) (HC3 95% CI & LOO slide range) ===")
+    def build_design(which: str, mask: np.ndarray) -> np.ndarray:
+        if which == "group":
+            return X_cell[mask, :2]
+        if which == "cells":
+            return X_cell[mask]
+        z = np.column_stack([X_cell, demog])[mask]
+        return np.column_stack([z, pd.get_dummies(slides[mask], drop_first=True, dtype=float).to_numpy()])
+
+    all_mask = np.ones(len(meta), dtype=bool)
+    unique_slides = np.unique(slides)
+    for offset, b_raw in [(100, b100), (0, b0)]:
+        print(f"  -- Raw scanner offset = {offset} --")
+        for which, label in [
+            ("group", "Diagnosis only"),
+            ("cells", "Diagnosis + Table S3 cells"),
+            ("full", "Cells + age + sex + BMI + slide"),
+        ]:
+            G = build_design(which, all_mask)
+            b_shift, se, hw = fit_hc3_case_1d(G, 100.0 * (y_rel - b_raw))
+            b_raw_est = fit_hc3_case_1d(G, 100.0 * b_raw)[0]
+            b_rel_est = fit_hc3_case_1d(G, 100.0 * y_rel)[0]
+            assert np.isclose(b_rel_est - b_raw_est, b_shift)
+            loo = [
+                fit_hc3_case_1d(build_design(which, slides != s), 100.0 * (y_rel - b_raw)[slides != s])[0]
+                for s in unique_slides
+            ]
+            print(
+                f"    {label:<32s}: shift = {b_shift:+6.2f} pp  95% CI [{b_shift - hw:+6.2f}, {b_shift + hw:+6.2f}]  "
+                f"| LOO slide [{min(loo):+6.2f}, {max(loo):+6.2f}]"
+            )
+
     duration = meta.loc[case, "age at time of test"].astype(float) - meta.loc[case, "age of disease onset"].astype(float)
     Q_case = np.column_stack([X_full[case], duration])
     T = Y[case, :2]
     e = T - Q_case @ np.linalg.lstsq(Q_case, T, rcond=None)[0]
-    print(f"\n=== 4. Within-case partial correlation (raw vs released after cells, demographics, duration, slide) ===")
+    print("\n=== 5. Within-case partial correlation (raw vs released after cells, demographics, duration, slide) ===")
     print(f"  r = {float(np.corrcoef(e.T)[0, 1]):.6f}")
 
 

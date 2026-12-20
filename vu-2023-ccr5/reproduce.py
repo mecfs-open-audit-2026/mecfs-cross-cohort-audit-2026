@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """
-Verify the exact CellChat v1.1.3 PPI-projection signature (CCR1/CCR3 odds ratio =
-7/4 = 1.750000) directly against Vu et al. (2023) published Data S11 (mmc12.xlsx):
+Verify the exact CellChat v1.1.3 projectData PPI-projection signature
+(CCR1/CCR3 odds ratio = 7/4 = 1.750000) directly against Vu et al. (2023)
+published Data S11 (mmc12.xlsx):
 
   Vu et al. (2023), Cell Reports Medicine, DOI: 10.1016/j.xcrm.2023.101373
   Supplement Data S11: https://pmc-oa-opendata.s3.amazonaws.com/PMC10829790.1/mmc12.xlsx
+  CellChat v1.1.3 projectData:
+    https://github.com/sqjin/CellChat/blob/fea1c8ecdea0f393d32513cd00b866f8b4457839/R/utilities.R#L624
+  CellChat v1.1.3 computeCommunProb (raw.use defaults TRUE; projected enters with FALSE):
+    https://github.com/sqjin/CellChat/blob/fea1c8ecdea0f393d32513cd00b866f8b4457839/R/modeling.R#L41-L51
 
 Run `Rscript reproduce_ppi_matrix.R` to also verify the exact 7/4 = 1.750000
 identity directly from CellChat v1.1.3's PPI.human.rda graph on GitHub.
@@ -40,8 +45,11 @@ def main() -> None:
     args = ap.parse_args()
     path = ensure_mmc12(args.mmc12)
 
-    # Exact closed-form CellChat v1.1.3 smoothData (alpha = 0.5) prediction when
-    # CCR1, CCR3, and CCL11 receptor/ligand inputs are zero in receiver droplets:
+    # Exact closed-form CellChat v1.1.3 projectData (R/utilities.R#L624) ratio
+    # under row-normalized PPI projection, restart weight 0.5, zero input CCR1,
+    # CCR3, and CCL11 in the receiver cluster, Hill exponent 1, and absent
+    # modifying weights (projected data enter computeCommunProb when raw.use = FALSE;
+    # R/modeling.R#L41-L51):
     #   deg(CCR1) = 1 (neighbor: CCL5)             -> y_CCR1 = (1/2) * y_CCL5
     #   deg(CCR3) = 2 (neighbors: CCL5, CCL11),
     #   deg(CCL11) = 1 (neighbor: CCR3)            -> y_CCR3 = (1/4)*(y_CCL5 + (1/2)*y_CCR3)
