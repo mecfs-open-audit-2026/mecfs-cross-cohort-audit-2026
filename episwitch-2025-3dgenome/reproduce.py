@@ -271,18 +271,19 @@ def main() -> None:
     )
 
     print("\n" + "=" * 84)
-    print("3. VALIDATION BIOBANK CONFOUNDING: EXACT FIG 1 SPLIT & MODEL-FREE PIGEONHOLE BOUNDS")
+    print("3. TWO-BRANCH SPLIT AUDIT: INFERRED FIG 1 SPLIT & MODEL-FREE PIGEONHOLE BOUNDS")
     print("=" * 84)
-    # Exact Fig 1 alignment (16 LSHTM controls in Train, 4 LSHTM in Test, 41 OBD in Indep Val)
+    # Branch 1 (inferred from exact integer matching: 20 LSHTM in Train/Test, 41 OBD in Indep Val)
     obd_val_aligned = ct["OBD"]
     lshtm_val_aligned = val_ct - obd_val_aligned
     _, p_val_aligned = stats.fisher_exact([[val_me, 0], [lshtm_val_aligned, obd_val_aligned]])
     _, p_ind_aligned = stats.fisher_exact([[indep_me, 0], [0, indep_ct]])
     print(
-        f"A) Under exact Fig 1 integer alignment ({ct['LSHTM']} LSHTM in Train/Test, {ct['OBD']} OBD in Indep Val):\n"
+        f"A) Branch 1 — If the exact integer-matched split holds (INFERENCE: {ct['LSHTM']} LSHTM in Train/Test, {ct['OBD']} OBD in Indep Val):\n"
+        f"   - Training (23 ME, 16 Ctrl) is same-source LSHTM only (model could not learn source in training), BUT validation fails:\n"
         f"   - Table 2 Validation ({val_me} ME vs {val_ct} Ctrl): {val_me}/{val_me} (100%) ME vs "
         f"{lshtm_val_aligned}/{val_ct} ({lshtm_val_aligned / val_ct * 100:.1f}%) Ctrl from LSHTM "
-        f"({obd_val_aligned}/{val_ct} = {obd_val_aligned / val_ct * 100:.1f}% OBD) | Fisher p={p_val_aligned:.2e}\n"
+        f"(only {lshtm_val_aligned} same-source controls behind 98% specificity; {obd_val_aligned}/{val_ct} = {obd_val_aligned / val_ct * 100:.1f}% OBD) | Fisher p={p_val_aligned:.2e}\n"
         f"   - Indep Validation ({indep_me} ME vs {indep_ct} Ctrl): {indep_me}/{indep_me} LSHTM vs "
         f"0/{indep_ct} LSHTM (100% OBD) | Fisher p={p_ind_aligned:.2e}"
     )
@@ -299,13 +300,14 @@ def main() -> None:
         f"       Acc ={(tp_b + tn_b) / val_tot * 100:.1f}% ({tp_b + tn_b}/{val_tot}) vs EpiSwitch {(tp + tn) / val_tot * 100:.1f}% ({tp + tn}/{val_tot}), Fisher p={p_acc:.3f}"
     )
 
-    # Model-free pigeonhole worst-case bound (ZERO assumption on how the 20 LSHTM controls were split!)
+    # Branch 2 & Model-free pigeonhole worst-case bound (ZERO assumption on how the 20 LSHTM controls were split!)
     min_obd_val = max(0, val_ct - ct["LSHTM"])
     max_lshtm_val = min(val_ct, ct["LSHTM"])
     _, p_val_worst = stats.fisher_exact([[val_me, 0], [max_lshtm_val, min_obd_val]])
     print(
-        f"B) Model-free pigeonhole bound (no assumption on how the {ct['LSHTM']} LSHTM controls were split):\n"
-        f"   - Table 2 MUST contain {min_obd_val}–{ct['OBD']} / {val_ct} ({min_obd_val / val_ct * 100:.1f}%–{ct['OBD'] / val_ct * 100:.1f}%) OBD controls "
+        f"B) Branch 2 & Model-free pigeonhole bound (if the inference is false, or under ANY split of the {ct['LSHTM']} LSHTM controls):\n"
+        f"   - If the inference is false, some of the {train_ct} Training controls came from OBD while {train_me}/{train_me} (100%) Training cases came from LSHTM (model free to learn source during training).\n"
+        f"   - Under ANY split, Table 2 MUST contain {min_obd_val}–{ct['OBD']} / {val_ct} ({min_obd_val / val_ct * 100:.1f}%–{ct['OBD'] / val_ct * 100:.1f}%) zero-case OBD controls "
         f"while {val_me}/{val_me} (100%) cases are LSHTM (worst-case Validation Fisher p={p_val_worst:.2e}).\n"
         f"   - Trade-off trap: placing all {ct['LSHTM']} LSHTM controls into Validation forces all {train_ct}/{train_ct} (100%) "
         f"Training controls to be OBD vs {train_me}/{train_me} (100%) LSHTM Training cases (100% collinear training!)."
