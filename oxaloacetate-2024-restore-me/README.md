@@ -3,13 +3,34 @@
 - **Publications:**
   - **RESTORE ME (ME/CFS):** Cash et al., *Frontiers in Neurology* (2024), DOI [`10.3389/fneur.2024.1483876`](https://doi.org/10.3389/fneur.2024.1483876) ([`PMC11632837`](https://pmc.ncbi.nlm.nih.gov/articles/PMC11632837/)), ClinicalTrials.gov [`NCT05273372`](https://clinicaltrials.gov/study/NCT05273372)
   - **REGAIN (Long COVID sister RCT):** Vernon et al., *Frontiers in Neuroscience* (2025), DOI [`10.3389/fnins.2025.1627462`](https://doi.org/10.3389/fnins.2025.1627462) ([`PMC12313680`](https://pmc.ncbi.nlm.nih.gov/articles/PMC12313680/)), ClinicalTrials.gov [`NCT05840237`](https://clinicaltrials.gov/study/NCT05840237)
-- **Public Upstream Data:** Harvard Dataverse [`doi:10.7910/DVN/KBCE6H`](https://doi.org/10.7910/DVN/KBCE6H) (`Subgroup Analysis Chalder Fatigue Scale 8-9-2023.xlsx` and 3 scanned CRO SAS TFL outputs `t-eff-shift.sas` and `t-eff-resp.sas`), ClinicalTrials.gov v2 API, and PMC Open Access JATS XML.
-
-**Bottom line:** Every statistical headline in the RESTORE ME oxaloacetate trial breaks down in the trial's own public Harvard Dataverse Excel file and CRO SAS printouts. The paper's `p = 0.057` trend comes from an undisclosed **one-tailed** Excel `T.TEST(...,1,2)` formula (true two-tailed completers `p = 0.1138`, ANCOVA `p = 0.2497`; ITT diff `+1.076` [95% CI `-0.85` to `+3.00` pts/11], `p = 0.2690`, ANCOVA `p = 0.4172`; baseline-fatigued `Base >= 4` ITT diff `0.25 pts/11`, `p = 0.7877`, ANCOVA `p = 0.6756` — note the wide ITT interval leaves modest benefit unexcluded, so this shows efficacy was not established rather than proven absent). The headline *"intergroup analysis `p = 0.0039`"* is actually a **within-group McNemar test** (`1/256`), whereas **placebo numerically outperformed oxaloacetate between groups** on shift to normal fatigue (`34.3%` vs `27.5%`, Fisher `p = 0.6184`). And the sole `p = 0.0441` Day-90 responder row (exact Fisher `p = 0.0564`, Bonferroni `×4 = 0.1763`) depends on coding `3` recovered control dropouts (`Final = 0`) as non-responders (ITT LOCF Fisher `p = 0.2500`).
+- **Public Upstream Data (Auto-Downloaded Live, `~2 s`):** Harvard Dataverse [`doi:10.7910/DVN/KBCE6H`](https://doi.org/10.7910/DVN/KBCE6H) (`Subgroup Analysis Chalder Fatigue Scale 8-9-2023.xlsx` and 3 scanned CRO SAS TFL outputs `t-eff-shift.sas` and `t-eff-resp.sas`), ClinicalTrials.gov v2 API, and PMC Open Access JATS XML.
 
 ---
 
-## Live-Reproduced Findings
+## Plain-English Summary
+
+RESTORE ME (*Frontiers in Neurology*, 2024) was a randomized trial testing high-dose oxaloacetate (`2,000 mg/day`) versus placebo for fatigue in ME/CFS, highlighting an improvement trend (`p = 0.057`), an *"intergroup `p = 0.0039`"* shift to normal fatigue, and a `40.5%` vs `20.0%` Day-90 responder rate (`p = 0.0441`). Checking the trial's own public Excel workbook on Harvard Dataverse shows that **every single `T.TEST` formula (`7/7`) used an undisclosed one-tailed test** (cutting p-values in half: `p = 0.057` is `p = 0.1138` two-tailed, while intention-to-treat is `p = 0.2690` and baseline-fatigued ITT is `p = 0.7877`), and the *"intergroup `p = 0.0039`"* was actually a **within-arm McNemar test** (between arms, placebo reached normal fatigue slightly *more* often than oxaloacetate: `34.3%` vs `27.5%`, `p = 0.6184`). Meanwhile, the sole `p = 0.0441` responder row (`exact Fisher p = 0.0564`, `Bonferroni ×4 = 0.1763`) depended on coding `3` control dropouts who had already reached `0/11` fatigue as non-responders, and the registered `0–33` Likert fatigue scale, `PGIC`, and wearable activity data were omitted. Taken together, the trial's own files do not establish efficacy over placebo (consistent with the null sister Long COVID RCT REGAIN, `p = 0.710`), while the wide ITT confidence interval (`-0.85` to `+3.00 pts/11`) leaves a modest effect unexcluded.
+
+## What Is Verified vs. What Remains Open
+
+- **Verified directly from public files:**
+  - All `7/7` `T.TEST` formulas in the deposited Dataverse Excel workbook hardcode `tails = 1` (one-tailed), including cell `H55` (`0.0569` one-tailed → `0.1138` two-tailed). Recomputed ITT/LOCF between-group difference is `+1.076 [-0.85, +3.00] pts/11` (`p = 0.2690`, ANCOVA `p = 0.4172`), collapsing to `+0.251 pts/11` (`p = 0.7877`, ANCOVA `p = 0.6756`) among participants fatigued at baseline (`Base >= 4`).
+  - Footnote `[1]` of the deposited CRO SAS shift printouts confirms `p = 0.0039` (`1/256`) is a within-arm McNemar test; actual between-arm Fisher tests favor placebo slightly on both Full Set (`34.3%` vs `27.5%`, `p = 0.6184`) and Completers (`32.1%` vs `29.7%`, `p = 1.0000`).
+  - Three control dropouts achieved `Final = 0` (`100%` fatigue resolution) yet were counted as non-responders in the Day-90 responder table (raw Excel ITT/LOCF responder Fisher `p = 0.2500`); ClinicalTrials.gov `NCT05273372` pre-registered the `0–33` Likert Chalder scale and `PGIC`, which do not appear in `PMC11632837`.
+- **Remains open (not established by this check):**
+  - Because the ITT confidence interval (`-0.85` to `+3.00 pts/11`) is wide, this audit shows efficacy was **not established** rather than proving oxaloacetate is biologically inert in every subgroup.
+  - Unposted datasets (`0–33` Likert Chalder scores, `PGIC`, 7-day ankle wearable UP-time, and any biomarker assays) cannot be evaluated here, and mid-study unblinding following a control-arm death (noted in Methods) limits causal interpretation of self-reported endpoints regardless of test choice.
+
+## Specific Questions for Authors / Reviewers
+
+1. **Pre-registered endpoints:** Will the authors deposit or publish the pre-registered `0–33` Likert Chalder Fatigue Scale primary outcome, `PGIC` secondary outcome, and 7-day ankle-wearable UP-time results from `NCT05273372`?
+2. **One-tailed tests & McNemar mislabeling:** Should the manuscript be corrected to report standard two-tailed between-group tests (completers `p = 0.1138`, ITT `p = 0.2690`, ANCOVA `p = 0.4172`) and clarify that `p = 0.0039` was a within-arm McNemar test rather than an intergroup comparison?
+3. **Control completer count & dropout handling:** Why do the paper text and SAS Completers table list `N = 28` control completers (`12` withdrawals) whereas the Dataverse `Completer's Analysis` sheet lists `N = 29` (`11` withdrawals), and how do responder results change when the `3` control dropouts with `Final = 0` are handled via LOCF rather than non-responder imputation?
+4. **Baseline caseness floor effect:** Why were `6/40` (`15.0%`) control participants (including `3` scoring `0/11`) enrolled below the Chalder bimodal fatigue threshold (`< 4`), and what is the pre-specified baseline-adjusted ANCOVA on the `0–33` Likert scale?
+
+---
+
+## Exact Numbers & Reproduction
 
 ### 1. Undisclosed Outcome Switching (`NCT05273372` vs. Published Paper)
 - **Registered primary (`NCT05273372`):** Chalder Fatigue Scale **0–33 Likert** score at 90 days; registered secondary outcomes include **Patient Global Impression of Change (PGIC)**. Methods also describe a 7-day ankle upright-activity wearable at all 4 visits.
@@ -45,13 +66,7 @@ Inspecting the live-downloaded Dataverse workbook (`data_only=False`) shows **al
 - The deposited CRO SAS Responder printout (`t-eff-resp.sas`) tests 4 endpoints, omitting 3 null rows from the paper: Day 30 `>=25%` (`19/42` vs `16/40`, `χ² p = 0.6317`), Day 60 `>=25%` (`18/42` vs `15/40`, `χ² p = 0.6210`), **Day 90 `>=25%`** (`17/42 [40.5%]` vs `8/40 [20.0%]`, uncorrected `χ² p = 0.0441`, **Yates `p = 0.0762`**, **exact Fisher `p = 0.0564`**, **Bonferroni `×4 p = 0.1763`**), and Sustained `<=3` (`8/42` vs `5/40`, `χ² p = 0.4171`).
 - In the raw Excel `All Patient Analysis` vs `Completer's Analysis` comparison, **`3` Control dropouts achieved `Final = 0` (100% fatigue resolution)** and `>=25%` improvement (`0` OAA dropouts). Because `t-eff-resp.sas` coded missing Visit 4 assessments as non-responders, those `3` recovered controls were counted as failures; using the raw Excel ITT/LOCF sheet yields **OAA `17/42 (40.5%)` vs Control `11/40 (27.5%)`, exact Fisher `p = 0.2500`** (`Completers` sheet: `17/37 [45.9%]` vs `8/29 [27.6%]`, Fisher `p = 0.2008`).
 
----
-
-## What This Does NOT Show
-
-This audit evaluates the statistical validity of the published RESTORE ME efficacy claims using the trial's own public data and registry records. It does **not** prove oxaloacetate is biologically inert in every subgroup or assess unposted `0–33` Likert, PGIC, wearable, or biomarker datasets. Note also that RESTORE ME was unblinded mid-study following a control-arm death (Methods), limiting causal interpretation of self-reported endpoints regardless of analysis method. No individual participant identifiers are read or printed.
-
-## Run
+### Run
 
 ```bash
 python oxaloacetate-2024-restore-me/reproduce.py

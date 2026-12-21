@@ -1,23 +1,44 @@
 #!/usr/bin/env python3
 """
-Standalone live-download audit of BOTH Oxford BioDynamics EpiSwitch 3D-genome
-ME/CFS papers:
-  - Paper 1 (2025): Hunter et al., J Transl Med 2025;23:1048 (PMC12506310,
-    doi:10.1186/s12967-025-07203-w) — EpiSwitch ME/CFS blood test.
-  - Paper 2 (Aug 22, 2026): Hunter, Akoulitchev & Pchejetski, J Transl Med
-    2026 (PMC13540934, doi:10.1186/s12967-026-08874-9) — 5-disease EpiSwitch /
-    Orion follow-up across ME/CFS, Long COVID, PTSD, RA, and MS.
+Plain-English Audit of Oxford BioDynamics EpiSwitch / Orion 3D-Genome ME/CFS Papers
+===================================================================================
+Target papers:
+  - Paper 1 (2025): Hunter et al., J Transl Med 2025;23:1048
+    (PMC12506310, DOI: 10.1186/s12967-025-07203-w) — EpiSwitch ME/CFS blood test
+  - Paper 2 (Aug 22, 2026): Hunter, Akoulitchev & Pchejetski, J Transl Med 2026
+    (PMC13540934, DOI: 10.1186/s12967-026-08874-9) — 5-disease EpiSwitch/Orion follow-up
 
-Downloads directly from 100% public open-access endpoints:
-  1. Full-text JATS XML of PMC12506310 & PMC13540934 (NCBI PMC OA S3 primary,
-     NCBI E-utilities & EuropePMC fallbacks).
-  2. Springer Nature 2025 Figure 2 + MOESM3-MOESM7_ESM.xlsx (Tables S1-S5).
-  3. Springer Nature 2026 MOESM1-MOESM5_ESM.xlsx (5-disease / 3-disease Orion
-     networks, recycled MOESM3, RWR table, pathway enrichments).
-  4. NCBI RefSeq GRCh38.p14 primary-assembly feature table (autosomal protein-
-     coding gene spans) for exact gene-length & length-weighted null testing.
+What the papers claimed:
+  2025: A 200-marker 3D-genome blood test separates ME/CFS from controls at 95.7%
+        accuracy (66/69) on an independent validation cohort.
+  2026: An in silico 5-disease Orion network identifies shared 3D-genome hubs across
+        ME/CFS, Long COVID, PTSD, MS, and RA.
 
-Zero hardcoded Table 1/Table 2 counts; zero participant identifiers.
+What this script fetches (public open-access endpoints only; ~4 seconds total):
+  1. Full-text JATS XML of PMC12506310 & PMC13540934 (NCBI PMC OA S3 / E-utilities / EuropePMC).
+  2. Springer Nature 2025 Figure 2 PNG + MOESM3–MOESM7_ESM.xlsx (Tables S1–S5).
+  3. Springer Nature 2026 MOESM1–MOESM5_ESM.xlsx (5-disease / 3-disease Orion tables).
+  4. NCBI RefSeq GRCh38.p14 primary-assembly feature table (autosomal protein-coding
+     gene spans, n = 18,970) for exact gene-length & length-weighted overlap testing.
+
+What each step tests:
+  STEP 1 — Parse Table 1 & Table 2 live from PMC12506310 XML (zero hardcoded counts)
+           and verify exact integer matching between sample sources and split sizes.
+  STEP 2 — Compute exact Fisher tests on Table 1 biobank collinearity (47/47 LSHTM
+           cases vs 41/61 OBD controls) and sex imbalance (83.0% vs 36.1% female).
+  STEP 3 — Run the two-branch split audit: (A) zero-biology "Source == LSHTM" detector
+           under the inferred integer-matched split, and (B) assumption-free pigeonhole
+           lower bound holding under ANY split.
+  STEP 4 — Compute validation-set sex ratios forced by training-set sex rebalancing.
+  STEP 5 — Check Methods text order (ComBat before partition), detect red chrX marker
+           clusters directly from Figure 2 pixels, and inspect 2025 Tables S1–S5.
+  STEP 6 — Audit the Aug 2026 5-disease paper: phantom 108 -> 177 sample inflation,
+           cell-for-cell diff of 2026 MOESM3 vs 2025 MOESM4 (861/861 identical cells),
+           uniform & length-weighted pairwise disease overlaps (0/10 above chance),
+           RefSeq gene-length confounding, and origin disease of all 10 headline hubs.
+
+Privacy & reproducibility:
+  Zero hardcoded Table 1/Table 2 counts; zero participant identifiers.
 """
 
 from __future__ import annotations
@@ -69,7 +90,10 @@ NCBI_FT_URL = (
 HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 
 
-def fetch_xml(urls: list[str], dest: Path, xml_override: Path | None = None) -> tuple[bytes, str]:
+def fetch_xml(
+    urls: list[str], dest: Path, xml_override: Path | None = None
+) -> tuple[bytes, str]:
+    """Download open-access JATS XML from PMC S3 with E-utilities and EuropePMC fallbacks."""
     if xml_override is not None:
         return xml_override.read_bytes(), str(xml_override)
     if dest.exists() and dest.stat().st_size > 10_000:
@@ -88,6 +112,7 @@ def fetch_xml(urls: list[str], dest: Path, xml_override: Path | None = None) -> 
 
 
 def fetch_cached(url: str, dest: Path, timeout: int = 45) -> Path:
+    """Stream-download a public file once into dest."""
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -101,10 +126,15 @@ def fetch_cached(url: str, dest: Path, timeout: int = 45) -> Path:
 
 
 def clean_text(el: ET.Element) -> str:
+    """Collapse internal whitespace across an XML element's text tree."""
     return re.sub(r"\s+", " ", "".join(el.itertext())).strip()
 
 
 def parse_tables_from_xml(xml_bytes: bytes) -> tuple[dict, dict, dict]:
+    """
+    Extract Table 1 (biobank source, sex, mean age), Table 2 (TP/FP/FN/TN confusion
+    matrix), and Methods text ordering checks live from PMC12506310 JATS XML.
+    """
     root = ET.fromstring(xml_bytes)
     t1_parsed: dict[str, dict[str, int]] = {}
     t2_parsed: dict[str, int] = {}
@@ -129,7 +159,11 @@ def parse_tables_from_xml(xml_bytes: bytes) -> tuple[dict, dict, dict]:
                 if len(r) <= max(idx_n, idx_bio, idx_obd, idx_m, idx_f, idx_age):
                     continue
                 name = r[0].strip().lower()
-                key = "control" if "control" in name else ("mecfs" if "me" in name or "cfs" in name else None)
+                key = (
+                    "control"
+                    if "control" in name
+                    else ("mecfs" if "me" in name or "cfs" in name else None)
+                )
                 if key:
                     t1_parsed[key] = {
                         "N": int(re.search(r"\d+", r[idx_n]).group()),
@@ -170,7 +204,10 @@ def parse_tables_from_xml(xml_bytes: bytes) -> tuple[dict, dict, dict]:
         "methods_indep_val_ctrls": int(m_indep.group(2)) if m_indep else None,
         "results_train_n": int(m_train.group(1)) if m_train else None,
         "combat_before_partition_in_methods_text": (
-            pos_qn != -1 and pos_combat != -1 and pos_part != -1 and pos_qn < pos_combat < pos_part
+            pos_qn != -1
+            and pos_combat != -1
+            and pos_part != -1
+            and pos_qn < pos_combat < pos_part
         ),
         "sex_rebalanced_mentioned": "rebalanced" in full_txt.lower(),
         "whole_blood_5ml_mentioned": "5 ml full blood" in full_txt.lower(),
@@ -180,12 +217,20 @@ def parse_tables_from_xml(xml_bytes: bytes) -> tuple[dict, dict, dict]:
 
 
 def audit_fig2_chrx(fig2_path: Path) -> list[tuple[float, float, int]]:
+    """
+    Inspect the published Figure 2 chromosome ideogram (RGB pixels) directly to check
+    whether the 200-marker classifier includes red marker bars on the X chromosome
+    (the 23rd track, chr1–22 + chrX, length 156.04 Mbp), which is directly confounded
+    with the cohort's 8.64x sex imbalance.
+    """
     im = Image.open(fig2_path).convert("RGB")
     arr = np.array(im)
     is_red = (arr[:, :, 0] > 180) & (arr[:, :, 1] < 60) & (arr[:, :, 2] < 60)
     row_fg = ((arr[:, :, 0] < 40) & (arr[:, :, 1] < 40) & (arr[:, :, 2] < 40)) | is_red
     fg_rows = row_fg[:, 100:].sum(axis=1) > 200
     ys = np.where(fg_rows)[0]
+
+    # Segment contiguous horizontal ideogram bands (expecting chr1–22 + chrX = 23 tracks)
     bands = []
     if len(ys):
         s = int(ys[0])
@@ -196,11 +241,16 @@ def audit_fig2_chrx(fig2_path: Path) -> list[tuple[float, float, int]]:
         bands.append((s, int(ys[-1]), int(ys[-1] - s + 1)))
     chrom_bands = [b for b in bands if b[2] >= 10]
     if len(chrom_bands) != 23:
-        raise RuntimeError(f"Expected 23 chromosome tracks (chr1-22 + chrX), detected {len(chrom_bands)}")
+        raise RuntimeError(
+            f"Expected 23 chromosome tracks (chr1-22 + chrX), detected {len(chrom_bands)}"
+        )
+
+    # Measure x-span of the bottom track (chrX) and locate red vertical marker clusters
     y0, y1, _ = chrom_bands[-1]
     chrx_body = np.where(row_fg[y0 : y1 + 1, 80:].any(axis=0))[0] + 80
     x_start, x_end = int(chrx_body[0]), int(chrx_body[-1])
     px_per_mb = (x_end - x_start) / 156.04
+
     red_frac = is_red[y0 : y1 + 1, :].mean(axis=0)
     xs = np.where(red_frac > 0.3)[0]
     clusters = []
@@ -217,6 +267,10 @@ def audit_fig2_chrx(fig2_path: Path) -> list[tuple[float, float, int]]:
 
 
 def load_ncbi_autosomal_pc(ft_path: Path) -> pd.DataFrame:
+    """
+    Parse official NCBI RefSeq GRCh38.p14 primary-assembly autosomal protein-coding
+    genes (n = 18,970) and their genomic spans (bp) to test gene-length selection bias.
+    """
     valid_chr = {str(k) for k in range(1, 23)}
     rows = []
     with gzip.open(ft_path, "rt", encoding="utf-8", errors="replace") as fh:
@@ -241,6 +295,14 @@ def load_ncbi_autosomal_pc(ft_path: Path) -> pd.DataFrame:
 
 
 def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
+    """
+    STEP 6 — Audit the Aug 22, 2026 5-disease EpiSwitch / Orion paper (PMC13540934):
+      6.1 Phantom 108 -> 177 sample inflation quote & STRING 0.4 Limitations claim.
+      6.2 Cell-for-cell comparison of 2026 MOESM3 vs 2025 MOESM4 (861/861 identical).
+      6.3 Pairwise 5-disease gene overlaps against uniform hypergeometric AND
+          length-weighted Poisson-process nulls, plus RefSeq gene-length tests.
+      6.4 Source-disease attribution of the Top-200 hubs and 10 headline "shared hubs".
+    """
     print("\n" + "=" * 88)
     print("6. AUG 22, 2026 5-DISEASE EPISWITCH / ORION FOLLOW-UP AUDIT (PMC13540934)")
     print("=" * 88)
@@ -248,13 +310,16 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
     txt26 = clean_text(ET.fromstring(xml26_bytes))
     print(f"  Source XML: {xml26_src}")
 
-    # 6.1 Phantom 69 duplicate validation samples (108 -> 177) + repeated pre-split ComBat
+    # 6.1 Phantom 69 duplicate validation samples (108 -> 177) + STRING Limitations claim
     m_ph = re.search(
         r"discovery cohort of 47 patients[^.]{0,160}separate independent validation cohort[^.]{0,120}\.",
         txt26,
         re.I,
     )
-    print(f"  Phantom sample-size inflation quote (108 -> 177, +69 duplicates): \"{m_ph.group(0) if m_ph else 'NOT FOUND'}\"")
+    print(
+        f"  Phantom sample-size inflation quote (108 -> 177, +69 duplicates): "
+        f"\"{m_ph.group(0) if m_ph else 'NOT FOUND'}\""
+    )
     m_str = re.search(r"prioritize high-confidence[^.]{0,200}\.", txt26, re.I)
     print(f"  False STRING 0.4 Limitations claim present: {bool(m_str)}")
 
@@ -279,7 +344,7 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
         f"({100*eq_cells/max(tot_cells,1):.2f}%) identical cells (shape {d26_m3.shape})!"
     )
 
-    # 6.3 5-Disease overlap vs uniform & length-weighted nulls + GRCh38.p14 gene-length artifact
+    # 6.3 5-Disease overlap vs uniform & length-weighted nulls + GRCh38.p14 gene-length check
     ft_path = fetch_cached(NCBI_FT_URL, cache_dir / "GRCh38.p14_feature_table.txt.gz")
     pc = load_ncbi_autosomal_pc(ft_path)
     pc_map = pc.set_index("Symbol")["span"].to_dict()
@@ -293,7 +358,12 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
 
     diseases = ["ME", "LC19", "PTSD", "MS", "RA"]
     d_genes = {
-        d: set(m1_all.loc[(m1_all["study1"] == d) | (m1_all["study2"] == d), "name"].dropna().astype(str).str.strip())
+        d: set(
+            m1_all.loc[(m1_all["study1"] == d) | (m1_all["study2"] == d), "name"]
+            .dropna()
+            .astype(str)
+            .str.strip()
+        )
         for d in diseases
     }
     all_5dis = set(m1_all["name"].dropna().astype(str).str.strip())
@@ -301,11 +371,15 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
     top50 = set(m2_top50["Node_Name"].dropna().astype(str).str.strip())
     shared2 = set(
         m1_all.loc[
-            m1_all["study1"].notna() & m1_all["study2"].notna() & (m1_all["study1"] != m1_all["study2"]),
+            m1_all["study1"].notna()
+            & m1_all["study2"].notna()
+            & (m1_all["study1"] != m1_all["study2"]),
             "name",
         ].dropna()
     )
 
+    # Calibrate Poisson-process gene-hit rate lambda so E[hits] = sum(1 - exp(-lam * L_g))
+    # equals each disease's gene count (expected overlap if SNPs hit genomic base pairs at random).
     def fit_lam(target_k: int) -> float:
         lo, hi = 1e-12, 1e-3
         for _ in range(80):
@@ -316,8 +390,13 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
                 hi = mid
         return 0.5 * (lo + hi)
 
-    p_len = {d: 1.0 - np.exp(-fit_lam(len(d_genes[d] & pc_map.keys())) * l_all) for d in diseases}
-    print(f"\n  NCBI RefSeq GRCh38.p14 autosomal PC universe: N={n_genome}, median={med_genome/1e3:.2f} kb")
+    p_len = {
+        d: 1.0 - np.exp(-fit_lam(len(d_genes[d] & pc_map.keys())) * l_all) for d in diseases
+    }
+    print(
+        f"\n  NCBI RefSeq GRCh38.p14 autosomal PC universe: N={n_genome}, "
+        f"median={med_genome/1e3:.2f} kb"
+    )
     print("  5-Disease Pairwise Overlaps vs Uniform & Length-Weighted Nulls (0/10 exceed random):")
     n_sig_ov = 0
     for i in range(len(diseases)):
@@ -331,7 +410,8 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
             if p_hyp < 0.05:
                 n_sig_ov += 1
             print(
-                f"    {d1:4s} vs {d2:4s}: obs={obs:2d} | unif_exp={exp_u:4.1f} ({obs/exp_u:.2f}x, hypergeom p={p_hyp:.3f}) "
+                f"    {d1:4s} vs {d2:4s}: obs={obs:2d} | unif_exp={exp_u:4.1f} "
+                f"({obs/exp_u:.2f}x, hypergeom p={p_hyp:.3f}) "
                 f"| length_null_exp={exp_l:4.1f} ({obs/exp_l:.2f}x)"
             )
     print(f"  Significant pairwise overlaps above uniform random chance (p<0.05): {n_sig_ov}/10")
@@ -353,7 +433,8 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
         _, p_mwu = stats.mannwhitneyu(sp, oth, alternative="two-sided")
         print(
             f"    {lbl:20s} (n={len(sp):4d}): median={np.median(sp)/1e3:6.1f} kb "
-            f"({np.median(sp)/med_genome:4.2f}x genome), >250kb={100*np.mean(sp>250e3):4.1f}%, MWU p={p_mwu:.2e}"
+            f"({np.median(sp)/med_genome:4.2f}x genome), >250kb={100*np.mean(sp>250e3):4.1f}%, "
+            f"MWU p={p_mwu:.2e}"
         )
 
     # 6.4 Headline "shared hub" disease attribution audit
@@ -363,15 +444,29 @@ def audit_2026_followup(cache_dir: Path, moesm4_2025: Path) -> None:
     n_sh_200 = int(((t200_s1 != "NA") & (t200_s2 != "NA") & (t200_s1 != t200_s2)).sum())
     print(
         f"\n  Top-200 Hub Composition: ME/CFS={n_me_200}/200 ({100*n_me_200/200:.1f}%), "
-        f"RA={int(((t200_s1=='RA')|(t200_s2=='RA')).sum())}/200, MS={int(((t200_s1=='MS')|(t200_s2=='MS')).sum())}/200, "
+        f"RA={int(((t200_s1=='RA')|(t200_s2=='RA')).sum())}/200, "
+        f"MS={int(((t200_s1=='MS')|(t200_s2=='MS')).sum())}/200, "
         f"shared by >=2 diseases={n_sh_200}/200 ({100*n_sh_200/200:.1f}%)!"
     )
-    headline_hubs = ["RUNX1", "CDH2", "PPARGC1A", "NRP1", "PLCG2", "CSMD1", "PIK3C3", "HLA-DQA2", "STAT1", "EGFR"]
+    headline_hubs = [
+        "RUNX1",
+        "CDH2",
+        "PPARGC1A",
+        "NRP1",
+        "PLCG2",
+        "CSMD1",
+        "PIK3C3",
+        "HLA-DQA2",
+        "STAT1",
+        "EGFR",
+    ]
     in_me_cnt = 0
     print("  Headline 'shared hubs' actual source disease in MOESM1:")
     for g in headline_hubs:
         sub = m1_all[m1_all["name"] == g]
-        orig = sorted(set(sub["study1"].dropna().astype(str)) | set(sub["study2"].dropna().astype(str)))
+        orig = sorted(
+            set(sub["study1"].dropna().astype(str)) | set(sub["study2"].dropna().astype(str))
+        )
         in_me = g in d_genes["ME"]
         if in_me:
             in_me_cnt += 1
@@ -390,11 +485,16 @@ def main() -> None:
         default=Path(tempfile.gettempdir()) / "mecfs_audit_episwitch_2025_2026",
         help="Directory to cache downloaded public files.",
     )
-    parser.add_argument("--xml", type=Path, default=None, help="Optional local PMC12506310 JATS XML file.")
+    parser.add_argument(
+        "--xml", type=Path, default=None, help="Optional local PMC12506310 JATS XML file."
+    )
     args = parser.parse_args()
     cache_dir: Path = args.cache_dir
     cache_dir.mkdir(parents=True, exist_ok=True)
 
+    # ==========================================================================
+    # STEP 1: Parse Table 1 & Table 2 live from PMC12506310 XML
+    # ==========================================================================
     xml_bytes, xml_src = fetch_xml(XML_2025_URLS, cache_dir / "PMC12506310.xml", args.xml)
     t1, t2, meta = parse_tables_from_xml(xml_bytes)
 
@@ -440,6 +540,9 @@ def main() -> None:
             f"Table 1 OBD Controls ({ct['OBD']}) == Independent Validation Controls ({indep_ct})."
         )
 
+    # ==========================================================================
+    # STEP 2: Exact Fisher tests for Table 1 biobank collinearity & sex skew
+    # ==========================================================================
     print("\n" + "=" * 88)
     print("2. BIOBANK COLLINEARITY & SEX CONFOUNDING (TABLE 1 EXACT TESTS)")
     print("=" * 88)
@@ -456,6 +559,14 @@ def main() -> None:
         f"OR={or_sex:.2f}, Fisher p={p_sex:.2e}"
     )
 
+    # ==========================================================================
+    # STEP 3: Two-branch split audit (integer-matched split + pigeonhole bound)
+    # ==========================================================================
+    # Branch A tests the zero-biology rule "predict ME/CFS iff sample is from LSHTM"
+    # under the integer-matched split (20 LSHTM in Train/Test, 41 OBD in Validation).
+    # Branch B computes the worst-case lower bound holding under *every* possible split:
+    # because only 20 LSHTM controls exist in total, at least 45 - 20 = 25 Table 2
+    # controls MUST come from the zero-case OBD repository.
     print("\n" + "=" * 88)
     print("3. TWO-BRANCH SPLIT AUDIT: INFERRED FIG 1 SPLIT & MODEL-FREE PIGEONHOLE BOUNDS")
     print("=" * 88)
@@ -482,10 +593,17 @@ def main() -> None:
     _, p_val_worst = stats.fisher_exact([[val_me, 0], [max_lshtm_val, min_obd_val]])
     print(
         f"B) Branch 2 & Model-free pigeonhole bound (holds under ANY split): "
-        f"Table 2 MUST contain {min_obd_val}–{ct['OBD']}/{val_ct} ({min_obd_val / val_ct * 100:.1f}%–{ct['OBD'] / val_ct * 100:.1f}%) "
+        f"Table 2 MUST contain {min_obd_val}–{ct['OBD']}/{val_ct} "
+        f"({min_obd_val / val_ct * 100:.1f}%–{ct['OBD'] / val_ct * 100:.1f}%) "
         f"zero-case OBD controls (worst-case Fisher p={p_val_worst:.2e})."
     )
 
+    # ==========================================================================
+    # STEP 4: Training-set sex-rebalancing arithmetic on validation sex ratios
+    # ==========================================================================
+    # Pulling male ME/CFS cases and female controls into the small training set
+    # to balance sex during training necessarily concentrates female cases and
+    # male controls into the held-out validation set.
     print("\n" + "=" * 88)
     print("4. VALIDATION-SET SEX-IMBALANCE ARITHMETIC (TRAINING REBALANCING TRAP)")
     print("=" * 88)
@@ -505,6 +623,9 @@ def main() -> None:
             f"{rem_m}/{val_ct} ({rem_m / val_ct * 100:.1f}%) Male"
         )
 
+    # ==========================================================================
+    # STEP 5: 2025 Methods checks, Figure 2 chrX pixel scan & Tables S1–S5
+    # ==========================================================================
     print("\n" + "=" * 88)
     print("5. 2025 METHODS WORDING, FIG 2 chrX MARKER CLUSTERS, AND TABLES S1-S5")
     print("=" * 88)
@@ -539,10 +660,14 @@ def main() -> None:
         print(f"    2025 MOESM{i} {lbl:26s}: rows={len(rows):3d} | has_enrichment_stats={has_stats}")
         if i == 3:
             genes = [str(r[2]).strip() for r in rows[2:] if len(r) > 2 and r[2]]
-            blood_hits = [g for g in genes if any(k in g.upper() for k in ("PADI", "LILR", "KIR", "KLRG1"))]
+            blood_hits = [
+                g for g in genes if any(k in g.upper() for k in ("PADI", "LILR", "KIR", "KLRG1"))
+            ]
             print(f"      Table S1 granulocyte/NK whole-blood loci present: {blood_hits}")
 
-    # Run 2026 5-disease follow-up audit
+    # ==========================================================================
+    # STEP 6: Audit the Aug 2026 5-disease EpiSwitch / Orion follow-up paper
+    # ==========================================================================
     audit_2026_followup(cache_dir, moesm25_paths[4])
 
 

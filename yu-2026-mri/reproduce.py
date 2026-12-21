@@ -1,18 +1,38 @@
 #!/usr/bin/env python3
 """
-Reproduce the non-circular NIfTI header-only orientation check, voxel-array
-white-matter pitch split, Simpson's paradox, and six-covariate OLS orientation
-attenuation directly from the public Zenodo archive:
+Plain-English Audit of Yu et al. (2026) Diffusion MRI Slice-Orientation Confound
+================================================================================
+Target paper:
+  Yu et al., Human Brain Mapping (2026), DOI: 10.1002/hbm.70505
+  Published correction: PMC13239124 (revised biological interpretation)
+  Public data: Zenodo 16916830 (NII_Data_sharing_MECFS.zip, 134 scans: 67 ME/CFS, 67 controls)
 
-  Yu et al. (2026), Human Brain Mapping, DOI: 10.1002/hbm.70505
-  Published correction: PMC13239124
-  Public data: Zenodo 16916830 (NII_Data_sharing_MECFS.zip, 134 scans)
+What the paper claimed:
+  Brain white-matter Restricted Fraction (RF) is lower in ME/CFS patients than in
+  sedentary controls after adjusting for 6 demographic/clinical covariates.
 
-Output contains aggregate statistics only. No atlas or template registration required.
+What this script fetches (public Zenodo archive; ~1.05 GB download, ~13 s once cached):
+  - NII_Data_sharing_MECFS.zip containing Demographics.xlsx and per-scan NIfTI files
+    (DTI_FA.nii.gz, DTI_MD.nii.gz, NII_RF.nii) for all 134 participants.
+
+What each step tests (no external brain atlas or template registration required):
+  STEP 1 — Non-circular header-only check: read ONLY each scan's NIfTI header affine
+           (the scanner slice-stack tilt angle, completely blind to image intensities
+           and diagnosis) and split the 134 scans into two orientation batches.
+  STEP 2 — Load voxel intensities, compute white-matter / MD masks, and compare
+           slice-grid tilt in voxel coordinates vs scanner world coordinates.
+  STEP 3 — Decompose the unadjusted case-control RF gap into within-orientation vs
+           group-composition (Simpson's paradox) components.
+  STEP 4 — Fit 6-covariate OLS models (with and without orientation adjustment) across
+           four white-matter/MD masks, compute exact paired attenuation shifts (HC3 CI),
+           and run 5,000 diagnosis-stratified bootstraps refitting both cutoff and OLS.
 
 Usage:
   python reproduce.py                      # downloads Zenodo zip to ./data/
   python reproduce.py --zip /path/to/NII_Data_sharing_MECFS.zip
+
+Privacy & reproducibility:
+  Outputs aggregate statistics only; zero participant identifiers are printed.
 """
 
 import argparse
@@ -35,6 +55,7 @@ ZENODO_URL = (
 
 
 def ensure_zip(zip_path: Path) -> Path:
+    """Download the public Zenodo archive once if not already cached locally."""
     if zip_path.exists():
         return zip_path
     zip_path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,11 +65,16 @@ def ensure_zip(zip_path: Path) -> Path:
 
 
 def split_two_groups(values: np.ndarray) -> tuple[np.ndarray, float]:
-    """Exact 1D two-means split maximizing between-group sum of squares."""
+    """
+    Exact 1D two-means split (maximizing between-group sum of squares, equivalent to
+    1D Otsu thresholding). Applied to NIfTI header pitch angles alone so the orientation
+    grouping is completely blind to brain intensities, diagnosis, and covariates.
+    """
     u = np.sort(values)
     s = u.cumsum()[:-1]
     j = np.arange(1, len(u))
     between = s * s / j + (u.sum() - s) ** 2 / (len(u) - j)
+    # Never place a cut between identical tied values
     between[np.diff(u) <= 0] = -np.inf
     idx = int(between.argmax())
     cut = float((u[idx] + u[idx + 1]) / 2.0)
@@ -56,7 +82,11 @@ def split_two_groups(values: np.ndarray) -> tuple[np.ndarray, float]:
 
 
 def read_header_angle_deg(zf: zipfile.ZipFile, idx: int) -> float:
-    """Read only the NIfTI header 2nd-axis angle without loading image intensities."""
+    """
+    Read ONLY the 348-byte NIfTI header (never decompressing the full 3D voxel volume)
+    and compute the sagittal pitch angle of the imaging grid's 2nd axis (anterior-posterior
+    vs superior-inferior): atan2(affine[2, 1], affine[1, 1]) in degrees.
+    """
     with zf.open(f"NII_Data_sharing_MECFS/CFS_{idx:03d}/DTI_FA.nii.gz") as fi:
         hdr = nib.Nifti1Header.from_fileobj(gzip.GzipFile(fileobj=fi))
         aff = hdr.get_best_affine()
@@ -64,16 +94,31 @@ def read_header_angle_deg(zf: zipfile.ZipFile, idx: int) -> float:
 
 
 def sagittal_pitch_deg(coords: np.ndarray) -> float:
+    """
+    Estimate the principal anterior-posterior tilt angle (degrees) of a 3D white-matter
+    mask in the sagittal plane (axes 1 and 2) from the 2x2 coordinate covariance matrix.
+    """
     cov = np.cov(coords[:, 1:].T)
     return float(np.degrees(0.5 * np.arctan2(2.0 * cov[1, 0], cov[0, 0] - cov[1, 1])))
 
 
 def read_nii(zf: zipfile.ZipFile, prefix: str, name: str) -> nib.Nifti1Image:
+    """Load a NIfTI volume (.nii or .nii.gz) directly from the open Zenodo zip stream."""
     raw = zf.read(prefix + name)
-    return nib.Nifti1Image.from_bytes(gzip.decompress(raw) if name.endswith(".gz") else raw)
+    return nib.Nifti1Image.from_bytes(
+        gzip.decompress(raw) if name.endswith(".gz") else raw
+    )
 
 
 def summarize_scan(zf: zipfile.ZipFile, idx: int) -> dict:
+    """
+    Compute per-scan orientation geometry (voxel-array pitch, world-space pitch,
+    header grid angle) and mean Restricted Fraction (RF) across four masks:
+      - RF:   primary white-matter mask (0.35 < FA < 1 and 0.00012 < MD < 0.0025)
+      - RF30: broader white-matter mask (0.30 < FA < 1)
+      - RF40: stricter white-matter mask (0.40 < FA < 1)
+      - RFmd: whole-brain MD-defined mask (no FA threshold)
+    """
     prefix = f"NII_Data_sharing_MECFS/CFS_{idx:03d}/"
     fa_img = read_nii(zf, prefix, "DTI_FA.nii.gz")
     md_img = read_nii(zf, prefix, "DTI_MD.nii.gz")
@@ -94,6 +139,8 @@ def summarize_scan(zf: zipfile.ZipFile, idx: int) -> dict:
 
     w35 = wm_mask(0.35)
     vox = np.argwhere(w35)
+    # Transform the exact same white-matter voxel coordinates into scanner world space
+    # to separate slice-stack tilt (~29 deg split) from head posture (~0.7 deg diff).
     world_coords = nib.affines.apply_affine(fa_img.affine, vox)
     header_pitch = float(np.degrees(np.arctan2(fa_img.affine[2, 1], fa_img.affine[1, 1])))
 
@@ -110,10 +157,18 @@ def summarize_scan(zf: zipfile.ZipFile, idx: int) -> dict:
 
 
 def fit_hc3_case(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float, np.ndarray]:
+    """
+    Fit OLS y ~ X with HC3 robust standard errors and return (estimate, CI_low, CI_high,
+    per-subject HC3 influence score) for column 1 (the ME/CFS diagnosis indicator).
+    Returning the influence score lets us compute the exact paired standard error of
+    (beta_adjusted - beta_unadjusted) on the same 134 participants.
+    """
     assert np.linalg.matrix_rank(X) == X.shape[1]
     res = sm.OLS(y, X).fit(cov_type="HC3", use_t=True)
     est = float(res.params[1])
     lo, hi = [float(v) for v in res.conf_int()[1]]
+
+    # Exact HC3 score vector for beta[1]: sum(score^2) == HC3 variance of beta[1]
     H = np.linalg.pinv(X)
     h = np.einsum("ij,ji->i", X, H)
     score = res.resid * H[1] / (1.0 - h)
@@ -122,6 +177,7 @@ def fit_hc3_case(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float, np.
 
 
 def ols_case_coef(y: np.ndarray, X: np.ndarray) -> float:
+    """Fast point estimate for column 1 (used inside the 5,000-replicate bootstrap)."""
     return float(np.linalg.lstsq(X, y, rcond=None)[0][1])
 
 
@@ -142,19 +198,37 @@ def main() -> None:
     args = ap.parse_args()
     zip_path = ensure_zip(args.zip)
 
+    # ==========================================================================
+    # STEP 1: Non-circular NIfTI header-only split (blind to voxel intensities)
+    # ==========================================================================
     with zipfile.ZipFile(zip_path) as zf:
         demo = pd.read_excel(io.BytesIO(zf.read("Demographics.xlsx")), usecols=range(8))
         assert "1 is Patient" in str(demo.columns[1])
-        demo.columns = ["index_in_release", "case", "sex", "age", "bmi", "met", "anxiety", "depression"]
+        demo.columns = [
+            "index_in_release",
+            "case",
+            "sex",
+            "age",
+            "bmi",
+            "met",
+            "anxiety",
+            "depression",
+        ]
         assert len(demo) == demo["index_in_release"].nunique() == 134
 
-        # Step 1 (non-circular): classify scans using NIfTI header 2nd-axis angle
-        # alone BEFORE reading any image intensities, diagnosis, or covariates.
-        header_angles = np.array([read_header_angle_deg(zf, int(i)) for i in demo["index_in_release"]])
+        # Classify scans using ONLY the NIfTI header 2nd-axis angle before reading any
+        # image intensities, diagnosis labels, or covariates.
+        header_angles = np.array(
+            [read_header_angle_deg(zf, int(i)) for i in demo["index_in_release"]]
+        )
         header_high, header_cut = split_two_groups(header_angles)
 
-        # Step 2: read voxel intensities and compute white-matter / MD masks.
-        scans = pd.DataFrame([summarize_scan(zf, int(i)) for i in demo["index_in_release"]])
+        # ======================================================================
+        # STEP 2: Read voxel intensities & summarize white-matter geometry + RF
+        # ======================================================================
+        scans = pd.DataFrame(
+            [summarize_scan(zf, int(i)) for i in demo["index_in_release"]]
+        )
 
     assert np.allclose(header_angles, scans["header_grid_deg"].to_numpy())
 
@@ -202,6 +276,11 @@ def main() -> None:
         .to_string()
     )
 
+    # ==========================================================================
+    # STEP 3: Exact Simpson's-paradox decomposition of unadjusted RF gap
+    # ==========================================================================
+    # Kitagawa / Oaxaca-style identity:
+    #   overall diff = (within-orientation case-control diff) + (orientation-mix shift)
     print("\n=== 2. Whole-brain white-matter Restricted Fraction (0.35 < FA < 1, 0.00012 < MD < 0.0025) ===")
     print(df.groupby(["negative", "case"])["RF"].agg(["size", "mean", "std"]).round(6).to_string())
     print("\nCombined unadjusted means (0 = Controls, 1 = ME/CFS):")
@@ -211,13 +290,18 @@ def main() -> None:
     weights = pd.crosstab(df["negative"], df["case"], normalize="columns")
     within = float(weights.mean(axis=1) @ (means[1] - means[0]))
     composition = float(means.mean(axis=1) @ (weights[1] - weights[0]))
-    raw_diff = float(df.loc[df["case"] == 1, "RF"].mean() - df.loc[df["case"] == 0, "RF"].mean())
+    raw_diff = float(
+        df.loc[df["case"] == 1, "RF"].mean() - df.loc[df["case"] == 0, "RF"].mean()
+    )
     assert abs(within + composition - raw_diff) < 1e-10
     print(
         f"Exact decomposition: raw_diff = {raw_diff:+.7f} "
         f"| within_orientation = {within:+.7f} | group_mix = {composition:+.7f}"
     )
 
+    # ==========================================================================
+    # STEP 4: Six-covariate OLS models, paired shift CIs & stratified bootstrap
+    # ==========================================================================
     print("\n=== 3. Six-covariate OLS models (age, sex, BMI, MET, anxiety, depression; HC3 95% CI, SD units) ===")
     X_base = sm.add_constant(
         df[["case", "sex", "age", "bmi", "met", "anxiety", "depression"]].astype(float)
@@ -239,22 +323,35 @@ def main() -> None:
         ("RF40", "WM mask (0.40 < FA < 1, 0.00012 < MD < 0.0025)"),
         ("RFmd", "MD-defined mask (0.00012 < MD < 0.0025)"),
     ]:
+        # Standardize outcome to SD units so regression coefficients are Cohen's-d-like SD shifts
         y = df[label].to_numpy(dtype=float)
         y = (y - y.mean()) / y.std(ddof=1)
         b_base, lo_base, hi_base, score_base = fit_hc3_case(y, X_base)
         print(f"\n  [{label}] {desc}")
+
         for key, name, extra in specs:
             X = X_base if extra is None else np.column_stack([X_base, extra])
             b, lo, hi, score = fit_hc3_case(y, X)
             if extra is None:
-                print(f"    {name:<34s}: {b:+.3f} SD  95% CI [{lo:+.3f}, {hi:+.3f}]  (exact {b:+.6f})")
+                print(
+                    f"    {name:<34s}: {b:+.3f} SD  95% CI [{lo:+.3f}, {hi:+.3f}]  "
+                    f"(exact {b:+.6f})"
+                )
             else:
+                # Paired difference between nested models using the difference of HC3 score vectors
                 diff = b - b_base
-                hw = float(np.linalg.norm(score - score_base) * student_t.ppf(0.975, len(y) - X.shape[1]))
+                hw = float(
+                    np.linalg.norm(score - score_base)
+                    * student_t.ppf(0.975, len(y) - X.shape[1])
+                )
                 print(
                     f"    {name:<34s}: {b:+.3f} SD  95% CI [{lo:+.3f}, {hi:+.3f}]  "
                     f"| paired shift: {diff:+.3f} [{diff - hw:+.3f}, {diff + hw:+.3f}]"
                 )
+
+            # For the primary white-matter and MD masks, also test the orientation x diagnosis
+            # interaction and run a stratified bootstrap that refits the 15.59 deg cutoff inside
+            # every resample (accounting for threshold-estimation uncertainty).
             if key == "header" and label in ("RF", "RFmd"):
                 X_int = np.column_stack([X, extra * case_vec])
                 int_fit = sm.OLS(y, X_int).fit(cov_type="HC3", use_t=True)

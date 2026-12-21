@@ -1,19 +1,44 @@
 #!/usr/bin/env python3
 """
-Standalone live-download audit of the RESTORE ME (Cash et al., Front Neurol 2024,
-PMC11632837) and REGAIN (Vernon et al., Front Neurosci 2025, PMC12313680)
-oxaloacetate randomized controlled trials.
+Plain-English Audit of the RESTORE ME & REGAIN Oxaloacetate RCTs
+================================================================
+Target papers:
+  - RESTORE ME (ME/CFS): Cash et al., Frontiers in Neurology (2024),
+    DOI: 10.3389/fneur.2024.1483876 (PMC11632837, NCT05273372)
+  - REGAIN (Long COVID): Vernon et al., Frontiers in Neuroscience (2025),
+    DOI: 10.3389/fnins.2025.1627462 (PMC12313680, NCT05840237)
 
-Downloads directly from public upstream APIs:
-  1. Harvard Dataverse (doi:10.7910/DVN/KBCE6H): raw Chalder Fatigue Scale Excel
-     workbook (formulas + cached values) and file manifest of scanned CRO SAS outputs.
-  2. ClinicalTrials.gov v2 API: NCT05273372 (RESTORE ME) & NCT05840237 (REGAIN)
-     pre-registered primary and secondary endpoints.
-  3. Open-access JATS XML (NCBI PMC / EuropePMC): PMC11632837 & PMC12313680
-     published tables and text checks.
+What the paper claimed:
+  High-dose oxaloacetate improved ME/CFS fatigue relative to placebo, citing a
+  p = 0.057 trend, an "intergroup p = 0.0039" shift to normal fatigue, and a
+  Day-90 responder difference (p = 0.0441).
 
-Privacy guarantee: never prints individual Dataverse Record IDs or subject-level
-rows — reports aggregate counts, workbook formulas, and summary statistics only.
+What this script fetches (public endpoints only; ~2 seconds total):
+  1. ClinicalTrials.gov v2 API (NCT05273372 & NCT05840237): pre-registered
+     primary and secondary endpoints (0–33 Likert CFQ, PGIC, wearable UP-time).
+  2. Harvard Dataverse (doi:10.7910/DVN/KBCE6H): the authors' deposited Excel
+     workbook (both raw formulas and cached numeric values) plus file manifest
+     of the 3 CRO SAS shift/responder TFL printouts.
+  3. NCBI PMC / EuropePMC open-access full-text XMLs for both RCTs.
+
+What each step tests:
+  STEP 1 — Retrieve pre-registered outcomes from ClinicalTrials.gov v2 to check
+           for unreported outcome switching.
+  STEP 2 — Inspect every embedded Excel T.TEST formula (data_only=False): in
+           Excel, T.TEST(range1, range2, tails, type) uses tails=1 for a
+           one-tailed test (halving p-values) and tails=2 for two-tailed.
+  STEP 3 — Recompute proper two-tailed Student, Welch, Mann-Whitney, and
+           baseline-adjusted ANCOVA tests on both Completers and ITT/LOCF sheets,
+           plus the baseline-fatigued subset (Base >= 4) to test the floor effect.
+  STEP 4 — Reconcile dropouts between All Patient vs Completers sheets (finding
+           3 recovered Control dropouts with Final = 0) and verify exact within-arm
+           McNemar vs between-arm Fisher tests on the deposited CRO SAS printouts.
+  STEP 5 — Verify wording and published primary-outcome rows directly from the
+           open-access XMLs of RESTORE ME and its sister Long COVID RCT REGAIN.
+
+Privacy & reproducibility:
+  Never prints individual Dataverse Record IDs or subject-level rows — reports
+  aggregate counts, workbook formulas, and summary statistics only.
 """
 
 from __future__ import annotations
@@ -46,6 +71,7 @@ HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 
 
 def fetch_cached(url: str, dest: Path, timeout: int = 30) -> Path:
+    """Download a public API/file response once into dest."""
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -56,6 +82,7 @@ def fetch_cached(url: str, dest: Path, timeout: int = 30) -> Path:
 
 
 def fetch_pmc_xml(pmcid: str, cache_dir: Path) -> bytes:
+    """Fetch open-access JATS XML from NCBI E-utilities with EuropePMC fallback."""
     dest = cache_dir / f"{pmcid}.xml"
     if dest.exists() and dest.stat().st_size > 1000:
         return dest.read_bytes()
@@ -73,6 +100,7 @@ def fetch_pmc_xml(pmcid: str, cache_dir: Path) -> bytes:
 
 
 def col_letter(idx: int) -> str:
+    """Convert 1-based Excel column index (1 -> 'A', 8 -> 'H') to column letters."""
     s = ""
     while idx > 0:
         idx, rem = divmod(idx - 1, 26)
@@ -81,29 +109,52 @@ def col_letter(idx: int) -> str:
 
 
 def load_dataverse_workbook(xlsx_path: Path):
+    """
+    Open the Harvard Dataverse Excel workbook twice:
+      - wb_val (data_only=True):  cached numeric values for statistical recomputation
+      - wb_frm (data_only=False): raw Excel formula strings to audit T.TEST tails
+    Parses both 'Completer's Analysis' and 'All Patient Analysis' sheets cleanly
+    without printing any participant record numbers.
+    """
     wb_val = openpyxl.load_workbook(xlsx_path, data_only=True)
     wb_frm = openpyxl.load_workbook(xlsx_path, data_only=False)
 
-    # Sheet 1: Completer's Analysis
+    # Sheet 1: Completer's Analysis (Control in cols A-C, OAA in cols E-G)
     ws_c = wb_val["Completer's Analysis"]
     ctrl_c, oaa_c = [], []
     for r in range(8, ws_c.max_row + 1):
         cid, cb, cf = [ws_c.cell(r, c).value for c in range(1, 4)]
-        if isinstance(cid, (int, float)) and isinstance(cb, (int, float)) and isinstance(cf, (int, float)):
+        if (
+            isinstance(cid, (int, float))
+            and isinstance(cb, (int, float))
+            and isinstance(cf, (int, float))
+        ):
             ctrl_c.append((int(cid), float(cb), float(cf)))
         oid, ob, of = [ws_c.cell(r, c).value for c in range(5, 8)]
-        if isinstance(oid, (int, float)) and isinstance(ob, (int, float)) and isinstance(of, (int, float)):
+        if (
+            isinstance(oid, (int, float))
+            and isinstance(ob, (int, float))
+            and isinstance(of, (int, float))
+        ):
             oaa_c.append((int(oid), float(ob), float(of)))
 
-    # Sheet 2: All Patient Analysis
+    # Sheet 2: All Patient Analysis / ITT-LOCF (Control in cols A-C, OAA in cols D-F)
     ws_a = wb_val["All Patient Analysis"]
     ctrl_a, oaa_a = [], []
     for r in range(9, ws_a.max_row + 1):
         cid, cb, cf = [ws_a.cell(r, c).value for c in range(1, 4)]
-        if isinstance(cid, (int, float)) and isinstance(cb, (int, float)) and isinstance(cf, (int, float)):
+        if (
+            isinstance(cid, (int, float))
+            and isinstance(cb, (int, float))
+            and isinstance(cf, (int, float))
+        ):
             ctrl_a.append((int(cid), float(cb), float(cf)))
         oid, ob, of = [ws_a.cell(r, c).value for c in range(4, 7)]
-        if isinstance(oid, (int, float)) and isinstance(ob, (int, float)) and isinstance(of, (int, float)):
+        if (
+            isinstance(oid, (int, float))
+            and isinstance(ob, (int, float))
+            and isinstance(of, (int, float))
+        ):
             oaa_a.append((int(oid), float(ob), float(of)))
 
     def make_df(ctrl, oaa) -> pd.DataFrame:
@@ -125,6 +176,14 @@ def load_dataverse_workbook(xlsx_path: Path):
 
 
 def summarize_population(df: pd.DataFrame, label: str) -> None:
+    """
+    Run full between-group statistical audit on one analysis sheet (Completers or ITT):
+      - Group means, SDs, and baseline floor counts (Base < 4 and Base == 0)
+      - Two-tailed Student, Welch, and Mann-Whitney U tests on change scores
+      - Baseline-adjusted ANCOVA (final ~ arm + base) with standard and HC3 SEs
+      - Baseline-fatigued sensitivity subset (Base >= 4) removing floor-effect rows
+      - Binary responder definitions and within-arm McNemar vs between-arm Fisher tests
+    """
     c = df[df["arm"] == "Control"]
     o = df[df["arm"] == "OAA"]
     print(f"\n--- {label} (OAA n={len(o)}, Control n={len(c)}) ---")
@@ -151,6 +210,7 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
         f"OAA={int((o['base'] == 0).sum())}/{len(o)}"
     )
 
+    # Compare change scores between arms (1-tailed matches Excel; 2-tailed is standard RCT practice)
     t_ch, p_ch = stats.ttest_ind(o["improve"], c["improve"], equal_var=True)
     _, pw_ch = stats.ttest_ind(o["improve"], c["improve"], equal_var=False)
     _, pu_ch = stats.mannwhitneyu(o["improve"], c["improve"], alternative="two-sided")
@@ -161,6 +221,7 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
         f"Welch p={pw_ch:.4f} | MWU p={pu_ch:.4f}"
     )
 
+    # Standard RCT ANCOVA adjusting final score for baseline fatigue imbalance
     m_ols = smf.ols("final ~ arm_bin + base", data=df).fit()
     m_hc3 = smf.ols("final ~ arm_bin + base", data=df).fit(cov_type="HC3")
     print(
@@ -169,7 +230,7 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
         f"p={m_ols.pvalues['arm_bin']:.4f} (HC3 p={m_hc3.pvalues['arm_bin']:.4f})"
     )
 
-    # Baseline-fatigued subset (base >= 4)
+    # Baseline-fatigued subset (base >= 4): checks sensitivity to controls enrolled at 0–3/11
     df4 = df[df["base"] >= 4].copy()
     c4 = df4[df4["arm"] == "Control"]
     o4 = df4[df4["arm"] == "OAA"]
@@ -186,7 +247,7 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
         f"(HC3 p={m4_hc3.pvalues['arm_bin']:.4f})"
     )
 
-    # Responder and shift-to-normal checks directly from Excel
+    # Responder and shift-to-normal checks directly from Excel IPD
     for rname, fn in [
         (">=25% reduction of own base", lambda x: (x["base"] > 0) & (x["improve"] / x["base"] >= 0.25)),
         ("improve >= 3 pts", lambda x: x["improve"] >= 3),
@@ -194,14 +255,17 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
     ]:
         ro, rc = int(fn(o).sum()), int(fn(c).sum())
         _, pf = stats.fisher_exact([[ro, len(o) - ro], [rc, len(c) - rc]])
-        _, pc, _, _ = stats.chi2_contingency([[ro, len(o) - ro], [rc, len(c) - rc]], correction=False)
+        _, pc, _, _ = stats.chi2_contingency(
+            [[ro, len(o) - ro], [rc, len(c) - rc]], correction=False
+        )
         print(
             f"    {rname:28s}: OAA {ro:2d}/{len(o)} ({ro / len(o) * 100:5.1f}%) vs "
             f"Ctrl {rc:2d}/{len(c)} ({rc / len(c) * 100:5.1f}%) | "
             f"Fisher p={pf:.4f} | uncorr chi2 p={pc:.4f}"
         )
 
-    # Exact 2x2 shift table directly from Excel
+    # Exact 2x2 shift table (Abnormal >3 -> Normal <=3): shows within-arm McNemar
+    # (0.0039 in OAA alone) vs actual between-arm Fisher test (1.0000).
     o_abn = o[o["base"] > 3]
     c_abn = c[c["base"] > 3]
     o_an = int((o_abn["final"] <= 3).sum())
@@ -219,6 +283,7 @@ def summarize_population(df: pd.DataFrame, label: str) -> None:
 
 
 def parse_regain_primary(xml_bytes: bytes) -> dict:
+    """Extract the published primary 0–33 Likert CFQ row and Cohen's d from REGAIN XML."""
     root = ET.fromstring(xml_bytes)
     full_txt = " ".join(root.itertext())
     out = {}
@@ -226,7 +291,10 @@ def parse_regain_primary(xml_bytes: bytes) -> dict:
         label = "".join(tw.find("label").itertext()).strip() if tw.find("label") is not None else ""
         if "2" in label:
             for tr in tw.findall(".//tr"):
-                cells = [re.sub(r"\s+", " ", "".join(td.itertext())).strip() for td in tr.findall("./*")]
+                cells = [
+                    re.sub(r"\s+", " ", "".join(td.itertext())).strip()
+                    for td in tr.findall("./*")
+                ]
                 if cells and "total chalder" in cells[0].lower():
                     out["row"] = cells
     m_d = re.search(r"Cohen.{0,4}s\s+d.{0,80}?([−\-]0\.\d+)", full_txt)
@@ -236,6 +304,7 @@ def parse_regain_primary(xml_bytes: bytes) -> dict:
 
 
 def parse_restore_xml_checks(xml_bytes: bytes) -> dict:
+    """Verify key claims, omissions, and withdrawal wording in RESTORE ME JATS XML."""
     root = ET.fromstring(xml_bytes)
     full_txt = re.sub(r"\s+", " ", " ".join(root.itertext()))
     return {
@@ -250,7 +319,9 @@ def parse_restore_xml_checks(xml_bytes: bytes) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Live public raw-data audit of RESTORE ME & REGAIN oxaloacetate RCTs.")
+    parser = argparse.ArgumentParser(
+        description="Live public raw-data audit of RESTORE ME & REGAIN oxaloacetate RCTs."
+    )
     parser.add_argument(
         "--cache-dir",
         type=Path,
@@ -261,6 +332,9 @@ def main() -> None:
     cache_dir: Path = args.cache_dir
     cache_dir.mkdir(parents=True, exist_ok=True)
 
+    # ==========================================================================
+    # STEP 1: Fetch pre-registered endpoints from ClinicalTrials.gov v2 API
+    # ==========================================================================
     print("=" * 84)
     print("1. CLINICALTRIALS.GOV v2 API — PRE-REGISTERED OUTCOMES (LIVE FETCH)")
     print("=" * 84)
@@ -271,10 +345,19 @@ def main() -> None:
         out_mod = proto["outcomesModule"]
         print(f"\n[{ident['nctId']}] {ident.get('briefTitle', '')}")
         for po in out_mod.get("primaryOutcomes", []):
-            print(f"  PRIMARY:   {po.get('measure')} | {po.get('description', '')} ({po.get('timeFrame', '')})")
+            print(
+                f"  PRIMARY:   {po.get('measure')} | {po.get('description', '')} "
+                f"({po.get('timeFrame', '')})"
+            )
         for so in out_mod.get("secondaryOutcomes", []):
             print(f"  SECONDARY: {so.get('measure')} ({so.get('timeFrame', '')})")
 
+    # ==========================================================================
+    # STEP 2: Download Dataverse Excel workbook & inspect all T.TEST formulas
+    # ==========================================================================
+    # In Excel, T.TEST(array1, array2, tails, type) takes tails=1 (one-tailed)
+    # or tails=2 (two-tailed). Checking formula strings directly exposes whether
+    # reported p-values were halved via undisclosed one-tailed tests.
     print("\n" + "=" * 84)
     print("2. HARVARD DATAVERSE LIVE DEPOSIT AUDIT (doi:10.7910/DVN/KBCE6H)")
     print("=" * 84)
@@ -312,7 +395,9 @@ def main() -> None:
                     n_ttest += 1
                     cell_ref = f"{col_letter(c)}{r}"
                     val = wv.cell(r, c).value
-                    m_args = re.search(r"T\.TEST\([^,]+,[^,]+,\s*(\d+)\s*,\s*(\d+)\s*\)", fv, re.I)
+                    m_args = re.search(
+                        r"T\.TEST\([^,]+,[^,]+,\s*(\d+)\s*,\s*(\d+)\s*\)", fv, re.I
+                    )
                     tails = int(m_args.group(1)) if m_args else None
                     ttype = int(m_args.group(2)) if m_args else None
                     if tails == 1:
@@ -321,23 +406,40 @@ def main() -> None:
                         f"  [{sname}] {cell_ref}: {fv}  ==> cached={val:.6f} "
                         f"(tails={tails}, type={ttype}, 2-tailed={val * 2:.6f})"
                     )
-    print(f"Summary: {n_one_tailed}/{n_ttest} T.TEST formulas in the deposited workbook are ONE-TAILED.")
+    print(
+        f"Summary: {n_one_tailed}/{n_ttest} T.TEST formulas in the deposited workbook are ONE-TAILED."
+    )
 
+    # ==========================================================================
+    # STEP 3: Recompute between-group tests, ANCOVA & baseline-fatigued subset
+    # ==========================================================================
     print("\n" + "=" * 84)
     print("3. RECOMPUTED BETWEEN-GROUP STATISTICS FROM RAW DATAVERSE IPD")
     print("=" * 84)
     summarize_population(df_comp, "RESTORE ME — Completer's Analysis Sheet")
     summarize_population(df_all, "RESTORE ME — All Patient Analysis (ITT / LOCF) Sheet")
 
-    # Dropout counts (strictly aggregate — zero Record IDs printed)
+    # ==========================================================================
+    # STEP 4: Reconcile dropouts & verify CRO SAS Shift and Responder tables
+    # ==========================================================================
+    # Comparing All Patient minus Completers identifies dropouts by arm (without
+    # printing any IDs) and counts how many dropouts had already reached Final == 0.
     comp_ctrl_keys = set(df_comp.loc[df_comp["arm"] == "Control", "_internal_key"])
     comp_oaa_keys = set(df_comp.loc[df_comp["arm"] == "OAA", "_internal_key"])
-    drop_ctrl = df_all[(df_all["arm"] == "Control") & (~df_all["_internal_key"].isin(comp_ctrl_keys))]
-    drop_oaa = df_all[(df_all["arm"] == "OAA") & (~df_all["_internal_key"].isin(comp_oaa_keys))]
+    drop_ctrl = df_all[
+        (df_all["arm"] == "Control") & (~df_all["_internal_key"].isin(comp_ctrl_keys))
+    ]
+    drop_oaa = df_all[
+        (df_all["arm"] == "OAA") & (~df_all["_internal_key"].isin(comp_oaa_keys))
+    ]
     ctrl_drop_zero = int((drop_ctrl["final"] == 0).sum())
-    ctrl_drop_resp25 = int(((drop_ctrl["base"] > 0) & (drop_ctrl["improve"] / drop_ctrl["base"] >= 0.25)).sum())
+    ctrl_drop_resp25 = int(
+        ((drop_ctrl["base"] > 0) & (drop_ctrl["improve"] / drop_ctrl["base"] >= 0.25)).sum()
+    )
     oaa_drop_zero = int((drop_oaa["final"] == 0).sum())
-    oaa_drop_resp25 = int(((drop_oaa["base"] > 0) & (drop_oaa["improve"] / drop_oaa["base"] >= 0.25)).sum())
+    oaa_drop_resp25 = int(
+        ((drop_oaa["base"] > 0) & (drop_oaa["improve"] / drop_oaa["base"] >= 0.25)).sum()
+    )
 
     print("\n" + "=" * 84)
     print("4. DROPOUT & CRO SAS TFL VERIFICATION (AGGREGATE COUNTS ONLY)")
@@ -356,7 +458,9 @@ def main() -> None:
         f"{oaa_drop_zero}/{len(drop_oaa)} (>=25% responders among dropouts: {oaa_drop_resp25})"
     )
 
-    # Exact verification of the CRO SAS Shift & Responder TFL printouts deposited in the same Dataverse DOI
+    # Exact verification of the CRO SAS Shift & Responder TFL printouts deposited in the same DOI:
+    # McNemar's exact binomial test (9 vs 0 -> 2 * 0.5^9 = 1/256 = 0.0039) tests within-arm
+    # baseline-to-final symmetry; comparing arms requires a between-group Fisher exact test.
     print("\nCRO SAS Shift Analysis (t-eff-shift.sas JPEGs deposited in doi:10.7910/DVN/KBCE6H):")
     p_mcn_oaa = stats.binomtest(9, 9, 0.5).pvalue
     p_mcn_pl_full = stats.binomtest(8, 10, 0.5).pvalue
@@ -403,6 +507,9 @@ def main() -> None:
             f"Yates={pc_y:.4f} | exact Fisher={pf:.4f} | Bonf(x4)={min(1.0, pc_u * 4):.4f}"
         )
 
+    # ==========================================================================
+    # STEP 5: Verify full-text XML wording in RESTORE ME & sister RCT REGAIN
+    # ==========================================================================
     print("\n" + "=" * 84)
     print("5. PUBLISHED FULL-TEXT XML CHECKS (PMC11632837 RESTORE ME & PMC12313680 REGAIN)")
     print("=" * 84)
