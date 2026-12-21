@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-Plain-English Audit of GSE350411 (Nov 2026 ONT Long-Read PBMC Transcriptome in Post-COVID ME/CFS)
-=================================================================================================
+Plain-English Audit of GSE350411 (Nov 2026 ONT Long-Read PBMC Transcriptome in ME/CFS, ICC 2011)
+================================================================================================
 Target dataset:
   - NCBI GEO GSE350411 (released Nov 6, 2026; N = 10 PBMC full-length Oxford
-    Nanopore PromethION long-read transcriptomes: 5 Post-COVID/ICC ME/CFS
-    [PCCFS] vs 5 Healthy Controls [Con]).
+    Nanopore PromethION long-read transcriptomes: 5 CFS/ME patients diagnosed
+    under the 2011 International Consensus Criteria [column prefix PCCFS,
+    undefined in GEO] vs 5 Healthy Controls [Con]; GEO makes zero mentions of
+    COVID or SARS-CoV-2).
 
-What the GEO deposit claims:
+What the GEO deposit describes:
   "5 age- and sex-matched healthy controls", yielding 356 differentially
   expressed genes (DEGs) and 962 differentially expressed transcripts (DETs)
-  at "adjusted P < 0.05", plus 142 differentially alternatively spliced (DAS)
-  events.
+  described as "adjusted P < 0.05", plus 142 differentially alternatively
+  spliced (DAS) events.
 
 What this script fetches (100% public NCBI GEO HTTPS FTP; ~10 MB total, <12 s):
   - GSE350411_series_matrix.txt.gz
@@ -22,18 +24,22 @@ What this script fetches (100% public NCBI GEO HTTPS FTP; ~10 MB total, <12 s):
   - GSE350411_DAS_PCCFS_vs_Con_d0.05_p0.05.txt.gz
 
 What each step tests:
-  STEP 1 — Audit GEO metadata claims vs biological sex directly from XIST and
-           7 non-PAR Y-chromosome genes (RPS4Y1, DDX3Y, KDM5D, USP9Y, EIF1AY,
-           ZFY, TXLNGY), showing 4F/1M in PCCFS vs 1F/4M in Controls (while
-           noting UTY cross-mapping with X-paralog KDM6A/UTX).
+  STEP 1 — Audit GEO metadata text (0 COVID/SARS-CoV-2 mentions) and infer sex
+           from XIST and 7 non-PAR Y-chromosome genes (RPS4Y1, DDX3Y, KDM5D,
+           USP9Y, EIF1AY, ZFY, TXLNGY), showing 4F/1M in PCCFS vs 1F/4M in Con
+           (noting no sex column is deposited, so a labelling error cannot be
+           distinguished from an unmatched cohort, and noting UTY cross-mapping
+           with X-paralog KDM6A/UTX).
   STEP 2 — Audit deposited DEG_sig (356) and DET_sig (962) tables to show
            98.9% (352/356) DEGs and 99.4% (956/962) DETs fail padj < 0.10
            (filtered on raw pvalue < 0.05; median padj = 0.998 / 0.996).
   STEP 3 — Compare genes_reads vs sum(transcripts_reads) across all 21,043
-           shared genes, proving a 21.5% (4,517/21,043) >5x quantification
-           discrepancy that manufactures ALL 4 padj < 0.05 DEGs (FLCN, RNFT1,
-           SPATA13, ENSG00000274874), and audit the 6 padj < 0.05 DETs.
-  STEP 4 — Run independent BH-FDR differential expression on clean transcript-
+           shared genes, showing 5,130 (24.4%) disagree >5-fold (which table is
+           wrong is unknown): 3 of 4 padj < 0.05 DEGs (FLCN, RNFT1, SPATA13)
+           have balanced counts in the summed transcript table (p = 0.42-0.83),
+           while the 4th (ENSG00000274874) has 0-1 transcript reads so cannot
+           be checked there; also audit all 6 padj < 0.05 DETs.
+  STEP 4 — Run independent BH-FDR differential expression on transcript-
            aggregated genes & transcripts, direct read-based DTU, audit all 142
            published SUPPA2 DAS events (including #1 SREK1IP1 0-vs-1-read TPM
            inflation), and inspect canonical full-length isoforms (UGP2, XBP1,
@@ -148,10 +154,9 @@ def main() -> None:
 
     try:
         print("=" * 90)
-        print("AUDIT: GSE350411 (Nov 2026) ONT Full-Length PBMC Transcriptome in Post-COVID ME/CFS")
+        print("AUDIT: GSE350411 (Nov 2026) ONT Full-Length PBMC Transcriptome in ME/CFS (ICC 2011)")
         print("=" * 90)
 
-        # Download public GEO files
         files = {
             "matrix": fetch_cached(GEO_MATRIX, cache_dir / "GSE350411_series_matrix.txt.gz"),
             "g_reads": fetch_cached(f"{GEO_SUPPL}/GSE350411_genes_reads.txt.gz", cache_dir / "genes_reads.txt.gz"),
@@ -181,13 +186,15 @@ def main() -> None:
         geo_text = ""
         with gzip.open(files["matrix"], "rt", errors="replace") as handle:
             for line in handle:
-                if line.startswith(("!Series_overall_design", "!Series_summary", "!Sample_data_processing")):
+                if line.startswith(("!Series_", "!Sample_data_processing", "!Sample_characteristics", "!Sample_source_name")):
                     geo_text += line + "\n"
-        has_sex_matched = "sex-matched" in geo_text.lower()
-        has_adj_p_claim = "adjusted p" in geo_text.lower() or "padj" in geo_text.lower()
+        geo_lower = geo_text.lower()
+        has_sex_matched = "sex-matched" in geo_lower
+        has_adj_p_claim = "adjusted p" in geo_lower or "padj" in geo_lower
+        covid_mentions = geo_lower.count("covid") + geo_lower.count("sars-cov")
 
-        # STEP 1: Biological sex audit (XIST + 7 non-PAR Y-chromosome genes)
-        print("\n[STEP 1] Biological Sex Audit vs GEO 'sex-matched' Claim (XIST + 7 Non-PAR Y Genes)")
+        # STEP 1: Expression-inferred sex audit (XIST + 7 non-PAR Y-chromosome genes)
+        print("\n[STEP 1] Expression-Inferred Sex Audit vs GEO 'sex-matched' Description (XIST + 7 Non-PAR Y Genes)")
         g_reads_sym = g_reads.groupby("Symbol", as_index=True)[ALL_COLS].sum()
         g_tpm_sym = g_tpm.groupby("Symbol", as_index=True)[ALL_COLS].sum()
         xist_r = g_reads_sym.loc["XIST", ALL_COLS].values.astype(float)
@@ -198,14 +205,17 @@ def main() -> None:
         case_f, case_m = int((sex_is_male[5:] == 0).sum()), int((sex_is_male[5:] == 1).sum())
         _, p_xist_mwu = stats.mannwhitneyu(xist_r[5:], xist_r[:5], alternative="two-sided")
         uty_fem = g_reads_sym.loc["UTY", [ALL_COLS[i] for i in range(10) if sex_is_male[i] == 0]].values.astype(int)
-        print(f"  GEO metadata claims 'sex-matched': {has_sex_matched} | claims 'adjusted P': {has_adj_p_claim}")
-        print(f"  Inferred biological sex (XIST + {len(y_present)} non-PAR Y genes: {', '.join(y_present)}):")
+        print(
+            f"  GEO metadata checks: 'sex-matched'={has_sex_matched} | 'adjusted P'={has_adj_p_claim} | "
+            f"COVID/SARS-CoV mentions={covid_mentions} (prefix 'PCCFS' is undefined in GEO)"
+        )
+        print(f"  Expression-inferred sex (XIST + {len(y_present)} non-PAR Y genes: {', '.join(y_present)}):")
         print(f"    Controls (n = 5): {con_f}F / {con_m}M (Male XIST = 0, Y-sum = {int(y_sum_r[:5][sex_is_male[:5]==1].min())}-{int(y_sum_r[:5][sex_is_male[:5]==1].max())} reads; Female XIST = {int(xist_r[:5][sex_is_male[:5]==0].min())} reads, Y-sum = {int(y_sum_r[:5][sex_is_male[:5]==0].max())})")
         print(f"    PCCFS    (n = 5): {case_f}F / {case_m}M (Female XIST = {int(xist_r[5:][sex_is_male[5:]==0].min())}-{int(xist_r[5:][sex_is_male[5:]==0].max())} reads, Y-sum = {int(y_sum_r[5:][sex_is_male[5:]==0].min())}-{int(y_sum_r[5:][sex_is_male[5:]==0].max())}; Male XIST = 0, Y-sum = {int(y_sum_r[5:][sex_is_male[5:]==1].min())})")
-        print(f"    XIST read-count MWU (PCCFS vs Con): p = {p_xist_mwu:.4f}")
+        print(f"    XIST read-count MWU (PCCFS vs Con): p = {p_xist_mwu:.4f} (no sex column deposited; labelling error vs unmatched cohort cannot be told apart)")
         print(f"    Technical note: UTY shows {int(uty_fem.min())}-{int(uty_fem.max())} cross-mapped reads in every female (KDM6A/UTX paralog).")
 
-        # STEP 2: Published DEG_sig & DET_sig padj vs pvalue misreporting audit
+        # STEP 2: Published DEG_sig & DET_sig padj vs pvalue filtering audit
         print("\n[STEP 2] Published DEG_sig & DET_sig Audit ('adjusted P < 0.05' vs Raw pvalue < 0.05)")
         n_deg_sig = len(deg_sig)
         n_deg_p05 = int((deg_sig["padj"] < 0.05).sum())
@@ -228,8 +238,8 @@ def main() -> None:
         print("  Highlighted genes in deposited DEG_all (all fail FDR):")
         print(hl_sub.round(4).to_string(index=False))
 
-        # STEP 3: genes_reads vs sum(transcripts_reads) quantification pipeline bug
-        print("\n[STEP 3] genes_reads vs sum(transcripts_reads) Pipeline Bug Creating ALL 4 padj < 0.05 DEGs")
+        # STEP 3: genes_reads vs sum(transcripts_reads) quantification table disagreement
+        print("\n[STEP 3] genes_reads vs sum(transcripts_reads) Table Disagreement (Which Table Is Wrong Is Unknown)")
         tx_map = det_all[["Gene", "GeneID", "Symbol"]].rename(columns={"Gene": "tx_id"}).drop_duplicates("tx_id")
         tx_with_gid = tx_map.merge(t_reads.rename(columns={"Gene": "tx_id"}), on="tx_id", how="inner")
         tx_agg_g = tx_with_gid.groupby("GeneID", as_index=True)[ALL_COLS].sum()
@@ -241,7 +251,7 @@ def main() -> None:
         div_5x = ((g_tot + 1.0) / (t_tot + 1.0) > 5.0) | ((t_tot + 1.0) / (g_tot + 1.0) > 5.0)
         print(
             f"  Shared GeneIDs = {len(shared_gids):,} | Per-sample sum(genes_reads)/sum(tx_reads) = "
-            f"{ratio_samp.min():.2f}-{ratio_samp.max():.2f} | >5x count discrepancy = {int(div_5x.sum()):,}/{len(shared_gids):,} "
+            f"{ratio_samp.min():.2f}-{ratio_samp.max():.2f} | >5x count disagreement = {int(div_5x.sum()):,}/{len(shared_gids):,} "
             f"({100.0 * div_5x.mean():.1f}%)"
         )
 
@@ -252,6 +262,7 @@ def main() -> None:
             gr_v = g_reads_idx.loc[gid, ALL_COLS].values.astype(int) if gid in g_reads_idx.index else np.zeros(10, dtype=int)
             tr_v = tx_agg_g.loc[gid, ALL_COLS].values.astype(int) if gid in tx_agg_g.index else np.zeros(10, dtype=int)
             _, p_tx_mwu = stats.mannwhitneyu(tr_v[5:], tr_v[:5]) if np.std(tr_v) > 0 else (np.nan, 1.0)
+            note = "balanced in tx_reads" if tr_v.max() >= 10 else "0-1 tx reads (cannot check)"
             bug_rows.append(
                 dict(
                     symbol=sym,
@@ -261,9 +272,10 @@ def main() -> None:
                     sum_tx_reads_Con=f"{tr_v[:5].min()}-{tr_v[:5].max()}",
                     sum_tx_reads_PCCFS=f"{tr_v[5:].min()}-{tr_v[5:].max()}",
                     tx_sum_mwu_p=round(float(p_tx_mwu), 4),
+                    status=note,
                 )
             )
-        print("  ALL 4 padj < 0.05 DEGs vanish when summing true transcript reads:")
+        print("  The 4 padj < 0.05 DEGs checked in sum(transcripts_reads) (3/4 balanced; 4th has 0-1 tx reads):")
         print(pd.DataFrame(bug_rows).to_string(index=False))
 
         top6_det = det_sig[det_sig["padj"] < 0.05].sort_values("padj")
@@ -289,31 +301,28 @@ def main() -> None:
         print("\n  ALL 6 padj < 0.05 DETs (top 3 are 2-sample zero-group flips; CYP27A1 is sole non-zero-group hit):")
         print(pd.DataFrame(det_rows).to_string(index=False))
 
-        # STEP 4: Independent clean gene DE, transcript DE, read-based DTU, & 142 DAS audit
-        print("\n[STEP 4] Independent Clean Re-Analysis (BH-FDR) & 142 Published SUPPA2 DAS Audit")
+        # STEP 4: Independent gene DE, transcript DE, read-based DTU, & 142 DAS audit
+        print("\n[STEP 4] Independent Re-Analysis (BH-FDR) & 142 Published SUPPA2 DAS Audit")
         lib_tx = tx_agg_g[ALL_COLS].sum(axis=0).values.astype(float)
         log_depth = np.log2(lib_tx)
         X_unadj = np.column_stack([np.ones(10), CASE_VEC])
         X_sex = np.column_stack([np.ones(10), CASE_VEC, sex_is_male])
         X_sd = np.column_stack([np.ones(10), CASE_VEC, sex_is_male, log_depth])
 
-        # Clean transcript-aggregated genes (CPM >= 1 in >= 3 samples)
         g_cpm = tx_agg_g[ALL_COLS].values / lib_tx * 1e6
         keep_g = (tx_agg_g[ALL_COLS].values >= 5).sum(axis=1) >= 4
         g_lcpm = np.log2(g_cpm[keep_g] + 0.5)
         for lbl, Xm in [("Unadj", X_unadj), ("Sex-adj", X_sex), ("Sex+Depth", X_sd)]:
             _, _, qv = vectorized_ols_fdr(g_lcpm, Xm)
-            print(f"  Clean Tx-Aggregated Genes ({int(keep_g.sum()):,} genes) [{lbl:9s}]: BH-FDR < 0.05 = {int((qv<0.05).sum())}, < 0.10 = {int((qv<0.10).sum())} (min q = {qv.min():.4f})")
+            print(f"  Tx-Aggregated Genes ({int(keep_g.sum()):,} genes) [{lbl:9s}]: BH-FDR < 0.05 = {int((qv<0.05).sum())}, < 0.10 = {int((qv<0.10).sum())} (min q = {qv.min():.4f})")
 
-        # Clean transcripts
         t_mat = tx_with_gid[ALL_COLS].values.astype(float)
         keep_t = (t_mat >= 5).sum(axis=1) >= 4
         t_lcpm = np.log2(t_mat[keep_t] / lib_tx * 1e6 + 0.5)
         for lbl, Xm in [("Unadj", X_unadj), ("Sex-adj", X_sex), ("Sex+Depth", X_sd)]:
             _, _, qv = vectorized_ols_fdr(t_lcpm, Xm)
-            print(f"  Transcripts               ({int(keep_t.sum()):,} tx   ) [{lbl:9s}]: BH-FDR < 0.05 = {int((qv<0.05).sum())}, < 0.10 = {int((qv<0.10).sum())} (min q = {qv.min():.4f})")
+            print(f"  Transcripts         ({int(keep_t.sum()):,} tx   ) [{lbl:9s}]: BH-FDR < 0.05 = {int((qv<0.05).sum())}, < 0.10 = {int((qv<0.10).sum())} (min q = {qv.min():.4f})")
 
-        # Direct read-based DTU (genes with >= 50 reads in >= 8/10 libraries)
         good_dtu_g = tx_agg_g.index[(tx_agg_g[ALL_COLS] >= 50).sum(axis=1) >= 8]
         sub_dtu = tx_with_gid[tx_with_gid["GeneID"].isin(good_dtu_g)].copy()
         g_sums = sub_dtu.groupby("GeneID")[ALL_COLS].transform("sum").values.astype(float)
@@ -328,7 +337,6 @@ def main() -> None:
             f"Sex+Depth FDR < 0.10 = {int((q_dtu_sd<0.10).sum())} (min q = {q_dtu_sd.min():.4f})"
         )
 
-        # Audit 142 published SUPPA2 DAS events
         das_case_cols = [f"PCCFS_project_events_{k}" for k in range(1, 6)]
         das_con_cols = [f"Con_project_events_{k}" for k in range(1, 6)]
         mono_genes = [g for g in ["CD14", "LYZ", "S100A8", "S100A9", "VCAN", "FCN1"] if g in g_tpm_sym.index]
@@ -369,7 +377,7 @@ def main() -> None:
                 n_all4 += 1
         r_sign = stats.pearsonr(suppa_dpsi, dpsi_recalc)[0]
         print(
-            f"\n  Published 142 SUPPA2 DAS events: diffPSI sign corr vs (PCCFS - Con) = {r_sign:+.3f} (inverted!) | "
+            f"\n  Published 142 SUPPA2 DAS events: diffPSI sign corr vs (PCCFS - Con) = {r_sign:+.3f} (reversed sign) | "
             f"SUPPA2 p < 0.001 = {int((das['Pvalue'] < 0.001).sum())}/142"
         )
         print(
@@ -377,7 +385,6 @@ def main() -> None:
             f"LOO max p<0.05 = {n_loo}/142 | Sex+Depth+CC p<0.05 = {n_sdcc}/142 | ALL 4 = {n_all4}/142"
         )
 
-        # Verify #1 DAS SREK1IP1 0-vs-1 read TPM inflation & canonical PBMC isoforms (UGP2, XBP1s/u, NT5C2-219)
         srek_tx = tx_with_gid[tx_with_gid["Symbol"] == "SREK1IP1"]
         if len(srek_tx):
             s_alt = srek_tx[srek_tx["tx_id"].str.startswith("ENST00000510616")]
@@ -388,7 +395,7 @@ def main() -> None:
                 read_dpsi = float(np.mean(a_r[5:] / (a_r[5:] + c_r[5:])) - np.mean(a_r[:5] / (a_r[:5] + c_r[:5])))
                 print(
                     f"    #1 DAS SREK1IP1 artifact: alt tx ENST00000510616 reads Con={a_r[:5].tolist()} vs PCCFS={a_r[5:].tolist()} "
-                    f"(vs canonical {c_r.min()}-{c_r.max()} reads; true read dPSI = {100.0*read_dpsi:+.2f}%, NOT 34.8% TPM!)"
+                    f"(vs canonical {c_r.min()}-{c_r.max()} reads; true read dPSI = {100.0*read_dpsi:+.2f}%, vs 34.8% TPM)"
                 )
 
         print("\n  Canonical Full-Length ONT Isoform Controls in PBMC (Null Checks):")

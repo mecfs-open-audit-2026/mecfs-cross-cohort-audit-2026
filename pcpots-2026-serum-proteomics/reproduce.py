@@ -1,40 +1,47 @@
 #!/usr/bin/env python3
 """
-Plain-English Forensic Audit of Post-COVID POTS Serum Proteomics (PXD052725 / PMC13832274)
-==========================================================================================
+Plain-English Audit of Post-COVID POTS Serum Proteomics (PXD052725 / PMC13832274)
+=================================================================================
 Target paper:
   - Autonomic Neuroscience (May 2025), PMC13832274, PRIDE PXD052725
     (N = 9 Post-COVID POTS vs N = 9 healthy controls, serum LC-MS/MS)
 
-What the paper claimed:
+What the paper reported:
   Thirty-one differentially abundant serum proteins (28 up, 3 down; plus a
-  14-protein WGCNA module M7) define a Post-COVID POTS disease signature and
-  correlate with autonomic symptom scores.
+  14-protein WGCNA module M7) in Post-COVID POTS, with cases recruited from
+  the Johns Hopkins POTS Registry and controls from an NYU study.
 
 What this script fetches (100% public upstream endpoints; ~12 seconds total):
   1. PMC13832274 open-access JATS XML (PMC OA S3 / NCBI E-utilities) to parse
-     Table 1 (all 31 significant proteins), Table 2 (M7 module), and exact serum
-     clotting / centrifugation protocol lines live.
-  2. Hoel et al. (2026, Cell Reports Medicine, PMC13006441) open-access Bergen
+     Table 1 (all 31 significant proteins), Table 2 (M7 module), and the
+     multi-institution cohort recruitment / serum-handling Methods text live.
+  2. Geyer et al. (2019, EMBO Mol Med, PMC6835559) open-access Table EV2
+     (EMMM-11-e10427-s003.xlsx) from PMC OA S3 to perform an external,
+     pre-specified overlap check against published erythrocyte, platelet, and
+     coagulation quality-marker panels (zero self-defined marker lists).
+  3. Hoel et al. (2026, Cell Reports Medicine, PMC13006441) open-access Bergen
      ME/CFS SomaScan 7k serum workbook (mmc2.xlsx, N = 79, 7,326 aptamers) from
-     PMC OA S3 to independently test platelet-degranulation and RBC-hemolysis
-     enrichment across all ~7,300 serum proteins.
+     PMC OA S3 to test platelet/RBC marker correlation across ~7,300 serum
+     aptamers and inspect cross-cohort protein direction.
 
 What each step tests:
-  STEP 1 — Parse Table 1 (31 proteins) and Table 2 (14 M7 proteins) live from
-           PMC13832274 XML and extract the Methods serum handling lines
-           (room-temperature clotting >= 30 min; 1,300 x g centrifugation).
-  STEP 2 — Construct independent canonical platelet-activation (PF4, PPBP, THBS1)
-           and RBC-hemolysis (HBA1, HBB, CA1) reference scores across all 7,326
-           aptamers in the Bergen ME/CFS serum SomaScan cohort (PMC13006441).
+  STEP 1 — Parse Table 1 (31 proteins), Table 2 (14 M7 proteins), and cohort
+           recruitment/handling Methods live from PMC13832274 XML, then compute
+           the exact non-circular overlap with Geyer et al. (2019) Table EV2.
+  STEP 2 — Construct canonical platelet (PF4, PPBP, THBS1) and RBC (HBA1, HBB,
+           CA1) reference scores across all 7,326 aptamers in the independent
+           Bergen serum SomaScan cohort (PMC13006441).
   STEP 3 — Test via one-sided Mann-Whitney U whether the 28 upregulated PC-POTS
-           proteins (and the M7 module) are enriched for platelet-degranulation
-           and RBC-lysis correlation relative to all other ~7,200 serum proteins,
-           and check their direction in ME/CFS before vs. after platelet+RBC
-           adjustment.
+           proteins (and M7) are enriched for platelet/RBC correlation relative
+           to background aptamers, reporting both median r and dispersion
+           (count > 0.30 and count < 0).
+  STEP 4 — Inspect protein directions in the Bergen ME/CFS serum cohort
+           (different disease and platform) alongside the Bergen platelet-score
+           case-control difference.
 
 Privacy & reproducibility:
-  Zero hardcoded Table 1/2 protein lists; zero participant or sample IDs printed.
+  Zero hardcoded Table 1/2 or Geyer marker lists; zero participant or sample IDs
+  printed.
 """
 
 from __future__ import annotations
@@ -44,6 +51,7 @@ import os
 import re
 import tempfile
 import time
+import warnings
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -52,10 +60,13 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 
 import numpy as np
+import openpyxl
 import pandas as pd
 import requests
 from scipy import stats
 import statsmodels.api as sm
+
+warnings.filterwarnings("ignore")
 
 HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 
@@ -63,19 +74,12 @@ PMC_POTS_URLS = [
     "https://pmc-oa-opendata.s3.amazonaws.com/PMC13832274.1/PMC13832274.1.xml",
     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=PMC13832274&retmode=xml",
 ]
+GEYER_EV2_URL = "https://pmc-oa-opendata.s3.amazonaws.com/PMC6835559.1/EMMM-11-e10427-s003.xlsx"
 HOEL_MMC2_URL = "https://pmc-oa-opendata.s3.amazonaws.com/PMC13006441.1/mmc2.xlsx"
 
-# Canonical UniProt / symbol normalization for the single full-name row in Table 1
+# Canonical UniProt / symbol normalization for the single full-name row in Table 1 & Table 2
 NAME_TO_SYMBOL = {
     "ADP-ribosylation factor 1": "ARF1",
-}
-
-# Canonical Geyer et al. (2019, EMBO Mol Med) platelet / coagulation / RBC-lysis markers
-CANONICAL_CONTAM_SET = {
-    "TAGLN2", "CNN2", "ARF1", "PDLIM1", "MTPN", "SERPINA5", "PPIA", "TXN",
-    "TUBA4A", "PLEK", "TPM4", "TLN1", "TREML1", "MANF", "GP1BA", "FGA",
-    "COTL1", "PFN1", "ILK", "FLNA", "RAB7A", "F11", "RSU1", "CA2", "PARK7",
-    "CFL1", "GP6",
 }
 
 
@@ -128,8 +132,8 @@ def clean_num(text: str) -> float:
     return float(text.replace("\u2212", "-").replace("−", "-").strip())
 
 
-def parse_pcpots_xml(xml_bytes: bytes) -> tuple[pd.DataFrame, pd.DataFrame, str]:
-    """Parse Table 1 (31 DE proteins), Table 2 (M7 module), and serum prep methods live."""
+def parse_pcpots_xml(xml_bytes: bytes) -> tuple[pd.DataFrame, pd.DataFrame, str, str]:
+    """Parse Table 1 (31 DE proteins), Table 2 (M7 module), recruitment sites, and serum prep text live."""
     root = ET.fromstring(xml_bytes)
     t1_rows, t2_rows = [], []
     for tw in root.findall(".//table-wrap"):
@@ -157,9 +161,41 @@ def parse_pcpots_xml(xml_bytes: bytes) -> tuple[pd.DataFrame, pd.DataFrame, str]
                 )
 
     plain = " ".join(" ".join("".join(p.itertext()).split()) for p in root.findall(".//body//p"))
+    m_recr = re.search(r"[^.]*Johns Hopkins[^.]*NYU[^.]*\.", plain, flags=re.I)
+    recr_snippet = m_recr.group(0).strip() if m_recr else "Multi-institution recruitment line not matched."
     m_prep = re.search(r"[^.]*(?:clot|centrifug|1,300|1300)[^.]*\.[^.]*\.", plain, flags=re.I)
     prep_snippet = m_prep.group(0).strip() if m_prep else "Serum centrifugation text not matched."
-    return pd.DataFrame(t1_rows), pd.DataFrame(t2_rows), prep_snippet
+    return pd.DataFrame(t1_rows), pd.DataFrame(t2_rows), recr_snippet, prep_snippet
+
+
+def parse_geyer_ev2_panels(xlsx_path: Path) -> dict[str, set[str]]:
+    """Parse Geyer et al. (2019, EMBO Mol Med, PMC6835559) Table EV2 quality marker panels live."""
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    ws = wb.active
+    panels: dict[str, set[str]] = {"erythrocyte": set(), "platelet": set(), "coagulation": set()}
+    cur: str | None = None
+    for r in range(1, ws.max_row + 1):
+        b = str(ws.cell(r, 2).value or "").strip()
+        c = str(ws.cell(r, 3).value or "").strip()
+        bl = b.lower()
+        if "table ev2" in bl:
+            continue
+        if "erythrocyte" in bl and "panel" in bl and not c:
+            cur = "erythrocyte"
+            continue
+        if "platelet" in bl and "panel" in bl and not c:
+            cur = "platelet"
+            continue
+        if "coagulation" in bl and "panel" in bl and not c:
+            cur = "coagulation"
+            continue
+        if cur and c and c.lower() != "gene names" and bl != "protein names":
+            for token in c.replace(";", " ").split():
+                t = token.strip().upper()
+                if t:
+                    panels[cur].add(t)
+    wb.close()
+    return panels
 
 
 def zscore_df(df: pd.DataFrame) -> pd.DataFrame:
@@ -180,22 +216,44 @@ def main() -> None:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        print("=" * 86)
+        print("=" * 88)
         print("AUDIT: Post-COVID POTS Serum LC-MS/MS Proteomics (PXD052725 / PMC13832274)")
-        print("=" * 86)
+        print("=" * 88)
 
-        # STEP 1: Live-parse Table 1 (31 proteins), Table 2 (M7 module), and serum prep text
-        print("\n[STEP 1] Live-Parsed PMC13832274 Tables & Pre-Analytical Serum Protocol")
+        # STEP 1: Live-parse Table 1 (31 proteins), Table 2 (M7), recruitment sites & Geyer 2019 EV2 overlap
+        print("\n[STEP 1] Live-Parsed PMC13832274 Tables, Recruitment Sites & External Geyer (2019) Table EV2 Overlap")
         xml_bytes = fetch_xml(PMC_POTS_URLS, cache_dir / "PMC13832274.xml")
-        df_t1, df_t2, prep_text = parse_pcpots_xml(xml_bytes)
+        df_t1, df_t2, recr_text, prep_text = parse_pcpots_xml(xml_bytes)
         df_up = df_t1[df_t1["log2fc"] > 0].copy()
         df_dn = df_t1[df_t1["log2fc"] < 0].copy()
-        n_contam_t1 = int(df_up["gene"].isin(CANONICAL_CONTAM_SET).sum())
-        n_contam_m7 = int(df_t2["gene"].isin(CANONICAL_CONTAM_SET).sum())
-        print(f"  Table 1 parsed: {len(df_t1)} significant proteins ({len(df_up)} UP, {len(df_dn)} DOWN)")
-        print(f"  Table 1 UP matching canonical platelet/coagulation/RBC-lysis markers: {n_contam_t1}/{len(df_up)}")
-        print(f"  Table 2 WGCNA M7 module parsed: {len(df_t2)} proteins ({n_contam_m7}/{len(df_t2)} platelet/lysis, incl. GP1BA & GP6)")
-        print(f"  Methods serum protocol excerpt: {prep_text[:260]}")
+
+        geyer_path = fetch_cached(GEYER_EV2_URL, cache_dir / "geyer2019_ev2.xlsx", timeout=60)
+        geyer_panels = parse_geyer_ev2_panels(geyer_path)
+        geyer_union = set().union(*geyer_panels.values())
+
+        up_set = set(df_up["gene"])
+        dn_set = set(df_dn["gene"])
+        m7_set = set(df_t2["gene"])
+        ov_ery = sorted(up_set & geyer_panels["erythrocyte"])
+        ov_plt = sorted(up_set & geyer_panels["platelet"])
+        ov_coag = sorted(up_set & geyer_panels["coagulation"])
+        ov_up = sorted(up_set & geyer_union)
+        ov_dn = sorted(dn_set & geyer_union)
+        ov_m7 = sorted(m7_set & geyer_union)
+
+        print(f"  Table 1 parsed: {len(df_t1)} significant proteins ({len(df_up)} UP, {len(df_dn)} DOWN); Table 2 M7: {len(df_t2)} proteins")
+        print(f"  Recruitment sites (Methods): {recr_text}")
+        print(f"  Serum handling excerpt:      {prep_text[:240]}")
+        print(
+            f"  External Geyer et al. (2019, PMC6835559 Table EV2; {len(geyer_union)} unique genes across 3 panels) overlap:"
+        )
+        print(
+            f"    Table 1 UP: {len(ov_up)}/{len(df_up)} ({100.0 * len(ov_up) / len(df_up):.1f}%) -> "
+            f"platelet ({len(ov_plt)}: {', '.join(ov_plt)}), "
+            f"coagulation ({len(ov_coag)}: {', '.join(ov_coag)}), "
+            f"erythrocyte ({len(ov_ery)}: {', '.join(ov_ery)})"
+        )
+        print(f"    Table 1 DOWN: {len(ov_dn)}/{len(df_dn)} | Table 2 M7: {len(ov_m7)}/{len(df_t2)} ({', '.join(ov_m7)})")
 
         # STEP 2: Load Bergen ME/CFS serum SomaScan 7k (PMC13006441 mmc2.xlsx) & build QC scores
         print("\n[STEP 2] Independent Serum Proteome Benchmark (Hoel et al. 2026, PMC13006441, N = 79)")
@@ -215,11 +273,17 @@ def main() -> None:
         rbc_cols = [c for c in seq_cols if apt2gene.get(c, "") in {"HBA1", "HBB", "CA1"}]
         plt_score = zscore_df(X[plt_cols]).mean(axis=1).values
         rbc_score = zscore_df(X[rbc_cols]).mean(axis=1).values
+        plt_z = (plt_score - np.mean(plt_score)) / np.std(plt_score, ddof=1)
+        _, p_plt_case = stats.ttest_ind(plt_z[case == 1], plt_z[case == 0], equal_var=False)
+        d_plt_case = float(np.mean(plt_z[case == 1]) - np.mean(plt_z[case == 0]))
         print(f"  Loaded Bergen serum matrix: N = {len(X)} ({int(case.sum())} ME/CFS, {int((1 - case).sum())} HC), {len(seq_cols)} aptamers")
-        print(f"  Canonical platelet markers ({len(plt_cols)} aptamers: PF4/PPBP/THBS1) & RBC markers ({len(rbc_cols)} aptamers: HBA1/HBB/CA1)")
+        print(
+            f"  Canonical platelet score ({len(plt_cols)} aptamers: PF4/PPBP/THBS1; ME vs HC = {d_plt_case:+.2f} SD, Welch p = {p_plt_case:.2f}) "
+            f"& RBC score ({len(rbc_cols)} aptamers: HBA1/HBB/CA1)"
+        )
 
         # STEP 3: Genome-wide enrichment test of the 28 upregulated PC-POTS proteins
-        print("\n[STEP 3] Platelet & RBC-Lysis Enrichment Across All 7,326 Serum Aptamers")
+        print("\n[STEP 3] Platelet & RBC-Lysis Correlation Distribution Across All 7,326 Serum Aptamers")
         up_genes = set(df_up["gene"])
         m7_genes = set(df_t2["gene"])
 
@@ -231,13 +295,17 @@ def main() -> None:
         _, p_plt_up = stats.mannwhitneyu(r_plt[mask_up], r_plt[~mask_up], alternative="greater")
         _, p_rbc_up = stats.mannwhitneyu(r_rbc[mask_up], r_rbc[~mask_up], alternative="greater")
         _, p_plt_m7 = stats.mannwhitneyu(r_plt[mask_m7], r_plt[~mask_m7], alternative="greater")
+        n_gt03 = int((r_plt[mask_up] > 0.30).sum())
+        n_neg = int((r_plt[mask_up] < 0.0).sum())
 
         print(
-            f"  28 UP PC-POTS proteins ({mask_up.sum()} SomaScan aptamers) vs {int((~mask_up).sum())} background aptamers:"
+            f"  28 UP PC-POTS proteins ({mask_up.sum()} SomaScan aptamers covering "
+            f"{len(set(apt2gene[c] for c in np.array(seq_cols)[mask_up]))} genes) vs {int((~mask_up).sum())} background aptamers:"
         )
         print(
             f"    Platelet score Spearman r: median = {np.nanmedian(r_plt[mask_up]):+.3f} "
-            f"vs background {np.nanmedian(r_plt[~mask_up]):+.3f} (one-sided MWU p = {p_plt_up:.3e})"
+            f"vs background {np.nanmedian(r_plt[~mask_up]):+.3f} (one-sided MWU p = {p_plt_up:.3e}; "
+            f"{n_gt03}/{mask_up.sum()} > 0.30, {n_neg}/{mask_up.sum()} < 0)"
         )
         print(
             f"    RBC-lysis score Spearman r: median = {np.nanmedian(r_rbc[mask_up]):+.3f} "
@@ -248,8 +316,8 @@ def main() -> None:
             f"vs background {np.nanmedian(r_plt[~mask_m7]):+.3f} (MWU p = {p_plt_m7:.3e})"
         )
 
-        # STEP 4: Per-protein direction check in ME/CFS serum (unadjusted vs platelet+RBC adjusted)
-        print("\n[STEP 4] Per-Protein Direction & Platelet/RBC Adjustment in Bergen ME/CFS Serum")
+        # STEP 4: Per-protein direction check in Bergen ME/CFS serum (different disease & platform)
+        print("\n[STEP 4] Per-Protein Direction in Independent Bergen ME/CFS Serum Cohort (Different Disease & Platform)")
         per_rows = []
         for row in df_up.itertuples(index=False):
             apts = [c for c in seq_cols if apt2gene.get(c, "") == row.gene]
@@ -264,6 +332,7 @@ def main() -> None:
             per_rows.append(
                 dict(
                     gene=row.gene,
+                    in_geyer_ev2=(row.gene in geyer_union),
                     pcpots_log2fc=row.log2fc,
                     bergen_r_plt=rp,
                     bergen_r_rbc=rr,
@@ -276,8 +345,9 @@ def main() -> None:
         n_opp = int((df_per["me_beta_raw"] < 0).sum())
         print(df_per.round(3).to_string(index=False))
         print(
-            f"  -> Sign reversal in Bergen ME/CFS serum: {n_opp}/{len(df_per)} measured UP PC-POTS proteins shift DOWN "
-            f"(opposite sign) in ME/CFS (median raw beta = {df_per['me_beta_raw'].median():+.3f} SD; "
+            f"  -> Direction in Bergen ME/CFS serum (different disease & SomaScan platform): "
+            f"{n_opp}/{len(df_per)} mapped proteins are lower, not higher, in ME/CFS "
+            f"(median raw beta = {df_per['me_beta_raw'].median():+.3f} SD; "
             f"post-adjustment median beta = {df_per['me_beta_adj'].median():+.3f} SD)."
         )
     finally:

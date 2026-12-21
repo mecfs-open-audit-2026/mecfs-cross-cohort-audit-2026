@@ -10,11 +10,12 @@ Target paper:
   - Companion R repository: https://github.com/KerstinRubarth/IMMME_SP4
 
 What the paper examined:
-  IgG reactivity to 12 arginine-rich (poly-R) EBV/human peptides (N = 106) and
-  14 full-length proteins—including 3 alpha-adrenergic GPCR autoantibodies
-  (ADRA1B, ADRA1D, ADRA2C), EBNA4/EBNA6, SRRM3, TSPYL2, TSPYL5, SLC24A3, and
-  PLD6—in women with post-COVID syndrome (PCS), post-COVID ME/CFS (pcCFS),
-  non-COVID post-infectious ME/CFS (piCFS), and healthy controls (HC; N = 95).
+  Exploratory hypothesis-generating study (reporting unadjusted Kruskal-Wallis
+  and Mann-Whitney tests, making no FDR claim) of IgG reactivity to 12
+  arginine-rich (poly-R) EBV/human peptides (N = 106) and 14 full-length
+  proteins—including 3 alpha-adrenergic GPCRs (ADRA1B, ADRA1D, ADRA2C)—in
+  women with post-COVID syndrome (PCS), post-COVID ME/CFS (pcCFS), non-COVID
+  post-infectious ME/CFS (piCFS), and healthy controls (HC; N = 95).
 
 What this script fetches (100% public PMC OA S3 supplement; ~10 seconds total):
   - DataSheet1.xlsx (88 KB) directly from PMC12491002 open-access S3 bucket.
@@ -26,16 +27,23 @@ What each step tests:
            year (peptide-IgG: 26/30 HC collected in 2023 vs 3/76 patients,
            Fisher p = 2.17e-17).
   STEP 2 — Run pairwise Mann-Whitney U + BH-FDR across all 14 protein-IgG
-           markers (42 tests) and all 12 peptide-IgG markers (36 tests),
-           specifically auditing the 3 alpha-adrenergic GPCRs (ADRA1B, ADRA1D,
-           ADRA2C) and correlations with Bell disability & fatigue severity.
-  STEP 3 — Fit HC3-robust OLS regressions adjusting for Age + Collection Year
-           (2023) + Munich Pre-Weekend Assay Block (<= 2024-06-14, plus strict
-           <= 2024-06-13 sensitivity and within-patient Jun 14 vs Jun 18-28
-           check) to test whether any protein-IgG or peptide-IgG signal survives
-           BH-FDR adjustment.
-  STEP 4 — Evaluate out-of-fold 5x5 CV diagnostic AUC in the unconfounded
-           within-patient contrast (pcCFS vs PCS, zero HC batch confound).
+           markers (42 tests) and all 12 peptide-IgG markers (36 tests), noting
+           nominal counts alongside FDR and correlations with Bell disability
+           and fatigue severity.
+  STEP 3 — (a) Within-patients-only run-date ANOVA (nested F-test beyond
+           diagnosis across the 9 patient run dates, zero HCs), showing 7/14
+           proteins shift by run date (5 at q < 0.05) and ADRA2C day-mean SD
+           (~0.23 log2) matches the unadjusted patient-control difference
+           (+0.21 log2);
+           (b) Adjusted HC3 OLS reporting full 95% CIs under <= Jun 14 and
+           strict <= Jun 13 cut-offs to show the adjusted group difference is
+           essentially unestimable due to near-complete confounding;
+           (c) Peptide-IgG adjustment for Age + 2023 collection year, showing
+           the leading TSPYL5 difference is not shrunk (+3.89 to +4.26, 95% CI
+           0.80-7.71) and the year term is not significant for any peptide.
+  STEP 4 — Evaluate out-of-fold 5x5 CV AUC between patient subgroups (pcCFS vs
+           PCS, which compares two patient groups rather than testing
+           patient-vs-control separation).
 
 Privacy & reproducibility:
   Zero hardcoded counts or p-values; zero sample_ID or participant dates printed.
@@ -170,9 +178,9 @@ def main() -> None:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        print("=" * 88)
+        print("=" * 90)
         print("AUDIT: Hoheisel, Sotzny, Scheibenbogen et al. (2025) EBV & GPCR Autoantibodies (PMC12491002)")
-        print("=" * 88)
+        print("=" * 90)
 
         xlsx_path = fetch_cached(DATASHEET_URL, cache_dir / "DataSheet1.xlsx")
         df_pep, df_prot, pep_cols, prot_cols = load_sheets(xlsx_path)
@@ -207,18 +215,20 @@ def main() -> None:
             f"(exact Fisher p = {p_y23:.3e})"
         )
 
-        # STEP 2: Unadjusted pairwise BH-FDR audit (protein-IgG, GPCRs, peptide-IgG)
-        print("\n[STEP 2] Pairwise Unadjusted BH-FDR Audit (PCS, pcCFS, piCFS vs HC)")
+        # STEP 2: Unadjusted pairwise audit (noting exploratory paper reports unadjusted tests, no FDR claim)
+        print("\n[STEP 2] Pairwise Unadjusted Audit (Exploratory Paper Reports Unadjusted Tests, No FDR Claim)")
         res_prot = pairwise_mwu_table(df_prot, prot_cols)
         res_pep = pairwise_mwu_table(df_pep, pep_cols)
         print(
             f"  protein-IgG (14 markers x 3 groups = {len(res_prot)} tests): "
-            f"within-contrast BH-FDR q < 0.05 = {int((res_prot['q_within_contrast'] < 0.05).sum())}/{len(res_prot)}, "
-            f"panel-wide q < 0.05 = {int((res_prot['q_panel_all'] < 0.05).sum())}/{len(res_prot)}"
+            f"nominal p < 0.05 = {int((res_prot['p_mwu'] < 0.05).sum())}/{len(res_prot)} "
+            f"(AUC > 0.5 in {int((res_prot['auc'] > 0.5).sum())}/{len(res_prot)}); "
+            f"within-contrast BH q < 0.05 = {int((res_prot['q_within_contrast'] < 0.05).sum())}/{len(res_prot)} "
+            f"(min q = {res_prot['q_within_contrast'].min():.4f}), panel-wide min q = {res_prot['q_panel_all'].min():.4f}"
         )
         print(
             f"  peptide-IgG (12 markers x 3 groups = {len(res_pep)} tests): "
-            f"within-contrast BH-FDR q < 0.05 = {int((res_pep['q_within_contrast'] < 0.05).sum())}/{len(res_pep)}, "
+            f"within-contrast BH q < 0.05 = {int((res_pep['q_within_contrast'] < 0.05).sum())}/{len(res_pep)}, "
             f"panel-wide q < 0.05 = {int((res_pep['q_panel_all'] < 0.05).sum())}/{len(res_pep)}"
         )
         gpcr_tbl = res_prot[res_prot["marker"].str.contains("ADRA", case=False)]
@@ -229,10 +239,41 @@ def main() -> None:
             .to_string(index=False)
         )
 
-        # STEP 3: Age + Collection-Year + Munich Pre-Weekend Assay Block HC3 OLS
-        # Note: Jun 7-13 has 24/25 HC & 0/70 patients; Jun 14 (Friday of Week 1) adds 7 patients
-        # before the weekend gap (Jun 18-28: 1 HC + 63 patients), allowing non-degenerate batch estimation.
-        print("\n[STEP 3] Confounder-Adjusted HC3 OLS (All Patients vs HC, Age + 2023 + Assay Block <= Jun 14)")
+        # STEP 3A: Stronger within-patient-only run-date ANOVA (nested F-test beyond diagnosis, zero HCs)
+        print("\n[STEP 3A] Within-Patients-Only Assay Run-Date Variance (n = 70 Patients, 9 Run Dates, Zero HCs)")
+        pts_only = df_prot[df_prot["diagnosis"] != "HC"].copy()
+        wp_rows = []
+        for col in prot_cols:
+            y_all = np.log2(pd.to_numeric(df_prot[col], errors="coerce").clip(lower=0) + 1.0)
+            unadj_gap = float(y_all[df_prot["diagnosis"] != "HC"].mean() - y_all[df_prot["diagnosis"] == "HC"].mean())
+            y_pt = np.log2(pd.to_numeric(pts_only[col], errors="coerce").clip(lower=0) + 1.0)
+            sub = pd.DataFrame({"y": y_pt, "diag": pts_only["diagnosis"], "dt": pts_only["meas_dt"]}).dropna()
+            X0 = pd.get_dummies(sub[["diag"]], drop_first=True, dtype=float)
+            X1 = pd.get_dummies(sub[["diag", "dt"]], drop_first=True, dtype=float)
+            m0 = sm.OLS(sub["y"], sm.add_constant(X0)).fit()
+            m1 = sm.OLS(sub["y"], sm.add_constant(X1)).fit()
+            f_stat, p_f, _ = m1.compare_f_test(m0)
+            date_sd = float(sub.groupby("dt")["y"].mean().std(ddof=1))
+            wp_rows.append(
+                dict(
+                    marker=col.replace(" IgG response (AFU)", ""),
+                    unadj_pt_minus_hc=unadj_gap,
+                    pt_date_mean_sd=date_sd,
+                    f_date_beyond_diag=float(f_stat),
+                    p_date=float(p_f),
+                )
+            )
+        df_wp = pd.DataFrame(wp_rows)
+        df_wp["q_date"] = multipletests(df_wp["p_date"], method="fdr_bh")[1]
+        print(
+            f"  Run date explains variance beyond patient diagnosis: "
+            f"{int((df_wp['p_date'] < 0.05).sum())}/{len(df_wp)} at p < 0.05; "
+            f"{int((df_wp['q_date'] < 0.05).sum())}/{len(df_wp)} at BH q < 0.05 (min p = {df_wp['p_date'].min():.4f})"
+        )
+        print(df_wp.sort_values("p_date").round(4).to_string(index=False))
+
+        # STEP 3B: Adjusted HC3 OLS with explicit 95% CIs (showing unestimability under near-complete confounding)
+        print("\n[STEP 3B] Adjusted HC3 OLS (Showing Wide 95% CIs / Unestimability Under Near-Complete Batch Separation)")
         early_batch = (df_prot["meas_dt"] <= "2024-06-14").astype(float)
         strict_wk1 = (df_prot["meas_dt"] <= "2024-06-13").astype(float)
         adj_prot_rows = []
@@ -252,40 +293,30 @@ def main() -> None:
             m0 = sm.OLS(sub["y"], sm.add_constant(sub[["case"]])).fit(cov_type="HC3")
             m1 = sm.OLS(sub["y"], sm.add_constant(sub[["case", "age", "y2023", "early_batch"]])).fit(cov_type="HC3")
             ms = sm.OLS(sub["y"], sm.add_constant(sub[["case", "age", "y2023", "strict_wk1"]])).fit(cov_type="HC3")
+            ci1 = m1.conf_int().loc["case"]
+            cis = ms.conf_int().loc["case"]
             strict_ps.append(float(ms.pvalues["case"]))
             adj_prot_rows.append(
                 dict(
                     marker=col.replace(" IgG response (AFU)", ""),
                     b_unadj=float(m0.params["case"]),
-                    p_unadj=float(m0.pvalues["case"]),
-                    b_adj=float(m1.params["case"]),
-                    p_adj=float(m1.pvalues["case"]),
-                    b_batch=float(m1.params["early_batch"]),
-                    p_batch=float(m1.pvalues["early_batch"]),
+                    b_adj_jun14=float(m1.params["case"]),
+                    ci95_jun14=f"[{ci1[0]:+.2f}, {ci1[1]:+.2f}]",
+                    p_adj_jun14=float(m1.pvalues["case"]),
+                    ci95_jun13=f"[{cis[0]:+.2f}, {cis[1]:+.2f}]",
                 )
             )
         df_ap = pd.DataFrame(adj_prot_rows)
-        df_ap["q_adj"] = multipletests(df_ap["p_adj"], method="fdr_bh")[1]
+        df_ap["q_adj"] = multipletests(df_ap["p_adj_jun14"], method="fdr_bh")[1]
         q_strict = multipletests(strict_ps, method="fdr_bh")[1]
         print(
-            f"  protein-IgG BH-FDR q_adj < 0.05 (<= Jun 14 block): "
-            f"{int((df_ap['q_adj'] < 0.05).sum())}/{len(df_ap)} (min q_adj = {df_ap['q_adj'].min():.4f}) | "
-            f"strict <= Jun 13 cutoff: {int((q_strict < 0.05).sum())}/{len(q_strict)} (min q = {q_strict.min():.4f})"
+            f"  protein-IgG BH q < 0.05 (<= Jun 14): {int((df_ap['q_adj'] < 0.05).sum())}/{len(df_ap)} "
+            f"(min q = {df_ap['q_adj'].min():.4f}) | strict <= Jun 13: {int((q_strict < 0.05).sum())}/{len(q_strict)} (min q = {q_strict.min():.4f})"
         )
         print(df_ap.round(4).to_string(index=False))
 
-        # Within-patient-only assay-date sensitivity check (Jun 14 n=7 vs Jun 18-28 n=63; zero HCs)
-        pts_only = df_prot[df_prot["diagnosis"] != "HC"].copy()
-        pt_early = (pts_only["meas_dt"] <= "2024-06-14")
-        ebna1_col = [c for c in prot_cols if "EBNA1" in c][0]
-        y_eb1 = np.log2(pd.to_numeric(pts_only[ebna1_col], errors="coerce").clip(lower=0) + 1.0)
-        ok_eb1 = y_eb1.notna()
-        _, p_eb1_pt = stats.mannwhitneyu(y_eb1[ok_eb1 & pt_early], y_eb1[ok_eb1 & (~pt_early)])
-        print(
-            f"  Within-patients-only batch check (Jun 14 n={int(pt_early.sum())} vs Jun 18-28 n={int((~pt_early).sum())}): "
-            f"EBNA1 MWU p = {p_eb1_pt:.4f}"
-        )
-
+        # STEP 3C: Peptide-IgG Age + 2023 adjustment (reporting TSPYL5 unshrunk + year term p-values)
+        print("\n[STEP 3C] Peptide-IgG Adjustment for Age + 2023 Collection Year")
         adj_pep_rows = []
         for col in pep_cols:
             y = np.log2(pd.to_numeric(df_pep[col], errors="coerce").clip(lower=0) + 1.0)
@@ -297,19 +328,30 @@ def main() -> None:
                     "y2023": (df_pep["coll_year"] == 2023).astype(float),
                 }
             ).dropna()
+            m0 = sm.OLS(sub["y"], sm.add_constant(sub[["case"]])).fit(cov_type="HC3")
             m1 = sm.OLS(sub["y"], sm.add_constant(sub[["case", "age", "y2023"]])).fit(cov_type="HC3")
+            ci = m1.conf_int().loc["case"]
             adj_pep_rows.append(
-                dict(marker=col.replace("Median PE ", ""), b_adj=float(m1.params["case"]), p_adj=float(m1.pvalues["case"]))
+                dict(
+                    marker=col.replace("Median PE ", ""),
+                    b_unadj=float(m0.params["case"]),
+                    b_adj=float(m1.params["case"]),
+                    ci95_adj=f"[{ci[0]:+.2f}, {ci[1]:+.2f}]",
+                    p_adj=float(m1.pvalues["case"]),
+                    p_y2023=float(m1.pvalues["y2023"]),
+                )
             )
         df_apep = pd.DataFrame(adj_pep_rows)
         df_apep["q_adj"] = multipletests(df_apep["p_adj"], method="fdr_bh")[1]
         print(
-            f"\n  peptide-IgG BH-FDR q_adj < 0.05 after Age + 2023: "
-            f"{int((df_apep['q_adj'] < 0.05).sum())}/{len(df_apep)} (min q_adj = {df_apep['q_adj'].min():.4f})"
+            f"  peptide-IgG BH q_adj < 0.05: {int((df_apep['q_adj'] < 0.05).sum())}/{len(df_apep)} "
+            f"(min q_adj = {df_apep['q_adj'].min():.4f}) | year term p < 0.05: "
+            f"{int((df_apep['p_y2023'] < 0.05).sum())}/{len(df_apep)} (min p_y2023 = {df_apep['p_y2023'].min():.4f})"
         )
+        print(df_apep.sort_values("p_adj").round(4).to_string(index=False))
 
-        # STEP 4: Unconfounded within-patient diagnostic AUC (pcCFS vs PCS — zero HC batch confound)
-        print("\n[STEP 4] Out-of-Fold 5x5 CV Diagnostic AUC in Unconfounded Within-Patient Contrast (pcCFS vs PCS)")
+        # STEP 4: Patient-subgroup CV AUC (pcCFS vs PCS — compares two patient subgroups, NOT patients vs controls)
+        print("\n[STEP 4] Out-of-Fold 5x5 CV AUC Comparing Patient Subgroups (pcCFS vs PCS; Does Not Test Patient vs HC)")
         sub_pt = df_prot[df_prot["diagnosis"].isin(["pcCFS", "PCS"])].copy()
         y_pt = (sub_pt["diagnosis"] == "pcCFS").astype(int).values
         X_all = np.log2(sub_pt[prot_cols].apply(pd.to_numeric, errors="coerce").clip(lower=0) + 1.0).values

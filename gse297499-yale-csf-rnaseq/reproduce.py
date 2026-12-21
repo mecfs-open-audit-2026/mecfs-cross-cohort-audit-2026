@@ -21,28 +21,28 @@ What this script fetches (100% public NCBI GEO HTTPS FTP; 4.45 MB total, ~5 s):
 What each step tests:
   STEP 1 — Align CSF & PBMC libraries algorithmically (zero raw donor or GSM
            IDs embedded or printed), verify 100% female biology & 14 exact
-           paired donors via 17 polymorphic HLA/cis-eQTL fingerprint genes,
-           and flag the unbalanced 'R' preservation suffix (4/13 Case vs 0/7
-           Control CSF — corresponding to RNALater vs FBS/DMSO disclosed in
-           PMC12811860 Methods).
-  STEP 2 — Quantify severe lumbar-puncture blood-tap hemoglobin contamination
-           in Case CSF (43x higher median HBB; 5/13 Case vs 0/7 Ctrl > 1,000
-           TPM, peaking at 113,659 TPM), severe 500 pg low-input ribosomal /
-           mRNA-length bias (ribo_pct 20.1% vs 12.2%, PTPRC 847 vs 2,053 TPM),
-           within-case R-suffix transcriptome mirroring, and PBMC PC1 library-
-           complexity / XIST batch bias.
+           paired donors via polymorphic HLA/cis-eQTL fingerprint genes, and
+           report exact 'R' preservation-suffix counts (4/13 Case vs 0/7 Ctrl,
+           Fisher p = 0.249).
+  STEP 2 — Quantify blood-tap HBB threshold counts (5/13 vs 0/7 > 1,000 TPM,
+           Fisher p = 0.114, MWU p = 0.067; zero single-library maxima printed),
+           the dominant ribosomal-protein vs long-transcript axis (ribo_pct
+           20.1% vs 12.2%, MWU p = 0.0012, r = +0.70 with case status; PTPRC
+           847 vs 2,053 TPM), and PBMC PC1 library-complexity / XIST batch.
   STEP 3 — Audit the published +/-23-26 log2FC headline genes (FBXO2, CRYM) as
-           zero-inflation mirages (median 0 vs 0 TPM; 6/13 vs 0/7 and 0/13 vs
-           2/7 nonzero) and test whether OXPHOS/ROS/P53/MTORC1 pathway scores
+           driven by zeros (median 0 vs 0 TPM; 6/13 vs 0/7 and 0/13 vs 2/7
+           non-zero) and test whether OXPHOS/ROS/P53/MTORC1 pathway scores
            survive basic QC adjustment (log2_HB + MT% + nDet).
-  STEP 4 — Run unbiased genome-wide DE across all expressed CSF (12,989), PBMC
+  STEP 4 — Run unbiased genome-wide DE across expressed CSF (12,989), PBMC
            (15,356), and paired Delta(CSF - PBMC) (16,596) genes under BH-FDR,
-           showing 0 CSF genes survive BH-FDR < 0.05 under QCadj (0 at < 0.10
-           under QC + R_suffix or QC + ribo_pct), 0 PBMC genes survive QCadj,
-           and 0 paired Delta genes survive QC + cell-composition adjustment.
+           explicitly separating FDR threshold crossing from effect-size
+           retention: +HB, QCadj, QC+R, and dropping the 4 R libraries retain
+           88%-96% of unadjusted CSF effect sizes, whereas adding ribo_pct
+           drives the main attenuation (61.6% alone; 47.2% with QC+ribo_pct).
 
 Privacy & reproducibility:
-  Zero hardcoded expression values; zero raw donor, GSM, or sample IDs printed.
+  Zero hardcoded expression values; zero raw donor, GSM, or sample IDs printed;
+  no single-library outlier maxima printed.
 """
 
 from __future__ import annotations
@@ -143,7 +143,6 @@ def align_columns_algorithmically(tpm_cols: list[str], series_sub: pd.DataFrame)
     matched: dict[str, str] = {}
     used: set[str] = set()
 
-    # Pass 1: exact match or missing underscore before V2_
     for col in tpm_cols:
         if col in tset:
             matched[col] = col
@@ -154,15 +153,12 @@ def align_columns_algorithmically(tpm_cols: list[str], series_sub: pd.DataFrame)
                 matched[col] = alt
                 used.add(alt)
 
-    # Pass 2: match remaining columns by prefix (_V2_ omission) or 1-char edit distance
     unmatched_cols = [c for c in tpm_cols if c not in matched]
     unmatched_titles = [t for t in titles if t not in used]
     for col in unmatched_cols:
         base_c = col.rsplit("_", 1)[0]
-        # Prefix match (e.g. missing _V2 before tissue suffix)
         cand = [t for t in unmatched_titles if t.startswith(base_c + "_")]
         if not cand:
-            # 1-character Hamming distance match on same-length titles
             cand = [t for t in unmatched_titles if len(t) == len(col) and sum(a != b for a, b in zip(t, col)) == 1]
         if len(cand) == 1:
             matched[col] = cand[0]
@@ -187,7 +183,7 @@ def align_columns_algorithmically(tpm_cols: list[str], series_sub: pd.DataFrame)
 
 
 def compute_qc(tpm_df: pd.DataFrame, meta_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, np.ndarray]:
-    """Compute per-sample forensic QC metrics, leukocyte scores, and top-2000 PCA."""
+    """Compute per-sample QC metrics, leukocyte scores, and top-2000 PCA."""
     mat = tpm_df.set_index("gene_id")[list(meta_df["tpm_col"])]
     log_mat = np.log2(mat + 0.5)
     genes = pd.Index(mat.index.astype(str))
@@ -241,8 +237,30 @@ def compute_qc(tpm_df: pd.DataFrame, meta_df: pd.DataFrame) -> tuple[pd.DataFram
     return qc_df, mat, log_mat, pca.explained_variance_ratio_
 
 
-def run_de_screen(mat: pd.DataFrame, log_mat: pd.DataFrame, qc_df: pd.DataFrame, cov_specs: dict[str, list[str]]) -> dict[str, tuple[int, int, float]]:
-    """Run genome-wide Welch + covariate-adjusted OLS with BH-FDR across expressed genes."""
+def fit_vectorized_ols(arr: np.ndarray, qc_df: pd.DataFrame, cols: list[str], mask: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Fit vectorized OLS for target column 1 and return (beta, p, BH-FDR q)."""
+    sub_qc = qc_df if mask is None else qc_df.iloc[mask]
+    sub_arr = arr if mask is None else arr[:, mask]
+    n_samp = len(sub_qc)
+    X = np.column_stack([np.ones(n_samp)] + [sub_qc[c].values.astype(float) for c in cols])
+    df_res = n_samp - X.shape[1]
+    xtxi = np.linalg.pinv(X.T @ X)
+    betas = sub_arr @ (xtxi @ X.T).T
+    resid = sub_arr - betas @ X.T
+    s2 = (resid ** 2).sum(axis=1) / df_res
+    se_b = np.sqrt(np.maximum(s2 * xtxi[1, 1], 1e-18))
+    p_val = 2.0 * stats.t.sf(np.abs(betas[:, 1] / se_b), df_res)
+    q_val = multipletests(np.nan_to_num(p_val, nan=1.0), method="fdr_bh")[1]
+    return betas[:, 1], p_val, q_val
+
+
+def run_de_screen(
+    mat: pd.DataFrame,
+    log_mat: pd.DataFrame,
+    qc_df: pd.DataFrame,
+    cov_specs: dict[str, tuple[list[str], np.ndarray | None]],
+) -> tuple[int, dict[str, dict[str, float]]]:
+    """Run genome-wide Welch + OLS screens with BH-FDR and effect-size retention relative to unadjusted OLS."""
     n_samp = mat.shape[1]
     keep = ((mat >= 1.0).sum(axis=1) >= max(3, int(0.25 * n_samp))) & ((mat > 0).sum(axis=1) >= 4)
     arr = log_mat.loc[keep].values
@@ -257,21 +275,34 @@ def run_de_screen(mat: pd.DataFrame, log_mat: pd.DataFrame, qc_df: pd.DataFrame,
         (v1 / n1 + v0 / n0) ** 2 / ((v1 / n1) ** 2 / (n1 - 1) + (v0 / n0) ** 2 / (n0 - 1)),
         n1 + n0 - 2,
     )
-    q_w = multipletests(np.nan_to_num(2.0 * stats.t.sf(np.abs(t_w), df_w), nan=1.0), method="fdr_bh")[1]
-    out = {"n_genes": (arr.shape[0], 0, 0.0), "Unadj_Welch": (int((q_w < 0.05).sum()), int((q_w < 0.10).sum()), float(q_w.min()))}
+    p_w = np.nan_to_num(2.0 * stats.t.sf(np.abs(t_w), df_w), nan=1.0)
+    q_w = multipletests(p_w, method="fdr_bh")[1]
 
-    for name, cols in cov_specs.items():
-        X = np.column_stack([np.ones(n_samp)] + [qc_df[c].values.astype(float) for c in cols])
-        df_res = n_samp - X.shape[1]
-        xtxi = np.linalg.pinv(X.T @ X)
-        betas = arr @ (xtxi @ X.T).T
-        resid = arr - betas @ X.T
-        s2 = (resid ** 2).sum(axis=1) / df_res
-        se_b = np.sqrt(np.maximum(s2 * xtxi[1, 1], 1e-18))
-        p_val = 2.0 * stats.t.sf(np.abs(betas[:, 1] / se_b), df_res)
-        q_val = multipletests(np.nan_to_num(p_val, nan=1.0), method="fdr_bh")[1]
-        out[name] = (int((q_val < 0.05).sum()), int((q_val < 0.10).sum()), float(q_val.min()))
-    return out
+    b_un, p_un, q_un = fit_vectorized_ols(arr, qc_df, ["case"])
+    hits = q_un < 0.05
+    n_hits = int(hits.sum())
+
+    out: dict[str, dict[str, float]] = {
+        "Unadj_Welch": dict(q05=int((q_w < 0.05).sum()), q10=int((q_w < 0.10).sum()), min_q=float(q_w.min()), p001=int((p_w < 0.001).sum()), same_sign=np.nan, med_ret=np.nan),
+        "Unadj_OLS": dict(q05=n_hits, q10=int((q_un < 0.10).sum()), min_q=float(q_un.min()), p001=int((p_un < 0.001).sum()), same_sign=float(n_hits), med_ret=100.0),
+    }
+
+    for name, (cols, mask) in cov_specs.items():
+        bm, pm, qm = fit_vectorized_ols(arr, qc_df, cols, mask)
+        if n_hits > 0:
+            ss = float((np.sign(bm[hits]) == np.sign(b_un[hits])).sum())
+            ret = float(np.median(bm[hits] / b_un[hits])) * 100.0
+        else:
+            ss, ret = np.nan, np.nan
+        out[name] = dict(
+            q05=int((qm < 0.05).sum()),
+            q10=int((qm < 0.10).sum()),
+            min_q=float(qm.min()),
+            p001=int((pm < 0.001).sum()),
+            same_sign=ss,
+            med_ret=ret,
+        )
+    return arr.shape[0], out
 
 
 def ols_hc3(y: np.ndarray, X_df: pd.DataFrame) -> tuple[float, float]:
@@ -295,9 +326,9 @@ def main() -> None:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        print("=" * 90)
+        print("=" * 92)
         print("AUDIT: GSE297499 (PMC12811860, Yale) Paired Human CSF + PBMC RNA-Seq in NP-Long COVID")
-        print("=" * 90)
+        print("=" * 92)
 
         p_mat = fetch_cached(GEO_MATRIX, cache_dir / "GSE297499_series_matrix.txt.gz")
         p_csf = fetch_cached(f"{GEO_SUPPL}/GSE297499_final_processed_tpm_values_csf.txt.gz", cache_dir / "csf_tpm.txt.gz")
@@ -311,18 +342,25 @@ def main() -> None:
         pbmc_meta = align_columns_algorithmically([c for c in pbmc_tpm.columns if c != "gene_id"], series_df[series_df["tissue"] == "PBMC"])
         paired_keys = sorted(set(csf_meta["donor_key"]) & set(pbmc_meta["donor_key"]))
 
-        csf_qc, csf_mat, csf_log, csf_pvar = compute_qc(csf_tpm, csf_meta)
+        csf_qc, csf_mat, csf_log, _ = compute_qc(csf_tpm, csf_meta)
         pbmc_qc, pbmc_mat, pbmc_log, pbmc_pvar = compute_qc(pbmc_tpm, pbmc_meta)
 
-        # STEP 1: Cohort structure, sex check, biological pairing, & RNALater 'R' suffix
-        print("\n[STEP 1] Cohort Structure, Sex Check, Biological Pairing & Unbalanced 'R' Suffix")
+        # STEP 1: Cohort structure, sex check, biological pairing, & R-suffix buffer counts
+        print("\n[STEP 1] Cohort Structure, Sex Check, Biological Pairing & 'R'-Suffix Buffer Counts")
         n_csf_c, n_csf_h = int((csf_meta["case"] == 1).sum()), int((csf_meta["case"] == 0).sum())
         n_pbmc_c, n_pbmc_h = int((pbmc_meta["case"] == 1).sum()), int((pbmc_meta["case"] == 0).sum())
         r_csf_c = int(csf_meta.loc[csf_meta["case"] == 1, "suffix_R"].sum())
         r_csf_h = int(csf_meta.loc[csf_meta["case"] == 0, "suffix_R"].sum())
+        p_r_fisher = float(stats.fisher_exact([[r_csf_c, n_csf_c - r_csf_c], [r_csf_h, n_csf_h - r_csf_h]]).pvalue)
         p_sub = csf_meta[csf_meta["donor_key"].isin(paired_keys)]
-        print(f"  CSF  libraries: N = {len(csf_meta)} ({n_csf_c} Case vs {n_csf_h} Control) | 'R'-suffix (RNALater): {r_csf_c}/{n_csf_c} Case vs {r_csf_h}/{n_csf_h} Control")
-        print(f"  PBMC libraries: N = {len(pbmc_meta)} ({n_pbmc_c} Case vs {n_pbmc_h} Control) | Exact paired donors: {len(paired_keys)} ({int((p_sub['case']==1).sum())} Case, {int((p_sub['case']==0).sum())} Control)")
+        print(
+            f"  CSF  libraries: N = {len(csf_meta)} ({n_csf_c} Case vs {n_csf_h} Control) | "
+            f"'R'-suffix: {r_csf_c}/{n_csf_c} Case vs {r_csf_h}/{n_csf_h} Control (Fisher p = {p_r_fisher:.3f})"
+        )
+        print(
+            f"  PBMC libraries: N = {len(pbmc_meta)} ({n_pbmc_c} Case vs {n_pbmc_h} Control) | "
+            f"Exact paired donors: {len(paired_keys)} ({int((p_sub['case']==1).sum())} Case, {int((p_sub['case']==0).sum())} Control)"
+        )
         print(f"  Sex verification: Y-chr TPM = 0.00 in {int((csf_qc['ychr_tpm']==0).sum()) + int((pbmc_qc['ychr_tpm']==0).sum())}/{len(csf_qc)+len(pbmc_qc)} libraries (100% female)")
 
         fp_genes = [
@@ -347,52 +385,32 @@ def main() -> None:
             f"(MWU p = {stats.mannwhitneyu(diag_r, off_r).pvalue:.2e})"
         )
 
-        # STEP 2: Blood-tap HBB contamination, 500 pg ribosomal/length bias, R-suffix, & PBMC PC1
-        print("\n[STEP 2] Severe Blood-Tap HBB Contamination, Ribosomal/Length Bias & PBMC Batch")
+        # STEP 2: Blood-tap HBB counts, ribosomal/long-transcript axis, & PBMC PC1
+        print("\n[STEP 2] CSF Blood-Tap HBB Counts, Ribosomal/Long-Transcript Axis & PBMC Batch")
         c1, c0 = csf_qc[csf_qc["case"] == 1], csf_qc[csf_qc["case"] == 0]
-        hbb_fold = float(c1["hbb_tpm"].median() / max(c0["hbb_tpm"].median(), 1e-9))
+        hbb_gt1k_c, hbb_gt1k_h = int((c1["hbb_tpm"] > 1000).sum()), int((c0["hbb_tpm"] > 1000).sum())
+        p_hbb_fisher = float(stats.fisher_exact([[hbb_gt1k_c, len(c1) - hbb_gt1k_c], [hbb_gt1k_h, len(c0) - hbb_gt1k_h]]).pvalue)
+        p_hbb_mwu = float(stats.mannwhitneyu(c1["hbb_tpm"], c0["hbb_tpm"]).pvalue)
         print(
-            f"  CSF Blood-Tap HBB: Case median = {c1['hbb_tpm'].median():.1f} TPM vs Ctrl = {c0['hbb_tpm'].median():.1f} TPM "
-            f"({hbb_fold:.1f}x higher; max = {c1['hbb_tpm'].max():,.0f} TPM; total HB max = {c1['hb_pct'].max():.1f}% transcriptome)"
+            f"  CSF Blood-Tap HBB (threshold counts only): Case median = {c1['hbb_tpm'].median():.1f} TPM vs "
+            f"Ctrl = {c0['hbb_tpm'].median():.1f} TPM (MWU p = {p_hbb_mwu:.4f})"
         )
         print(
-            f"    HBB > 100 TPM: {int((c1['hbb_tpm']>100).sum())}/{len(c1)} Case vs {int((c0['hbb_tpm']>100).sum())}/{len(c0)} Ctrl | "
-            f"HBB > 1,000 TPM: {int((c1['hbb_tpm']>1000).sum())}/{len(c1)} vs {int((c0['hbb_tpm']>1000).sum())}/{len(c0)} | "
+            f"    HBB > 1,000 TPM: {hbb_gt1k_c}/{len(c1)} Case vs {hbb_gt1k_h}/{len(c0)} Ctrl (Fisher p = {p_hbb_fisher:.3f}) | "
             f"HBB > 10,000 TPM: {int((c1['hbb_tpm']>10000).sum())}/{len(c1)} vs {int((c0['hbb_tpm']>10000).sum())}/{len(c0)}"
-        )
-        print(
-            f"    log2(HB_total + 1): Hedges' g = {hedges_g(c1['log2_hb'], c0['log2_hb']):+.3f}, "
-            f"Welch p = {stats.ttest_ind(c1['log2_hb'], c0['log2_hb'], equal_var=False).pvalue:.4f}"
         )
 
         _, p_ribo_mwu = stats.mannwhitneyu(c1["ribo_pct"], c0["ribo_pct"])
         _, p_ptprc_mwu = stats.mannwhitneyu(c1["ptprc_tpm"], c0["ptprc_tpm"])
+        r_ribo_case = float(stats.pearsonr(csf_qc["ribo_pct"], csf_qc["case"])[0])
+        print("  CSF Ribosomal-Protein vs Long-Transcript Axis (note: no per-library RNA input or RIN deposited):")
         print(
-            f"  CSF Short-Ribosomal vs Long-Leukocyte mRNA Bias (500 pg input):"
+            f"    ribo_pct (RP[SL]): Case median = {c1['ribo_pct'].median():.1f}% vs Ctrl = {c0['ribo_pct'].median():.1f}% "
+            f"(Hedges' g = {hedges_g(c1['ribo_pct'], c0['ribo_pct']):+.2f}, MWU p = {p_ribo_mwu:.5f}, Pearson r w/ case = {r_ribo_case:+.2f})"
         )
         print(
-            f"    ribo_pct (short RP[SL]): Case median = {c1['ribo_pct'].median():.1f}% vs Ctrl = {c0['ribo_pct'].median():.1f}% "
-            f"(Hedges' g = {hedges_g(c1['ribo_pct'], c0['ribo_pct']):+.2f}, MWU p = {p_ribo_mwu:.5f})"
-        )
-        print(
-            f"    PTPRC (CD45, 9.3 kb mRNA / 118 kb span): Case median = {c1['ptprc_tpm'].median():.0f} TPM vs Ctrl = {c0['ptprc_tpm'].median():.0f} TPM "
+            f"    PTPRC (CD45):      Case median = {c1['ptprc_tpm'].median():.0f} TPM vs Ctrl = {c0['ptprc_tpm'].median():.0f} TPM "
             f"(Hedges' g = {hedges_g(c1['ptprc_tpm'], c0['ptprc_tpm']):+.2f}, MWU p = {p_ptprc_mwu:.5f})"
-        )
-
-        # Within-case R-suffix vs non-R comparison
-        c_r1, c_r0 = c1[c1["suffix_R"] == 1], c1[c1["suffix_R"] == 0]
-        _, p_r_ribo = stats.mannwhitneyu(c_r1["ribo_pct"], c_r0["ribo_pct"])
-        keep_csf_expr = ((csf_mat >= 1.0).sum(axis=1) >= 5) & ((csf_mat > 0).sum(axis=1) >= 4)
-        l_expr = csf_log.loc[keep_csf_expr].values
-        lfc_all = l_expr[:, csf_qc["case"].values == 1].mean(axis=1) - l_expr[:, csf_qc["case"].values == 0].mean(axis=1)
-        idx_cr1 = (csf_qc["case"].values == 1) & (csf_qc["suffix_R"].values == 1)
-        idx_cr0 = (csf_qc["case"].values == 1) & (csf_qc["suffix_R"].values == 0)
-        lfc_r_in_case = l_expr[:, idx_cr1].mean(axis=1) - l_expr[:, idx_cr0].mean(axis=1)
-        rho_r_mirror, p_r_mirror = stats.spearmanr(lfc_r_in_case, lfc_all)
-        print(
-            f"  Within-Case 'R'-suffix (n={len(c_r1)}) vs non-R (n={len(c_r0)}): ribo_pct median = "
-            f"{c_r1['ribo_pct'].median():.1f}% vs {c_r0['ribo_pct'].median():.1f}% (MWU p = {p_r_ribo:.4f}); "
-            f"genome-wide log2FC mirror rho = {rho_r_mirror:+.3f} (p = {p_r_mirror:.2e})"
         )
 
         p1, p0 = pbmc_qc[pbmc_qc["case"] == 1], pbmc_qc[pbmc_qc["case"] == 0]
@@ -404,8 +422,8 @@ def main() -> None:
             f"rho(XIST) = {r_pc1_xist:+.3f} (Case {p1['xist_tpm'].median():.1f} vs Ctrl {p0['xist_tpm'].median():.1f} TPM, MWU p = {stats.mannwhitneyu(p1['xist_tpm'], p0['xist_tpm']).pvalue:.4f})"
         )
 
-        # STEP 3: Zero-inflation mirage on FBXO2 / CRYM & published pathway modules
-        print("\n[STEP 3] Published +/-23-26 log2FC Zero-Inflation Mirage (FBXO2, CRYM) & Pathway Collapse")
+        # STEP 3: Zero-driven FBXO2 / CRYM & published pathway modules
+        print("\n[STEP 3] Headline Zero-Driven Genes (FBXO2, CRYM) & Published Pathway Modules")
         c_arr = csf_mat.values
         idx_c1, idx_c0 = csf_qc["case"].values == 1, csf_qc["case"].values == 0
         nz1, nz0 = (c_arr[:, idx_c1] > 0).sum(axis=1), (c_arr[:, idx_c0] > 0).sum(axis=1)
@@ -418,8 +436,8 @@ def main() -> None:
         for g in ["FBXO2", "CRYM", "LAPTM5", "RACK1", "UBC", "PPIA"]:
             v, lv = csf_mat.loc[g].values, csf_log.loc[g].values
             _, pw = stats.ttest_ind(lv[idx_c1], lv[idx_c0], equal_var=False)
-            b_q, p_q = ols_hc3(lv, X_qc_csf)
-            b_r, p_r = ols_hc3(lv, X_qcribo_csf)
+            _, p_q = ols_hc3(lv, X_qc_csf)
+            _, p_r = ols_hc3(lv, X_qcribo_csf)
             hl_rows.append(
                 dict(
                     gene=g,
@@ -427,7 +445,6 @@ def main() -> None:
                     nz_Ctrl=f"{int((v[idx_c0]>0).sum())}/{int(idx_c0.sum())}",
                     med_Case=round(float(np.median(v[idx_c1])), 2),
                     med_Ctrl=round(float(np.median(v[idx_c0])), 2),
-                    max_TPM=round(float(np.max(v)), 1),
                     p_welch=round(float(pw), 4),
                     p_QCadj_HC3=round(p_q, 4),
                     p_QC_Ribo_HC3=round(p_r, 4),
@@ -450,28 +467,32 @@ def main() -> None:
             b_q, p_q = ols_hc3(sc, X_qc_csf)
             r_mt = float(stats.spearmanr(sc, csf_qc["mt_pct"].values)[0])
             mod_rows.append(dict(module=mname, n_genes=len(pres), rho_MT=round(r_mt, 3), p_welch=round(float(pw), 4), b_QCadj=round(b_q, 3), p_QCadj_HC3=round(p_q, 4)))
-        print("\n  Published CSF Pathway Modules (track MT% and collapse under QCadj):")
+        print("\n  Published CSF Pathway Modules (track MT% and attenuate under QCadj):")
         print(pd.DataFrame(mod_rows).to_string(index=False))
 
-        # STEP 4: Genome-wide BH-FDR DE collapse in CSF, PBMC, and Paired Delta(CSF - PBMC)
-        print("\n[STEP 4] Genome-Wide Differential Expression Collapse After QC Adjustment (BH-FDR)")
-        csf_res = run_de_screen(
+        # STEP 4: Genome-wide BH-FDR & effect-size retention in CSF, PBMC, and Paired Delta(CSF - PBMC)
+        print("\n[STEP 4] Genome-Wide BH-FDR & Effect-Size Retention Across CSF, PBMC, and Paired Delta")
+        non_r_mask = np.where(csf_qc["suffix_R"].values == 0)[0]
+        n_csf_g, csf_res = run_de_screen(
             csf_mat,
             csf_log,
             csf_qc,
             {
-                "QCadj (HB+MT+nDet)": ["case", "log2_hb", "mt_pct", "n_det_z"],
-                "QC+R_suffix": ["case", "log2_hb", "mt_pct", "n_det_z", "suffix_R"],
-                "QC+ribo_pct": ["case", "log2_hb", "mt_pct", "n_det_z", "ribo_pct"],
+                "+log2_hb ONLY": (["case", "log2_hb"], None),
+                "QCadj (HB+MT+nDet)": (["case", "log2_hb", "mt_pct", "n_det_z"], None),
+                "QC+R_suffix": (["case", "log2_hb", "mt_pct", "n_det_z", "suffix_R"], None),
+                "Excl. 4 R-suffix (9v7)": (["case"], non_r_mask),
+                "+ribo_pct ONLY": (["case", "ribo_pct"], None),
+                "QC+ribo_pct": (["case", "log2_hb", "mt_pct", "n_det_z", "ribo_pct"], None),
             },
         )
-        pbmc_res = run_de_screen(
+        n_pbmc_g, pbmc_res = run_de_screen(
             pbmc_mat,
             pbmc_log,
             pbmc_qc,
             {
-                "QCadj (HB+MT+nDet)": ["case", "log2_hb", "mt_pct", "n_det_z"],
-                "QC+CCadj": ["case", "log2_hb", "mt_pct", "n_det_z", "lin_T_All_log2", "lin_Mono_Classic_log2", "lin_Neutrophil_log2"],
+                "QCadj (HB+MT+nDet)": (["case", "log2_hb", "mt_pct", "n_det_z"], None),
+                "QC+CCadj": (["case", "log2_hb", "mt_pct", "n_det_z", "lin_T_All_log2", "lin_Mono_Classic_log2", "lin_Neutrophil_log2"], None),
             },
         )
 
@@ -482,7 +503,7 @@ def main() -> None:
         c_p = csf_mat.loc[common_g].iloc[:, csf_p_idx]
         p_p = pbmc_mat.loc[common_g].iloc[:, pbmc_p_idx]
         keep_pair = (((c_p >= 1.0).sum(axis=1) >= 4) | ((p_p >= 1.0).sum(axis=1) >= 4)) & (((c_p > 0).sum(axis=1) >= 4) | ((p_p > 0).sum(axis=1) >= 4))
-        d_log = pd.DataFrame(np.log2(c_p.loc[keep_pair].values + 0.5) - np.log2(p_p.loc[keep_pair].values + 0.5), index=c_p.loc[keep_pair].index)
+        arr_p = np.log2(c_p.loc[keep_pair].values + 0.5) - np.log2(p_p.loc[keep_pair].values + 0.5)
         d_qc = pd.DataFrame(
             {
                 "case": csf_qc.iloc[csf_p_idx]["case"].values,
@@ -494,8 +515,6 @@ def main() -> None:
                 "d_Neut": csf_qc.iloc[csf_p_idx]["lin_Neutrophil_log2"].values - pbmc_qc.iloc[pbmc_p_idx]["lin_Neutrophil_log2"].values,
             }
         )
-        # Run paired screen directly on d_log (already filtered)
-        arr_p = d_log.values
         y_p = d_qc["case"].values == 1
         m1p, m0p = arr_p[:, y_p].mean(axis=1), arr_p[:, ~y_p].mean(axis=1)
         v1p, v0p = arr_p[:, y_p].var(axis=1, ddof=1), arr_p[:, ~y_p].var(axis=1, ddof=1)
@@ -503,24 +522,27 @@ def main() -> None:
         se_wp = np.sqrt(v1p / n1p + v0p / n0p)
         t_wp = np.where(se_wp > 0, (m1p - m0p) / se_wp, 0.0)
         df_wp = np.where((v1p / n1p + v0p / n0p) > 0, (v1p / n1p + v0p / n0p) ** 2 / ((v1p / n1p) ** 2 / (n1p - 1) + (v0p / n0p) ** 2 / (n0p - 1)), n1p + n0p - 2)
-        q_wp = multipletests(np.nan_to_num(2.0 * stats.t.sf(np.abs(t_wp), df_wp), nan=1.0), method="fdr_bh")[1]
-        pair_res = {"n_genes": (arr_p.shape[0], 0, 0.0), "Unadj_Welch": (int((q_wp < 0.05).sum()), int((q_wp < 0.10).sum()), float(q_wp.min()))}
+        p_wp = np.nan_to_num(2.0 * stats.t.sf(np.abs(t_wp), df_wp), nan=1.0)
+        q_wp = multipletests(p_wp, method="fdr_bh")[1]
+        pair_res = {
+            "Unadj_Welch": dict(q05=int((q_wp < 0.05).sum()), q10=int((q_wp < 0.10).sum()), min_q=float(q_wp.min()), p001=int((p_wp < 0.001).sum()), same_sign=np.nan, med_ret=np.nan)
+        }
         for pname, pcols in [("QCadj", ["case", "d_hb", "d_mt", "d_ndet"]), ("QC+CCadj", ["case", "d_hb", "d_mt", "d_ndet", "d_T", "d_BAM", "d_Neut"])]:
-            Xp = np.column_stack([np.ones(len(d_qc))] + [d_qc[c].values.astype(float) for c in pcols])
-            dfr = len(d_qc) - Xp.shape[1]
-            xtxi = np.linalg.pinv(Xp.T @ Xp)
-            bp = arr_p @ (xtxi @ Xp.T).T
-            s2p = ((arr_p - bp @ Xp.T) ** 2).sum(axis=1) / dfr
-            qp = multipletests(np.nan_to_num(2.0 * stats.t.sf(np.abs(bp[:, 1] / np.sqrt(np.maximum(s2p * xtxi[1, 1], 1e-18))), dfr), nan=1.0), method="fdr_bh")[1]
-            pair_res[pname] = (int((qp < 0.05).sum()), int((qp < 0.10).sum()), float(qp.min()))
+            _, pp, qp = fit_vectorized_ols(arr_p, d_qc, pcols)
+            pair_res[pname] = dict(q05=int((qp < 0.05).sum()), q10=int((qp < 0.10).sum()), min_q=float(qp.min()), p001=int((pp < 0.001).sum()), same_sign=np.nan, med_ret=np.nan)
 
-        for screen_lbl, rdict in [("CSF All (13 vs 7)", csf_res), ("PBMC All (17 vs 9)", pbmc_res), ("Paired Delta CSF-PBMC (8 vs 6)", pair_res)]:
-            ng = rdict["n_genes"][0]
-            print(f"  {screen_lbl} ({ng:,} expressed genes):")
-            for k, (c05, c10, qmin) in rdict.items():
-                if k == "n_genes":
-                    continue
-                print(f"    {k:20s}: BH-FDR < 0.05 = {c05:4d}, < 0.10 = {c10:4d} (min q = {qmin:.4f})")
+        for screen_lbl, ng, rdict in [
+            ("CSF All (13 vs 7)", n_csf_g, csf_res),
+            ("PBMC All (17 vs 9)", n_pbmc_g, pbmc_res),
+            ("Paired Delta CSF-PBMC (8 vs 6)", arr_p.shape[0], pair_res),
+        ]:
+            n_base = rdict.get("Unadj_OLS", {}).get("q05", 0)
+            print(f"  {screen_lbl} ({ng:,} expressed genes; null expectation at p<0.001 = {0.001*ng:.1f}):")
+            for k, d in rdict.items():
+                ret_str = ""
+                if np.isfinite(d["med_ret"]) and n_base > 0:
+                    ret_str = f" | unadj-hit retention: {int(d['same_sign'])}/{n_base} same sign, med {d['med_ret']:.1f}%"
+                print(f"    {k:23s}: q<0.05={d['q05']:4d}, q<0.10={d['q10']:4d} (min q={d['min_q']:.4f}), p<0.001={d['p001']:4d}{ret_str}")
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()

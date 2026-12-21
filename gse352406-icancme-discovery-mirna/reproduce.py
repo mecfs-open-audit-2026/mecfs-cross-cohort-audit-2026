@@ -15,29 +15,32 @@ What this script fetches (100% public upstream endpoints; ~4 seconds default):
      fold-change direction verification.
   3. Optional (--include-raw-fe, ~35 s): streams all 20 raw Agilent Feature
      Extraction files from NCBI GEO to verify pre-quantile detection rates
-     (gIsWellAboveBG) and negative raw background signal of hsa-miR-452-3p.
+     (gIsWellAboveBG) across all four groups and negative raw background signal
+     of hsa-miR-452-3p.
 
 What each step tests:
-  STEP 1 — Audit sample covariate & biobank site structure (100% of POTS samples
-           use Calgary non-T0 format vs. 100% of ME/ME+POTS/HC using Montreal
-           EM-/TEM- biobank format; zero raw participant IDs printed).
+  STEP 1 — Audit sample-title format structure (all 5 POTS arrays carry a
+           distinct sample-title format from the 15 EM-/TEM- arrays; collection
+           site is not recorded in GEO; zero raw titles or suffixes printed).
   STEP 2 — Quantify canonical plasma/hemolysis/platelet markers (miR-23a-3p,
            miR-16-5p, miR-451a, miR-223-3p) and verify the quantile-normalization
-           inversion artifact across all 2,549 unfiltered miRNAs (Pearson r =
-           -0.684, p < 1e-300: top-50 real plasma miRNAs drop in Calgary POTS
-           while bottom-500 noise-floor probes are pushed artificially UP).
-  STEP 3 — Run genome-wide 4-group ANOVA, 3-group Montreal-only ANOVA, and all
-           6 pairwise contrasts with BH-FDR across all 2,549 unfiltered miRNAs,
-           and evaluate the 4 headline biomarkers before vs. after plasma-yield
-           (miR-23a-3p) adjustment.
+           inversion across all 2,549 unfiltered miRNAs using both overall and
+           non-circular disjoint-array correlations r(HC mean, POTS - ME) vs
+           r(HC mean, ME+POTS - ME).
+  STEP 3 — Run genome-wide 4-group ANOVA and 3-group EM-/TEM- ANOVA with BH-FDR
+           across all 2,549 unfiltered miRNAs (noting that 0 FDR survivors is
+           expected for an n = 5/group discovery screen), and evaluate the title
+           marker hsa-miR-181a-5p before vs. after miR-23a-3p adjustment.
   STEP 4 — Compare exact fold-change signs of all 4 headline miRNAs across all
            6 pairwise contrasts between discovery (GSE352406) and qPCR
            validation (Zenodo 23896435).
   STEP 5 — (Optional --include-raw-fe) Verify raw pre-quantile Agilent Feature
-           Extraction signal and well-above-background detection rates.
+           Extraction signal and well-above-background detection medians/ranges
+           across all four groups.
 
 Privacy & reproducibility:
-  Zero hardcoded expression values; zero raw participant, GSM, or sample IDs printed.
+  Zero hardcoded expression values; zero raw participant, GSM, or sample-title
+  suffixes printed.
 """
 
 from __future__ import annotations
@@ -118,21 +121,21 @@ def parse_series_matrix(gz_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     suppls = meta_rows["!Sample_supplementary_file"]
     n_samp = len(groups)
 
-    # Reduce titles strictly to anonymized biobank format categories (ZERO raw IDs stored)
-    biobank = []
+    # Reduce titles strictly to anonymized format categories (ZERO raw IDs or suffixes stored)
+    title_format = []
     for title in titles:
         if title.startswith("EM-"):
-            biobank.append("Montreal_EM_T0")
+            title_format.append("EM_T0_format")
         elif title.startswith("TEM-"):
-            biobank.append("Montreal_TEM_T0")
+            title_format.append("TEM_T0_format")
         else:
-            biobank.append("Calgary_nonT0")
+            title_format.append("Distinct_POTS_format")
 
     meta_df = pd.DataFrame(
         {
             "group": groups,
-            "site": ["Calgary" if g == "POTS" else "Montreal" for g in groups],
-            "biobank_format": biobank,
+            "is_pots_format": [fmt == "Distinct_POTS_format" for fmt in title_format],
+            "title_format": title_format,
             "suppl_https": [u.replace("ftp://", "https://") for u in suppls],
         }
     )
@@ -204,12 +207,16 @@ def audit_raw_fe_optional(meta_df: pd.DataFrame, cache_dir: Path) -> None:
             if g in watch:
                 sig_m[g].append(float(p[i_sig]))
                 det_m[g].append(int(p[i_wabg]))
-        rec = dict(group=row["group"], site=row["site"], pct_well_above_bg=100.0 * float(np.mean(wabg_all)))
+        rec = dict(group=row["group"], pct_well_above_bg=100.0 * float(np.mean(wabg_all)))
         for m in watch:
             rec[f"raw_{m}"] = float(np.mean(sig_m[m])) if sig_m[m] else np.nan
             rec[f"wabg_{m}"] = float(np.mean(det_m[m])) if det_m[m] else np.nan
         rows.append(rec)
     df_fe = pd.DataFrame(rows)
+    print("  Raw well-above-background feature share (%) by group (median [min-max], mean):")
+    for grp in ["HC_T0", "ME_T0", "ME+POTS_T0", "POTS"]:
+        v = df_fe.loc[df_fe["group"] == grp, "pct_well_above_bg"]
+        print(f"    {grp:12s}: median = {v.median():.2f}% [{v.min():.2f}%-{v.max():.2f}%], mean = {v.mean():.2f}%")
     cols = [
         "pct_well_above_bg",
         "raw_hsa-miR-23a-3p",
@@ -223,6 +230,7 @@ def audit_raw_fe_optional(meta_df: pd.DataFrame, cache_dir: Path) -> None:
         "raw_hsa-miR-3940-3p",
         "wabg_hsa-miR-3940-3p",
     ]
+    print("\n  Group means of raw background-subtracted signal & well-above-BG fraction:")
     print(df_fe.groupby("group")[cols].mean().round(3).T.to_string())
     n_zero_452 = int((df_fe["wabg_hsa-miR-452-3p"] == 0.0).sum())
     n_zero_5010 = int((df_fe["wabg_hsa-miR-5010-3p"] == 0.0).sum())
@@ -251,15 +259,16 @@ def main() -> None:
         print("AUDIT: GSE352406 (Dec 2026) Unfiltered ICanCME Discovery miRNA Array vs Zenodo 23896435")
         print("=" * 88)
 
-        # STEP 1: Parse GSE352406 series matrix & verify 100% Calgary-vs-Montreal POTS confounding
+        # STEP 1: Parse GSE352406 series matrix & sample-title format grouping (GEO has no site field)
         gz_path = fetch_cached(GEO_MATRIX_URL, cache_dir / "GSE352406_series_matrix.txt.gz")
         meta_df, expr_df = parse_series_matrix(gz_path)
         log_df = np.log2(expr_df.clip(lower=1e-4))
-        print(f"\n[STEP 1] Cohort & Biobank Site Structure ({expr_df.shape[0]} miRNAs x {expr_df.shape[1]} female plasma samples)")
-        print(pd.crosstab(meta_df["group"], meta_df["biobank_format"]).to_string())
+        print(f"\n[STEP 1] Cohort & Sample-Title Format Structure ({expr_df.shape[0]} miRNAs x {expr_df.shape[1]} female plasma samples)")
+        print("  Note: Collection site is not recorded in GEO; the 5 POTS arrays carry a distinct title format.")
+        print(pd.crosstab(meta_df["group"], meta_df["title_format"]).to_string())
 
-        # STEP 2: Prove plasma-yield collapse & quantile-normalization inversion across all 2,549 miRNAs
-        print("\n[STEP 2] Canonical Plasma Yield Markers & Quantile-Normalization Inversion Artifact")
+        # STEP 2: Quantify plasma-yield drop & quantile-normalization inversion (incl. disjoint-array check)
+        print("\n[STEP 2] Canonical Plasma Yield Markers & Quantile-Normalization Inversion Check")
         qc_mirs = ["hsa-miR-23a-3p", "hsa-miR-16-5p", "hsa-miR-451a", "hsa-miR-223-3p"] + HEADLINE_MIRS
         med_by_grp = pd.DataFrame(
             {g: expr_df.loc[qc_mirs, meta_df.index[meta_df["group"] == g]].median(axis=1) for g in ["HC_T0", "ME_T0", "ME+POTS_T0", "POTS"]}
@@ -267,35 +276,48 @@ def main() -> None:
         print("  Group median quantile-normalized intensity:")
         print(med_by_grp.round(3).to_string())
 
-        mtl_idx = meta_df.index[meta_df["site"] == "Montreal"].values
-        cal_idx = meta_df.index[meta_df["site"] == "Calgary"].values
-        mtl_mean = log_df.iloc[:, mtl_idx].mean(axis=1)
-        lfc_cal = log_df.iloc[:, cal_idx].mean(axis=1) - mtl_mean
-        r_pear, p_pear = stats.pearsonr(mtl_mean, lfc_cal)
-        r_spear, p_spear = stats.spearmanr(mtl_mean, lfc_cal)
-        top50 = lfc_cal.loc[mtl_mean.nlargest(50).index]
-        bot500 = lfc_cal.loc[mtl_mean.nsmallest(500).index]
-        ab_rank = mtl_mean.rank(ascending=False).astype(int)
+        non_pots_idx = meta_df.index[~meta_df["is_pots_format"]].values
+        pots_idx = meta_df.index[meta_df["is_pots_format"]].values
+        non_pots_mean = log_df.iloc[:, non_pots_idx].mean(axis=1)
+        lfc_pots = log_df.iloc[:, pots_idx].mean(axis=1) - non_pots_mean
+        r_pear = float(stats.pearsonr(non_pots_mean, lfc_pots)[0])
+        r_spear = float(stats.spearmanr(non_pots_mean, lfc_pots)[0])
+
+        # Non-circular disjoint-array correlations: r(HC mean, POTS - ME) vs r(HC mean, ME+POTS - ME)
+        hc_mean = log_df.iloc[:, meta_df.index[meta_df["group"] == "HC_T0"]].mean(axis=1)
+        me_mean = log_df.iloc[:, meta_df.index[meta_df["group"] == "ME_T0"]].mean(axis=1)
+        mep_mean = log_df.iloc[:, meta_df.index[meta_df["group"] == "ME+POTS_T0"]].mean(axis=1)
+        pots_mean = log_df.iloc[:, pots_idx].mean(axis=1)
+        r_disj_pots = float(stats.pearsonr(hc_mean, pots_mean - me_mean)[0])
+        r_disj_mep = float(stats.pearsonr(hc_mean, mep_mean - me_mean)[0])
+
+        top50 = lfc_pots.loc[non_pots_mean.nlargest(50).index]
+        bot500 = lfc_pots.loc[non_pots_mean.nsmallest(500).index]
+        ab_rank = non_pots_mean.rank(ascending=False).astype(int)
         print(
             f"\n  Quantile-normalization inversion across all {len(expr_df)} miRNAs "
-            f"(Montreal abundance vs Calgary-vs-Montreal log2FC):"
+            f"(no probe-independence p-value claimed because probes are correlated):"
         )
-        print(f"    Pearson r = {r_pear:+.4f} (p = {p_pear:.3e}) | Spearman rho = {r_spear:+.4f} (p = {p_spear:.3e})")
+        print(f"    Overall (EM/TEM mean vs POTS - EM/TEM): Pearson r = {r_pear:+.4f} | Spearman rho = {r_spear:+.4f}")
         print(
-            f"    Top-50 abundant Montreal plasma miRNAs: {(top50 < 0).sum()}/50 DOWN in Calgary POTS "
-            f"(median {top50.median():+.3f} log2FC, Wilcoxon p = {stats.wilcoxon(top50).pvalue:.3e})"
-        )
-        print(
-            f"    Bottom-500 noise-floor probes: {(bot500 > 0).sum()}/500 pushed UP in Calgary POTS "
-            f"(median {bot500.median():+.3f} log2FC, Wilcoxon p = {stats.wilcoxon(bot500).pvalue:.3e})"
+            f"    Non-circular disjoint-array check:      r(HC mean, POTS - ME) = {r_disj_pots:+.4f} "
+            f"vs r(HC mean, ME+POTS - ME) = {r_disj_mep:+.4f}"
         )
         print(
-            f"    Headline hsa-miR-452-3p Montreal abundance rank = #{ab_rank['hsa-miR-452-3p']}/{len(expr_df)} "
-            f"(bottom {100.0 * (1 - ab_rank['hsa-miR-452-3p'] / len(expr_df)):.1f}% noise floor!)"
+            f"    Top-50 abundant EM-/TEM- plasma miRNAs: {(top50 < 0).sum()}/50 DOWN in POTS "
+            f"(median {top50.median():+.3f} log2FC)"
+        )
+        print(
+            f"    Bottom-500 low-signal probes:           {(bot500 > 0).sum()}/500 UP in POTS "
+            f"(median {bot500.median():+.3f} log2FC)"
+        )
+        print(
+            f"    Headline hsa-miR-452-3p EM-/TEM- abundance rank = #{ab_rank['hsa-miR-452-3p']}/{len(expr_df)} "
+            f"(bottom {100.0 * (1 - ab_rank['hsa-miR-452-3p'] / len(expr_df)):.1f}%)"
         )
 
-        # STEP 3: Genome-wide ANOVA (4-group vs 3-group Montreal-only) & BH-FDR across all 2,549 miRNAs
-        print("\n[STEP 3] Genome-Wide BH-FDR Audit Across All 2,549 Unfiltered miRNAs")
+        # STEP 3: Genome-wide ANOVA (4-group vs 3-group EM-/TEM-) & BH-FDR across all 2,549 miRNAs
+        print("\n[STEP 3] Genome-Wide BH-FDR Audit Across All 2,549 Unfiltered miRNAs (n = 5/group discovery screen)")
         g_mats = [log_df.iloc[:, meta_df.index[meta_df["group"] == g]].values for g in ["HC_T0", "ME_T0", "ME+POTS_T0", "POTS"]]
         _, p_4g = stats.f_oneway(*g_mats, axis=1)
         _, p_3m = stats.f_oneway(*g_mats[:3], axis=1)
@@ -306,7 +328,7 @@ def main() -> None:
             f"(min q = {q_4g.min():.4f})"
         )
         print(
-            f"  3-group Montreal-only ANOVA (HC vs ME vs ME+POTS, n = 15): BH-FDR q < 0.05 = {int((q_3m < 0.05).sum())}/{len(q_3m)} "
+            f"  3-group EM-/TEM- ANOVA (HC vs ME vs ME+POTS, n = 15): BH-FDR q < 0.05 = {int((q_3m < 0.05).sum())}/{len(q_3m)} "
             f"(min q = {q_3m.min():.4f})"
         )
 
@@ -316,9 +338,9 @@ def main() -> None:
                 "p_4grp": p_4g,
                 "q_4grp": q_4g,
                 "rank_4grp": pd.Series(p_4g).rank(method="min").astype(int).values,
-                "p_mtl3": p_3m,
-                "q_mtl3": q_3m,
-                "rank_mtl3": pd.Series(p_3m).rank(method="min").astype(int).values,
+                "p_3grp": p_3m,
+                "q_3grp": q_3m,
+                "rank_3grp": pd.Series(p_3m).rank(method="min").astype(int).values,
             }
         )
         print("  4 Headline biomarkers in genome-wide ANOVA:")
@@ -356,14 +378,14 @@ def main() -> None:
         ]:
             i1 = meta_df.index[meta_df["group"] == g1].values
             i2 = meta_df.index[meta_df["group"] == g2].values
-            same_site = g1 != "POTS" and g2 != "POTS"
+            same_fmt = g1 != "POTS" and g2 != "POTS"
             for h in HEADLINE_MIRS:
                 disc_lfc = float(log_df.loc[h, i1].mean() - log_df.loc[h, i2].mean())
                 val_lfc = float(np.log2(zen_meds[g1][z_col_map[h]] / zen_meds[g2][z_col_map[h]]))
                 sign_rows.append(
                     dict(
                         contrast=f"{g1}_vs_{g2}",
-                        same_site=same_site,
+                        em_tem_only=same_fmt,
                         miRNA=h,
                         disc_log2fc=disc_lfc,
                         val_qpcr_log2fc=val_lfc,
@@ -372,13 +394,13 @@ def main() -> None:
                 )
         df_sign = pd.DataFrame(sign_rows)
         n_flip_all = int((~df_sign["sign_match"]).sum())
-        sub_same = df_sign[df_sign["same_site"]]
+        sub_same = df_sign[df_sign["em_tem_only"]]
         n_flip_same = int((~sub_same["sign_match"]).sum())
         n_flip_3940 = int((~df_sign.loc[df_sign["miRNA"] == "hsa-miR-3940-3p", "sign_match"]).sum())
         print(df_sign.round(3).to_string(index=False))
         print(
             f"  -> Sign reversals: {n_flip_all}/{len(df_sign)} ({100.0 * n_flip_all / len(df_sign):.1f}%) overall; "
-            f"{n_flip_same}/{len(sub_same)} ({100.0 * n_flip_same / len(sub_same):.1f}%) in same-site Montreal contrasts; "
+            f"{n_flip_same}/{len(sub_same)} ({100.0 * n_flip_same / len(sub_same):.1f}%) in EM-/TEM- contrasts; "
             f"{n_flip_3940}/6 ({100.0 * n_flip_3940 / 6:.1f}%) for hsa-miR-3940-3p."
         )
 
