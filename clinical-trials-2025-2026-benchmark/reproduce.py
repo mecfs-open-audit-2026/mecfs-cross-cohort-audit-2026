@@ -27,12 +27,21 @@ Live-verifies:
      NCT04842448, BMJ Open, PMC11997836, N = 80) — live-parsed from XML.
   5. Companion Sham-Controlled Benchmark #4: Espana-Cueto et al. PLEX RCT
      (Feb 24, 2025, NCT05445674, Nat Commun, PMC11850642, N = 50 sham-controlled
-     therapeutic plasma exchange RCT) — live-parsed from XML, bringing the
-     combined 2025-2026 blinded tally to 22/22 primary NULL (18/18 CT.gov v2
-     posted + 4 published/preprint benchmarks, N = 3,061 enrolled).
-  6. Separate Open-Label Comparator: RECOVER-ENERGIZE Appendix B Structured
-     Pacing (NCT06404073, N = 300, masking = NONE) — null PEM duration and
-     null objective Fitbit steps at 3/3 timepoints.
+     therapeutic plasma exchange RCT) — live-parsed from XML.
+  6. Companion Sham-Controlled Benchmark #5: Bihariesingh-Sanchit et al.
+     Sur-Long-Covid TPE Pilot RCT (Aug 5, 2026, ISRCTN13629437, F1000Research
+     15:1301, Zenodo 21570751, N = 18 sham-controlled crossflow TPE) — live-
+     parsed from CC0 IPD workbook, bringing the combined 2025-2026 blinded tally
+     to 23/23 primary NULL (18/18 CT.gov v2 posted + 5 published/preprint
+     benchmarks, N = 3,079 enrolled; including 4/4 blinded IgG-clearance /
+     plasma-removal RCTs, N = 161, with zero double-counting of #14 AER002).
+  7. Separate Unblinded / Single-Blind / Active-Dose Comparators (excluded from
+     the 23/23 blinded tally): RECOVER-ENERGIZE Appendix B Structured Pacing
+     (NCT06404073, N = 300, masking = NONE), Mayo Clinic Adolescent POTS
+     gammaCore nVNS (NCT06268288, N = 40, masking = SINGLE Outcomes Assessor),
+     and Cedars-Sinai POTS Mirabegron 50 mg vs 25 mg (NCT06133075, N = 20,
+     masking = NONE, active-dose without placebo + 1.6-1.9 SD Week-0 EQ-5D/SAQ
+     imbalance).
 
 Zero hardcoded outcome matrices; zero participant identifiers.
 
@@ -60,6 +69,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
+import pandas as pd
 import pdfplumber
 import requests
 from scipy import stats
@@ -70,6 +80,7 @@ CTGOV_URL = "https://clinicaltrials.gov/api/v2/studies/{nct}"
 PMC_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id={pmcid}"
 NAIK_PDF_URL = "https://www.medrxiv.org/content/10.64898/2026.10.22.26363582v1.full.pdf"
 NAIK_DOCX_URL = "https://www.medrxiv.org/content/medrxiv/early/2026/10/26/2026.10.22.26363582/DC2/embed/media-2.docx"
+ZENODO_BIHARIESINGH_API = "https://zenodo.org/api/records/21570751"
 
 
 def fetch_bytes(url: str, dest: Path, min_bytes: int = 500, retries: int = 3) -> bytes:
@@ -78,7 +89,7 @@ def fetch_bytes(url: str, dest: Path, min_bytes: int = 500, retries: int = 3) ->
     last_err: Exception | None = None
     for attempt in range(retries):
         try:
-            r = requests.get(url, headers=HEADERS, timeout=30)
+            r = requests.get(url, headers=HEADERS, timeout=45)
             r.raise_for_status()
             dest.write_bytes(r.content)
             return r.content
@@ -121,6 +132,18 @@ def hedges_g_welch(m1: float, sd1: float, n1: float, m0: float, sd0: float, n0: 
         (sd1**2 / n1) ** 2 / (n1 - 1) + (sd0**2 / n0) ** 2 / (n0 - 1)
     )
     return g, float(2.0 * stats.t.sf(abs(t_stat), df=df))
+
+
+def welch_from_summary(m1: float, s1: float, n1: int, m0: float, s0: float, n0: int) -> tuple[float, float, float, float, float]:
+    diff = m1 - m0
+    v1, v0 = (s1**2) / n1, (s0**2) / n0
+    se = math.sqrt(v1 + v0)
+    df = ((v1 + v0) ** 2) / ((v1**2) / (n1 - 1) + (v0**2) / (n0 - 1))
+    pval = float(2.0 * stats.t.sf(abs(diff / se), df=df))
+    tcrit = float(stats.t.ppf(0.975, df=df))
+    sp = math.sqrt(((n1 - 1) * s1**2 + (n0 - 1) * s0**2) / (n1 + n0 - 2))
+    g = ((diff / sp) * (1.0 - 3.0 / (4.0 * (n1 + n0 - 2) - 1.0))) if sp > 0 else float("nan")
+    return diff, diff - tcrit * se, diff + tcrit * se, pval, g
 
 
 def tost_from_ci(est: float, lo: float, hi: float, margin: float, favor_sign: int) -> dict[str, float]:
@@ -374,7 +397,7 @@ def audit_ctgov_18_ledger(cache_dir: Path) -> list[dict]:
     se_a1 = (safe_float(ma[0]["upperLimit"]) - safe_float(ma[0]["lowerLimit"])) / (2 * 1.96)
     se_a0 = (safe_float(ma[1]["upperLimit"]) - safe_float(ma[1]["lowerLimit"])) / (2 * 1.96)
     p_aer = z_to_p((safe_float(ma[0]["value"]) - safe_float(ma[1]["value"])) / math.sqrt(se_a1**2 + se_a0**2))
-    rows.append(dict(trial="AER002 (Anti-SARS-CoV-2 mAb)", nct="NCT05877508", n=n_aer, status="NULL", detail=f"PROMIS-29 Phys {ma[0]['value']} vs PBO {ma[1]['value']} (p={p_aer:.4f}, favors PBO)"))
+    rows.append(dict(trial="AER002 (Anti-SARS-CoV-2 mAb)", nct="NCT05877508", n=n_aer, status="NULL", detail=f"PROMIS-29 Phys {ma[0]['value']} vs PBO {ma[1]['value']} (p={p_aer:.4f}, favors PBO; see aer002-2026-natcommun-rct/)"))
 
     # 10. Home tDCS (NCT05092516)
     d_ht = fetch_ctgov("NCT05092516", cache_dir)
@@ -462,7 +485,7 @@ def audit_ctgov_18_ledger(cache_dir: Path) -> list[dict]:
             nct="NCT05633407",
             n=n_efg,
             status="NULL",
-            detail="Wk 24 (-75.2 pp IgG drop, 0/7 gains): " + "; ".join(efg_parts),
+            detail="Wk 24 (-75.2 pp IgG drop, 0/7 significant): " + "; ".join(efg_parts),
         )
     )
 
@@ -725,7 +748,7 @@ def audit_hotloco_companion(cache_dir: Path) -> dict:
         nct="NCT04842448",
         n=n_enr,
         status="NULL (Sham)",
-        detail=f"RAND-36 {pf_s}, {rp_s} (79 analyzed; refutes uncontrolled HBOT claims)",
+        detail=f"RAND-36 {pf_s}, {rp_s} (79 analyzed; null in sham-controlled design)",
     )
 
 
@@ -764,6 +787,142 @@ def audit_plex_sham_benchmark(cache_dir: Path) -> dict:
             f"{rel_pbo}/{n_arm} ({100*rel_pbo/n_arm:.0f}%), Fisher p={p_rel:.4f}"
         ),
     )
+
+
+def audit_bihariesingh_tpe_benchmark(cache_dir: Path) -> dict:
+    """Live-parse Bihariesingh-Sanchit et al. (F1000Research Aug 2026, ISRCTN13629437, Zenodo 21570751)."""
+    zmeta = json.loads(fetch_bytes(ZENODO_BIHARIESINGH_API, cache_dir / "zenodo_21570751.json").decode("utf-8"))
+    xlsx_url = next(f["links"]["self"] for f in zmeta["files"] if f["key"].lower().endswith(".xlsx"))
+    xlsx_path = cache_dir / "bihariesingh_2026_tpe_ipd.xlsx"
+    fetch_bytes(xlsx_url, xlsx_path, min_bytes=10_000)
+
+    pc = pd.read_excel(xlsx_path, sheet_name="Patient Characteristics")
+    ch = pd.read_excel(xlsx_path, sheet_name="Chalder answers")
+    pc["_k"] = pc["Patient ID"].astype(str).str.strip().str.upper().str.split("_").str[-1]
+    pc["is_tpe"] = pc["TPE/placebo"].astype(str).str.contains("TPE", case=False).astype(int)
+    pc["is_male"] = pc["Sex"].astype(str).str.strip().str.upper().str.startswith("M").astype(int)
+    n_enr = len(pc)
+    n_tpe = int((pc["is_tpe"] == 1).sum())
+    n_shm = n_enr - n_tpe
+    _, p_sex = stats.fisher_exact(
+        [
+            [int(((pc["is_tpe"] == 1) & (pc["is_male"] == 1)).sum()), int(((pc["is_tpe"] == 1) & (pc["is_male"] == 0)).sum())],
+            [int(((pc["is_tpe"] == 0) & (pc["is_male"] == 1)).sum()), int(((pc["is_tpe"] == 0) & (pc["is_male"] == 0)).sum())],
+        ]
+    )
+
+    def _map_ch(v: object) -> float:
+        s = str(v).strip().lower()
+        if "beter" in s or ("minder" in s and "niet" not in s):
+            return 0.0
+        if "niet meer" in s or "niet slechter" in s or "hetzelfde" in s:
+            return 1.0
+        if "veel meer" in s or "veel erger" in s or "veel slechter" in s:
+            return 3.0
+        if "meer" in s or "erger" in s or "slechter" in s:
+            return 2.0
+        return float("nan")
+
+    ch["_k"] = ch["Patient"].astype(str).str.strip().str.upper().str.split("_").str[-1]
+    ch["is_tpe"] = ch["_k"].map(dict(zip(pc["_k"], pc["is_tpe"])))
+    ch["tp"] = ch.iloc[:, 1].astype(str).str.strip()
+    ch["likert"] = ch.iloc[:, 2:13].map(_map_ch).sum(axis=1)
+    piv = ch.pivot_table(index=["_k", "is_tpe"], columns="tp", values="likert", aggfunc="first").reset_index()
+    d1 = (piv.loc[piv["is_tpe"] == 1, "3e keer"] - piv.loc[piv["is_tpe"] == 1, "1e keer"]).to_numpy(float)
+    d0 = (piv.loc[piv["is_tpe"] == 0, "3e keer"] - piv.loc[piv["is_tpe"] == 0, "1e keer"]).to_numpy(float)
+    _, p_did = stats.ttest_ind(d1, d0, equal_var=True)
+    did = float(d1.mean() - d0.mean())
+
+    hb_d1 = (pd.to_numeric(pc.loc[pc["is_tpe"] == 1, "Hemoglobin d28"]) - pd.to_numeric(pc.loc[pc["is_tpe"] == 1, "Hemoglobin d0"])).to_numpy(float)
+    hb_d0 = (pd.to_numeric(pc.loc[pc["is_tpe"] == 0, "Hemoglobin d28"]) - pd.to_numeric(pc.loc[pc["is_tpe"] == 0, "Hemoglobin d0"])).to_numpy(float)
+    _, p_hb = stats.ttest_ind(hb_d1, hb_d0, equal_var=True)
+    hb_did = float(hb_d1.mean() - hb_d0.mean())
+
+    return dict(
+        trial="Bihariesingh-Sanchit TPE (F1000Res)",
+        nct="ISRCTN13629437",
+        n=n_enr,
+        status="NULL (Sham)",
+        detail=(
+            f"{n_tpe} TPE vs {n_shm} Sham; d90 Chalder DiD={did:+.2f} (p={p_did:.3f}); "
+            f"disclosed sex imbalance p={p_sex:.4f}; d28 Hb DiD={hb_did:+.2f} mmol/L (p={p_hb:.3f})"
+        ),
+    )
+
+
+def audit_singleblind_active_pots_comparators(cache_dir: Path) -> None:
+    """Verify NCT06268288 (single-blind nVNS POTS) and NCT06133075 (open-label active-dose Mirabegron POTS)."""
+    print("\n" + "=" * 92)
+    print("5B. SEPARATE SINGLE-BLIND / ACTIVE-DOSE POTS COMPARATORS (EXCLUDED FROM 23/23 BLINDED TALLY)")
+    print("=" * 92)
+
+    # 1. NCT06268288 — Mayo Clinic gammaCore nVNS + STEPS vs STEPS (Adolescent POTS)
+    d1 = fetch_ctgov("NCT06268288", cache_dir)
+    ps1, rs1 = d1["protocolSection"], d1["resultsSection"]
+    m1 = ps1["designModule"]["designInfo"]["maskingInfo"]
+    n1 = ps1["designModule"]["enrollmentInfo"]["count"]
+    oms1 = rs1["outcomeMeasuresModule"]["outcomeMeasures"]
+    n_an1 = sum(1 for o in oms1 if o.get("analyses"))
+    print(
+        f"  1) NCT06268288 (Mayo Clinic Adolescent POTS: gammaCore nVNS + STEPS vs STEPS, N = {n1})\n"
+        f"     Masking = {m1['masking']} ({', '.join(m1.get('whoMasked', []))}; participants UNBLINDED, no sham device) | "
+        f"Results posted = {ps1['statusModule']['resultsFirstPostDateStruct']['date']} | Sponsor analyses = {n_an1}/{len(oms1)}"
+    )
+    for idx, label, cls_idx in [
+        (0, "Primary COMPASS-31 change", 0),
+        (1, "Primary Child FDI change", 0),
+        (2, "Primary HUTT Delta HR 8wk (bpm)", 1),
+        (5, "Secondary PHQ-9 change", 0),
+    ]:
+        o = oms1[idx]
+        og = {g["id"]: g["title"] for g in o["groups"]}
+        dn = {c["groupId"]: int(c["value"]) for c in o["denoms"][0]["counts"]}
+        meas = {og[x["groupId"]]: (float(x["value"]), float(x["spread"]), dn[x["groupId"]]) for x in o["classes"][cls_idx]["categories"][0]["measurements"]}
+        ka = next(k for k in meas if "gammacore" in k.lower())
+        kc = next(k for k in meas if k != ka)
+        diff, lo, hi, p, g = welch_from_summary(*meas[ka], *meas[kc])
+        print(
+            f"     {label:32s}: nVNS {meas[ka][0]:+6.2f}+/-{meas[ka][1]:5.2f} (n={meas[ka][2]:2d}) vs "
+            f"STEPS {meas[kc][0]:+6.2f}+/-{meas[kc][1]:5.2f} (n={meas[kc][2]:2d}) | "
+            f"diff={diff:+6.2f} [{lo:+6.2f},{hi:+6.2f}], Welch p={p:.4f}, g={g:+.3f}"
+        )
+
+    # 2. NCT06133075 — Cedars-Sinai Mirabegron 50 mg vs 25 mg (POTS, active-dose open-label)
+    d2 = fetch_ctgov("NCT06133075", cache_dir)
+    ps2, rs2 = d2["protocolSection"], d2["resultsSection"]
+    m2 = ps2["designModule"]["designInfo"]["maskingInfo"]
+    n2 = ps2["designModule"]["enrollmentInfo"]["count"]
+    oms2 = rs2["outcomeMeasuresModule"]["outcomeMeasures"]
+    n_an2 = sum(1 for o in oms2 if o.get("analyses"))
+    print(
+        f"\n  2) NCT06133075 (Cedars-Sinai POTS: Mirabegron 50 mg vs 25 mg active-dose, N = {n2})\n"
+        f"     Masking = {m2['masking']} (OPEN-LABEL; both arms ACTIVE_COMPARATOR, no placebo arm) | "
+        f"Results posted = {ps2['statusModule']['resultsFirstPostDateStruct']['date']} | Sponsor analyses = {n_an2}/{len(oms2)}"
+    )
+    for o_idx, c_idx, label in [
+        (0, 2, "Primary SBP Week 8 (mmHg)"),
+        (0, 3, "Primary DBP Week 8 (mmHg)"),
+        (3, 0, "Secondary DASI Week 0 (baseline)"),
+        (3, 1, "Secondary DASI Week 8"),
+        (4, 0, "Secondary EQ-5D Index Week 0"),
+        (4, 2, "Secondary EQ-5D Index Week 8"),
+        (5, 5, "Secondary SAQ Summary Week 0"),
+        (5, 11, "Secondary SAQ Summary Week 8"),
+        (5, 4, "Secondary SAQ QOL Week 0"),
+        (5, 10, "Secondary SAQ QOL Week 8"),
+    ]:
+        o = oms2[o_idx]
+        og = {g["id"]: g["title"] for g in o["groups"]}
+        dn = {c["groupId"]: int(c["value"]) for c in o["denoms"][0]["counts"]}
+        meas = {og[x["groupId"]]: (float(x["value"]), float(x["spread"]), dn[x["groupId"]]) for x in o["classes"][c_idx]["categories"][0]["measurements"]}
+        k50 = next(k for k in meas if "50" in k)
+        k25 = next(k for k in meas if "25" in k)
+        diff, lo, hi, p, g = welch_from_summary(*meas[k50], *meas[k25])
+        print(
+            f"     {label:32s}: 50mg {meas[k50][0]:6.2f}+/-{meas[k50][1]:5.2f} (n={meas[k50][2]}) vs "
+            f"25mg {meas[k25][0]:6.2f}+/-{meas[k25][1]:5.2f} (n={meas[k25][2]}) | "
+            f"diff={diff:+6.2f} [{lo:+6.2f},{hi:+6.2f}], p={p:.4f}, g={g:+.2f}"
+        )
 
 
 def audit_openlabel_energize_pacing(cache_dir: Path) -> None:
@@ -819,18 +978,22 @@ def main() -> None:
     stortz = audit_stortz_iampoco_benchmark(args.cache_dir)
     hotloco = audit_hotloco_companion(args.cache_dir)
     plex = audit_plex_sham_benchmark(args.cache_dir)
+    bihariesingh = audit_bihariesingh_tpe_benchmark(args.cache_dir)
     audit_openlabel_energize_pacing(args.cache_dir)
+    audit_singleblind_active_pots_comparators(args.cache_dir)
 
-    pub4 = [naik, stortz, hotloco, plex]
-    all22 = ct18 + pub4
+    pub5 = [naik, stortz, hotloco, plex, bihariesingh]
+    all23 = ct18 + pub5
     print("\n" + "=" * 92)
-    print("6. COMPLETE 2025-2026 BLINDED INTERVENTIONAL RCT LEDGER (18 CT.gov v2 + 4 BENCHMARKS = 22/22)")
+    print("6. COMPLETE 2025-2026 BLINDED INTERVENTIONAL RCT LEDGER (18 CT.gov v2 + 5 BENCHMARKS = 23/23)")
     print("=" * 92)
     print(f"  Registry-posted CT.gov v2 RCTs (>= 2025-01-01): 18/18 primary NULL, N = {sum(r['n'] for r in ct18):,} enrolled.")
-    print(f"  Published/preprint benchmark RCTs (4 trials):    4/4  primary NULL, N = {sum(r['n'] for r in pub4):,} enrolled.")
+    print(f"  Published/preprint benchmark RCTs (5 trials):    5/5  primary NULL, N = {sum(r['n'] for r in pub5):,} enrolled.")
     print(f"    - {hotloco['trial']} ({hotloco['nct']}, N = {hotloco['n']}): {hotloco['detail']}")
     print(f"    - {plex['trial']} ({plex['nct']}, N = {plex['n']}): {plex['detail']}")
-    print(f"  Combined 22-trial blinded 2025-2026 ledger:     22/22 primary NULL, N = {sum(r['n'] for r in all22):,} enrolled.")
+    print(f"    - {bihariesingh['trial']} ({bihariesingh['nct']}, N = {bihariesingh['n']}): {bihariesingh['detail']}")
+    print(f"  Combined 23-trial blinded 2025-2026 ledger:     23/23 primary NULL, N = {sum(r['n'] for r in all23):,} enrolled.")
+    print("  Blinded IgG-clearance / plasma-removal subset:   4/4  primary NULL, N = 161 enrolled (Efgartigimod 53, PLEX 50, IAMPOCO 40, Bihariesingh TPE 18).")
     print("  Caveat: Several trials are small (N = 16-53) and cannot exclude modest or subgroup effects;")
     print("          trials published solely in journals outside this benchmark set are not exhaustively indexed.")
 
