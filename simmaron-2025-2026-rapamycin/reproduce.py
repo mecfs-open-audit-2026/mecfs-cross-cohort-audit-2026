@@ -393,7 +393,7 @@ def audit_phase2(p2_zip_path: Path, p2_xml_path: Path, p1_bsl_pcs: set[float]) -
             f"({r['p_pub']/r['q_pub']:.2f}x shrink) | true BH q={r['q_BH']:.4f} (NS)"
         )
 
-    # 2.4 Catastrophic LC-MS spike-recovery failure + exact +500 ppb arithmetic error
+    # 2.4 Severe LC-MS spike-recovery failure + exact +500 ppb arithmetic error
     pdf_m = next(m for m in members if "purine metabolites analysis.pdf" in m.lower())
     pdf_pages = []
     with pdfplumber.open(io.BytesIO(outer.read(pdf_m))) as pdf:

@@ -26,7 +26,7 @@
 - **Decile hit-rate jump:** ME gene hit rate rises monotonically from **`1.63%`** (Decile 1, `0.1–3.2 kb`) to **`44.02%`** (Decile 10, `153.5–2,473.6 kb`) — a **`26.95×`** ratio (`Core`: `0.16% -> 6.38%`; `LC × ME`: `0.00% -> 3.80%`).
 
 ### 2. Why PrecisionLife's 3-Bin Length Permutation (`Table S10`) Fails
-PrecisionLife recognized potential gene-length bias for the Long COVID gene overlap and ran a **3-bin length-matched permutation** (`<= 50 kb`, `50–250 kb`, `> 250 kb`, reporting `p = 0.0002–0.0004` in `Table S10`). However, coarse step-function binning leaves **massive residual length bias inside EVERY SINGLE BIN** (especially the open-ended `> 250 kb` bin spanning `250 kb` to `2.47 Mb`):
+PrecisionLife recognized potential gene-length bias for the Long COVID gene overlap and ran a **3-bin length-matched permutation** (`<= 50 kb`, `50–250 kb`, `> 250 kb`, reporting `p = 0.0002–0.0004` in `Table S10`). However, coarse step-function binning leaves **substantial residual length bias inside EVERY SINGLE BIN** (especially the open-ended `> 250 kb` bin spanning `250 kb` to `2.47 Mb`):
 
 | `Table S10` Length Bin | `n` (GRCh38.p14) | Non-ME Median | ME Median (`MWU p`) | LC × ME Median (`MWU p`) |
 |---|---:|---:|---|---|

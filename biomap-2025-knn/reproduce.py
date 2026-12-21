@@ -448,7 +448,7 @@ def main() -> None:
     # Even without knowing the distance metric, every off-grid standing score (232/232
     # follow-ups and 4/4 entry rows) lies within 2.22e-16 of an unweighted mean of
     # exactly k=6 values from the 53 observed lattice levels; shifting targets by +1e-8
-    # destroys all matches (0/232 and 0/4), ruling out density artifacts.
+    # eliminates all matches (0/232 and 0/4), ruling out density artifacts.
     if not args.skip_arithmetic:
         print("\n=== Off-Grid Standing-Score Mean-of-k Levels Check (53 Observed Levels) ===")
         ar_rows = []

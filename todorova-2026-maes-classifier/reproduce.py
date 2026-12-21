@@ -9,7 +9,7 @@ and programmatically verifies — with zero hardcoded tables and zero participan
   1. Exact algebraic inversion of Table 2 ANCOVA (F, p, partial eta^2) proving
      df1 = 2, df2 = 34.0 (implied N = 38 / 294 = 87.1% complete-case missingness!)
      on 15/16 main markers, reproducing published 3-decimal Age p to <= 0.0003.
-  2. Catastrophic Table 1 age confounding (+18.39 yr LC vs HC, +14.56 yr ME/CFS vs HC)
+  2. Severe Table 1 age confounding (+18.39 yr LC vs HC, +14.56 yr ME/CFS vs HC)
      where zero-biology Age alone reaches Gaussian AUC = 0.853 (skewed 0.797) for LC vs HC
      — crushing their Table 7 LC vs HC biomarker model (AUC = 0.577) — and 0.785 (0.742)
      for ME/CFS vs HC, alongside BMI and COVID-19 vaccination imbalances.
@@ -140,7 +140,7 @@ def main():
     full_txt = clean_text(root)
 
     # =========================================================================
-    # 1. TABLE 1: CATASTROPHIC AGE, BMI & VACCINATION CONFOUNDING
+    # 1. TABLE 1: SEVERE AGE, BMI & VACCINATION CONFOUNDING
     # =========================================================================
     t1 = parse_table(tws[0])
     n_row = next(r for r in t1 if r[0].lower().startswith("samples"))
