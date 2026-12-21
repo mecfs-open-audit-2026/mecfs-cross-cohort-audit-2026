@@ -21,23 +21,27 @@ What this script fetches live (100% public, ~2 s total):
 What each step tests (zero hardcoded headline numbers):
   STEP 1 — Verify cohort sizes (N = 38; PASC vs control identified from post-COVID
            weeks column), tissue-fraction sums, duplicate-spectrum check, and
-           covariate balance — highlighting the 2.64x higher alcohol intake in
-           PASC that acted as a statistical suppressor in the paper's adjusted model.
-  STEP 2 — Quantify within-PASC spectral quality-control and sleep-medication
-           correlations with occipital GABA+/w (GABAFitError/water, NAAFWHM,
-           PSQI_meds, Fatigue, brain_fog).
-  STEP 3 — Run both parsimonious and full covariate ladders for GABA+/w, Glx/w,
-           and Glx/GABA+ using OLS, HC3 robust SEs (with 95% CIs), 5,000x
-           Freedman-Lane residual permutations, Huber RLM, and Leave-One-Out
-           (LOO) max p-values:
-             * M0 unadjusted (null for both GABA+/w and Glx/w)
-             * M1 paper model (gm_ratio + sex + alcohol)
-             * M1 + GABAErr (parsimonious single-QC adjustment on N = 38)
-             * M1 + 3QC (parsimonious 3-QC adjustment on N = 38)
-             * M4 full tissue + spectral QC
-             * M1 + PSQI_meds (parsimonious, small n = 29; wide 95% CI)
-             * M0 in PSQI_meds == 1 (unadjusted sleep-med-free subset, n = 26)
-             * M7 FullQC in PSQI_meds == 1 (small n = 26; wide 95% CI)
+           covariate balance (including alcohol intake 4.45 vs 1.69, Welch p = 0.031,
+           MWU p = 0.082, which the paper discloses and notes did not correlate
+           with GABA+/w [r = 0.21, p = 0.20]; all 38/38 passed <= 12% fit error).
+  STEP 2 — Quantify spectral quality-control and sleep-medication correlations,
+           explicitly distinguishing non-circular NAA QC metrics (NAAFWHM,
+           NAAFitError) from GABAFitError/water (which has the fitted GABA+ peak
+           amplitude in its denominator, SD_resid / GABA_amp) and breaking down
+           PSQI_meds availability (recorded in 9/18 PASC: 3 coded 4, 6 coded 1;
+           all 20 controls coded 1; exact 3 vs 6 MWU p = 0.0238).
+  STEP 3 — Run the full sensitivity ladder (standardized by full-cohort outcome SD
+           for cross-subset comparability) reporting OLS 95% CI, F(1, df), OLS LOO,
+           HC3 robust p/LOO, 5,000x Freedman-Lane permutation, and Huber RLM:
+             * M0 unadjusted
+             * gm_ratio + sex only (without alcohol)
+             * alcohol alone
+             * M1 paper model (gm_ratio + sex + alcohol) — reproduces F(1,33)=6.07, p=0.019
+             * M1 + Non-circular NAA QC (NAAFWHM + NAAFitError) — stays -0.735 SD, p=0.043
+             * M1 + GABAFitError/water (denominator-coupled; cannot separate QC from signal)
+             * M1 + PSQI_meds (n = 29; wide CI)
+             * M1 in known non-users (PSQI_meds == 1, 6 vs 20)
+             * M1 in PASC with missing PSQI_meds (9 vs 20) — shows full effect (-0.78 SD, p=0.024)
 
 Privacy & reproducibility:
   Research use only (no clinical advice). Zero hardcoded results; zero raw
@@ -127,42 +131,57 @@ def hedges_g(x: np.ndarray, y: np.ndarray) -> float:
     return float(((np.mean(xa) - np.mean(xb)) / sp) * j_corr)
 
 
-def fit_ols_hc3_loo(df: pd.DataFrame, y_col: str, x_cols: list[str], target: str = "case") -> dict[str, float]:
-    """Fit OLS, HC3 robust SEs + 95% CI, Huber RLM, and Leave-One-Out max HC3 p-value."""
+def fit_ols_hc3_loo(
+    df: pd.DataFrame,
+    y_col: str,
+    x_cols: list[str],
+    full_sd: float,
+    target: str = "case",
+) -> dict[str, float]:
+    """Fit OLS (F, 95% CI, LOO) and HC3 robust SEs (p, LOO), standardized by full-cohort SD."""
     x_use = [c for c in x_cols if c != y_col and c in df.columns]
     sub = df[[y_col] + x_use].dropna().copy()
     x_use = [c for c in x_use if sub[c].nunique() > 1]
     X = sm.add_constant(sub[x_use].astype(float))
     y = sub[y_col].astype(float)
-    y_sd = float(y.std(ddof=1))
     m_ols = sm.OLS(y, X).fit()
     m_hc3 = sm.OLS(y, X).fit(cov_type="HC3")
-    ci = m_hc3.conf_int().loc[target] / y_sd
+    ci_ols = m_ols.conf_int().loc[target] / full_sd
+    t_val = float(m_ols.tvalues[target])
+    f_val = t_val * t_val
     try:
         p_rlm = float(sm.RLM(y, X, M=sm.robust.norms.HuberT()).fit().pvalues[target])
     except Exception:
         p_rlm = float("nan")
 
     sub_r = sub.reset_index(drop=True)
-    loo_ps = []
+    loo_ols_ps = []
+    loo_hc3_ps = []
     for i in range(len(sub_r)):
         s2 = sub_r.drop(index=i)
         if s2[target].nunique() < 2:
             continue
-        p_i = float(sm.OLS(s2[y_col].astype(float), sm.add_constant(s2[x_use].astype(float))).fit(cov_type="HC3").pvalues[target])
-        loo_ps.append(p_i)
+        X2 = sm.add_constant(s2[x_use].astype(float))
+        y2 = s2[y_col].astype(float)
+        loo_ols_ps.append(float(sm.OLS(y2, X2).fit().pvalues[target]))
+        loo_hc3_ps.append(float(sm.OLS(y2, X2).fit(cov_type="HC3").pvalues[target]))
 
     return {
         "n": int(len(sub)),
         "n1": int((sub[target] == 1).sum()),
         "n0": int((sub[target] == 0).sum()),
-        "stdb": float(m_hc3.params[target] / y_sd),
-        "ci_lo": float(ci[0]),
-        "ci_hi": float(ci[1]),
+        "stdb": float(m_ols.params[target] / full_sd),
+        "ols_ci_lo": float(ci_ols[0]),
+        "ols_ci_hi": float(ci_ols[1]),
+        "f_stat": f_val,
+        "df_resid": int(m_ols.df_resid),
         "p_ols": float(m_ols.pvalues[target]),
         "p_hc3": float(m_hc3.pvalues[target]),
         "p_rlm": p_rlm,
-        "loo_max_p": float(np.max(loo_ps)) if loo_ps else float("nan"),
+        "loo_ols_max": float(np.max(loo_ols_ps)) if loo_ols_ps else float("nan"),
+        "loo_ols_lt05": int(sum(p < 0.05 for p in loo_ols_ps)),
+        "loo_hc3_max": float(np.max(loo_hc3_ps)) if loo_hc3_ps else float("nan"),
+        "loo_hc3_lt05": int(sum(p < 0.05 for p in loo_hc3_ps)),
     }
 
 
@@ -277,15 +296,41 @@ def main() -> None:
             df.loc[df["case"] == 1, "Drinks_per_weekly_day"].mean()
             / df.loc[df["case"] == 0, "Drinks_per_weekly_day"].mean()
         )
-        print(f"  Alcohol intake ratio (PASC / Control): {alc_ratio:.2f}x")
+        r_alc_all, p_alc_all = stats.pearsonr(df["Drinks_per_weekly_day"], df["GABAwater_gsp"])
+        r_fe_all, p_fe_all = stats.spearmanr(df["GABAFitError/water"], df["GABAwater_gsp"])
+        print(
+            f"  Alcohol intake ratio (PASC / Control): {alc_ratio:.2f}x | "
+            f"Alcohol vs GABA+/w across all 38: Pearson r = {r_alc_all:.3f}, p = {p_alc_all:.3f} (matches paper r = 0.21, p = 0.20)"
+        )
+        print(
+            f"  Max GABAFitError/water = {df['GABAFitError/water'].max() * 100.0:.2f}% (all passed <= 12% rule) | "
+            f"GABAFitError/water vs GABA+/w (all 38): Spearman rho = {r_fe_all:+.3f}, p = {p_fe_all:.4f} (GABA+ amplitude is in denominator)"
+        )
 
-        # STEP 2: Within-PASC spectral QC & sleep-medication correlations
-        print("\n[STEP 2] Within-PASC Spectral QC & Sleep-Medication Correlations With GABA+/water")
+        # STEP 2: Within-PASC correlations & PSQI_meds breakdown
+        print("\n[STEP 2] Within-PASC Correlations & Sleep-Medication (PSQI_meds) Record Breakdown")
         pasc_df = df[df["case"] == 1]
+        n_med_rec = int(pasc_df["PSQI_meds"].notna().sum())
+        n_med_4 = int((pasc_df["PSQI_meds"] == 4).sum())
+        n_med_1 = int((pasc_df["PSQI_meds"] == 1).sum())
+        n_cnt_1 = int((df.loc[df["case"] == 0, "PSQI_meds"] == 1).sum())
+        p_mwu_3v6 = float(
+            stats.mannwhitneyu(
+                pasc_df.loc[pasc_df["PSQI_meds"] == 4, "GABAwater_gsp"],
+                pasc_df.loc[pasc_df["PSQI_meds"] == 1, "GABAwater_gsp"],
+                method="exact",
+            ).pvalue
+        )
+        print(
+            f"  PSQI_meds availability: recorded in {n_med_rec}/{n_pasc} PASC ({n_med_4} coded 4, {n_med_1} coded 1; "
+            f"{n_pasc - n_med_rec} missing) and {n_cnt_1}/{n_cnt} Controls (all coded 1) | "
+            f"3 users vs 6 non-users exact MWU p = {p_mwu_3v6:.4f}"
+        )
         for col, desc in [
-            ("GABAFitError/water", "GABA Fit Error / water (spectral QC)"),
-            ("NAAFWHM", "NAA FWHM linewidth (spectral QC)"),
-            ("PSQI_meds", "PSQI sleep medication use"),
+            ("GABAFitError/water", "GABA Fit Error / water (denom-coupled)"),
+            ("NAAFWHM", "NAA FWHM linewidth (non-circular QC)"),
+            ("NAAFitError", "NAA Fit Error (non-circular QC)"),
+            ("PSQI_meds", "PSQI sleep medication (3 vs 6 in PASC)"),
             ("Fatigue", "Fatigue rating"),
             ("brain_fog", "Brain fog rating"),
         ]:
@@ -293,32 +338,37 @@ def main() -> None:
             rho, p_sp = stats.spearmanr(sub["GABAwater_gsp"], sub[col])
             print(f"  PASC GABA+/w vs {desc:38s}: n={len(sub):2d}, Spearman rho = {rho:+.3f}, p = {p_sp:.4f}")
 
-        # STEP 3: Parsimonious & full covariate ladder with 95% HC3 CIs
-        print("\n[STEP 3] Parsimonious & Full Covariate Ladder (OLS, HC3 + 95% CI, 5,000x Freedman-Lane, Huber RLM, LOO)")
+        # STEP 3: Calibrated sensitivity ladder (full-cohort SD standardization)
+        print("\n[STEP 3] Sensitivity Ladder (Full-Cohort SD Units; OLS 95% CI, F-stat, OLS/HC3 LOO, 5,000x FL)")
         models = [
             ("M0_Unadj", ["case"], df),
-            ("M1_Paper (gm_ratio+sex+alc)", ["case", "gm_ratio", "woman", "Drinks_per_weekly_day"], df),
-            ("M1+GABAErr (parsim 1-QC)", ["case", "gm_ratio", "woman", "Drinks_per_weekly_day", "GABAFitError/water"], df),
+            ("M_gm_sex (no alcohol)", ["case", "gm_ratio", "woman"], df),
+            ("M_alc_only", ["case", "Drinks_per_weekly_day"], df),
+            ("M1_Paper (gm+sex+alc)", ["case", "gm_ratio", "woman", "Drinks_per_weekly_day"], df),
             (
-                "M1+3QC (parsim 3-QC)",
-                ["case", "gm_ratio", "woman", "Drinks_per_weekly_day", "NAAFWHM", "NAAFitError", "GABAFitError/water"],
+                "M1+NAA_QC (FWHM+FitErr)",
+                ["case", "gm_ratio", "woman", "Drinks_per_weekly_day", "NAAFWHM", "NAAFitError"],
                 df,
             ),
             (
-                "M4_FullQC (+age+tissue+3QC)",
-                ["case", "age", "woman", "Drinks_per_weekly_day", "vox_gm", "vox_csf", "NAAFWHM", "NAAFitError", "GABAFitError/water"],
+                "M1+GABAErr (denom-coupled)",
+                ["case", "gm_ratio", "woman", "Drinks_per_weekly_day", "GABAFitError/water"],
                 df,
             ),
             (
-                "M1+PSQI_meds (parsim, n=29)",
+                "M1+PSQI_meds (n=29)",
                 ["case", "gm_ratio", "woman", "Drinks_per_weekly_day", "PSQI_meds"],
                 df,
             ),
-            ("M0 in PSQI_meds==1 (n=26)", ["case"], df[df["PSQI_meds"] == 1].copy()),
             (
-                "M7_NoSleepMeds FullQC (n=26)",
-                ["case", "age", "woman", "Drinks_per_weekly_day", "vox_gm", "vox_csf", "NAAFWHM", "NAAFitError", "GABAFitError/water"],
+                "M1 non-users (6v20)",
+                ["case", "gm_ratio", "woman", "Drinks_per_weekly_day"],
                 df[df["PSQI_meds"] == 1].copy(),
+            ),
+            (
+                "M1 missing PSQI (9v20)",
+                ["case", "gm_ratio", "woman", "Drinks_per_weekly_day"],
+                df[(df["case"] == 0) | df["PSQI_meds"].isna()].copy(),
             ),
         ]
 
@@ -327,16 +377,19 @@ def main() -> None:
             ("GlxWater_gsp", "Occipital Glx / water"),
             ("Glx_to_GABA", "Occipital Glx / GABA+ ratio"),
         ]:
-            print(f"\n  --- {flabel} ---")
-            print("  Model                         n (P/C)    stdb  [95% HC3 CI]     p_ols   p_hc3   p_fl5k  p_rlm  LOO_max")
+            full_sd = float(df[feat].dropna().std(ddof=1))
+            print(f"\n  --- {flabel} (full-cohort SD = {full_sd:.4f}) ---")
+            print("  Model                        n (P/C)   stdb  [95% OLS CI]   F(df)    p_ols   p_hc3   p_fl5k  LOO_OLS(<.05/max)   LOO_HC3(<.05/max)")
             for mname, mcovs, subdf in models:
-                res = fit_ols_hc3_loo(subdf, feat, mcovs)
+                res = fit_ols_hc3_loo(subdf, feat, mcovs, full_sd=full_sd)
                 p_fl = freedman_lane_p(subdf, feat, mcovs, n_perm=5000, seed=42)
                 print(
-                    f"  {mname:28s} {res['n']:2d} ({res['n1']:2d}/{res['n0']:2d})  "
-                    f"{res['stdb']:+6.3f} [{res['ci_lo']:+5.2f},{res['ci_hi']:+5.2f}]  "
-                    f"{res['p_ols']:6.4f}  {res['p_hc3']:6.4f}  "
-                    f"{p_fl:6.4f}  {res['p_rlm']:6.4f}  {res['loo_max_p']:6.4f}"
+                    f"  {mname:27s} {res['n']:2d} ({res['n1']:2d}/{res['n0']:2d}) "
+                    f"{res['stdb']:+6.3f} [{res['ols_ci_lo']:+5.2f},{res['ols_ci_hi']:+5.2f}] "
+                    f"{res['f_stat']:5.2f}({res['df_resid']:2d}) "
+                    f"{res['p_ols']:6.4f}  {res['p_hc3']:6.4f}  {p_fl:6.4f}  "
+                    f"{res['loo_ols_lt05']:2d}/{res['n']:2d} ({res['loo_ols_max']:.4f})     "
+                    f"{res['loo_hc3_lt05']:2d}/{res['n']:2d} ({res['loo_hc3_max']:.4f})"
                 )
     finally:
         if tmp_ctx is not None:

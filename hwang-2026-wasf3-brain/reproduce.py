@@ -13,39 +13,46 @@ Target publication & data deposit:
 
 What the paper reported:
   Overexpression of stress-inducible WASF3 in mouse brain disrupts mitochondrial
-  respiration, impairs brain glycolysis/metabolism and cognitive function, and
-  WASF3 deficiency reciprocally enhances glycolysis and protects cognition under
-  stress.
+  respiration, shifts hippocampal metabolism, and impairs cued fear conditioning,
+  while WASF3 deficiency increases respiration, yields higher levels of glycolytic
+  intermediates in a WASF3 dose-dependent manner, and mitigates the deleterious
+  effect of CMV-Cre on cued fear conditioning.
 
 What this script checks directly from the released Excel workbooks (zero hardcoded
 headline numbers):
-  STEP 1 — Metabolon brain metabolomics (NHLB-01-25VW+, 980 biochemicals):
+  STEP 1 — Whole-hippocampal Metabolon metabolomics (NHLB-01-25VW+, 980 biochemicals):
            mathematically recover exact mouse group sizes from '% Filled Values',
            recompute metabolome-wide BH-FDR across all contrasts alongside
            Metabolon Storey q-values, check positive-control biological sex
            effects, test sex-sign concordance on top Tg hits (azelate/suberate),
            and verify how many Figure 3 glycolysis/TCA metabolites reach p < 0.05
-           in WASF3 Tg brains.
-  STEP 2 — Cross-experiment female WT control divergence check: compare the two
-           female wild-type control colonies (WASF3_WT from the KO/HET experiment
-           vs WT_F from the TG experiment) non-circularly (fraction >1.5x/>2.0x,
-           median |log2FC| vs within-experiment shifts, and direct comparison of
-           WASF3_WT, HET_F, and KO_F glycolysis intermediates against WT_F).
+           in WASF3 Tg hippocampi.
+  STEP 2 — Within-line KO/HET dose ordering & cross-line WT divergence:
+           test within-line KO vs HET nominal differences (without using WT
+           controls at all) and monotonic WT < HET < KO ordering across upper
+           glycolysis, and quantify baseline divergence between the two female
+           wild-type lines (~6 mo Tg line WT_F vs ~12 wk KO line WASF3_WT from
+           two different genetic strains, per the paper's Fig. 3 and Fig. 2C
+           legends) showing why the two lines cannot be compared directly.
   STEP 3 — Spreadsheet transcription check on Hwang's Figure 3 summary sheet
            ("Filter by name of compound ") compared cell-by-cell against the
            primary Metabolon HEATMAP.XLSX table (blank cell, Excel time-serial
            entry, discrepant ratio, comma decimal text).
   STEP 4 — Cellular, Western blot, and Seahorse metabolic panel audit across
-           Figures 1e, 1f, 1h, 2b, 2C, 4c, and 4d (ROI pooling without animal
-           IDs, pairwise control sum-to-2 normalization, n = 3 vs 3 nonparametric
-           floor, null Seahorse ECAR in both Tg and KO, column header typo, and
-           zero-anchored scatter leverage).
+           Figures 1e, 1f, 1h, 2b, 2C, 4c, and 4d — reporting BOTH what
+           reproduces (Seahorse OCR Tg -46.6% p = 0.0125, KO +61.4% p = 0.0126)
+           and wide-CI ECAR estimates (Tg +18.4% [-11.5%, +48.3%], KO -0.6%
+           [-35.6%, +34.3%]), column 5 header mislabel, ROI counts, per-blot
+           control normalization, n = 3 vs 3 nonparametric floor, and zero-value
+           KO points in Fig 4c.
   STEP 5 — Behavioral (Figures 1i/S1, 4a, S2, S3) and supplemental workbook
-           hygiene audit (hippocampal contextual fear conditioning nulls, 2-way
-           KO x Stress interaction, 6-day spatial learning nulls, unlabeled probe
-           sample-size jump, male locomotor hypoactivity, missing time-bin row,
-           leftover Cre qPCR Sheet1 across all 4 supplemental workbooks, and
-           #DIV/0! formula errors in Figure S8b).
+           hygiene audit — reporting BOTH reproducing cued fear conditioning
+           (Fig 1i p = 0.0011; Fig 4a CMV-Cre model p = 0.0117; genotype x
+           knockout model interaction p = 0.017; CRISPR KO p = 0.451 matching
+           paper text) AND wide-CI contextual freezing / 6-day spatial maze
+           estimates, the Fig 1i sample-size discrepancy (deposited 12 controls
+           vs 10 Tg vs legend n = 10/group), male locomotor hypoactivity,
+           leftover Cre qPCR Sheet1, and #DIV/0! errors in Figure S8b.
 
 Download note:
   Automated API/HTTP requests to Figshare may return HTTP 403 depending on
@@ -182,7 +189,7 @@ def resolve_data_root(
 
 
 def two_group_stats(a: list[float], b: list[float]) -> dict[str, float]:
-    """Compute n, mean, SD, Hedges' g, Student t, Welch t, and Mann-Whitney U."""
+    """Compute n, mean, SD, diff, 95% Welch CI, % change + CI, Hedges' g, t, Welch, MWU."""
     xa = np.asarray([float(v) for v in a if v is not None and np.isfinite(float(v))], dtype=float)
     xb = np.asarray([float(v) for v in b if v is not None and np.isfinite(float(v))], dtype=float)
     na, nb = len(xa), len(xb)
@@ -193,11 +200,26 @@ def two_group_stats(a: list[float], b: list[float]) -> dict[str, float]:
     except Exception:
         p_mwu = np.nan
     g = np.nan
+    diff = float(np.mean(xb) - np.mean(xa)) if (na and nb) else np.nan
+    ci_lo = ci_hi = pct = pct_lo = pct_hi = np.nan
     if na >= 2 and nb >= 2:
+        va = float(np.var(xa, ddof=1)) / na
+        vb = float(np.var(xb, ddof=1)) / nb
+        se = float(np.sqrt(va + vb))
+        if se > 0:
+            df_w = ((va + vb) ** 2) / ((va ** 2) / (na - 1) + (vb ** 2) / (nb - 1))
+            t_crit = float(stats.t.ppf(0.975, df_w))
+            ci_lo = diff - t_crit * se
+            ci_hi = diff + t_crit * se
+            ma = float(np.mean(xa))
+            if ma != 0:
+                pct = 100.0 * diff / ma
+                pct_lo = 100.0 * ci_lo / ma
+                pct_hi = 100.0 * ci_hi / ma
         sp = np.sqrt(((na - 1) * np.var(xa, ddof=1) + (nb - 1) * np.var(xb, ddof=1)) / (na + nb - 2))
         if sp > 0:
             j_corr = 1.0 - 3.0 / (4.0 * (na + nb - 2) - 1.0)
-            g = float(((np.mean(xb) - np.mean(xa)) / sp) * j_corr)
+            g = float((diff / sp) * j_corr)
     return {
         "n_a": na,
         "n_b": nb,
@@ -205,6 +227,12 @@ def two_group_stats(a: list[float], b: list[float]) -> dict[str, float]:
         "sd_a": float(np.std(xa, ddof=1)) if na > 1 else np.nan,
         "mean_b": float(np.mean(xb)) if nb else np.nan,
         "sd_b": float(np.std(xb, ddof=1)) if nb > 1 else np.nan,
+        "diff": diff,
+        "ci_lo": ci_lo,
+        "ci_hi": ci_hi,
+        "pct": pct,
+        "pct_lo": pct_lo,
+        "pct_hi": pct_hi,
         "hedges_g": g,
         "p_student": float(p_st) if np.isfinite(p_st) else np.nan,
         "p_welch": float(p_we) if np.isfinite(p_we) else np.nan,
@@ -305,7 +333,7 @@ def run_step1_and_step2_metabolomics(data_root: Path) -> pd.DataFrame:
     hm_path = find_file(data_root, "Fig 3, NHLB-01-25VW+ HEATMAP.XLSX")
     df = load_metabolon_heatmap(hm_path)
 
-    print("[STEP 1] Brain Metabolomics (Metabolon NHLB-01-25VW+): Sample Size Recovery & FDR Audit")
+    print("[STEP 1] Whole-Hippocampal Metabolomics (Metabolon NHLB-01-25VW+): Sample Sizes & FDR Audit")
     print(f"  Total profiled biochemicals: {len(df)}")
 
     fill_cols = [
@@ -361,57 +389,57 @@ def run_step1_and_step2_metabolomics(data_root: Path) -> pd.DataFrame:
             f"ANOVA_Cond p={row['p_anova_cond']:.2e}, q={row['q_anova_cond']:.4f}"
         )
 
-    # STEP 2: Non-circular cross-experiment WT control divergence check
-    print("\n[STEP 2] Cross-Experiment Female WT Control Divergence (WASF3_WT vs WT_F)")
-    valid_wt = df[(df["mean_WASF3_WT"] > 0) & (df["mean_WT_F"] > 0)].copy()
-    valid_wt["log2_wt_drift"] = np.log2(valid_wt["mean_WASF3_WT"] / valid_wt["mean_WT_F"])
-    n_15 = int((valid_wt["log2_wt_drift"].abs() > np.log2(1.5)).sum())
-    n_20 = int((valid_wt["log2_wt_drift"].abs() > 1.0).sum())
-    med_wt = float(valid_wt["log2_wt_drift"].abs().median())
+    # STEP 2: Within-line KO/HET dose ordering & cross-line divergence (different ages/strains)
+    print("\n[STEP 2] Within-Line KO/HET Dose Ordering & Cross-Line Baseline Divergence")
+    valid_wt = df[
+        (df["mean_WASF3_WT"] > 0)
+        & (df["mean_WT_F"] > 0)
+        & (df["mean_HET"] > 0)
+        & (df["mean_KO"] > 0)
+    ].copy()
+    n_15 = int((np.log2(valid_wt["mean_WASF3_WT"] / valid_wt["mean_WT_F"]).abs() > np.log2(1.5)).sum())
+    n_20 = int((np.log2(valid_wt["mean_WASF3_WT"] / valid_wt["mean_WT_F"]).abs() > 1.0).sum())
+    med_wt = float(np.log2(valid_wt["mean_WASF3_WT"] / valid_wt["mean_WT_F"]).abs().median())
+    med_het = float(np.log2(valid_wt["mean_HET"] / valid_wt["mean_WT_F"]).abs().median())
+    med_ko = float(np.log2(valid_wt["mean_KO"] / valid_wt["mean_WT_F"]).abs().median())
     med_tgf = float(np.log2(df["fc_tg_f"].clip(lower=1e-4)).abs().median())
     med_ko_raw = float(np.log2(df["fc_ko_f"].clip(lower=1e-4)).abs().median())
 
-    valid_bi = df[(df["fc_tg_m"] > 0) & (df["fc_tg_f"] > 0) & (df["fc_ko_f"] > 0)].copy()
-    r_bi_m = float(stats.spearmanr(np.log2(valid_bi["fc_tg_m"]), np.log2(valid_bi["fc_ko_f"]))[0])
-    r_bi_f = float(stats.spearmanr(np.log2(valid_bi["fc_tg_f"]), np.log2(valid_bi["fc_ko_f"]))[0])
-
     print(
-        f"  WT-vs-WT female baseline divergence (WASF3_WT vs WT_F): "
+        f"  Wild-type line difference (WASF3_WT ~12 wk vs WT_F ~6 mo, different strains): "
         f"{n_15}/{len(valid_wt)} ({100.0 * n_15 / len(valid_wt):.1f}%) > 1.5x; "
         f"{n_20}/{len(valid_wt)} ({100.0 * n_20 / len(valid_wt):.1f}%) > 2.0x"
     )
     print(
-        f"  Median |log2FC|: WASF3_WT vs WT_F = {med_wt:.3f} | "
-        f"within-experiment TG_F/WT_F = {med_tgf:.3f} | KO_F/WASF3_WT = {med_ko_raw:.3f}"
+        f"  Median |log2 ratio vs WT_F|: WASF3_WT={med_wt:.3f}, HET_F={med_het:.3f}, KO_F={med_ko:.3f} "
+        f"(all 3 KO-line groups shift similarly -> line/age difference; lines cannot be compared directly)"
     )
     print(
-        f"  Global bidirectional correlation (independent WT denominators): "
-        f"TG_M/WT_M vs KO_F/WASF3_WT rho = {r_bi_m:+.3f}; "
-        f"TG_F/WT_F vs KO_F/WASF3_WT rho = {r_bi_f:+.3f}"
+        f"  Within-line median |log2FC|: TG_F/WT_F={med_tgf:.3f} | KO_F/WASF3_WT={med_ko_raw:.3f}"
     )
 
     key_glyc = [
-        ("galactose 1-phosphate", "galactose 1-phosphate"),
         ("glucose", "glucose"),
         ("glucose 6-phosphate", "glucose 6-phosphate"),
         ("fructose 6-phosphate", "fructose 6-phosphate"),
         ("fructose 1,6-diphosphate/glucose 1,6-diphosphate/myo-inositol diphosphates", "fructose 1,6-diphosphate"),
         ("dihydroxyacetone phosphate (DHAP)", "DHAP"),
+        ("galactose 1-phosphate", "galactose 1-phosphate"),
+        ("cytidine", "cytidine"),
         ("phosphoenolpyruvate (PEP)", "phosphoenolpyruvate (PEP)"),
         ("pyruvate", "pyruvate"),
         ("lactate", "lactate"),
-        ("cytidine", "cytidine"),
     ]
-    print("\n  Headline KO_F glycolysis & q<0.05 hits vs WT_F (note: cross-experiment comparison):")
-    print("    Compound                      WT_F  WASF3_WT  HET_F   KO_F  WASF3_WT/WT_F  HET/WT_F  KO/WT_F")
+    print("\n  Within-line KO/HET dose ordering (WT < HET < KO) & nominal tests (no cross-line WT comparison):")
+    print("    Compound                      WT   HET    KO  WT<HET<KO  KO/WT   p_KO    q_KO   p_KOvsHET  TG_F(p)")
     for cname, short in key_glyc:
         row = df[df["biochemical"].str.lower() == cname.lower()].iloc[0]
-        wt_rat = row["mean_WASF3_WT"] / row["mean_WT_F"]
-        het_rat = row["mean_HET"] / row["mean_WT_F"]
-        ko_norm = row["mean_KO"] / row["mean_WT_F"]
+        ordered = row["mean_WASF3_WT"] < row["mean_HET"] < row["mean_KO"]
+        p_ko_s = f"{row['p_ko_f']:.2e}" if row["p_ko_f"] < 1e-3 else f"{row['p_ko_f']:.4f}"
         print(
-            f"    {short:28s} {row['mean_WT_F']:5.3f}     {row['mean_WASF3_WT']:5.3f}  {row['mean_HET']:5.3f}  {row['mean_KO']:5.3f}  "
-            f"{wt_rat:8.2f}x     {het_rat:5.2f}x    {ko_norm:5.2f}x"
+            f"    {short:26s} {row['mean_WASF3_WT']:5.3f} {row['mean_HET']:5.3f} {row['mean_KO']:5.3f}  "
+            f"{str(ordered):9s}  {row['fc_ko_f']:4.2f}x  {p_ko_s:>8s}  {row['q_ko_f']:.3f}  "
+            f"{row['p_ko_vs_het']:.4f}     {row['fc_tg_f']:.2f}x({row['p_tg_f']:.3f})"
         )
     return df
 
@@ -572,19 +600,22 @@ def run_step4_cellular_wb_seahorse(data_root: Path) -> None:
         [ws.cell(r, 5).value for r in range(13, 18) if ws.cell(r, 5).value is not None],
     )
     wb.close()
-    print("  Fig 2C (Seahorse OCR & ECAR):")
+    print("  Fig 2C (Seahorse OCR & ECAR — OCR reproduces; ECAR not significant with wide CIs):")
     print(
-        f"    OCR  Tg (n={ocr_tg['n_a']} vs {ocr_tg['n_b']}): Welch p={ocr_tg['p_welch']:.4f} | "
-        f"OCR  KO (n={ocr_ko['n_a']} vs {ocr_ko['n_b']}): Welch p={ocr_ko['p_welch']:.4f}"
+        f"    OCR  Tg (n={ocr_tg['n_a']} vs {ocr_tg['n_b']}): {ocr_tg['pct']:+.1f}% "
+        f"(95% CI {ocr_tg['pct_lo']:+.1f}% to {ocr_tg['pct_hi']:+.1f}%), Welch p={ocr_tg['p_welch']:.4f}, MWU p={ocr_tg['p_mwu']:.4f}"
     )
     print(
-        f"    ECAR Tg (n={ecar_tg['n_a']} vs {ecar_tg['n_b']}): mean={ecar_tg['mean_a']:.3f} vs {ecar_tg['mean_b']:.3f}, "
-        f"Welch p={ecar_tg['p_welch']:.3f}, MWU p={ecar_tg['p_mwu']:.3f} (NULL)"
+        f"    OCR  KO (n={ocr_ko['n_a']} vs {ocr_ko['n_b']}): {ocr_ko['pct']:+.1f}% "
+        f"(95% CI {ocr_ko['pct_lo']:+.1f}% to {ocr_ko['pct_hi']:+.1f}%), Welch p={ocr_ko['p_welch']:.4f}, MWU p={ocr_ko['p_mwu']:.4f}"
     )
     print(
-        f"    ECAR KO (n={ecar_ko['n_a']} vs {ecar_ko['n_b']}; col 5 header={col5_ecar_hdr!r}): "
-        f"mean={ecar_ko['mean_a']:.3f} vs {ecar_ko['mean_b']:.3f}, "
-        f"Welch p={ecar_ko['p_welch']:.3f}, MWU p={ecar_ko['p_mwu']:.3f} (NULL)"
+        f"    ECAR Tg (n={ecar_tg['n_a']} vs {ecar_tg['n_b']}): {ecar_tg['pct']:+.1f}% "
+        f"(95% CI {ecar_tg['pct_lo']:+.1f}% to {ecar_tg['pct_hi']:+.1f}%), Welch p={ecar_tg['p_welch']:.3f}, MWU p={ecar_tg['p_mwu']:.3f}"
+    )
+    print(
+        f"    ECAR KO (n={ecar_ko['n_a']} vs {ecar_ko['n_b']}; col 5 header={col5_ecar_hdr!r}): {ecar_ko['pct']:+.1f}% "
+        f"(95% CI {ecar_ko['pct_lo']:+.1f}% to {ecar_ko['pct_hi']:+.1f}%), Welch p={ecar_ko['p_welch']:.3f}, MWU p={ecar_ko['p_mwu']:.3f}"
     )
 
     wb = openpyxl.load_workbook(find_file(data_root, "Figure 4c.xlsx"), data_only=True)
@@ -628,14 +659,14 @@ def run_step5_behavior_and_hygiene(data_root: Path) -> None:
     ctx_f = two_group_stats(f_ctx_ctr, f_ctx_tg)
     ctx_m = two_group_stats(m_ctx_ctr, m_ctx_tg)
     cue_pool = two_group_stats(f_cue_ctr + m_cue_ctr, f_cue_tg + m_cue_tg)
-    print(f"  Fig 1i/S1 (Tg Fear Conditioning; Fig 1i == pooled Fig S1: {identical_1i_s1}):")
+    print(f"  Fig 1i/S1 (Tg Fear Conditioning; Fig 1i == pooled Fig S1: {identical_1i_s1}; deposited n={ctx_pool['n_a']} ctrl vs {ctx_pool['n_b']} Tg vs paper legend n=10/group):")
     print(
-        f"    Hippocampal Contextual: pooled n={ctx_pool['n_a']} vs {ctx_pool['n_b']} "
-        f"(Welch p={ctx_pool['p_welch']:.3f}, MWU p={ctx_pool['p_mwu']:.3f}; "
-        f"Female p={ctx_f['p_welch']:.3f}, Male p={ctx_m['p_welch']:.3f}) -> NULL"
+        f"    Cued Freezing (reproduces):     pooled diff={cue_pool['diff']:+.2f} [95% CI {cue_pool['ci_lo']:+.2f}, {cue_pool['ci_hi']:+.2f}], "
+        f"Welch p={cue_pool['p_welch']:.4f}, MWU p={cue_pool['p_mwu']:.4f}"
     )
     print(
-        f"    Amygdala Auditory Cue:  pooled Welch p={cue_pool['p_welch']:.4f}, MWU p={cue_pool['p_mwu']:.4f}"
+        f"    Contextual Freezing (not sig.): pooled diff={ctx_pool['diff']:+.2f} [95% CI {ctx_pool['ci_lo']:+.2f}, {ctx_pool['ci_hi']:+.2f}], "
+        f"Welch p={ctx_pool['p_welch']:.3f}, MWU p={ctx_pool['p_mwu']:.3f} (Female p={ctx_f['p_welch']:.3f}, Male p={ctx_m['p_welch']:.3f})"
     )
 
     wb_4a = openpyxl.load_workbook(find_file(data_root, "Figure 4a.xlsx"), data_only=True)
@@ -657,19 +688,25 @@ def run_step5_behavior_and_hygiene(data_root: Path) -> None:
         fit = sm.OLS(y, sm.add_constant(np.column_stack([geno, blk, geno * blk]))).fit()
         return float(fit.pvalues[3])
 
+    r4_ctx_b1 = two_group_stats(c1_ctx, k1_ctx)
+    r4_cue_b1 = two_group_stats(c1_cue, k1_cue)
     r4_ctx_b2 = two_group_stats(c2_ctx, k2_ctx)
     r4_cue_b2 = two_group_stats(c2_cue, k2_cue)
     p_int_ctx = two_way_int_p(c1_ctx, k1_ctx, c2_ctx, k2_ctx)
     p_int_cue = two_way_int_p(c1_cue, k1_cue, c2_cue, k2_cue)
     print(
-        f"  Fig 4a (KO Fear Conditioning, Block 1 n={len(c1_ctx)}v{len(k1_ctx)}, Block 2 n={len(c2_ctx)}v{len(k2_ctx)}):"
+        f"  Fig 4a (KO Fear Conditioning: Left = CRISPR KO vs WT n={len(c1_ctx)}v{len(k1_ctx)}; "
+        f"Right = CMV-Cre WASF3 fl/fl vs CMV-Cre ctrl n={len(c2_ctx)}v{len(k2_ctx)}):"
     )
     print(
-        f"    Contextual Block 2: Welch p={r4_ctx_b2['p_welch']:.3f}, MWU p={r4_ctx_b2['p_mwu']:.3f}, "
-        f"2-way KO*Stress interaction p={p_int_ctx:.3f} (NULL)"
+        f"    Cued Freezing — CRISPR KO: diff={r4_cue_b1['diff']:+.2f} [{r4_cue_b1['ci_lo']:+.2f}, {r4_cue_b1['ci_hi']:+.2f}], Welch p={r4_cue_b1['p_welch']:.3f} | "
+        f"CMV-Cre: diff={r4_cue_b2['diff']:+.2f} [{r4_cue_b2['ci_lo']:+.2f}, {r4_cue_b2['ci_hi']:+.2f}], Welch p={r4_cue_b2['p_welch']:.4f} | "
+        f"genotype x knockout model p={p_int_cue:.4f}"
     )
     print(
-        f"    Auditory Cue Block 2: Welch p={r4_cue_b2['p_welch']:.4f}, 2-way KO*Stress interaction p={p_int_cue:.4f}"
+        f"    Contextual   — CRISPR KO: diff={r4_ctx_b1['diff']:+.2f} [{r4_ctx_b1['ci_lo']:+.2f}, {r4_ctx_b1['ci_hi']:+.2f}], Welch p={r4_ctx_b1['p_welch']:.3f} | "
+        f"CMV-Cre: diff={r4_ctx_b2['diff']:+.2f} [{r4_ctx_b2['ci_lo']:+.2f}, {r4_ctx_b2['ci_hi']:+.2f}], Welch p={r4_ctx_b2['p_welch']:.3f}, MWU p={r4_ctx_b2['p_mwu']:.3f} | "
+        f"genotype x knockout model p={p_int_ctx:.3f}"
     )
 
     wb_s2 = openpyxl.load_workbook(find_file(data_root, "Figure S2.xlsx"), data_only=True)
@@ -688,7 +725,7 @@ def run_step5_behavior_and_hygiene(data_root: Path) -> None:
     wb_s2.close()
     rf_pr = two_group_stats(p_f_wt, p_f_tg)
     rm_pr = two_group_stats(p_m_wt, p_m_tg)
-    print("  Fig S2 (6-Day Spatial Maze, n=8 vs 8/sex): " + " | ".join(s2_parts) + " -> ALL NULL")
+    print("  Fig S2 (6-Day Spatial Maze, n=8 vs 8/sex): " + " | ".join(s2_parts) + " (not significant, intervals wide)")
     print(
         f"    Probe cols 21-24: Female n={rf_pr['n_a']} vs {rf_pr['n_b']} (p={rf_pr['p_welch']:.4f}) vs "
         f"Male n={rm_pr['n_a']} vs {rm_pr['n_b']} (mean={rm_pr['mean_a']:.2f} vs {rm_pr['mean_b']:.2f}, p={rm_pr['p_welch']:.3f}, opp. sign)"
@@ -705,7 +742,7 @@ def run_step5_behavior_and_hygiene(data_root: Path) -> None:
     rf3 = two_group_stats(f_wt3.tolist(), f_tg3.tolist())
     rm3 = two_group_stats(m_wt3.tolist(), m_tg3.tolist())
     print(
-        f"  Fig S3 (Open-field 30-min total): Female p={rf3['p_welch']:.3f} (NULL) | "
+        f"  Fig S3 (Open-field 30-min total): Female p={rf3['p_welch']:.3f} (not sig.) | "
         f"Male Tg hypoactive (mean={rm3['mean_b']:.1f} vs {rm3['mean_a']:.1f}, p={rm3['p_welch']:.4f}); "
         f"Block B Female row labels={b2_f_labels}"
     )

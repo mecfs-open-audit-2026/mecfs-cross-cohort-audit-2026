@@ -9,35 +9,44 @@ Target publication & GEO deposit:
   - NCBI GEO GSE221921 (N = 189 whole-blood RNA-seq libraries: 96 Fibromyalgia
     vs 93 Controls; 21,374 unique Hugo gene symbols in FPKM).
 
-What the paper reported:
-  Whole-blood transcriptomic profiling of "96 fibromyalgia patients and 93 matched
-  controls", identifying "3 major fibromyalgia-associated expression signatures"
-  and pathway alterations involving CLEAR/lysosomal signaling, RhoGDI, and ECM.
+What the paper and GEO record report:
+  - PMC10873305 ("96 fibromyalgia and 93 control cases") discloses the 91F/5M vs
+    41F/52M sex split in Methods (describing no sex covariate or batch adjustment)
+    and reports three fibromyalgia patient subgroups (first group 43 patients)
+    plus pathway alterations in CLEAR/lysosomal signaling, RhoGDI, and ECM.
+  - The GEO GSE221921 series summary writes "93 matched controls" and "two major
+    fibromyalgia-associated expression signatures" (44 and 31 patients).
+  - The paper's subgroup labels are not deposited in GEO.
 
 What this script fetches live (100% public NCBI GEO HTTPS FTP; 58 MB workbook):
   - GSE221921_FM_ProcessedData.xlsx
     (contains sheets 'Metadata (Samples)' and 'Values (FPKM)').
 
 What each step tests directly from the deposited workbook (zero hardcoded headline numbers):
-  STEP 1 — Sex-balance and expression-inferred sex-chromosome concordance audit:
-           quantify the 50.7 percentage-point sex imbalance between FM and
-           "matched controls", identify expression-inferred sex discordances
-           using Y-linked genes (RPS4Y1, DDX3Y, KDM5D, UTY) vs XIST, and define
-           the clean concordant female subset (annotated female with mean Y < 2.0).
-  STEP 2 — Sequential sample-order batch drift & pre-analytical QC audit:
-           extract numeric sample order internally (never printing any raw
-           sample IDs), correlate with diagnosis and library QC metrics
-           (detected genes > 1 FPKM, mt_pct, erythroid, platelet, tot_fpkm),
-           and test 5-fold CV AUC using sample order alone.
-  STEP 3 — Audit of claimed "3 major fibromyalgia-associated expression signatures":
-           inspect top principal components and run unsupervised k = 3 clustering
-           inside FM patients and inside healthy controls to verify that clusters
-           separate library scaling and platelet fraction in both groups.
-  STEP 4 — Genome-wide DEG attenuation across all expressed genes (mean FPKM >= 1.0)
-           reporting BOTH BH-FDR < 0.05 counts AND median effect-size retention
-           (plus p < 0.001 counts) in all N = 189 and clean concordant females
-           (M0 -> M1 -> M2 -> M3 and F0 -> F2 -> F3), strict inside-fold
-           residualized 5-fold CV AUC, and targeted pathway/gene panel.
+  STEP 1 — Sex-balance and expression-inferred sex-marker concordance audit:
+           quantify the 50.7 percentage-point sex imbalance (disclosed in paper
+           Methods; "matched controls" appears in GEO summary, not paper text),
+           count libraries where Y-linked (RPS4Y1, DDX3Y, KDM5D, UTY) and XIST
+           expression do not fit annotated sex (noting post-inspection thresholds
+           and low-level 0.5-2.0 FPKM Y signal in 54/132 annotated females), and
+           define the concordant female subset (annotated female, mean Y < 2.0).
+  STEP 2 — Sample-name number distribution & library/composition QC metrics:
+           extract numeric values embedded in sample names internally (never
+           printing raw sample IDs), test separation between groups (the deposit
+           does not state what the number represents), and correlate with library
+           and blood-cell expression scores.
+  STEP 3 — Leading axes of unsupervised variation (PCA):
+           because the paper's subgroup labels are not deposited in GEO, its three
+           signatures cannot be tested directly; instead check what leading PCs
+           track in all samples, inside patients, and inside controls (total FPKM,
+           detected genes, and platelet-gene expression).
+  STEP 4 — Covariate-decomposed genome-wide differential expression across all
+           expressed genes (mean FPKM >= 1.0): separately test library metrics
+           alone, sample-name number alone, the seven expression-derived blood-cell
+           scores alone, and full adjustment (reporting BH-FDR < 0.05 counts,
+           median effect-size retention, same-sign fraction, effect-size r,
+           fraction at p < 0.05, p < 0.001 counts, and median SE ratio), plus
+           strict inside-fold residualized CV AUC and targeted pathways/genes.
 
 Privacy & reproducibility:
   Research use only (no clinical advice). Zero hardcoded headline results; zero
@@ -66,7 +75,6 @@ import requests
 from scipy import stats
 import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
-from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
@@ -228,8 +236,8 @@ def std_col(v: np.ndarray) -> np.ndarray:
     return (arr - float(np.mean(arr))) / (sd if sd > 0 else 1.0)
 
 
-def vectorized_ols(Y: np.ndarray, X_design: np.ndarray, target_idx: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Run vectorized OLS across all genes and apply Benjamini-Hochberg FDR."""
+def vectorized_ols(Y: np.ndarray, X_design: np.ndarray, target_idx: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Run vectorized OLS across all genes and return beta, se, pval, BH-FDR."""
     n_samp, n_pred = X_design.shape
     xtxi = np.linalg.pinv(X_design.T @ X_design)
     betas = Y @ X_design @ xtxi.T
@@ -240,7 +248,7 @@ def vectorized_ols(Y: np.ndarray, X_design: np.ndarray, target_idx: int = 1) -> 
     tval = betas[:, target_idx] / se
     pval = 2.0 * stats.t.sf(np.abs(tval), df=df_res)
     fdr = multipletests(pval, method="fdr_bh")[1]
-    return betas[:, target_idx], pval, fdr
+    return betas[:, target_idx], se, pval, fdr
 
 
 def cv_auc_logistic(X: np.ndarray, y: np.ndarray, c_val: float = 1.0) -> float:
@@ -316,32 +324,35 @@ def main() -> None:
         anom_m = (ann_f == 0) & (y_mean < 0.5)
         anom_f_high = (ann_f == 1) & (y_mean > 5.0)
         anom_f_mod = (ann_f == 1) & (y_mean > 2.0) & (y_mean <= 5.0)
+        low_y_f = (ann_f == 1) & (y_mean >= 0.5) & (y_mean <= 2.0)
         clean_gen_f = (y_mean < 2.0).astype(int)
         concordant_f = (ann_f == 1) & (y_mean < 2.0)
 
         print(
-            f"  Expression-inferred sex discordances: {int(anom_m.sum() + anom_f_high.sum())}/{len(meta)} "
-            f"(+ {int(anom_f_mod.sum())} moderate-Y annotated females with 2 < mean_Y <= 5 FPKM)"
+            f"  Sex-marker mismatches vs annotated sex: {int(anom_m.sum() + anom_f_high.sum())}/{len(meta)} "
+            f"({100.0 * (anom_m.sum() + anom_f_high.sum()) / len(meta):.1f}%) "
+            f"[+ {int(anom_f_mod.sum())} annotated females with 2 < mean_Y <= 5 FPKM; "
+            f"{int(low_y_f.sum())}/{int((ann_f == 1).sum())} annotated females have low-level 0.5-2.0 FPKM Y-gene signal]"
         )
         print(
-            f"    - Annotated Males with female Y profile (Y < 0.5): n = {int(anom_m.sum())} "
+            f"    - Annotated Males with Y_mean < 0.5 FPKM: n = {int(anom_m.sum())} "
             f"(FM={int((anom_m & (is_fm == 1)).sum())}, Ctrl={int((anom_m & (is_fm == 0)).sum())}; "
             f"median Y = {np.median(y_mean[anom_m]):.2f}, median XIST = {np.median(xist_v[anom_m]):.1f} FPKM)"
         )
         print(
-            f"    - Annotated Females with high Y expression (Y > 5.0): n = {int(anom_f_high.sum())} "
+            f"    - Annotated Females with Y_mean > 5.0 FPKM: n = {int(anom_f_high.sum())} "
             f"(FM={int((anom_f_high & (is_fm == 1)).sum())}, Ctrl={int((anom_f_high & (is_fm == 0)).sum())}; "
             f"median Y = {np.median(y_mean[anom_f_high]):.2f}, median XIST = {np.median(xist_v[anom_f_high]):.1f} FPKM; "
-            f"{int((anom_f_high & (xist_v < 5.0)).sum())} low-XIST + {int((anom_f_high & (xist_v >= 5.0)).sum())} high-Y/high-XIST)"
+            f"{int((anom_f_high & (xist_v < 5.0)).sum())} with XIST < 5 + {int((anom_f_high & (xist_v >= 5.0)).sum())} with XIST >= 5)"
         )
         print(
-            f"  Clean concordant Female subset (annotated F & mean Y < 2.0): "
+            f"  Concordant Female subset (annotated F & mean Y < 2.0): "
             f"N = {int(concordant_f.sum())} (FM = {int((concordant_f & (is_fm == 1)).sum())}, "
             f"Ctrl = {int((concordant_f & (is_fm == 0)).sum())})"
         )
 
-        # STEP 2: Pre-analytical QC, cell composition & sequential sample-order batch drift
-        print("\n[STEP 2] Sequential Sample-Order Drift & Pre-Analytical QC / Cell-Composition Audit")
+        # STEP 2: Sample-name number distribution & library/composition QC
+        print("\n[STEP 2] Sample-Name Number Distribution & Library / Blood-Cell Expression Metrics")
         tot_fpkm = X_fpkm.sum(axis=0)
         n_det = (X_fpkm > 1.0).sum(axis=0)
         glob_g = [g for g in ["HBB", "HBA1", "HBA2", "HBD", "HBG1", "HBG2", "HBM", "HBQ1"] if g in gene_idx]
@@ -384,136 +395,118 @@ def main() -> None:
         auc_ord_all = cv_auc_logistic(snum[:, None], is_fm, c_val=1.0)
         auc_ord_cf = cv_auc_logistic(snum[concordant_f, None], is_fm[concordant_f], c_val=1.0)
         print(
-            f"  Sample numeric order vs diagnosis: FM median = {np.median(snum[is_fm == 1]):.1f} vs "
+            f"  Sample-name numbers by group (meaning unstated in deposit): FM median = {np.median(snum[is_fm == 1]):.1f} vs "
             f"Ctrl = {np.median(snum[is_fm == 0]):.1f} (rho = {r_ord_fm:+.3f}, MWU p = {p_ord_fm:.2e})"
         )
         print(
-            f"  5-fold CV AUC from sample numeric order ALONE: All N={len(is_fm)} = {auc_ord_all:.3f} | "
+            f"  5-fold CV AUC from sample-name number ALONE: All N={len(is_fm)} = {auc_ord_all:.3f} | "
             f"Concordant Females N={int(concordant_f.sum())} = {auc_ord_cf:.3f}"
         )
         for col in ["n_det_gt1", "mt_pct", "erythroid", "platelet", "mono", "tot_fpkm", "ribo_pct"]:
             r_so, p_so = stats.spearmanr(snum, qc_df[col])
             d_fc = float((qc_df.loc[is_fm == 1, col].mean() - qc_df.loc[is_fm == 0, col].mean()) / qc_df[col].std())
             p_fc = float(stats.mannwhitneyu(qc_df.loc[is_fm == 1, col], qc_df.loc[is_fm == 0, col]).pvalue)
-            print(f"    {col:11s}: FM vs Ctrl d={d_fc:+.3f} (MWU p={p_fc:.2e}) | sample_order rho={r_so:+.3f} (p={p_so:.2e})")
+            print(f"    {col:11s}: FM vs Ctrl d={d_fc:+.3f} (MWU p={p_fc:.2e}) | sample_num rho={r_so:+.3f} (p={p_so:.2e})")
 
-        # STEP 3: Unsupervised PCA & k = 3 clustering mirrored in controls
-        print("\n[STEP 3] Audit of Claimed '3 Fibromyalgia Signatures' (Technical Clusters Mirrored in Controls)")
+        # STEP 3: Leading axes of unsupervised variation (paper subgroup labels are not deposited)
+        print("\n[STEP 3] Leading Axes of Unsupervised Variation (Paper Subgroup Labels Not Deposited in GEO)")
         keep_expr = X_fpkm.mean(axis=1) >= 1.0
         X_keep = X_log[keep_expr, :]
         g_keep = genes[keep_expr]
         Xz = (X_keep - X_keep.mean(axis=1, keepdims=True)) / np.maximum(X_keep.std(axis=1, keepdims=True), 1e-8)
-        pca = PCA(n_components=10, random_state=42)
-        pcs = pca.fit_transform(Xz.T)
-        for i in range(2):
-            corrs = {c: float(stats.spearmanr(pcs[:, i], qc_df[c]).statistic) for c in ["tot_fpkm", "n_det_gt1", "mt_pct", "ribo_pct", "platelet", "erythroid", "sample_num"]}
-            top4 = ", ".join(f"{k}={v:+.2f}" for k, v in sorted(corrs.items(), key=lambda kv: abs(kv[1]), reverse=True)[:4])
-            print(f"  PC{i + 1} ({100.0 * pca.explained_variance_ratio_[i]:.1f}% var): top QC correlations -> {top4}")
 
-        fm_mask = is_fm == 1
-        ct_mask = is_fm == 0
-        km_fm = KMeans(n_clusters=3, n_init=30, random_state=42).fit(pcs[fm_mask, :5])
-        km_ct = KMeans(n_clusters=3, n_init=30, random_state=42).fit(pcs[ct_mask, :5])
+        qc_axis_cols = ["tot_fpkm", "n_det_gt1", "mt_pct", "ribo_pct", "platelet", "erythroid", "sample_num"]
+        for grp_lbl, gmask in [
+            ("All samples (N=189)", np.ones(len(is_fm), dtype=bool)),
+            ("FM patients only (n=96)", is_fm == 1),
+            ("Controls only (n=93)", is_fm == 0),
+        ]:
+            Xsub = X_keep[:, gmask]
+            Xsub_z = (Xsub - Xsub.mean(axis=1, keepdims=True)) / np.maximum(Xsub.std(axis=1, keepdims=True), 1e-8)
+            pca_g = PCA(n_components=5, random_state=42)
+            pcs_g = pca_g.fit_transform(Xsub_z.T)
+            print(f"  {grp_lbl}:")
+            for i in range(2):
+                corrs = {c: float(stats.spearmanr(pcs_g[:, i], qc_df.loc[gmask, c]).statistic) for c in qc_axis_cols}
+                top4 = ", ".join(f"{k}={v:+.2f}" for k, v in sorted(corrs.items(), key=lambda kv: abs(kv[1]), reverse=True)[:4])
+                print(f"    PC{i + 1} ({100.0 * pca_g.explained_variance_ratio_[i]:.1f}% var): top correlations -> {top4}")
 
-        fm_tot_meds = sorted(float(np.median(qc_df.loc[fm_mask, "tot_fpkm"].to_numpy()[km_fm.labels_ == k])) for k in range(3))
-        tot_swing = fm_tot_meds[-1] / fm_tot_meds[0]
-        print(
-            f"  Unsupervised k = 3 inside FM (n={int(fm_mask.sum())}, cluster sizes={sorted(np.bincount(km_fm.labels_).tolist(), reverse=True)}): "
-            f"tot_fpkm swing = {tot_swing:.1f}x ({fm_tot_meds[0]:,.0f} vs {fm_tot_meds[1]:,.0f} vs {fm_tot_meds[2]:,.0f})"
-        )
-        for col in ["tot_fpkm", "n_det_gt1", "platelet", "sample_num", "ribo_pct"]:
-            grps = [qc_df.loc[fm_mask, col].to_numpy()[km_fm.labels_ == k] for k in range(3)]
-            _, p_kw = stats.kruskal(*grps)
-            print(f"    FM   k=3 vs {col:11s}: Kruskal-Wallis p = {p_kw:.2e}")
-        print(f"  Unsupervised k = 3 inside Controls (n={int(ct_mask.sum())}, sizes={sorted(np.bincount(km_ct.labels_).tolist(), reverse=True)}):")
-        for col in ["tot_fpkm", "platelet", "ribo_pct", "n_det_gt1"]:
-            grps = [qc_df.loc[ct_mask, col].to_numpy()[km_ct.labels_ == k] for k in range(3)]
-            _, p_kw = stats.kruskal(*grps)
-            print(f"    Ctrl k=3 vs {col:11s}: Kruskal-Wallis p = {p_kw:.2e}")
-
-        # STEP 4: Genome-wide DEG attenuation (reporting BOTH BH-FDR counts AND median effect-size retention!)
-        print(f"\n[STEP 4] Genome-Wide DEG & Effect-Size Attenuation ({len(g_keep):,} Expressed Genes, Mean FPKM >= 1.0)")
+        # STEP 4: Covariate-decomposed genome-wide differential expression (BH-FDR + effect sizes + SE ratios)
+        print(f"\n[STEP 4] Covariate-Decomposed Differential Expression ({len(g_keep):,} Expressed Genes, Mean FPKM >= 1.0)")
         fm_f64 = is_fm.astype(float)
+        cell7_all = np.column_stack([std_col(v) for v in [neut_sc, lymph_sc, mono_sc, nk_sc, bcell_sc, plt_sc, ery_sc]])
+        lib2_all = np.column_stack([std_col(n_det), std_col(tot_fpkm)])
+        ord1_all = std_col(snum)[:, None]
+
         X_m0 = np.column_stack([np.ones(len(is_fm)), fm_f64])
         X_m1 = np.column_stack([np.ones(len(is_fm)), fm_f64, clean_gen_f.astype(float)])
-        X_m2 = np.column_stack(
-            [
-                np.ones(len(is_fm)),
-                fm_f64,
-                clean_gen_f.astype(float),
-                std_col(glob_pct),
-                std_col(n_det),
-                std_col(tot_fpkm),
-                std_col(neut_sc),
-                std_col(lymph_sc),
-                std_col(mono_sc),
-                std_col(nk_sc),
-                std_col(bcell_sc),
-                std_col(plt_sc),
-                std_col(ery_sc),
-            ]
-        )
-        X_m3 = np.column_stack([X_m2, std_col(snum), std_col(ribo_pct), std_col(mt_pct)])
+        X_m1_lib = np.column_stack([X_m1, lib2_all])
+        X_m1_ord = np.column_stack([X_m1, ord1_all])
+        X_m1_cell = np.column_stack([X_m1, cell7_all])
+        X_m2 = np.column_stack([X_m1, std_col(glob_pct), lib2_all, cell7_all])
+        X_m3 = np.column_stack([X_m2, ord1_all, std_col(ribo_pct), std_col(mt_pct)])
 
-        b0, p0, q0 = vectorized_ols(Xz, X_m0)
-        b1, p1, q1 = vectorized_ols(Xz, X_m1)
-        b2, p2, q2 = vectorized_ols(Xz, X_m2)
-        b3, p3, q3 = vectorized_ols(Xz, X_m3)
+        b0, se0, p0, q0 = vectorized_ols(Xz, X_m0)
+        b1, se1, p1, q1 = vectorized_ols(Xz, X_m1)
+        b1l, se1l, p1l, q1l = vectorized_ols(Xz, X_m1_lib)
+        b1o, se1o, p1o, q1o = vectorized_ols(Xz, X_m1_ord)
+        b1c, se1c, p1c, q1c = vectorized_ols(Xz, X_m1_cell)
+        b2, se2, p2, q2 = vectorized_ols(Xz, X_m2)
+        b3, se3, p3, q3 = vectorized_ols(Xz, X_m3)
 
         Y_f = X_keep[:, concordant_f]
         Y_f = (Y_f - Y_f.mean(axis=1, keepdims=True)) / np.maximum(Y_f.std(axis=1, keepdims=True), 1e-8)
         fm_cf = fm_f64[concordant_f]
         n_cf = int(concordant_f.sum())
+        cell7_cf = np.column_stack([std_col(v[concordant_f]) for v in [neut_sc, lymph_sc, mono_sc, nk_sc, bcell_sc, plt_sc, ery_sc]])
+        lib2_cf = np.column_stack([std_col(n_det[concordant_f]), std_col(tot_fpkm[concordant_f])])
+        ord1_cf = std_col(snum[concordant_f])[:, None]
+
         Xf_0 = np.column_stack([np.ones(n_cf), fm_cf])
-        Xf_2 = np.column_stack(
-            [
-                np.ones(n_cf),
-                fm_cf,
-                std_col(glob_pct[concordant_f]),
-                std_col(n_det[concordant_f]),
-                std_col(tot_fpkm[concordant_f]),
-                std_col(neut_sc[concordant_f]),
-                std_col(lymph_sc[concordant_f]),
-                std_col(mono_sc[concordant_f]),
-                std_col(nk_sc[concordant_f]),
-                std_col(bcell_sc[concordant_f]),
-                std_col(plt_sc[concordant_f]),
-                std_col(ery_sc[concordant_f]),
-            ]
-        )
-        Xf_3 = np.column_stack(
-            [
-                Xf_2,
-                std_col(snum[concordant_f]),
-                std_col(ribo_pct[concordant_f]),
-                std_col(mt_pct[concordant_f]),
-            ]
-        )
-        bf0, pf0, qf0 = vectorized_ols(Y_f, Xf_0)
-        bf2, pf2, qf2 = vectorized_ols(Y_f, Xf_2)
-        bf3, pf3, qf3 = vectorized_ols(Y_f, Xf_3)
+        Xf_lib = np.column_stack([Xf_0, lib2_cf])
+        Xf_ord = np.column_stack([Xf_0, ord1_cf])
+        Xf_cell = np.column_stack([Xf_0, cell7_cf])
+        Xf_2 = np.column_stack([Xf_0, std_col(glob_pct[concordant_f]), lib2_cf, cell7_cf])
+        Xf_3 = np.column_stack([Xf_2, ord1_cf, std_col(ribo_pct[concordant_f]), std_col(mt_pct[concordant_f])])
+
+        bf0, sef0, pf0, qf0 = vectorized_ols(Y_f, Xf_0)
+        bfl, sefl, pfl, qfl = vectorized_ols(Y_f, Xf_lib)
+        bfo, sefo, pfo, qfo = vectorized_ols(Y_f, Xf_ord)
+        bfc, sefc, pfc, qfc = vectorized_ols(Y_f, Xf_cell)
+        bf2, sef2, pf2, qf2 = vectorized_ols(Y_f, Xf_2)
+        bf3, sef3, pf3, qf3 = vectorized_ols(Y_f, Xf_3)
 
         h_all = q0 < 0.05
         h_cf = qf0 < 0.05
-        for lbl, bv, pv, qv, b_ref, h_ref in [
-            ("M0 All (N=189) Unadjusted", b0, p0, q0, b0, h_all),
-            ("M1 All (N=189) +CleanGenSex (Y<2)", b1, p1, q1, b0, h_all),
-            ("M2 All (N=189) +Sex +Globin/Lib/Cell", b2, p2, q2, b0, h_all),
-            ("M3 All (N=189) +M2 +Order +Ribo +MT", b3, p3, q3, b0, h_all),
-            (f"F0 Concordant F (N={n_cf}) Unadjusted", bf0, pf0, qf0, bf0, h_cf),
-            (f"F2 Concordant F (N={n_cf}) +Globin/Lib/Cell", bf2, pf2, qf2, bf0, h_cf),
-            (f"F3 Concordant F (N={n_cf}) +Cell +Order+Ribo+MT", bf3, pf3, qf3, bf0, h_cf),
+        print("  Model                                       q<0.05  med_eff  same_sign  r_eff  p<0.05  p<0.001  SE_rat")
+        for lbl, bv, sev, pv, qv, b_ref, se_ref, h_ref in [
+            ("M0 All (N=189) Unadjusted", b0, se0, p0, q0, b0, se0, h_all),
+            ("M1 All (N=189) +CleanGenSex (Y<2)", b1, se1, p1, q1, b0, se0, h_all),
+            ("M1+Lib (N=189) +Sex +nDet+totFPKM", b1l, se1l, p1l, q1l, b0, se0, h_all),
+            ("M1+Ord (N=189) +Sex +sample_num", b1o, se1o, p1o, q1o, b0, se0, h_all),
+            ("M1+Cell7 (N=189) +Sex +7 cell scores", b1c, se1c, p1c, q1c, b0, se0, h_all),
+            ("M2 All (N=189) +Sex +Globin/Lib/Cell7", b2, se2, p2, q2, b0, se0, h_all),
+            ("M3 All (N=189) +M2 +Order +Ribo +MT", b3, se3, p3, q3, b0, se0, h_all),
+            (f"F0 Concordant F (N={n_cf}) Unadjusted", bf0, sef0, pf0, qf0, bf0, sef0, h_cf),
+            (f"F_Lib (N={n_cf}) nDet+totFPKM ONLY", bfl, sefl, pfl, qfl, bf0, sef0, h_cf),
+            (f"F_Ord (N={n_cf}) sample_num ONLY", bfo, sefo, pfo, qfo, bf0, sef0, h_cf),
+            (f"F_Cell7 (N={n_cf}) 7 cell scores ONLY", bfc, sefc, pfc, qfc, bf0, sef0, h_cf),
+            (f"F2 Concordant F (N={n_cf}) +Globin/Lib/Cell7", bf2, sef2, pf2, qf2, bf0, sef0, h_cf),
+            (f"F3 Concordant F (N={n_cf}) +Cell7+Ord+Ribo+MT", bf3, sef3, pf3, qf3, bf0, sef0, h_cf),
         ]:
             n05 = int((qv < 0.05).sum())
-            drop_pct = 100.0 * (1.0 - n05 / max(int(h_ref.sum()), 1))
             med_ret = float(np.median(bv[h_ref] / b_ref[h_ref])) * 100.0
+            same_sign = float((np.sign(bv[h_ref]) == np.sign(b_ref[h_ref])).mean()) * 100.0
+            r_eff = float(np.corrcoef(b_ref, bv)[0, 1])
+            pct_p05 = float((pv < 0.05).mean()) * 100.0
             n_p001 = int((pv < 0.001).sum())
+            se_rat = float(np.median(sev / se_ref))
             extra = ""
             if lbl.startswith("F3") and n05 <= 5:
                 extra = f" | survivors={g_keep[qv < 0.05].tolist()}"
             print(
-                f"  {lbl:48s}: q<0.05={n05:5d} (-{drop_pct:5.2f}%) | med_eff={med_ret:5.1f}% | "
-                f"p<0.001={n_p001:4d} (exp 15.8) | min q={float(qv.min()):.4g}{extra}"
+                f"  {lbl:44s} {n05:6d}  {med_ret:6.1f}%     {same_sign:5.1f}%  {r_eff:.3f}  "
+                f"{pct_p05:5.1f}%     {n_p001:4d}   {se_rat:.3f}{extra}"
             )
 
         # Strict inside-fold residualized CV AUC audit
