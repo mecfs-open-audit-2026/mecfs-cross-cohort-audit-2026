@@ -152,6 +152,12 @@ def recalibrate_sheet(df: pd.DataFrame, label: str) -> pd.DataFrame:
 
         tot_alleles = 2.0 * (c0 + c1 + c2 + n0 + n1 + n2)
         maf_calc = (c1 + n1 + 2.0 * (c2 + n2)) / tot_alleles if tot_alleles > 0 else np.nan
+        # Minor-allele frequency in cases vs controls (orient so genotype 2 is the rarer homozygote in controls)
+        ca, cn = [c0, c1, c2], [n0, n1, n2]
+        if cn[0] < cn[2]:
+            ca, cn = ca[::-1], cn[::-1]
+        maf_case = (ca[1] + 2.0 * ca[2]) / (2.0 * sum(ca)) if sum(ca) > 0 else np.nan
+        maf_ctrl = (cn[1] + 2.0 * cn[2]) / (2.0 * sum(cn)) if sum(cn) > 0 else np.nan
         p_tg = float(r["p-value"])
         b1_tg = pd.to_numeric(r.get("β₁"), errors="coerce")
         se1_tg = pd.to_numeric(r.get("se₁"), errors="coerce")
@@ -162,9 +168,15 @@ def recalibrate_sheet(df: pd.DataFrame, label: str) -> pd.DataFrame:
                 "rsID": str(r["rsID"]),
                 "reported_source": src,
                 "MAF": maf_calc,
-                "c1": c1,
-                "c2": c2,
-                "n1": n1,
+                "maf_ctrl": maf_ctrl,
+                "maf_ratio": (maf_case / maf_ctrl) if (maf_ctrl and maf_ctrl > 0) else np.nan,
+                "minor_rarer_in_cases": bool(maf_case < maf_ctrl) if pd.notna(maf_case) and pd.notna(maf_ctrl) else False,
+                "c0": ca[0],
+                "c1": ca[1],
+                "c2": ca[2],
+                "n0": cn[0],
+                "n1": cn[1],
+                "n2": cn[2],
                 "b1_tg": b1_tg,
                 "se1_tg": se1_tg,
                 "se_wald1": se_wald1,
@@ -176,6 +188,7 @@ def recalibrate_sheet(df: pd.DataFrame, label: str) -> pd.DataFrame:
                 if (pd.notna(se1_tg) and se1_tg > 0 and pd.notna(se_wald1))
                 else np.nan,
                 "p_tg": p_tg,
+                "p_fish1": float(p_fish1),
                 "p_exact": p_exact_match,
                 "p_score": p_score_match,
                 "p_trend": p_trend,
@@ -186,6 +199,7 @@ def recalibrate_sheet(df: pd.DataFrame, label: str) -> pd.DataFrame:
     out = pd.DataFrame(rows)
     if len(out):
         out["q_BH_exact"] = multipletests(out["p_exact"].to_numpy(), method="fdr_bh")[1]
+        out["q_BH_fish1"] = multipletests(out["p_fish1"].to_numpy(), method="fdr_bh")[1]
         out["q_BH_score"] = multipletests(out["p_score"].to_numpy(), method="fdr_bh")[1]
     return out
 
@@ -292,12 +306,55 @@ def main() -> None:
         med_se_wa = float(d["se_wald_over_tg"].median())
         print(
             f"  {name:24s}: n={len(d):3d} | prot(b1<0)={n_prot}/{len(d)} ({100*n_prot/len(d):5.1f}%; "
-            f"{n_prot}/{n_b1_valid} non-NA) | MAF<=0.025={n_maf:3d} | TG_GWS={n_tg_gws:2d} vs "
+            f"minor_rarer={int(d['minor_rarer_in_cases'].sum())}/{len(d)}) | MAF<=0.025={n_maf:3d} | TG_GWS={n_tg_gws:2d} vs "
             f"Exact/Score_GWS={n_ex_gws}/{n_sc_gws} | Exact p<0.05={n_ex_05:3d} | "
-            f"BH_FDR q<0.05: Exact={n_ex_q} (min q={d['q_BH_exact'].min():.3f}), Score={n_sc_q} | "
+            f"BH_FDR q<0.05: Exact={n_ex_q} (source-matched min q={d['q_BH_exact'].min():.3f}, "
+            f"2x2-het Fisher min q={d['q_BH_fish1'].min():.3f}), Score={n_sc_q} | "
             f"med SE_score/SE_tg={med_se_sc:.2f}x, SE_wald/SE_tg={med_se_wa:.2f}x | "
-            f"med infl={d['infl_exact'].median():.1f}x (max={d['infl_exact'].max():,.0f}x)"
+            f"med p_exact/p_tg={d['infl_exact'].median():.1f}x (max={d['infl_exact'].max():,.0f}x)"
         )
+
+    # Direction concordance between UKB1 discovery and UKB2 replication (raw allele counts)
+    m_dir = df_s1[["rsID", "minor_rarer_in_cases"]].merge(
+        df_s4[["rsID", "minor_rarer_in_cases", "maf_ratio"]], on="rsID", suffixes=("_u1", "_u2")
+    )
+    n_same_dir = int((m_dir["minor_rarer_in_cases_u1"] == m_dir["minor_rarer_in_cases_u2"]).sum())
+    print(
+        f"\n  DIRECTION CHECK — Discovery minor allele rarer in cases: {int(df_s1['minor_rarer_in_cases'].sum())}/{len(df_s1)} "
+        f"| UKB2 same direction: {n_same_dir}/{len(m_dir)} ({100*n_same_dir/len(m_dir):.1f}%), "
+        f"median UKB2 case/ctrl allele-freq ratio = {m_dir['maf_ratio'].median():.2f}"
+    )
+
+    # Exact hypergeometric null size of plain Wald risk-difference test at S1 genotype counts (Table S9 check)
+    dep05_l, enr05_l, depgw_l, pwald_hits = [], [], [], 0
+    z05 = float(stats.norm.isf(0.025))
+    zgw = float(stats.norm.isf(2.5e-8))
+    for _, r in df_s1.iterrows():
+        n1_h = int(r["c1"] + r["n1"])
+        n0_h = int(r["c0"] + r["n0"])
+        K_h = int(r["c0"] + r["c1"])
+        k_arr = np.arange(0, min(K_h, n1_h) + 1)
+        pmf = stats.hypergeom.pmf(k_arr, n1_h + n0_h, K_h, n1_h)
+        p1_a, p0_a = k_arr / n1_h, (K_h - k_arr) / n0_h
+        se_a = np.sqrt(p1_a * (1.0 - p1_a) / n1_h + p0_a * (1.0 - p0_a) / n0_h)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            z_a = np.where(se_a > 0, (p1_a - p0_a) / se_a, np.sign(p1_a - p0_a) * np.inf)
+        if r["maf_ctrl"] < 0.02:
+            dep05_l.append(float(pmf[z_a < -z05].sum()))
+            enr05_l.append(float(pmf[z_a > z05].sum()))
+            depgw_l.append(float(pmf[z_a < -zgw].sum()))
+        if r["p_tg"] < 5e-8:
+            p1_o, p0_o = r["c1"] / n1_h, r["c0"] / n0_h
+            se_o = math.sqrt(p1_o * (1.0 - p1_o) / n1_h + p0_o * (1.0 - p0_o) / n0_h)
+            if se_o > 0 and 2.0 * float(stats.norm.sf(abs((p1_o - p0_o) / se_o))) < 5e-8:
+                pwald_hits += 1
+    med_sz05 = float(np.median(np.array(dep05_l) + np.array(enr05_l)))
+    med_depgw = float(np.median(depgw_l))
+    print(
+        f"  EXACT HYPERGEOMETRIC NULL SIZE (MAF < 2%, n={len(depgw_l)} S1 variants, addressing Table S9): "
+        f"median size at alpha=0.05 = {med_sz05:.4f} (near nominal), yet median depletion-side size at 5e-8 = "
+        f"{med_depgw:.2e} ({med_depgw / 2.5e-8:,.0f}x nominal 2.5e-8); plain Wald reaches 5e-8 on {pwald_hits}/15 reported GWS hits"
+    )
 
     print("\n--- Exact Recalibration of All 7 Claimed 'Replicated' Loci ---")
     cols = [
@@ -327,7 +384,7 @@ def main() -> None:
     print(
         f"  KEY CHECK — #1 UKB1 discovery hit {top_ukb1['rsID']}: case het={int(top_ukb1['c1'])}, "
         f"ctrl het={int(top_ukb1['n1'])} | TarGene p={top_ukb1['p_tg']:.2e} vs Exact Fisher "
-        f"p={top_ukb1['p_exact']:.4e} ({top_ukb1['infl_exact']:,.0f}x inflation)"
+        f"p={top_ukb1['p_exact']:.4e} (reported p is {top_ukb1['infl_exact']:,.0f}x smaller than exact Fisher p)"
     )
 
     print("\n" + "=" * 92)

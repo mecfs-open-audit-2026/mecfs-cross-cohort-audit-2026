@@ -8,10 +8,10 @@
   - `GSE304805_ME_PEM_PBMC_processed.txt.gz` (`35.1 MB`)
   - `GSE304805_Controls_PEM_PBMC_processed.txt.gz` (`21.9 MB`)
 
-**Bottom line:** Downloading all three raw GEO FTP RRBS tables reproduces the exact published DMAP ANOVA p-values (`r = 0.99999`) and exposes **three fatal statistical failures**:
-1. **Zero BH-FDR survivors in BOTH complete-case methylomes (`0 / 73,239`, `min q = 0.3179` in `GSE297189`; `0 / 188,343`, `min q = 0.6724` in `GSE304805_ME`)**, with unadjusted `p < 0.05` fractions **below** the `5.0%` uniform null (`4.59%` and `2.80%`).
-2. **Unpaired longitudinal ANOVA bug in `GSE304805`:** DMAP ran an unpaired 1-way ANOVA `F(2, 12)` on 15 repeated draws from 5 patients, ignoring **`36.9%` median subject-identity variance**; fixing to a **proper paired repeated-measures ANOVA `F(2, 8)`** STILL yields **`0 / 188,343` BH-FDR (`min q = 0.9952`)**, as do all three paired t-tests (`24v0`, `48v0`, `48v24`: `0 / 0 / 0`).
-3. **Textbook circular `p < 0.05` double-dipped PCA:** Unbiased full-methylome PCA yields **dead-zero group/timepoint separation** (`GSE297189 Sil = -0.0294, F = 1.00`; `GSE304805 Time Sil = -0.2026, F = 0.04` vs `Subject F = 39.34`), whereas pre-filtering to `p < 0.05` noise fabricates `PC1+PC2 = 49.7%` (reproducing the paper's `49.2%`) and a **`2,170×` jump in Time `F` (`0.04 → 84.23`)** — beaten by **`50×` pure Gaussian white noise** under the identical filter (`Sil = +0.9509, F = 1,838.9`).
+**Bottom line:** Downloading all three raw GEO FTP RRBS tables reproduces the exact published DMAP ANOVA p-values (`r = 0.99999`) and documents three statistical limitations (noting that at `n = 5` per group, zero FDR survivors is expected for all but very large effects, so this is absence of detectable signal rather than proof of no methylation difference):
+1. **Zero BH-FDR survivors in BOTH complete-case methylomes (`0 / 73,239`, `min q = 0.3179` in `GSE297189`; `0 / 188,343`, `min q = 0.6724` in `GSE304805_ME`)**, with unadjusted `p < 0.05` fractions **below** the `5.0%` uniform null (`4.59%` and `2.80%`). Adjusting all `342,055` rows of `GSE297189` yields `388` nominal BH hits, of which `300` are `Pr == 0` zero-within-group-spread degeneracies in sparse incomplete rows; requiring `≥ 3` values per group and `≥ 12` total leaves **`1 / 178,221`** passing BH-FDR (`7 / 212,672` without the `≥ 12` filter).
+2. **Unpaired longitudinal ANOVA bug in `GSE304805`:** DMAP ran an unpaired 1-way ANOVA `F(2, 12)` on 15 repeated draws from 5 patients, ignoring **`36.9%` median subject-identity variance**; fixing to a **proper paired repeated-measures ANOVA `F(2, 8)`** still yields **`0 / 188,343` BH-FDR (`min q = 0.9952`)**, `0 / 0 / 0` across all three paired t-tests (`24v0`, `48v0`, `48v24`), and a nominal `p < 0.05` rate of **`4.27%`** versus **`4.47%` (range `3.83%–5.46%`)** under within-person time-label shuffling — no excess at all.
+3. **Circular `p < 0.05` double-dipped PCA:** Unbiased full-methylome PCA yields **no group or timepoint separation** (`GSE297189 Sil = -0.0294, F = 1.00`; `GSE304805 Time Sil = -0.2026, F = 0.04` vs `Subject F = 39.34`), whereas pre-filtering to `p < 0.05` noise produces `PC1+PC2 = 49.7%` (reproducing the paper's `49.2%`) and a **`2,170×` jump in Time `F` (`0.04 → 84.23`)** — surpassed by **`50×` pure Gaussian white noise** under the identical filter (`Sil = +0.9509, F = 1,838.9`).
 
 ---
 
@@ -27,10 +27,11 @@
 | **`GSE304805_ME`** — Paired t-tests (`24v0` / `48v0` / `48v24`) | `188,343` | — | — | **`0 / 0 / 0`** | `min q = 0.0536 / 0.6911 / 0.8681` |
 | **`GSE304805_HC`** (`2 HC × 0/24/48h`) — Proper RM-ANOVA `F(2,2)` | `367,711` | — | — | **`0`** (`0.5818`) | Non-degenerate finite `F` (excludes `15` exact `n = 2` zero-error ties; DMAP's `45` `q < 0.05` rows include `8` exact `Pr == 0`) |
 
-- **Incomplete-row artifacts in full `GSE297189` (`342,055` rows):** Among the `382` incomplete rows reaching `BH q < 0.05`, **`323 / 382`** have `≤ 1` sample in at least one group and **`300 / 382`** have exact `Pr == 0` zero within-group variance degeneracies.
+- **Incomplete-row artifacts in full `GSE297189` (`342,055` rows):** Adjusting the entire table yields `388` rows at `BH q < 0.05` (`382` incomplete); **`323 / 382`** have `≤ 1` sample in at least one group and **`300`** have exact `Pr == 0` zero within-group variance degeneracies. Requiring `≥ 3` observations per group and `≥ 12` total leaves **`1 / 178,221`** passing BH-FDR (`7 / 212,672` without the `≥ 12` total filter).
+- **Within-person time-label shuffle check (`GSE304805_ME`):** Paired RM-ANOVA yields `4.27%` of complete fragments at `p < 0.05`, compared to **`4.47%` (range `3.83%–5.46%` across `25` permutations)** when time labels are shuffled within each person — showing zero excess over chance.
 - **Same-lab participant overlap:** `2 / 5` ME/CFS subjects appear in both `GSE297189` and `GSE304805` (counted strictly internally without printing any sample identifiers).
 
-### 2. Textbook Circular `p < 0.05` Double-Dipped PCA vs. Unbiased PCA & Pure White Noise
+### 2. Circular `p < 0.05` Double-Dipped PCA vs. Unbiased PCA & Pure White Noise
 
 | PCA Input | `PC1 + PC2` Var (%) | Group / Time Silhouette | Group / Time `pseudo-F` | Subject Silhouette (`F`) |
 |---|---:|---:|---:|---:|

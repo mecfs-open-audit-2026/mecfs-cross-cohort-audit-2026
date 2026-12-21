@@ -234,6 +234,7 @@ def main() -> None:
     for col, denom, lbl in (
         ("p_pseudo_post", 60, "Published (Pseudorep n<=20 + Post-Outlier, unadj p<0.05)"),
         ("p_pseudo_pre", 60, "No Outlier Deletion (Pseudorep n=20, Pre-Outlier p<0.05)"),
+        ("p_pt_post", 60, "TRUE Patient-Level (n=10/grp) Post-Outlier (unadj p<0.05)"),
         ("p_pt_pre", 60, "TRUE Patient-Level (n=10/grp) Pre-Outlier (unadj p<0.05)"),
         ("q60_pt_pre", 60, "TRUE Patient-Level (n=10/grp) Pre-Outlier (BH-FDR q<0.05)"),
         ("q60_pt_post", 60, "TRUE Patient-Level (n=10/grp) Post-Outlier (BH-FDR q<0.05)"),

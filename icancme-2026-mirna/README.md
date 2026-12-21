@@ -1,6 +1,6 @@
 # Vahdani, Raj, Moreau et al. (ICanCME, 2026) — 4-miRNA ME/CFS vs POTS Diagnostic Audit (`zenodo:23896435`)
 
-- **Deposit:** [`Zenodo 23896435`](https://doi.org/10.5281/zenodo.23896435) (deposited December 2, 2026; `12` CSVs + `12` Python Random Forest scripts; `N = 137` unique participants: `43` HC, `32` POTS, `32` ME, `30` ME+POTS). Associated title: *"MicroRNA Signatures Distinguish POTS with and without Myalgic Encephalomyelitis and Identify hsa-miR-181a-5p as a Potential Modulator of Cardiac Calcium Homeostasis"*.
+- **Deposit:** [`Zenodo 23896435`](https://doi.org/10.5281/zenodo.23896435) (deposited December 2, 2026; `12` CSVs + `12` Python Random Forest scripts; `N = 137` unique participants by numeric values [`43` HC, `32` POTS, `32` ME, `30` ME+POTS]; `138` by raw ID strings due to the shifted ID rows in `POTS_vs_HC*.csv`). Associated title: *"MicroRNA Signatures Distinguish POTS with and without Myalgic Encephalomyelitis and Identify hsa-miR-181a-5p as a Potential Modulator of Cardiac Calcium Homeostasis"*.
 - **Upstream Data:** Live-downloaded directly from `https://zenodo.org/api/records/23896435` (`<120 KB`). Zero raw participant numbers are printed; participant IDs are reduced strictly to anonymized site/cohort prefix patterns (`POTS-#` [Site-A / Calgary], `TEM-#` / `ME-#-T0` / `EM-#` / `#-T0` [Site-B / Montreal]).
 
 **Bottom line:** The reported `0.94–0.99` Random Forest AUCs reflect an interlocking stack of **multi-biobank/site confounding proven *inside* identical clinical diagnoses**, **severe age/sex imbalances (`Age + Sex` alone hits `0.947` OOF AUC in `POTS vs HC`)**, **magic-seed cherry-picking (`seed = 31` at the `94.0th` percentile)**, **test-set Youden threshold and calibration leakage**, and an **Excel off-by-one ID shift in `26/32` (`81.2%`) of POTS rows in `POTS_vs_HC*.csv`**. Inside **`ME+POTS` alone (`n = 30`, identical clinical diagnosis)**, the 4 miRNAs predict Calgary (`POTS-#`) vs Montreal at **5-fold CV `AUC = 0.8523`** (`3-prefix OvR = 0.8751`). Once restricted to same-site Calgary (`POTS-#`), the title biomarker **`hsa-miR-181a-5p` collapses and reverses sign (`8.94×, p = 3.71e-6 → 0.45×, AUC = 0.473, p = 0.829`)**, and adjusting pooled `ME+POTS vs POTS` (`N = 62`) for `Site + Age` collapses **all 4 miRNAs to null (`p = 0.118–0.526`; `Site` effect `-4.313 log2FC [20×], p = 4.57e-6`)**.
@@ -19,9 +19,10 @@
 | **ME+POTS** | `30` | `93.3%` | `39.3 ± 12.9` | Mixed: Montreal (`#-T0`: `12`, `EM-#`: `10`) + Calgary (`POTS-#`: `8`) | `2.396` |
 
 - **Zero site overlap in `POTS vs HC` and `ME vs POTS`:** `100%` of `POTS` (`32/32`) originate from Calgary (`POTS-#`) while `100%` of `HC` (`43/43`) and `100%` of `ME` (`32/32`) originate from Montreal, making site confounding mathematically unidentifiable in those two contrasts.
-- **Direct within-diagnosis site prediction (same disease, different biobank prefix):**
-  - **Within `ME+POTS` alone (`n = 30`):** 5-fold CV Random Forest predicts Calgary (`POTS-#`, `n = 8`) vs Montreal (`n = 22`) at **`AUC = 0.8523`** (LogReg `0.8182`), and predicts all 3 prefixes (`#-T0` vs `EM-#` vs `POTS-#`) at **macro-OvR `AUC = 0.8751`**. Inside `ME+POTS` alone, **`mir-181a-5p` varies `117×` across prefixes**: Calgary `POTS-#` median `0.122`, Montreal `#-T0` `2.289` (`19×`), Montreal `EM-#` `14.194` (`117×`; Calgary vs Montreal MWU `p = 1.19e-4`, Kruskal-Wallis `p = 1.52e-4`).
+- **Direct within-diagnosis site prediction (same disease, different biobank prefix) vs. within-site disease prediction:**
+  - **Within `ME+POTS` alone (`n = 30`):** 5-fold CV Random Forest predicts Calgary (`POTS-#`, `n = 8`) vs Montreal (`n = 22`) at **`AUC = 0.8523`** (LogReg `0.8182`; `0.86–0.90` across within-diagnosis site classifiers), and predicts all 3 prefixes (`#-T0` vs `EM-#` vs `POTS-#`) at **macro-OvR `AUC = 0.8751`**. Inside `ME+POTS` alone, **`mir-181a-5p` varies `117×` across prefixes**: Calgary `POTS-#` median `0.122`, Montreal `#-T0` `2.289` (`19×`), Montreal `EM-#` `14.194` (`117×`; Calgary vs Montreal MWU `p = 1.19e-4`, Kruskal-Wallis `p = 1.52e-4`).
   - **Within `ME` alone (`n = 32`):** 5-fold CV Random Forest predicts `EM-#` (`n = 6`) vs `ME-#-T0` (`n = 26`) at **`AUC = 0.8462`**.
+  - **Within one site (Montreal `ME` vs `HC`):** The 4 miRNAs separate ME from controls at `AUC = 0.63–0.79` (compared to `Age + Sex = 0.68`), far below the `0.86–0.90` site separation seen inside a single diagnosis.
 
 ### 2. Collapse & Sign Reversal of `hsa-miR-181a-5p` (and All 4 miRNAs) Upon `Site + Age` Adjustment (`ME+POTS vs POTS`, `N = 62`)
 
@@ -42,10 +43,10 @@ Live parsing of all 4 primary Zenodo `.py` scripts confirms **four different `tr
 
 | Comparison (`N`) | Author Seed & AUC (`100`-Seed Pct Rank) | `100`-Seed Mean / Med `[P05–P95]` | Author Test-Youden Acc vs Honest Train-OOB Mean | **`100×5` Nested LogReg OOF AUC: `Age+Sex`** | **`100×5` LogReg OOF AUC: `4-miRNA` (`Δ`, boot `p`)** |
 |---|---:|---:|---:|---:|---:|
-| **`ME_POTS_vs_ME`** (`62`) | **`seed=31`: `0.967` (`94.0th`)** | `0.850 / 0.869` `[0.667–0.978]` | **`89.5%` vs `74.2%` (`+15.3 pp`)** | `0.685` | **`0.678` (`Δ = -0.007, p = 0.936`)** |
-| **`ME_POTS_vs_POTS`** (`62`) | `seed=16`: `0.944` (`75.0th`) | `0.902 / 0.911` `[0.789–0.989]` | `89.5%` vs `82.5%` (`+6.9 pp`) | `0.684` | `0.898` (`Δ = +0.214, p = 0.011`) *(site-confounded)* |
-| **`ME_vs_POTS`** (`64`) | `seed=42`: `0.990` (`41.0th`) | `0.989 / 1.000` `[0.960–1.000]` | `95.0%` vs `92.3%` (`80.0%` on `s=42`) | **`0.932`** | `0.996` (`Δ = +0.064, p = 0.002`) *(100% site-confounded)* |
-| **`POTS_vs_HC`** (`75`) | `seed=3`: `0.985` (`85.0th`) | `0.957 / 0.969` `[0.885–1.000]` | **`95.7%` vs `86.2%` (`+9.4 pp`)** | **`0.947`** | **`0.956` (`Δ = +0.009, p = 0.744`, NULL!)** |
+| **`ME_POTS_vs_ME`** (`62`) | **`seed=31`: `0.967` (`94.0th`)** | `0.850 / 0.869` `[0.667–0.978]` | **`89.5%` vs `74.2%` (`+15.3 pp`)** | `0.685` | **`0.678` (`Δ = -0.007, p = 0.937`)** |
+| **`ME_POTS_vs_POTS`** (`62`) | `seed=16`: `0.944` (`75.0th`) | `0.902 / 0.911` `[0.789–0.989]` | `89.5%` vs `82.5%` (`+6.9 pp`) | `0.684` | `0.898` (`Δ = +0.214, p = 0.012`) *(site-confounded)* |
+| **`ME_vs_POTS`** (`64`) | `seed=42`: `0.990` (`42.0th`) | `0.989 / 1.000` `[0.960–1.000]` | `95.0%` vs `92.3%` (`80.0%` on `s=42`) | **`0.932`** | `0.996` (`Δ = +0.064, p = 0.002`) *(100% site-confounded)* |
+| **`POTS_vs_HC`** (`75`) | `seed=3`: `0.985` (`85.0th`) | `0.957 / 0.969` `[0.885–1.000]` | **`95.7%` vs `86.2%` (`+9.4 pp`)** | **`0.947`** | **`0.957` (`Δ = +0.010, p = 0.733`, NULL)** |
 
 - **Excel off-by-one ID shift in `POTS_vs_HC*.csv`:** All `32/32` numeric `(age, sex, 4-miRNA)` POTS rows match `ME_POTS_vs_POTS` and `ME_vs_POTS` identically (so within-file ML metrics are unaffected), **yet `26/32` (`81.2%`) of `Patients` IDs in `POTS_vs_HC*.csv` are shifted downward by 1 row** (`25` exact `+1`-row shifts; naive ID merge creates apparent age errors up to `29` years and `mir-3940-3p` discrepancies up to `55.93`).
 

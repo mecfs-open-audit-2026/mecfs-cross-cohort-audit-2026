@@ -457,17 +457,19 @@ def audit_singh(xml_path: Path) -> None:
     pv = cdf["p_raw"].to_numpy()
     cdf["BH_m11"] = np.round(bh_adjust(pv, 11), 4)
     cdf["BH_m18"] = np.round(bh_adjust(pv, 18), 4)
+    cdf["BH_m25"] = np.round(bh_adjust(pv, 25), 4)
     cdf["BH_m36"] = np.round(bh_adjust(pv, 36), 4)
+    cdf["BH_m70"] = np.round(bh_adjust(pv, 70), 4)
     cdf["BH_m100"] = np.round(bh_adjust(pv, 100), 4)
     cdf["Bonf_18"] = np.round(np.minimum(1.0, pv * 18), 4)
 
-    print("\n  Circular Pre-Filtered BH-FDR (m=11 -> 100% Survival Theorem) vs Full-Family Correction:")
+    print("\n  Pre-Filtered BH-FDR (m=11 cannot reject p<0.05 rows) vs Broader Family-Size Correction:")
     print(
         cdf[
-            ["contrast", "metric", "area", "k_1mm", "native_2mm", "p_fdr_str", "rep_adj", "BH_m11", "BH_m18", "BH_m36", "BH_m100", "Bonf_18"]
+            ["contrast", "metric", "area", "k_1mm", "native_2mm", "p_fdr_str", "rep_adj", "BH_m11", "BH_m18", "BH_m25", "BH_m70", "BH_m100", "Bonf_18"]
         ].to_string(index=False)
     )
-    for col in ("BH_m11", "BH_m18", "BH_m36", "BH_m100", "Bonf_18"):
+    for col in ("BH_m11", "BH_m18", "BH_m25", "BH_m36", "BH_m70", "BH_m100", "Bonf_18"):
         n_all = int((cdf[col] < 0.05).sum())
         n_me_hc = int(((cdf["contrast"] == "ME/CFS vs HC") & (cdf[col] < 0.05)).sum())
         print(f"    {col:10s}: {n_all:2d}/11 survive (<0.05) | ME/CFS vs HC: {n_me_hc}/2 survive")

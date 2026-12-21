@@ -98,20 +98,31 @@ def fetch_ena_fastq_urls(run_acc: str) -> tuple[list[str], int]:
     if len(lines) < 2:
         raise RuntimeError(f"ENA API returned no FASTQ entry for {run_acc}")
     parts = lines[1].split("\t")
-    urls = ["https://" + u for u in parts[1].split(";") if u]
-    if len(urls) != 2:
-        raise RuntimeError(f"Expected 2 paired FASTQ URLs for {run_acc}, got {len(urls)}")
+    ftp_paths = [u for u in parts[1].split(";") if u]
+    if len(ftp_paths) != 2:
+        raise RuntimeError(f"Expected 2 paired FASTQ URLs for {run_acc}, got {len(ftp_paths)}")
     total_reads = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
-    return urls, total_reads
+    return ftp_paths, total_reads
+
+
+def _open_ena_stream(ftp_path: str) -> requests.Response:
+    """Open an ENA FASTQ stream over HTTP with clean HTTPS fallback."""
+    last_err: Exception | None = None
+    for scheme in ("http://", "https://"):
+        try:
+            resp = requests.get(scheme + ftp_path, stream=True, timeout=60)
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            last_err = exc
+    raise RuntimeError(f"Failed to stream ENA FASTQ {ftp_path}: {last_err}")
 
 
 def stream_live_run(run_acc: str, max_pairs: int) -> dict:
     t0 = time.time()
-    urls, total_spots = fetch_ena_fastq_urls(run_acc)
-    r1 = requests.get(urls[0], stream=True, timeout=60)
-    r2 = requests.get(urls[1], stream=True, timeout=60)
-    r1.raise_for_status()
-    r2.raise_for_status()
+    ftp_paths, total_spots = fetch_ena_fastq_urls(run_acc)
+    r1 = _open_ena_stream(ftp_paths[0])
+    r2 = _open_ena_stream(ftp_paths[1])
     r1.raw.decode_content = False
     r2.raw.decode_content = False
     g1 = gzip.GzipFile(fileobj=r1.raw)
@@ -205,7 +216,7 @@ def run_live_ena_check(runs: list[str], max_pairs: int) -> None:
     print(f"=== Live Public ENA FASTQ Stream Audit ({BIOPROJECT}) ===")
     n_proj = fetch_bioproject_run_count(BIOPROJECT)
     print(f"ENA BioProject {BIOPROJECT}: {n_proj} public sequencing runs indexed")
-    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTPS gzip...\n")
+    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTP/HTTPS gzip...\n")
 
     t0 = time.time()
     results_by_run: dict[str, dict] = {}

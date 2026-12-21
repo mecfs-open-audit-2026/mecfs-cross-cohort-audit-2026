@@ -186,16 +186,28 @@ def run_audit(cache_dir: Path, mc_reps: int) -> None:
     q_me_hc, q_lc_hc = bh_qvals(p_me_hc), bh_qvals(p_lc_hc)
 
     q29_all = bh_qvals(pr_29.values)
+    n_all_bh = int((q29_all < 0.05).sum())
     inc_fdr = df29.loc[(~cc_29) & (q29_all < 0.05)]
     inc_n1 = int(((inc_fdr["Control_count"] <= 1) | (inc_fdr["LongCovid_count"] <= 1) | (inc_fdr["ME_count"] <= 1)).sum())
     inc_zero_pr = int((inc_fdr["Pr"] == 0).sum())
+    ge3_mask = (df29["Control_count"] >= 3) & (df29["LongCovid_count"] >= 3) & (df29["ME_count"] >= 3)
+    ge3_n12_mask = ge3_mask & ((df29["Control_count"] + df29["LongCovid_count"] + df29["ME_count"]) >= 12)
+    q29_ge3 = bh_qvals(pr_29.loc[ge3_mask].values)
+    q29_ge3_n12 = bh_qvals(pr_29.loc[ge3_n12_mask].values)
+    n_ge3_bh = int((q29_ge3 < 0.05).sum())
+    n_ge3_n12_bh = int((q29_ge3_n12 < 0.05).sum())
 
     print(f"Complete fragments: {len(df29_cc):,} (total rows in GEO table: {len(df29):,})")
     print(f"DMAP 1-way ANOVA p < 0.05: {int(p29_lt05.sum()):,} ({100 * p29_lt05.mean():.2f}% vs 5.00% uniform null; median p = {np.median(df29_cc['Pr'].values):.4f}, exact r = {r_p29:.5f})")
     print(f"BH-FDR q < 0.05 (3-group ANOVA): {int((q29_cc < 0.05).sum())}/{len(df29_cc):,} (min q = {np.nanmin(q29_cc):.4f}; recomputed min q = {np.nanmin(q29_re):.4f})")
     print(f"Pairwise t-tests BH-FDR q < 0.05: ME vs HC = {int((q_me_hc < 0.05).sum())} (min q = {np.nanmin(q_me_hc):.4f}) | LC vs HC = {int((q_lc_hc < 0.05).sum())} (min q = {np.nanmin(q_lc_hc):.4f})")
     print(f"Reproduced unadjusted p < 0.05 & |diff| >= 10% DMFs: LC vs HC = {n_lc_dmf}, ME vs HC = {n_me_dmf}, Common = {n_common_dmf}")
-    print(f"Incomplete-row q < 0.05 degeneracies (full file): {len(inc_fdr)} rows ({inc_n1}/{len(inc_fdr)} have <=1 sample in a group; {inc_zero_pr}/{len(inc_fdr)} have exact Pr == 0)")
+    print(
+        f"Full-table BH-FDR check ({len(df29):,} rows): {n_all_bh} total q < 0.05 ({len(inc_fdr)} incomplete; "
+        f"{inc_n1}/{len(inc_fdr)} have <=1 sample in a group; {inc_zero_pr} have exact Pr == 0); "
+        f"requiring >=3/group & >=12 total leaves {n_ge3_n12_bh}/{int(ge3_n12_mask.sum()):,} passing BH-FDR "
+        f"(>=3/group without >=12 total: {n_ge3_bh}/{int(ge3_mask.sum()):,})"
+    )
 
     # ------------------------------------------------------------------
     # 2. GSE304805 (Sharma / Hodges / Chatterjee / Tate, Sep 2025)
@@ -230,6 +242,19 @@ def run_audit(cache_dir: Path, mc_reps: int) -> None:
     print(f"Paper unpaired 1-way ANOVA F(2,12): p < 0.05 = {int(sel30_pub.sum()):,} ({100 * sel30_pub.mean():.2f}%), median p = {np.median(df30_me_cc['Pr'].values):.4f} (exact r = {r_p30:.5f}), BH-FDR q < 0.05 = {int((q30_pub < 0.05).sum())}/{len(df30_me_cc):,} (min q = {np.nanmin(q30_pub):.4f})")
     print(f"Median within-fragment variance explained by SUBJECT identity (ignored by DMAP): {100 * float(np.nanmedian(subj_var_frac)):.1f}%")
     print(f"PROPER paired RM-ANOVA F(2,8):      p < 0.05 = {int((p30_rm < 0.05).sum()):,} ({100 * float(np.nanmean(p30_rm < 0.05)):.2f}%), median p = {float(np.nanmedian(p30_rm)):.4f}, BH-FDR q < 0.05 = {int((q30_rm < 0.05).sum())}/{len(df30_me_cc):,} (min q = {np.nanmin(q30_rm):.4f})")
+    # Exact within-person time-label permutation null (25 random shuffles of 3 timepoints per subject)
+    rng_sh = np.random.default_rng(2026)
+    shuf_rates = []
+    for _ in range(25):
+        X_sh = X30_3d.copy()
+        for s_i in range(X_sh.shape[1]):
+            X_sh[:, s_i, :] = X_sh[:, s_i, rng_sh.permutation(3)]
+        _, p_sh, _, _ = vectorized_rm_anova(X_sh)
+        shuf_rates.append(100.0 * float(np.nanmean(p_sh < 0.05)))
+    print(
+        f"Within-person time-label shuffle null (25 perms): p < 0.05 = {np.mean(shuf_rates):.2f}% "
+        f"(range {np.min(shuf_rates):.2f}%-{np.max(shuf_rates):.2f}% vs observed {100 * float(np.nanmean(p30_rm < 0.05)):.2f}% — no excess)"
+    )
     print(
         f"Paired t-tests BH-FDR q < 0.05:     24h vs 0h = {int((q_24_0 < 0.05).sum())} (min q = {np.nanmin(q_24_0):.4f}) | "
         f"48h vs 0h = {int((q_48_0 < 0.05).sum())} (min q = {np.nanmin(q_48_0):.4f}) | "

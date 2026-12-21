@@ -6,10 +6,10 @@
   2. `UKB1_Downsampled_Results.csv` (`github.com/edbiomedai/post_analyses_biobank_mecfs`) — exact estimator column (`WTMLE_TUNEDXGBOOST_TUNEDXGBOOST`).
   3. `TMLE.jl` source (`github.com/TARGENE/TMLE.jl`: `src/counterfactual_mean_based/estimators.jl` and `src/testing.jl`).
 
-**Bottom line:** Computing exact Fisher and 1-df Pearson Score tests directly on the authors' own raw genotype counts collapses **all 7 claimed replications and all 15 claimed UKB1 genome-wide significant (`p < 5 × 10⁻⁸`) hits**:
-- **UKB2 replication (`S4`, `168` SNPs):** **`0 / 168`** survive BH-FDR (**`min q_BH = 0.298`**); only `11/168 (6.5%)` reach nominal `p < 0.05` (chance expectation `5%`). At **`CSMD1 rs73175505`**, `6` heterozygous cases vs `1,217` heterozygous controls yields **Exact Fisher `p = 0.0348` (`Score p = 0.0346`)**, which TarGene inflated **`104,474×`** into **`p = 3.33 × 10⁻⁷`**!
-- **All of Us replication (`S5`, `173` SNPs):** **`0 / 173`** survive BH-FDR (**`min q_BH = 0.926`**); only `5/173 (2.9%)` reach `p < 0.05`; and **`0 / 5` claimed AoU "replicated" loci even reach nominal exact `p < 0.05`** (`Fisher p = 0.0593–0.1433`, inflated **`114×–1,187×`**!).
-- **UKB1 discovery (`S1`, `176` SNPs):** **`0 / 176`** reach exact Fisher or Score `p < 5 × 10⁻⁸` (vs `15` claimed GWS hits; `#1` hit `rs115349603` has `15` het cases vs `2,946` ctrls → `Fisher p = 6.74 × 10⁻⁴`, inflated **`936,367×`** into `7.20 × 10⁻¹⁰`; median UKB1 inflation = **`445.2×`**), with **`158 / 176 (89.8%)` (`158 / 175 = 90.3%` non-NA)** pointing in the protective (`β₁ < 0`) direction!
+**Bottom line:** Computing exact Fisher and 1-df Pearson Score tests directly on the authors' own raw genotype counts overturns **all 7 claimed replications and all 15 claimed UKB1 genome-wide significant (`p < 5 × 10⁻⁸`) hits**:
+- **UKB2 replication (`S4`, `168` SNPs):** **`0 / 168`** survive BH-FDR (**source-matched exact `min q_BH = 0.298`**; pure 2×2 heterozygote exact Fisher **`min q_BH = 0.766`**); only `11/168 (6.5%)` reach nominal `p < 0.05` (chance expectation `5%`). At **`CSMD1 rs73175505`**, `6` heterozygous cases vs `1,217` heterozygous controls yields **Exact Fisher `p = 0.0348` (`Score p = 0.0346`)** — the reported TarGene `p = 3.33 × 10⁻⁷` is **`104,474×` smaller than exact Fisher `p`**.
+- **All of Us replication (`S5`, `173` SNPs):** **`0 / 173`** survive BH-FDR (**source-matched `min q_BH = 0.926`**; 2×2-het Fisher `1.000`); only `5/173 (2.9%)` reach `p < 0.05`; and **`0 / 5` claimed AoU "replicated" loci even reach nominal exact `p < 0.05`** (`Fisher p = 0.0593–0.1433`, reported `p` is **`114×–1,187×` smaller than exact Fisher `p`**).
+- **UKB1 discovery (`S1`, `176` SNPs) & failed direction replication:** **`0 / 176`** reach exact Fisher or Score `p < 5 × 10⁻⁸` (vs `15` claimed GWS hits; `#1` hit `rs115349603` has `15` het cases vs `2,946` ctrls → `Fisher p = 6.74 × 10⁻⁴`, reported `p = 7.20 × 10⁻¹⁰` is **`936,367×` smaller**; median UKB1 ratio `445.2×`). By raw genotype counts, the minor allele is rarer in cases for **`174 / 176`** discovery hits (`158 / 176 = 89.8%` by reported `β₁ < 0`), yet in independent UKB2 only **`89 / 168 (53.0%)`** keep the discovery direction (median UKB2 case/control allele-frequency ratio **`1.00`**).
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### 1. Exact Recalibration of All 7 Claimed "Replicated" Loci on Their Own Raw Genotype Counts
 
-| Replication Cohort | rsID (Gene) | MAF | Case `het/hom2` | Ctrl `het` | TarGene `β₁` | TarGene `SE₁` | Raw Wald `SE₁` | Exact Score `SE₁` | **TarGene `p`** | **Exact Fisher `p`** | **Score `p`** | **Inflation (`Fisher / TG`)** |
+| Replication Cohort | rsID (Gene) | MAF | Case `het/hom2` | Ctrl `het` | TarGene `β₁` | TarGene `SE₁` | Raw Wald `SE₁` | Exact Score `SE₁` | **TarGene `p`** | **Exact Fisher `p`** | **Score `p`** | **Ratio (`Fisher / TG`)** |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **UKB2** | `rs73175505` (`CSMD1`) | `0.0220` | `6 / 0` | `1,217` | `-0.00710` | **`0.00139`** | `0.00210` | `0.00306` | **`3.33 × 10⁻⁷`** | **`0.0348`** | `0.0346` | **`104,474×`** |
 | **UKB2** | `rs117553493` (`CLYBL`) | `0.0205` | `6 / 0` | `1,153` | `-0.00582` | **`0.00165`** | `0.00220` | `0.00314` | **`4.34 × 10⁻⁴`** | **`0.0450`** | `0.0497` | `104×` |
@@ -33,8 +33,10 @@
 1. **Barrel 1 — Small-count protective-tail Wald IC SE shrinkage (`1:89` binary imbalance × `MAF ≤ 0.025`):** `TMLE.jl/src/testing.jl` tests `H₀: Ψ = 0` via asymptotic `OneSampleTTest` using `σ̂ = std(IC)` (`estimators.jl`) evaluated at the *observed* cell rates `p̂₁ = c₁ / n₁`. When a rare-variant case count fluctuates down (`c₁ = 6` vs expected `13.6`), `SE_wald` shrinks sharply while upward fluctuations expand `SE_wald` — driving massive false-positive inflation **exclusively in the protective (`β₁ < 0`) direction** (explaining why `89.8%` of UKB1 hits and `7/7` replications are protective!).
 2. **Barrel 2 — Non-cross-fitted `WTMLE_TUNEDXGBOOST_TUNEDXGBOOST` (`resampling = nothing`):** Live inspection of `UKB1_Downsampled_Results.csv` confirms all `176/176` rows used vanilla non-cross-fitted `WTMLE_TUNEDXGBOOST_TUNEDXGBOOST` (`TMLE.jl` default `resampling = nothing`). Evaluating influence-curve residuals in-sample after tuned XGBoost fitting collapses `se1_tg` an additional `1.4–2.0×` below unadjusted Wald SE in tiny `4–15`-case cells.
 
-### 3. Reproducible `200,000`-SNP Null Monte Carlo Calibration (`N = 114,400`, `1.11%` Prevalence)
-Why the authors' `Table S9` 95%-coverage check missed a GWAS-tail disaster: at `α = 0.05`, left-tail inflation and right-tail deflation partly cancel (`coverage ≈ 94.4%`), yet at `p < 5 × 10⁻⁸` (`MAF = 0.015`, `200,000` null SNPs):
+### 3. Addressing the Preprint's `Table S9` (`α = 0.05`) Null Check: Exact Hypergeometric Tail Size & `200,000`-SNP Monte Carlo
+The preprint's `Table S9` null simulation evaluated coverage at `α = 0.05` (`~95%`), where left-tail excess and right-tail deficit largely cancel — **missing extreme GWAS-tail false-positive inflation at `p < 5 × 10⁻⁸`**:
+- **Exact hypergeometric null calculation at the preprint's own UKB1 genotype counts (`MAF < 2%`, `n = 93` S1 variants):** A plain Wald risk-difference test has median size **`0.0563`** at `α = 0.05` (appearing near-nominal in `Table S9`), yet has median depletion-side size **`3.66 × 10⁻⁵` (`1,464×` the one-sided nominal `2.5 × 10⁻⁸`)** at `p < 5 × 10⁻⁸` — exclusively on the protective/depletion side (`174/176` S1 variants). Note that plain Wald accounts for roughly half of the gap between exact and reported `p`-values (`1 / 15` reported GWS hits reaches `5 × 10⁻⁸` under plain Wald alone), with Barrel 2's in-sample XGBoost SE deflation supplying the remainder.
+- **`200,000`-SNP null Monte Carlo (`N = 114,400`, `1.11%` prevalence, `MAF = 0.015`):**
 
 | Method (`MAF = 0.015`, `200,000` Null SNPs) | `95%` Coverage | `FPR (p < 10⁻⁴)` (`Fold`) | `FPR (p < 10⁻⁵)` (`Fold`) | **`FPR (p < 5 × 10⁻⁸)` (`Fold`)** | `% Protective (β < 0)` at `p < 10⁻⁴` |
 |---|---:|---:|---:|---:|---:|

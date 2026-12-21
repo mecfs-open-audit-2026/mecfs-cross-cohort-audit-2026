@@ -3,9 +3,9 @@
 - **Publication:** Ljungström, Oltra et al., *bioRxiv* (posted Nov 10, 2026), DOI [`10.64898/2026.11.10.765688v1`](https://doi.org/10.64898/2026.11.10.765688v1)
 - **Public Upstream Data (Live-Downloaded by `reproduce.py`):** Full bioRxiv supplementary workbook `media-1.xlsx` (`462 KB`, containing `S1_RawData_Demographics`, `S3` NTA, `S12` raw/post-outlier AlphaScreen wells, `S12_CombinedAUC`/`Pred`, and `S13_All correlations`).
 
-**Bottom line:** Every headline biomarker and diagnostic claim collapses directly inside the authors' own public `media-1.xlsx` workbook (runs in `<4 s`):
+**Bottom line:** The primary ME/CFS vs HC claims and the `AUC = 0.914` headline break down directly inside the authors' own public `media-1.xlsx` workbook (runs in `<4 s`):
 1. **Double technical-replicate pseudoreplication + asymmetric `12.5%` outlier deletion:** NTA treated `5` video captures/sample as `n = 40–50/group` (`LC-19` had only `40/5 = 8` samples), and AlphaScreen treated `2` duplicate wells/patient (`ICC_log10 = 0.047–0.341`) as **`n = 20 subjects/group`**, while deleting `75 / 600 (12.5%)` wells (`4/20 = 20%` of HC wells vs `0/20 = 0%` of LC-19 in `CD41/61`).
-2. **Complete collapse at the true patient level (`n = 10/group`):** Even *before* fixing pseudoreplication, skipping outlier deletion drops `ME/CFS vs HC` and `LC-19 vs HC` to **`0 / 6` and `0 / 6`** (`CD41/61` `p = 0.0565`). Averaging duplicate wells to the true patient level (`n = 10/group`, pre-outlier) collapses all `60` pairwise Mann–Whitney U tests to **`1 / 60` unadjusted `p < 0.05`** (below the `3.0` random-chance expectation) and **`0 / 60` BH-FDR (`min q = 0.980`)**, with `0/6` `ME/CFS vs HC` and `0/6` `LC-19 vs HC` (`p = 0.241–0.791`)!
+2. **Four-step sensitivity across all `60` pairwise tests (`18 → 8 → 7 → 1` of 60):** Fixing duplicate-well pseudoreplication alone (retaining outlier deletion) drops hits from `18/60` to `7/60` (`0/6` ME/CFS vs HC, while `2/6` LC-19 vs HC markers remain `< 0.05` at the person level post-outlier). Skipping asymmetric outlier deletion while still pseudoreplicated drops to `8/60` (`0/6` ME/CFS vs HC, `0/6` LC-19 vs HC, `CD41/61 p = 0.0565`). Fixing **both** (true patient level `n = 10/group`, pre-outlier) leaves **`1 / 60` unadjusted `p < 0.05`** (below the `3.0` chance expectation) and **`0 / 60` BH-FDR (`min q = 0.980`)**, with `0/6` `ME/CFS vs HC` and `0/6` `LC-19 vs HC` (`p = 0.241–0.791`).
 3. **Shared `1 / NTA_conc` denominator artifact:** `LC-19` mean NTA concentration (`2.86 × 10⁷`) is **`7.04×` lower than HC** (`4.91×–25.22×` lower than ME/CFS/COD/FM). Dividing all 6 AlphaScreen markers by `NTA_conc` creates massive patient-level collinearity (**median off-diagonal Spearman `rho = 0.763`**, range `0.571–0.956`, `CX3CR1 ↔ ACE1 rho = 0.956`). Cancelling `NTA_conc` algebraically via **`Marker / CD63`** yields **`0 / 50` BH-FDR (`min q = 0.234`)** and `LC-19 vs HC p = 0.308–0.850`.
 4. **Irreconcilable `AUC = 0.914` vs own `Table S12 = 0.7253 / 0.6957`, patient-level CV collapse (`0.432`), & zero-biology `Age alone` (`AUC = 0.7554`) beating their 6-marker panel!**
 
@@ -18,8 +18,9 @@
 | Statistical Regime (`60` pairwise MWU tests; `50` for `CD63`-ratio) | Total Hits (`<0.05`) | `ME/CFS vs HC` | `LC-19 vs HC` | `CD41/61` `ME/CFS vs HC` |
 |---|---:|---:|---:|---:|
 | **Published** (Pseudorep `n ≤ 20` + Post-Outlier, unadj `p < 0.05`) | **`18 / 60`** | `1 / 6` | `5 / 6` | `p = 0.0081` |
-| **No Outlier Deletion** (Still pseudorep `n = 20`, Pre-Outlier `p < 0.05`) | `8 / 60` | **`0 / 6`** | **`0 / 6`** | `p = 0.0565` (NS) |
-| **TRUE Patient-Level (`n = 10/grp`) Pre-Outlier (unadj `p < 0.05`)** | **`1 / 60`** (`<3.0` chance) | **`0 / 6`** | **`0 / 6`** (`p = 0.241–0.791`) | `p = 0.0539` (NS) |
+| **No Outlier Deletion** (Pseudorep `n = 20`, Pre-Outlier `p < 0.05`) | `8 / 60` | **`0 / 6`** | **`0 / 6`** | `p = 0.0565` (NS) |
+| **TRUE Patient-Level (`n = 10/grp`) Post-Outlier** (unadj `p < 0.05`) | `7 / 60` | **`0 / 6`** | `2 / 6` | `p = 0.0725` (NS) |
+| **TRUE Patient-Level (`n = 10/grp`) Pre-Outlier** (unadj `p < 0.05`) | **`1 / 60`** (`<3.0` chance) | **`0 / 6`** | **`0 / 6`** (`p = 0.241–0.791`) | `p = 0.0539` (NS) |
 | **TRUE Patient-Level (`n = 10/grp`) Pre-Outlier + BH-FDR (`q < 0.05`)** | **`0 / 60`** (`min q = 0.980`) | **`0 / 6`** | **`0 / 6`** | `q = 0.980` |
 | **TRUE Patient-Level `Marker / CD63` (`NTA` cancelled, BH-FDR)** | **`0 / 50`** (`min q = 0.234`) | **`0 / 5`** | **`0 / 5`** (`p = 0.308–0.850`) | `q = 0.234` |
 

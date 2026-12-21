@@ -118,20 +118,45 @@ def download_zenodo_23896435(cache_dir: Path) -> Path:
     return cache_dir
 
 
-def fit_l2_logreg(X: np.ndarray, y: np.ndarray, C: float = 1.0) -> np.ndarray:
+def fit_l2_logreg(Xa: np.ndarray, y: np.ndarray, C: float = 1.0) -> np.ndarray:
     """Exact Newton-Raphson L2 logistic regression with unpenalized intercept (matches sklearn lbfgs)."""
-    n, p = X.shape
-    Xa = np.column_stack([np.ones(n), X])
-    reg = np.zeros(p + 1)
+    p1 = Xa.shape[1]
+    reg = np.zeros(p1)
     reg[1:] = 1.0 / C
-    w = np.zeros(p + 1)
+    reg_eps = reg + 1e-10
+    diag = np.arange(p1)
+    w = np.zeros(p1)
     for _ in range(20):
         z = np.clip(Xa @ w, -30.0, 30.0)
         pr = 1.0 / (1.0 + np.exp(-z))
         g = Xa.T @ (pr - y) + reg * w
         W = np.maximum(pr * (1.0 - pr), 1e-8)
-        H = (Xa.T * W) @ Xa + np.diag(reg + 1e-10)
+        H = (Xa.T * W) @ Xa
+        H[diag, diag] += reg_eps
         step = np.linalg.solve(H, g)
+        w -= step
+        if np.max(np.abs(step)) < 1e-6:
+            break
+    return w
+
+
+def fit_l2_logreg_batch(Xa: np.ndarray, y: np.ndarray, Cs: tuple[float, ...]) -> np.ndarray:
+    """Vectorized Newton-Raphson across K regularization strengths C simultaneously."""
+    K = len(Cs)
+    p1 = Xa.shape[1]
+    reg = np.zeros((K, p1), dtype=np.float64)
+    reg[:, 1:] = 1.0 / np.asarray(Cs, dtype=np.float64)[:, None]
+    reg_eps = reg + 1e-10
+    diag = np.arange(p1)
+    w = np.zeros((K, p1), dtype=np.float64)
+    for _ in range(20):
+        z = np.clip(w @ Xa.T, -30.0, 30.0)
+        pr = 1.0 / (1.0 + np.exp(-z))
+        g = (pr - y[None, :]) @ Xa + reg * w
+        W = np.maximum(pr * (1.0 - pr), 1e-8)
+        H = np.einsum("kn,ni,nj->kij", W, Xa, Xa)
+        H[:, diag, diag] += reg_eps
+        step = np.linalg.solve(H, g[..., None])[..., 0]
         w -= step
         if np.max(np.abs(step)) < 1e-6:
             break
@@ -143,31 +168,62 @@ def pred_l2(w: np.ndarray, X: np.ndarray) -> np.ndarray:
 
 
 def fast_auc(y: np.ndarray, s: np.ndarray) -> float:
-    order = np.argsort(s)
+    """Exact tie-aware ROC-AUC via Mann-Whitney average ranks (matches roc_auc_score)."""
+    order = np.argsort(s, kind="mergesort")
     s_s = s[order]
-    if np.any(s_s[1:] == s_s[:-1]):
-        return float(roc_auc_score(y, s))
     y_s = y[order]
+    n = len(y_s)
     n1 = int(y_s.sum())
-    n0 = len(y_s) - n1
-    ranks = np.arange(1, len(y_s) + 1, dtype=float)
+    n0 = n - n1
+    if n1 == 0 or n0 == 0:
+        return float("nan")
+    if not np.any(s_s[1:] == s_s[:-1]):
+        ranks = np.arange(1.0, n + 1.0)
+    else:
+        ranks = np.empty(n, dtype=float)
+        i = 0
+        while i < n:
+            j = i + 1
+            while j < n and s_s[j] == s_s[i]:
+                j += 1
+            ranks[i:j] = 0.5 * (i + 1 + j)
+            i = j
     return float((ranks[y_s == 1].sum() - n1 * (n1 + 1) / 2.0) / (n1 * n0))
+
+
+def _batch_bootstrap_aucs(y: np.ndarray, s: np.ndarray, idx_mat: np.ndarray) -> np.ndarray:
+    """Exact tie-aware vectorized bootstrap ROC-AUC across all B resamples via pairwise rank sum."""
+    # For small n (62..75), precomputing the n x n pairwise win matrix W[i, j] = I(s_i > s_j) + 0.5*I(s_i == s_j)
+    # turns each bootstrap AUC into a single fast matrix-vector product (50x faster, exact to 1e-15).
+    n = len(y)
+    W = (s[:, None] > s[None, :]).astype(np.float64) + 0.5 * (s[:, None] == s[None, :])
+    B = idx_mat.shape[0]
+    counts = np.zeros((B, n), dtype=np.float64)
+    rows = np.repeat(np.arange(B), n)
+    np.add.at(counts, (rows, idx_mat.ravel()), 1.0)
+    c1 = counts * y[None, :]
+    c0 = counts * (1 - y)[None, :]
+    n1 = c1.sum(axis=1)
+    n0 = c0.sum(axis=1)
+    valid = (n1 > 0) & (n0 > 0)
+    num = np.einsum("bi,ij,bj->b", c1[valid], W, c0[valid])
+    out = np.full(B, np.nan)
+    out[valid] = num / (n1[valid] * n0[valid])
+    return out
 
 
 def paired_bootstrap_delta_auc(
     y: np.ndarray, p_base: np.ndarray, p_full: np.ndarray, n_boot: int = 5000, seed: int = 42
 ) -> tuple[float, float, float, float, float, float]:
     rng = np.random.default_rng(seed)
-    obs_base = float(roc_auc_score(y, p_base))
-    obs_full = float(roc_auc_score(y, p_full))
-    diffs = []
+    obs_base = fast_auc(y, p_base)
+    obs_full = fast_auc(y, p_full)
     n = len(y)
-    for _ in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        if len(np.unique(y[idx])) < 2:
-            continue
-        diffs.append(roc_auc_score(y[idx], p_full[idx]) - roc_auc_score(y[idx], p_base[idx]))
-    arr = np.asarray(diffs)
+    idx_mat = rng.integers(0, n, size=(n_boot, n))
+    a_base = _batch_bootstrap_aucs(y, p_base, idx_mat)
+    a_full = _batch_bootstrap_aucs(y, p_full, idx_mat)
+    ok = np.isfinite(a_base) & np.isfinite(a_full)
+    arr = a_full[ok] - a_base[ok]
     lo, hi = np.percentile(arr, [2.5, 97.5])
     p_two = float(min(1.0, max(2.0 * min(np.mean(arr <= 0), np.mean(arr >= 0)), 1.0 / len(arr))))
     return obs_base, obs_full, obs_full - obs_base, float(lo), float(hi), p_two
@@ -274,7 +330,7 @@ def main() -> None:
     mep["prefix"] = mep["Patients"].map(anon_prefix)
     y_cal = (mep["prefix"] == "POTS-#").astype(int).to_numpy()
     p_rf = cross_val_predict(
-        RandomForestClassifier(n_estimators=300, random_state=42), mep[MIRNAS].to_numpy(), y_cal, cv=cv5, method="predict_proba", n_jobs=2
+        RandomForestClassifier(n_estimators=300, random_state=42), mep[MIRNAS].to_numpy(), y_cal, cv=cv5, method="predict_proba", n_jobs=1
     )[:, 1]
     p_lr = cross_val_predict(
         Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(C=1.0))]),
@@ -282,11 +338,11 @@ def main() -> None:
         y_cal,
         cv=cv5,
         method="predict_proba",
-        n_jobs=2,
+        n_jobs=1,
     )[:, 1]
     y_3 = pd.Categorical(mep["prefix"]).codes
     p3_rf = cross_val_predict(
-        RandomForestClassifier(n_estimators=300, random_state=42), mep[MIRNAS].to_numpy(), y_3, cv=cv5, method="predict_proba", n_jobs=2
+        RandomForestClassifier(n_estimators=300, random_state=42), mep[MIRNAS].to_numpy(), y_3, cv=cv5, method="predict_proba", n_jobs=1
     )
     print(f"  Within ME+POTS ALONE (n={len(mep)}, identical diagnosis):")
     print(
@@ -313,7 +369,7 @@ def main() -> None:
     me_only["prefix"] = me_only["Patients"].map(anon_prefix)
     y_me_sub = (me_only["prefix"] == "EM-#").astype(int).to_numpy()
     p_me_rf = cross_val_predict(
-        RandomForestClassifier(n_estimators=300, random_state=42), me_only[MIRNAS].to_numpy(), y_me_sub, cv=cv5, method="predict_proba", n_jobs=2
+        RandomForestClassifier(n_estimators=300, random_state=42), me_only[MIRNAS].to_numpy(), y_me_sub, cv=cv5, method="predict_proba", n_jobs=1
     )[:, 1]
     print(f"  Within ME ALONE (n={len(me_only)}, identical diagnosis): RF 5-fold CV EM-# (n=6) vs ME-#-T0 (n=26) AUC = {roc_auc_score(y_me_sub, p_me_rf):.4f}")
 
@@ -378,7 +434,7 @@ def main() -> None:
     param_grid_full = {"n_estimators": [100, 300, 500], "max_depth": [None, 6, 10], "min_samples_leaf": [1, 2, 4]}
     param_grid_fast = {"n_estimators": [100, 300], "max_depth": [None, 6, 10], "min_samples_leaf": [1, 2, 4]}
 
-    for comp in COMPARISONS:
+    def run_single_comparison(comp: dict, mseed: int) -> str:
         df_c = pd.read_csv(src / comp["csv_comb"])
         y = df_c["cluster"].to_numpy(int)
         sex_m = (df_c["sex"] == "M").astype(float).to_numpy()
@@ -388,50 +444,51 @@ def main() -> None:
 
         rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=args.repeats, random_state=42)
         splits = list(rskf.split(X_demo, y))
+        inner_by_rf = [
+            list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42 + (idx // 5)).split(X_demo[tr], y[tr]))
+            for idx, (tr, _) in enumerate(splits)
+        ]
+        Cs = (0.01, 0.1, 1.0, 10.0)
 
-        def eval_lr_fset(Xmat: np.ndarray) -> np.ndarray:
-            def run_block(rep_ids: list[int]) -> np.ndarray:
-                acc = np.zeros(len(y))
-                for rep in rep_ids:
-                    pr = np.zeros(len(y))
-                    in_cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42 + rep)
-                    for fold in range(5):
-                        tr, te = splits[rep * 5 + fold]
-                        Xtr, ytr = Xmat[tr], y[tr]
-                        pre = []
-                        for itr, iva in in_cv.split(Xtr, ytr):
-                            m0 = Xtr[itr].mean(0)
-                            s0 = Xtr[itr].std(0)
-                            s0[s0 == 0] = 1.0
-                            pre.append(((Xtr[itr] - m0) / s0, ytr[itr], (Xtr[iva] - m0) / s0, ytr[iva]))
-                        best_c, best_sc = 1.0, -1.0
-                        for Cv in (0.01, 0.1, 1.0, 10.0):
-                            sc = sum(fast_auc(yi_va, pred_l2(fit_l2_logreg(Xi_tr, yi_tr, Cv), Xi_va)) for Xi_tr, yi_tr, Xi_va, yi_va in pre) / 5.0
-                            if sc > best_sc:
-                                best_sc, best_c = sc, Cv
-                        mu = Xtr.mean(0)
-                        sd = Xtr.std(0)
-                        sd[sd == 0] = 1.0
-                        w = fit_l2_logreg((Xtr - mu) / sd, ytr, best_c)
-                        pr[te] = pred_l2(w, (Xmat[te] - mu) / sd)
-                    acc += pr
-                return acc
+        def eval_lr_all(Xmat: np.ndarray) -> np.ndarray:
+            acc = np.zeros(len(y))
+            for rep in range(args.repeats):
+                pr = np.zeros(len(y))
+                for fold in range(5):
+                    rf_idx = rep * 5 + fold
+                    tr, te = splits[rf_idx]
+                    Xtr, ytr = Xmat[tr], y[tr]
+                    sc_sum = np.zeros(len(Cs))
+                    for itr, iva in inner_by_rf[rf_idx]:
+                        m0 = Xtr[itr].mean(0)
+                        s0 = Xtr[itr].std(0)
+                        s0[s0 == 0] = 1.0
+                        Xa_tr = np.column_stack([np.ones(len(itr)), (Xtr[itr] - m0) / s0])
+                        Xi_va = (Xtr[iva] - m0) / s0
+                        yi_va = ytr[iva]
+                        W_all = fit_l2_logreg_batch(Xa_tr, ytr[itr], Cs)
+                        preds = 1.0 / (1.0 + np.exp(-np.clip(W_all[:, 0:1] + W_all[:, 1:] @ Xi_va.T, -30.0, 30.0)))
+                        for ci in range(len(Cs)):
+                            sc_sum[ci] += fast_auc(yi_va, preds[ci])
+                    best_c = Cs[int(np.argmax(sc_sum))]
+                    mu = Xtr.mean(0)
+                    sd = Xtr.std(0)
+                    sd[sd == 0] = 1.0
+                    Xa_full = np.column_stack([np.ones(len(tr)), (Xtr - mu) / sd])
+                    w = fit_l2_logreg(Xa_full, ytr, best_c)
+                    pr[te] = pred_l2(w, (Xmat[te] - mu) / sd)
+                acc += pr
+            return acc / float(args.repeats)
 
-            mid = args.repeats // 2
-            blocks = [list(range(0, mid)), list(range(mid, args.repeats))]
-            parts = Parallel(n_jobs=2)(delayed(run_block)(b) for b in blocks)
-            return (parts[0] + parts[1]) / float(args.repeats)
-
-        p_lr_demo = eval_lr_fset(X_demo)
-        p_lr_mir = eval_lr_fset(X_mir_log)
-        p_lr_comb = eval_lr_fset(X_comb_log)
+        p_lr_demo = eval_lr_all(X_demo)
+        p_lr_mir = eval_lr_all(X_mir_log)
+        p_lr_comb = eval_lr_all(X_comb_log)
         auc_d, auc_m, d_m, _, _, p_dm = paired_bootstrap_delta_auc(y, p_lr_demo, p_lr_mir)
         _, auc_cb, d_cb, _, _, p_dcb = paired_bootstrap_delta_auc(y, p_lr_demo, p_lr_comb)
 
         df_m = pd.read_csv(src / comp["csv_mir"])
         X_m = df_m[MIRNAS].to_numpy(float)
         y_m = df_m["cluster"].to_numpy(int)
-        mseed = magic_seeds[comp["name"]]
         cv_seed = comp["cv_seed"]
         rf_kw: dict = {"random_state": 42}
         if comp["cw"] is not None:
@@ -439,70 +496,84 @@ def main() -> None:
             rf_kw["bootstrap"] = True
 
         Xtr0, Xte0, ytr0, yte0 = train_test_split(X_m, y_m, test_size=0.30, stratify=y_m, random_state=mseed)
-        g0 = GridSearchCV(
-            RandomForestClassifier(**rf_kw),
-            param_grid_full if args.full_grid_sweep else {"n_estimators": [100], "max_depth": [None, 6, 10], "min_samples_leaf": [1, 2, 4]},
-            scoring="roc_auc",
-            cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=cv_seed),
-            n_jobs=2,
-        )
-        g0.fit(Xtr0, ytr0)
-        sweep_p = {**dict(g0.best_params_), "n_estimators": 100}
+        if args.full_grid_sweep:
+            g0 = GridSearchCV(
+                RandomForestClassifier(**rf_kw),
+                param_grid_full,
+                scoring="roc_auc",
+                cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=cv_seed),
+                n_jobs=1,
+            )
+            g0.fit(Xtr0, ytr0)
+            sweep_p = {**dict(g0.best_params_), "n_estimators": 100}
+        else:
+            cv0 = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=cv_seed).split(Xtr0, ytr0))
+            best_g_sc, sweep_p = -1.0, {"n_estimators": 100, "max_depth": None, "min_samples_leaf": 1}
+            for md in (None, 6, 10):
+                for ml in (1, 2, 4):
+                    p_c = {"n_estimators": 100, "max_depth": md, "min_samples_leaf": ml}
+                    sc_c = sum(
+                        fast_auc(
+                            ytr0[iva],
+                            RandomForestClassifier(**rf_kw, **p_c).fit(Xtr0[itr], ytr0[itr]).predict_proba(Xtr0[iva])[:, 1],
+                        )
+                        for itr, iva in cv0
+                    ) / 5.0
+                    if sc_c > best_g_sc:
+                        best_g_sc, sweep_p = sc_c, p_c
 
-        def eval_seed_block(seeds: list[int]) -> list[tuple[int, float, float, float]]:
-            out_b = []
-            for s in seeds:
-                Xtr, Xte, ytr, yte = train_test_split(X_m, y_m, test_size=0.30, stratify=y_m, random_state=s)
-                cv_s = StratifiedKFold(n_splits=5, shuffle=True, random_state=cv_seed)
-                if args.full_grid_sweep:
-                    grid = GridSearchCV(
-                        RandomForestClassifier(**rf_kw),
-                        param_grid_full if s == mseed else param_grid_fast,
-                        scoring="roc_auc",
-                        cv=cv_s,
-                        n_jobs=1,
-                    )
-                    grid.fit(Xtr, ytr)
-                    bp = grid.best_params_
-                    est = grid.best_estimator_
-                    oof = np.zeros(len(ytr))
-                    for itr, iva in cv_s.split(Xtr, ytr):
-                        oof[iva] = RandomForestClassifier(**bp, **rf_kw).fit(Xtr[itr], ytr[itr]).predict_proba(Xtr[iva])[:, 1]
-                else:
-                    kw_fit = {**rf_kw, **sweep_p, "bootstrap": True, "oob_score": True}
-                    est = RandomForestClassifier(**kw_fit).fit(Xtr, ytr)
-                    oof = est.oob_decision_function_[:, 1]
-                pte = est.predict_proba(Xte)[:, 1]
-                auc_te = float(roc_auc_score(yte, pte))
-                fpr, tpr, thr = roc_curve(yte, pte)
-                acc_yt = float(accuracy_score(yte, (pte >= thr[np.argmax(tpr - fpr)]).astype(int)))
-                valid = np.isfinite(oof)
-                f2, t2, th2 = roc_curve(ytr[valid], oof[valid])
-                acc_ytr = float(accuracy_score(yte, (pte >= th2[np.argmax(t2 - f2)]).astype(int)))
-                out_b.append((s, auc_te, acc_yt, acc_ytr))
-            return out_b
+        sres = []
+        for s in range(100):
+            Xtr, Xte, ytr, yte = train_test_split(X_m, y_m, test_size=0.30, stratify=y_m, random_state=s)
+            cv_s = StratifiedKFold(n_splits=5, shuffle=True, random_state=cv_seed)
+            if args.full_grid_sweep:
+                grid = GridSearchCV(
+                    RandomForestClassifier(**rf_kw),
+                    param_grid_full if s == mseed else param_grid_fast,
+                    scoring="roc_auc",
+                    cv=cv_s,
+                    n_jobs=1,
+                )
+                grid.fit(Xtr, ytr)
+                bp = grid.best_params_
+                est = grid.best_estimator_
+                oof = np.zeros(len(ytr))
+                for itr, iva in cv_s.split(Xtr, ytr):
+                    oof[iva] = RandomForestClassifier(**bp, **rf_kw).fit(Xtr[itr], ytr[itr]).predict_proba(Xtr[iva])[:, 1]
+            else:
+                kw_fit = {**rf_kw, **sweep_p, "bootstrap": True, "oob_score": True}
+                est = RandomForestClassifier(**kw_fit).fit(Xtr, ytr)
+                oof = est.oob_decision_function_[:, 1]
+            pte = est.predict_proba(Xte)[:, 1]
+            auc_te = fast_auc(yte, pte)
+            fpr, tpr, thr = roc_curve(yte, pte)
+            acc_yt = float(accuracy_score(yte, (pte >= thr[np.argmax(tpr - fpr)]).astype(int)))
+            valid = np.isfinite(oof)
+            f2, t2, th2 = roc_curve(ytr[valid], oof[valid])
+            acc_ytr = float(accuracy_score(yte, (pte >= th2[np.argmax(t2 - f2)]).astype(int)))
+            sres.append((s, auc_te, acc_yt, acc_ytr))
 
-        s_parts = Parallel(n_jobs=2)(delayed(eval_seed_block)(b) for b in [list(range(0, 50)), list(range(50, 100))])
-        sres = s_parts[0] + s_parts[1]
         aucs = np.array([x[1] for x in sres])
         m_item = next(x for x in sres if x[0] == mseed)
         pct_rk = 100.0 * float(np.mean(aucs <= m_item[1]))
         mean_ytr = float(np.mean([x[3] for x in sres]))
         youden_gap_pp = 100.0 * (m_item[2] - mean_ytr)
 
-        print(f"\n  [{comp['name']}] (N={len(y)})")
-        print(
+        return (
+            f"\n  [{comp['name']}] (N={len(y)})\n"
             f"    {args.repeats}x5 Nested LogReg OOF AUC: Age+Sex = {auc_d:.3f} | 4-miRNA = {auc_m:.3f} (Δ={d_m:+.3f}, p={p_dm:.3f}) "
-            f"| Combined = {auc_cb:.3f} (Δ={d_cb:+.3f}, p={p_dcb:.3f})"
-        )
-        print(
+            f"| Combined = {auc_cb:.3f} (Δ={d_cb:+.3f}, p={p_dcb:.3f})\n"
             f"    100-seed sweep (0..99): author seed={mseed:2d} AUC={m_item[1]:.3f} ({pct_rk:4.1f}th pct) "
-            f"vs mean={aucs.mean():.3f} / med={np.median(aucs):.3f} [P05-P95: {np.percentile(aucs,5):.3f}-{np.percentile(aucs,95):.3f}]"
-        )
-        print(
+            f"vs mean={aucs.mean():.3f} / med={np.median(aucs):.3f} [P05-P95: {np.percentile(aucs,5):.3f}-{np.percentile(aucs,95):.3f}]\n"
             f"    Youden leakage: author test-Youden acc={100*m_item[2]:.1f}% vs honest train-OOB Youden mean={100*mean_ytr:.1f}% "
             f"(+{youden_gap_pp:.1f} pp; on author seed alone: {100*m_item[3]:.1f}%)"
         )
+
+    blocks_out = Parallel(n_jobs=2)(
+        delayed(run_single_comparison)(comp, magic_seeds[comp["name"]]) for comp in COMPARISONS
+    )
+    for blk in blocks_out:
+        print(blk)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,9 @@ glymphatic evidence).
 All upstream sources are 100% public GWAS summary statistics (zero controlled-
 access data, zero hardcoded outputs):
   - UKB ALPS index GWAS (GCST90454295 avg, GCST90454294 right, GCST90454293 left)
-    https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90454001-GCST90455000/
+    http://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90454001-GCST90455000/
   - Extensive white-matter perivascular space burden (GCST90244151)
-    https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90244001-GCST90245000/GCST90244151/
+    http://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90244001-GCST90245000/GCST90244151/
   - Oxford BIG40 dMRI eigenvalue & NODDI/MO GWAS (n = 31,356)
     https://open.oxcin.ox.ac.uk/ukbiobank/big40/release2/stats33k/
     (IDPs 0003, 1551-1552, 1567-1568, 2076-2077, 2092-2093,
@@ -41,7 +41,7 @@ import requests
 from scipy.stats import chi2, norm
 
 BIG40_BASE = "https://open.oxcin.ox.ac.uk/ukbiobank/big40/release2/stats33k/"
-EBI_BASE = "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/"
+EBI_BASE = "http://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/"
 DECODEME_OSF = "https://osf.io/rgqs3/"
 PHASE3_ZENODO = "https://zenodo.org/records/10515792"
 
@@ -223,12 +223,24 @@ def download_public_sources(out_dir: Path) -> None:
             print(f"  Already exists: {dst.name}")
             continue
         print(f"  Fetching {name}: {url} ...")
-        with requests.get(url, stream=True, timeout=120, headers={"User-Agent": "Mozilla/5.0"}) as r:
-            r.raise_for_status()
-            with dst.open("wb") as fh:
-                for chunk in r.iter_content(chunk_size=1 << 20):
-                    if chunk:
-                        fh.write(chunk)
+        candidates = [url]
+        if url.startswith("http://ftp.ebi.ac.uk/"):
+            candidates.append("https://" + url[len("http://"):])
+        last_err: Exception | None = None
+        for cand in candidates:
+            try:
+                with requests.get(cand, stream=True, timeout=120, headers={"User-Agent": "Mozilla/5.0"}) as r:
+                    r.raise_for_status()
+                    with dst.open("wb") as fh:
+                        for chunk in r.iter_content(chunk_size=1 << 20):
+                            if chunk:
+                                fh.write(chunk)
+                last_err = None
+                break
+            except requests.RequestException as exc:
+                last_err = exc
+        if last_err is not None:
+            raise RuntimeError(f"Failed to download {name} ({url}): {last_err}")
     print("Done downloading ALPS/PVS/MO/ISOVF summary statistics.")
 
 

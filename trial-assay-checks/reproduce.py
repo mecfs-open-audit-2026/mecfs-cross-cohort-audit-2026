@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Three standalone public methodological checks reproduced directly from open
+Four standalone public methodological checks reproduced directly from open
 upstream files (zero hardcoded results):
 
   1. RituxME 6-year follow-up workbook (Fluge et al., PLOS ONE 2024;
@@ -9,12 +9,19 @@ upstream files (zero hardcoded results):
   2. DePaul DSQ-SF 2018 Frontiers supplement (Jason & Sunnquist, Front Pediatr 2018;
      DOI: 10.3389/fped.2018.00330, Data Sheet 3) applied to Froehlich et al.
      (Medicina 2021; DOI: 10.3390/medicina57070646; OSF qkrwz, n = 499):
-     Quantifies the SPSS '> 0' vs. prose '>= 2' screening discrepancy.
-  3. Eldjarn et al. (Nature 2023; DOI: 10.1038/s41586-023-06563-x, ST6 & ST19):
+     Quantifies the SPSS '> 0' vs. prose '>= 2' screening discrepancy on both
+     Canadian (14/14 items) and IOM (7/7 items) definitions.
+  3. Systrom acute pyridostigmine exercise RCT (NCT03674541, Chest 2022, N = 45):
+     Live ClinicalTrials.gov v2 verification of 6/6 men randomized to placebo,
+     women-only vs. all-45 ITT primary Delta-VO2peak, and peak vs. resting
+     hemodynamic decomposition.
+  4. Eldjarn et al. (Nature 2023; DOI: 10.1038/s41586-023-06563-x, ST6 & ST19):
      SomaScan 5412-53 (annotated CD27) Olink correlation and chr3 HRG trans-pQTLs.
 """
 
 import argparse
+import json
+import math
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -24,11 +31,13 @@ from pathlib import Path
 import numpy as np
 import openpyxl
 import pandas as pd
+from scipy import stats
 
 URLS = {
     "rituxme": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0307484.s004&type=supplementary",
     "dsq_docx": "https://public-pages-files-2025.frontiersin.org/articles/409729/file/data_sheet_3.docx/409729_supplementary-materials_datasheets_3_docx/1",
     "froehlich": "https://osf.io/download/qkrwz/",
+    "pyridostigmine": "https://clinicaltrials.gov/api/v2/studies/NCT03674541",
     "eldjarn": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-023-06563-x/MediaObjects/41586_2023_6563_MOESM3_ESM.xlsx",
 }
 
@@ -90,42 +99,133 @@ def run_dsq_sf_check(docx_path: Path, cohort_csv: Path) -> None:
     prose_hits = sum("frequency and severity ratings >=2" in s for s in paras)
     i0 = next(i for i, s in enumerate(paras) if "COMPUTE Fatigue_22" in s)
     i1 = next(i for i, s in enumerate(paras) if "COMPUTE SF_Canadian" in s)
-    spss = "\n".join(paras[i0:i1]).replace(")", "")
-    gt0_items = sum(f"dsqsf_{j}f > 0" in spss and f"dsqsf_{j}s > 0" in spss for j in range(1, 15))
+    spss_can = "\n".join(paras[i0:i1]).replace(")", "")
+    gt0_can = sum(f"dsqsf_{j}f > 0" in spss_can and f"dsqsf_{j}s > 0" in spss_can for j in range(1, 15))
+
+    i_iom0 = next(i for i, s in enumerate(paras) if "Institute of Medicine (IOM) Criteria" in s)
+    i_iom1 = next(i for i in range(i_iom0, len(paras)) if "COMPUTE SF_IOM" in paras[i])
+    spss_iom = "\n".join(paras[i_iom0:i_iom1]).replace(")", "")
+    iom_items = (1, 2, 3, 4, 7, 8, 10)
+    gt0_iom = sum(f"dsqsf_{j}f > 0" in spss_iom and f"dsqsf_{j}s > 0" in spss_iom for j in iom_items)
 
     df = pd.read_csv(
         cohort_csv, sep=";", decimal=",", na_values=["999"],
-        usecols=lambda c: c in ("SF_Canadian", "SF_SR", "dRolePhy", "dSociFun", "dVitalit") or bool(re.fullmatch(r"DSQ\d+_(?:fre|sev)", c)),
+        usecols=lambda c: c in ("SF_Canadian", "SF_IOM", "SF_SR", "dRolePhy", "dSociFun", "dVitalit") or bool(re.fullmatch(r"DSQ\d+_(?:fre|sev)", c)),
     )
     sr = (df["dRolePhy"].le(50).astype(int) + df["dSociFun"].le(62.5).astype(int) + df["dVitalit"].le(35).astype(int)) >= 2
     assert sr.eq(df["SF_SR"]).all(), "SF-36 substantial-reduction indicator mismatch."
 
-    def screens(j: int) -> tuple[pd.Series, pd.Series, pd.Series]:
+    def screens(j: int) -> tuple[pd.Series, pd.Series, pd.Series, pd.Series]:
         h = {k: df[f"DSQ{k}_fre"].ge(j) & df[f"DSQ{k}_sev"].ge(j) for k in range(1, 15)}
-        core = sr & h[1] & (h[2] | h[3]) & h[4] & (h[7] | h[8])
+        pem = h[2] | h[3]
+        cog = h[7] | h[8]
+        core = sr & h[1] & pem & h[4] & cog
         pain = h[5] | h[6]
         other = sum((h[k] | h[k + 1]).astype(int) for k in (9, 11, 13))
-        return core & (pain | (other >= 1)), core & (pain.astype(int) + other >= 2), core & pain & (other >= 1)
+        iom = sr & h[1] & pem & h[4] & (cog | h[10])
+        return core & (pain | (other >= 1)), core & (pain.astype(int) + other >= 2), core & pain & (other >= 1), iom
 
-    s_syn = screens(1)[0]
-    s_prose, s_2019, s_2026 = screens(2)
+    s_syn, _, _, iom_syn = screens(1)
+    s_prose, s_2019, s_2026, iom_prose = screens(2)
     rows = [
         ("2018 SPSS syntax (both > 0, 1+ addl. domain)", int(s_syn.sum())),
         ("2018 written prose (both >= 2, 1+ addl. domain)", int(s_prose.sum())),
         ("2019 paper rule (both >= 2, 2+ of 4 addl. domains)", int(s_2019.sum())),
         ("2026 revised prose (both >= 2, pain + 1+ other)", int(s_2026.sum())),
+        ("IOM 2018 SPSS syntax (both > 0)", int(iom_syn.sum())),
+        ("IOM 2018 written prose (both >= 2)", int(iom_prose.sum())),
     ]
     n = len(df)
     print(f"\n[2] DePaul DSQ-SF Scoring Audit (Frontiers 2018 Data_Sheet_3.docx + Froehlich n = {n})")
-    print(f"    Prose lines requiring 'ratings >=2': {prose_hits} | SPSS items coding '> 0' on F&S: {gt0_items}/14")
-    print(f"    2018 SPSS '> 0' syntax matches released SF_Canadian exactly: {bool(s_syn.eq(df['SF_Canadian']).all())}")
+    print(f"    Prose lines requiring 'ratings >=2': {prose_hits} | SPSS '> 0' on F&S: Canadian {gt0_can}/14, IOM {gt0_iom}/7")
+    print(
+        f"    2018 SPSS '> 0' syntax matches released columns exactly: "
+        f"SF_Canadian={bool(s_syn.eq(df['SF_Canadian']).all())}, SF_IOM={bool(iom_syn.eq(df['SF_IOM']).all())}"
+    )
     for label, cnt in rows:
         print(f"    {label:<52s} {cnt:3d} / {n} ({100.0 * cnt / n:6.2f}%)")
-    print(f"    Pure threshold discrepancy (2018 syntax vs 2018 prose): {rows[0][1] - rows[1][1]} / {n} = {100.0 * (rows[0][1] - rows[1][1]) / n:.2f} pp")
+    print(f"    Pure threshold discrepancy (Canadian 2018 syntax vs prose): {rows[0][1] - rows[1][1]} / {n} = {100.0 * (rows[0][1] - rows[1][1]) / n:.2f} pp")
+    print(f"    Pure threshold discrepancy (IOM 2018 syntax vs prose):      {rows[4][1] - rows[5][1]} / {n} = {100.0 * (rows[4][1] - rows[5][1]) / n:.2f} pp")
+
+
+def _welch_from_mean_se(m1: float, se1: float, n1: int, m0: float, se0: float, n0: int) -> tuple[float, float, float, float]:
+    diff = m1 - m0
+    se = math.sqrt(se1**2 + se0**2)
+    df = (se1**2 + se0**2) ** 2 / ((se1**4) / (n1 - 1) + (se0**4) / (n0 - 1))
+    tcrit = float(stats.t.ppf(0.975, df))
+    p = float(2.0 * stats.t.sf(abs(diff / se), df))
+    return diff, diff - tcrit * se, diff + tcrit * se, p
+
+
+def _pool_strata(m_a: float, se_a: float, n_a: int, m_b: float, se_b: float, n_b: int) -> tuple[float, float, int]:
+    """Exact pooled mean and SE combining two strata via within + between stratum variance."""
+    n = n_a + n_b
+    m = (n_a * m_a + n_b * m_b) / n
+    ss_w = (n_a - 1) * (n_a * se_a**2) + (n_b - 1) * (n_b * se_b**2)
+    ss_b = n_a * (m_a - m) ** 2 + n_b * (m_b - m) ** 2
+    var_pool = (ss_w + ss_b) / (n - 1)
+    return m, math.sqrt(var_pool / n), n
+
+
+def run_pyridostigmine_check(json_path: Path) -> None:
+    d = json.loads(json_path.read_text(encoding="utf-8"))
+    bm = d["resultsSection"]["baselineCharacteristicsModule"]
+    sex_m = next(m for m in bm["measures"] if "sex" in m["title"].lower())
+    cats = {c["title"]: {x["groupId"]: int(x["value"]) for x in c["measurements"]} for c in sex_m["classes"][0]["categories"]}
+    f_drug, m_drug = cats["Female"]["BG000"], cats["Male"]["BG000"]
+    f_pbo = cats["Female"]["BG001"] + cats["Female"]["BG002"]
+    m_pbo = cats["Male"]["BG001"] + cats["Male"]["BG002"]
+    _, p_sex = stats.fisher_exact([[f_drug, m_drug], [f_pbo, m_pbo]])
+
+    oms = d["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"]
+
+    def extract_om(idx: int) -> tuple[str, tuple[float, float, int], tuple[float, float, int], tuple[float, float, int]]:
+        o = oms[idx]
+        dn = {c["groupId"]: int(c["value"]) for c in o["denoms"][0]["counts"]}
+        ms = {m["groupId"]: (float(m["value"]), float(m["spread"]), dn[m["groupId"]]) for m in o["classes"][0]["categories"][0]["measurements"]}
+        return o["title"], ms["OG000"], ms["OG001"], ms["OG002"]
+
+    print(f"\n[3] Systrom Acute Pyridostigmine Exercise RCT (NCT03674541, Chest 2022, N = {f_drug + m_drug + f_pbo + m_pbo})")
+    print(
+        f"    Sex randomization imbalance: Pyridostigmine {f_drug}F/{m_drug}M vs Placebo {f_pbo}F/{m_pbo}M "
+        f"(ALL {m_pbo}/{m_drug + m_pbo} men randomized to placebo; Fisher p = {p_sex:.4f})"
+    )
+
+    # Primary endpoint: Delta VO2peak
+    _, dr, pf, pm = extract_om(0)
+    p_all = _pool_strata(*pf, *pm)
+    dw, lo_w, hi_w, p_w = _welch_from_mean_se(*dr, *pf)
+    da, lo_a, hi_a, p_a = _welch_from_mean_se(*dr, *p_all)
+    print(f"    Primary Delta-VO2peak (mL/min): Drug={dr[0]:+.1f}±{dr[1]:.1f} (n={dr[2]}) | Pbo-F={pf[0]:+.1f}±{pf[1]:.1f} (n={pf[2]}) | Pbo-M={pm[0]:+.1f}±{pm[1]:.1f} (n={pm[2]})")
+    print(f"      Women only (23 vs 16, post-hoc exclusion): {dw:+.1f} [{lo_w:+.1f}, {hi_w:+.1f}] mL/min, Welch p = {p_w:.3f}")
+    print(f"      All randomized (23 vs 22, ITT pooled):     {da:+.1f} [{lo_a:+.1f}, {hi_a:+.1f}] mL/min, Welch p = {p_a:.3f} (Pbo all={p_all[0]:+.1f})")
+
+    # Secondary peak & peak-minus-rest decomposition (all 45 ITT)
+    print("    All-45 ITT secondary endpoints & peak-minus-rest decomposition:")
+    sec_est = {}
+    for idx, short, unit in [
+        (4, "Peak RAP", "mm Hg"),
+        (5, "Peak-Rest RAP", "mm Hg"),
+        (2, "Peak CO", "L/min"),
+        (3, "Peak-Rest CO", "L/min"),
+        (10, "Peak Borg Fatigue", "pts"),
+    ]:
+        _, s_dr, s_pf, s_pm = extract_om(idx)
+        s_all = _pool_strata(*s_pf, *s_pm)
+        diff_s, lo_s, hi_s, p_s = _welch_from_mean_se(*s_dr, *s_all)
+        sec_est[short] = diff_s
+        print(f"      {short:20s}: {diff_s:+.3f} [{lo_s:+.3f}, {hi_s:+.3f}] {unit:6s} (nominal Welch p = {p_s:.4f})")
+    rap_rest = sec_est["Peak RAP"] - sec_est["Peak-Rest RAP"]
+    co_rest = sec_est["Peak CO"] - sec_est["Peak-Rest CO"]
+    print(
+        f"    Implied resting component (Peak minus [Peak-Rest]): "
+        f"RAP = {rap_rest:+.2f} mm Hg ({sec_est['Peak RAP']:+.2f} peak vs {sec_est['Peak-Rest RAP']:+.2f} reserve); "
+        f"CO = {co_rest:+.2f} L/min ({sec_est['Peak CO']:+.2f} peak vs {sec_est['Peak-Rest CO']:+.2f} reserve)"
+    )
 
 
 def run_eldjarn_check(xlsx_path: Path) -> None:
-    print(f"\n[3] Eldjarn et al. (Nature 2023) SomaScan 5412-53 Specificity Check ({xlsx_path.name})")
+    print(f"\n[4] Eldjarn et al. (Nature 2023) SomaScan 5412-53 Specificity Check ({xlsx_path.name})")
     wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
     st6 = next(r for r in wb[next(s for s in wb.sheetnames if s.startswith("ST6_"))].iter_rows(values_only=True) if r and r[0] == "SeqId.5412-53")
     st19 = [r for r in wb[next(s for s in wb.sheetnames if s.startswith("ST19_"))].iter_rows(values_only=True) if r and str(r[1]).startswith("5412_53_")]
@@ -135,25 +235,45 @@ def run_eldjarn_check(xlsx_path: Path) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Reproduce public DSQ-SF syntax, RituxME endpoint, and SomaScan 5412-53 checks.")
+    ap = argparse.ArgumentParser(description="Reproduce public RituxME, DSQ-SF, Pyridostigmine NCT03674541, and SomaScan 5412-53 checks.")
+    ap.add_argument(
+        "--check",
+        choices=["all", "rituxme", "dsq", "pyridostigmine", "eldjarn"],
+        default="all",
+        help="Run a single check or 'all' (default: all lightweight checks; Eldjarn requires --download-eldjarn or --eldjarn-xlsx).",
+    )
     ap.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parent / "data")
     ap.add_argument("--rituxme-xlsx", type=Path, default=None)
     ap.add_argument("--dsq-docx", type=Path, default=None)
     ap.add_argument("--froehlich-csv", type=Path, default=None)
+    ap.add_argument("--pyridostigmine-json", type=Path, default=None)
     ap.add_argument("--eldjarn-xlsx", type=Path, default=None)
     ap.add_argument("--download-eldjarn", action="store_true", help="Auto-download 144 MB Eldjarn 2023 Nature supplement.")
     args = ap.parse_args()
 
-    run_rituxme_check(resolve_file(args.rituxme_xlsx, args.data_dir, ["pone.0307484.s004.xlsx", "longterm.xlsx"], URLS["rituxme"]))
-    run_dsq_sf_check(
-        resolve_file(args.dsq_docx, args.data_dir, ["Data_Sheet_3.docx"], URLS["dsq_docx"]),
-        resolve_file(args.froehlich_csv, args.data_dir, ["froehlich_2021_dsq.csv", "source_DS.csv"], URLS["froehlich"]),
-    )
-    eld = resolve_file(args.eldjarn_xlsx, args.data_dir, ["41586_2023_6563_MOESM3_ESM.xlsx", "eld.xlsx"], URLS["eldjarn"], download=args.download_eldjarn)
-    if eld is not None:
-        run_eldjarn_check(eld)
-    else:
-        print("\n[3] Eldjarn 2023 check skipped (pass --eldjarn-xlsx or --download-eldjarn for the 144 MB Nature supplement).")
+    if args.check in ("all", "rituxme"):
+        run_rituxme_check(resolve_file(args.rituxme_xlsx, args.data_dir, ["pone.0307484.s004.xlsx", "longterm.xlsx"], URLS["rituxme"]))
+    if args.check in ("all", "dsq"):
+        run_dsq_sf_check(
+            resolve_file(args.dsq_docx, args.data_dir, ["Data_Sheet_3.docx"], URLS["dsq_docx"]),
+            resolve_file(args.froehlich_csv, args.data_dir, ["froehlich_2021_dsq.csv", "source_DS.csv"], URLS["froehlich"]),
+        )
+    if args.check in ("all", "pyridostigmine"):
+        run_pyridostigmine_check(
+            resolve_file(args.pyridostigmine_json, args.data_dir, ["NCT03674541.json"], URLS["pyridostigmine"])
+        )
+    if args.check in ("all", "eldjarn"):
+        eld = resolve_file(
+            args.eldjarn_xlsx,
+            args.data_dir,
+            ["41586_2023_6563_MOESM3_ESM.xlsx", "eld.xlsx"],
+            URLS["eldjarn"],
+            download=(args.download_eldjarn or args.check == "eldjarn"),
+        )
+        if eld is not None:
+            run_eldjarn_check(eld)
+        else:
+            print("\n[4] Eldjarn 2023 check skipped (pass --eldjarn-xlsx or --download-eldjarn for the 144 MB Nature supplement).")
 
 
 if __name__ == "__main__":

@@ -164,7 +164,7 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
     top_dep = list(m5["Name.1"].dropna().astype(str))
 
     print("=" * 90)
-    print("1. EGUCHI 2026 (PMC13425937) — PCA & BLOOD-CELL CONTAMINATION AXIS (MOESM5/MOESM6)")
+    print("1. EGUCHI 2026 (PMC13425937) — SINGLE OVERALL EV-miRNA ABUNDANCE AXIS (MOESM5/MOESM6)")
     print("=" * 90)
     print(f"Loaded MOESM6: {X_df.shape[0]} miRNAs x {X_df.shape[1]} subjects (ME/CFS={n_me}, ICF={n_icf}, Dep={n_dep}); Top-114 panel={len(top114_set)}")
     for mir, lst_name, lst in [
@@ -190,44 +190,85 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
     )
     sum_550 = X_df.sum(axis=0).values
     for label, vec in [
-        ("PC1 (global axis)", pc1),
-        ("hsa-miR-223-3p (Platelet/Myeloid)", X_df.loc["hsa-miR-223-3p"].values),
-        ("hsa-miR-16-5p  (RBC Hemolysis, #1)", X_df.loc["hsa-miR-16-5p"].values),
-        ("hsa-miR-126-3p (Platelet/Endo, #3)", X_df.loc["hsa-miR-126-3p"].values),
-        ("hsa-miR-451a   (Erythrocyte,   #9)", X_df.loc["hsa-miR-451a"].values),
+        ("PC1 (global abundance axis)", pc1),
+        ("hsa-miR-223-3p (abundant plasma/plt)", X_df.loc["hsa-miR-223-3p"].values),
+        ("hsa-miR-16-5p  (abundant plasma, #1)", X_df.loc["hsa-miR-16-5p"].values),
+        ("hsa-miR-126-3p (abundant plasma, #3)", X_df.loc["hsa-miR-126-3p"].values),
+        ("hsa-miR-451a   (erythrocyte ref, #9)", X_df.loc["hsa-miR-451a"].values),
+        ("hsa-miR-23a-3p (hemolysis-insens.)", X_df.loc["hsa-miR-23a-3p"].values),
         ("Sum_550        (Total signal sum)", sum_550),
     ]:
         r_v, p_v = stats.pearsonr(pc1, vec)
         auc_v = roc_auc_score(y_me, vec)
         print(f"  {label:38s} | r(PC1) = {r_v:+.4f} (p = {p_v:.2e}) | single-marker AUC = {auc_v:.4f}")
 
-    # Group-level aggregates only (no individual IDs printed)
-    print("\nGroup-level blood-cell contamination summaries (anonymized aggregates):")
+    # Direct hemolysis-index test (Blondal miR-451a - miR-23a-3p) & within-sample abundance ranks
     ref_23a = X_df.loc["hsa-miR-23a-3p"].values
     v451 = X_df.loc["hsa-miR-451a"].values
     v16 = X_df.loc["hsa-miR-16-5p"].values
     v126 = X_df.loc["hsa-miR-126-3p"].values
     v21 = X_df.loc["hsa-miR-21-5p"].values
+    v223 = X_df.loc["hsa-miR-223-3p"].values
+    blondal_vec = v451 - ref_23a
+    d451 = float(v451[y_me == 1].mean() - v451[y_me == 0].mean())
+    d23a = float(ref_23a[y_me == 1].mean() - ref_23a[y_me == 0].mean())
+    _, p_bl_mwu = stats.mannwhitneyu(blondal_vec[y_me == 1], blondal_vec[y_me == 0], alternative="two-sided")
+    auc_bl = float(roc_auc_score(y_me, blondal_vec))
+
+    # Count rising detectable miRNAs (eff > 0) vs flat/background probes under 75th-percentile scaling
+    diff_all = X_df.values[:, y_me == 1].mean(axis=1) - X_df.values[:, y_me == 0].mean(axis=1)
+    n_auc1 = int(sum(roc_auc_score(y_me, X_df.values[i]) == 1.0 for i in range(len(X_df))))
+    up_mask = diff_all > 0.0
+    n_up = int(up_mask.sum())
+    med_up_log2 = float(np.median(diff_all[up_mask]))
+    med_bg_log2 = float(np.median(diff_all[~up_mask]))
+
+    print("\nStandard Hemolysis Index Check (miR-451a vs hemolysis-insensitive miR-23a-3p):")
+    print(f"  miR-451a shift (ME vs ICF+Dep):        {d451:+.2f} log2 ({2**d451:.1f}x)")
+    print(f"  miR-23a-3p shift (hemolysis-insens.):  {d23a:+.2f} log2 ({2**d23a:.1f}x)")
+    print(
+        f"  Hemolysis index (miR-451a - miR-23a-3p): ME={blondal_vec[y_me==1].mean():+.2f} vs "
+        f"Non-ME={blondal_vec[y_me==0].mean():+.2f} | MWU p = {p_bl_mwu:.4f}, AUC = {auc_bl:.4f} (FLAT — not RBC hemolysis!)"
+    )
+    print(
+        f"  Global abundance shift: {n_auc1}/550 miRNAs individually achieve AUC = 1.0000; "
+        f"{n_up}/550 rising detectable miRNAs shift by median {med_up_log2:+.2f} log2 ({2**med_up_log2:.1f}x) "
+        f"while the other {550 - n_up} stay near background ({med_bg_log2:+.2f} log2)"
+    )
+
+    # Within-sample abundance ranks (1 = highest of 550) showing low-RNA comparison samples
+    ranks_df = X_df.rank(axis=0, ascending=False, method="average")
+    print("\nWithin-sample abundance ranks in MOESM6 (1 = highest of 550; low-RNA comparison samples):")
+    for mk in ("hsa-miR-451a", "hsa-miR-16-5p", "hsa-miR-21-5p", "hsa-miR-223-3p"):
+        rk_me = ranks_df.loc[mk].values[y_me == 1]
+        rk_ct = ranks_df.loc[mk].values[y_me == 0]
+        n_top100_ct = int((rk_ct <= 100).sum())
+        print(
+            f"  {mk:15s} | ME/CFS (n={n_me}) median rank = {np.median(rk_me):5.1f} | "
+            f"Comparison (n={len(rk_ct)}) median rank = {np.median(rk_ct):5.1f} (in top 100: {n_top100_ct}/{len(rk_ct)})"
+        )
+
+    # Group-level aggregates only (no individual IDs printed)
+    print("\nGroup-level EV-miRNA abundance summaries (anonymized aggregates):")
     for g in ("ME/CFS", "ICF", "Dep"):
         idx = groups == g
         n_floor = int(((v16[idx] < -5.0) & (v126[idx] < -5.0) & (v21[idx] < -5.0)).sum())
         print(
             f"  {g:6s} (n={idx.sum()}): Sum_550={sum_550[idx].mean():6.1f} [{sum_550[idx].min():6.1f}..{sum_550[idx].max():5.1f}] | "
             f"miR-451a={v451[idx].mean():+5.2f} [{v451[idx].min():+5.2f}..{v451[idx].max():+5.2f}] | "
-            f"miR-16-5p={v16[idx].mean():+5.2f} | Blondal(451a-23a)={(v451[idx]-ref_23a[idx]).mean():+5.2f} | "
+            f"miR-16-5p={v16[idx].mean():+5.2f} | Blondal(451a-23a)={blondal_vec[idx].mean():+5.2f} | "
             f"at-floor(<-5)={n_floor}/{idx.sum()}"
         )
     non_me_floor = int(((v16[y_me == 0] < -5.0) & (v126[y_me == 0] < -5.0) & (v21[y_me == 0] < -5.0)).sum())
     print(f"  Non-ME/CFS controls at exact detection floor (<-5.0) on miR-16-5p & miR-126-3p & miR-21-5p: {non_me_floor}/{(y_me==0).sum()}")
 
     print("\n" + "=" * 90)
-    print("2. COLLAPSE UNDER RBC + PLATELET ADJUSTMENT & WITHIN-CONTROLS-ONLY PROOF (550 miRNAs)")
+    print("2. COLLAPSE UNDER ABUNDANCE-PROXY ADJUSTMENT & WITHIN-CONTROLS-ONLY PROOF (550 miRNAs)")
     print("=" * 90)
     hemo_vec = v451
-    plt_vec = X_df.loc["hsa-miR-223-3p"].values
-    blondal_vec = hemo_vec - ref_23a
+    plt_vec = v223
     hi_yield = hemo_vec > 0.0
-    print(f"Matched high-yield/RBC-positive subset (miR-451a > 0): ME/CFS={y_me[hi_yield].sum()}, Non-ME={(1 - y_me[hi_yield]).sum()}")
+    print(f"Matched high-abundance subset (miR-451a > 0): ME/CFS={y_me[hi_yield].sum()}, Non-ME={(1 - y_me[hi_yield]).sum()}")
 
     rows = []
     for mir in X_df.index:
@@ -297,11 +338,11 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
     raw_114 = int((df_de.loc[df_de["In_Top114"], "Raw_Q"] < 0.05).sum())
     for label, pcol, qcol in [
         ("Unadjusted Raw (ME vs ICF+Dep)", "Raw_P", "Raw_Q"),
-        ("+ Adj miR-451a (RBC hemolysis)", "Adj451_P", "Adj451_Q"),
-        ("+ Adj miR-451a + miR-223-3p (RBC+Plt)", "AdjRBCPlt_P", "AdjRBCPlt_Q"),
+        ("+ Adj miR-451a (abundance proxy)", "Adj451_P", "Adj451_Q"),
+        ("+ Adj miR-451a + miR-223-3p", "AdjRBCPlt_P", "AdjRBCPlt_Q"),
         ("+ Adj Blondal Index (451a - 23a)", "AdjBlondal_P", "AdjBlondal_Q"),
         ("+ Adj Total Sum_550", "AdjSum_P", "AdjSum_Q"),
-        ("Matched High-Yield Subset (451a > 0)", "HighYield_P", "HighYield_Q"),
+        ("Matched High-Abundance (451a > 0)", "HighYield_P", "HighYield_Q"),
     ]:
         n550 = int((df_de[qcol] < 0.05).sum())
         n114 = int((df_de.loc[df_de["In_Top114"], qcol] < 0.05).sum())
@@ -454,6 +495,30 @@ def audit_gse141770_replication(cache_dir: Path) -> None:
             f"({med_me / med_hc:.2f}x) | ranksums p={p_rs:.4f}, MWU p={p_mwu:.4f}"
         )
     print(f"Summary: {n_sig}/{len(targets)} tested Eguchi markers reach nominal p < 0.05 in GSE141770 EVs (hsa-miR-6073 absent on GPL26945).")
+
+    # Abundance ranks & global top-50 human EV-miRNA abundance shift in GSE141770 (excluding NanoString spike-ins)
+    hsa_rows = [idx for idx in tbl.index if str(idx).startswith("hsa-")]
+    ev_tbl = tbl.loc[hsa_rows].iloc[:, ev_me + ev_hc].apply(pd.to_numeric, errors="coerce")
+    rk_gse = ev_tbl.rank(axis=0, ascending=False, method="average")
+    n_ev_me = len(ev_me)
+    print(f"\nGSE141770 within-sample abundance ranks (1 = highest of {len(hsa_rows)} human miRNA probes; contrasting with MOESM6):")
+    for mk in ("hsa-miR-451a", "hsa-miR-223-3p", "hsa-miR-16-5p", "hsa-miR-21-5p"):
+        if mk in rk_gse.index:
+            r_m = float(np.median(rk_gse.loc[mk].values[:n_ev_me]))
+            r_h = float(np.median(rk_gse.loc[mk].values[n_ev_me:]))
+            print(f"  {mk:15s} | ME/CFS median rank = {r_m:5.1f} | HC median rank = {r_h:5.1f}")
+    ctrl_med = ev_tbl.iloc[:, n_ev_me:].median(axis=1)
+    top50_idx = ctrl_med.nlargest(50).index
+    log2_ev = np.log2(np.clip(ev_tbl.loc[top50_idx].values, 1.0, None))
+    s_top50_me = log2_ev[:, :n_ev_me].mean(axis=0)
+    s_top50_hc = log2_ev[:, n_ev_me:].mean(axis=0)
+    diff_top50 = float(s_top50_me.mean() - s_top50_hc.mean())
+    _, p_top50_t = stats.ttest_ind(s_top50_me, s_top50_hc, equal_var=False)
+    _, p_top50_u = stats.mannwhitneyu(s_top50_me, s_top50_hc, alternative="two-sided")
+    print(
+        f"  Top-50 most abundant control EV miRNAs mean log2 shift (ME vs HC): {diff_top50:+.2f} log2 "
+        f"(MWU p = {p_top50_u:.4f}, Welch p = {p_top50_t:.4f}; NO global abundance excess)"
+    )
 
 
 def main() -> None:

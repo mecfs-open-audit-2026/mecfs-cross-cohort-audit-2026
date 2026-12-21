@@ -70,12 +70,35 @@ def main() -> None:
     ).reset_index()
     piv["CCR1_over_CCR3"] = piv["CCR1"] / piv["CCR3"]
 
+    piv_prob = sub.pivot(
+        index=["datasets", "source", "target", "ligand"],
+        columns="receptor",
+        values="prob",
+    ).reset_index()
+    piv["raw_prob_ratio"] = piv_prob["CCR1"] / piv_prob["CCR3"]
+
     # Platelets = cluster 19
     plat = piv[(piv["target"] == 19) & piv["CCR1_over_CCR3"].notna()][
-        ["datasets", "source", "target", "ligand", "CCR1_over_CCR3"]
+        ["datasets", "source", "target", "ligand", "CCR1_over_CCR3", "raw_prob_ratio"]
     ]
-    print("\nObserved Data S11 CCR1/CCR3 interaction odds ratios into cluster 19 (platelets):")
+    print("\nObserved Data S11 CCR1/CCR3 inverted receptor-term ratios (prob/(1-prob)) and raw prob ratios into cluster 19 (platelets):")
     print(plat.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
+
+    # Check all receiver cluster x group combinations across Data S11
+    all_ccl5 = piv[(piv["ligand"] == "CCL5") & piv["CCR1_over_CCR3"].notna()].copy()
+    grp_summ = (
+        all_ccl5.groupby(["datasets", "target"], as_index=False)["CCR1_over_CCR3"]
+        .agg(["count", "min", "max"])
+        .reset_index()
+    )
+    exact_74 = grp_summ[(grp_summ["min"] - 1.75).abs() < 1e-6]
+    near_74 = grp_summ[(grp_summ["min"] - 1.75).abs() < 1e-3]
+    print(
+        f"\nAll CCL5 receiver cluster x group combinations in Data S11: "
+        f"{len(exact_74)}/{len(grp_summ)} exact 7/4 (=1.750000; {len(near_74)}/{len(grp_summ)} within 1e-3 incl. case cluster 19 at 1.750246):"
+    )
+    for ds_name, gdf in exact_74.groupby("datasets"):
+        print(f"  exact 1.750000 ({ds_name}): target clusters = {sorted(gdf['target'].astype(int).tolist())}")
 
 
 if __name__ == "__main__":

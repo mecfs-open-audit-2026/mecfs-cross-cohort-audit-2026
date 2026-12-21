@@ -3,7 +3,7 @@
 - **Publication:** Yu et al., *Human Brain Mapping* (2026), DOI [`10.1002/hbm.70505`](https://doi.org/10.1002/hbm.70505); published correction [`PMC13239124`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13239124/) (which revised the biological interpretation)
 - **Data:** [`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830) (`NII_Data_sharing_MECFS.zip`, `134` scans: `67` ME/CFS, `67` sedentary controls)
 
-**Bottom line:** In the `134` public Zenodo diffusion scans, the white-matter Restricted Fraction (`RF`) case–control difference (`-0.387 SD`) disappears after adjusting for image-grid orientation — including in a **non-circular check** that classifies scans strictly from the NIfTI header's 2nd-axis angle before reading any image intensities (**`-0.085 SD`**, paired shift **`+0.302 SD`**).
+**Bottom line:** In the `134` public Zenodo diffusion scans, the white-matter Restricted Fraction (`RF`) case–control difference (`-0.387 SD`) attenuates to null after adjusting for image-grid orientation — including in a **non-circular check** that classifies scans strictly from the NIfTI header's 2nd-axis angle before reading any image intensities (**`-0.085 SD`**, 95% HC3 CI **`[-0.414, +0.245]`**, paired shift **`+0.302 SD`**). Note that the `95%` confidence interval still does not exclude a residual deficit of up to **`0.41 SD`** (`-0.414 SD`).
 
 `reproduce.py` reads all `134` native NIfTI scans directly from the Zenodo archive (no external atlas or registration required) and reproduces four aggregate checks:
 
@@ -35,6 +35,7 @@
 | Combined (unadjusted) | `0.083101` (`67`) | `0.083562` (`67`) |
 
    - Exact decomposition: overall raw difference **`-0.000461`** = within-orientation term **`+0.000140`** + group-composition term **`-0.000601`** (the two small positive within-group differences are descriptive).
+   - **Additional independent checks:** (1) In **controls alone**, the image-grid orientation effect on white-matter `RF` is **`-1.3 SD`**; (2) ordered by participant number, **`38 / 45`** of the earliest scans are high-tilt versus **`1 / 67`** of the last scans (and patients comprise `18 / 23` of the first scans vs `3 / 23` of the last — indicating both orientation and diagnosis trend along participant number, though the deposit contains no scan dates to prove enrollment sequence); (3) with orientation adjusted, the `95%` CI (`[-0.414, +0.245] SD`) does not exclude a residual deficit of up to **`0.41 SD`**.
 
 *Scope note:* This audit applies only to the diffusion-grid NII metrics (not `1H-MRS` brain spectroscopy) and preserves the distinction that Yu et al.'s published correction ([`PMC13239124`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13239124/)) revised the biological interpretation. Global-mask sensitivity analyses justify re-running Yu et al.'s original voxelwise Figure 3 analysis with header geometry and acquisition/reconstruction history accounted for, but cannot by themselves decide what survives the original spatial model.
 
