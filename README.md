@@ -7,14 +7,12 @@ This repository contains 37 standalone Python scripts checking published and pre
 *How to read the verdicts:*
 - **Not supported** — statistical, coding, imputation, or data-leakage errors overturn the headline claim on the public files.
 - **Confounded** — unmixed lab batches, separate sample sources, scanner differences, cell-mix shifts, or background noise explain the headline signal.
-- **Reference** — a cross-study clinical-trial or assay benchmark rather than an audit of one paper's error.
 - **Main result holds** — the paper's core conclusion stands; only a secondary table, sub-analysis, or raw-file reuse issue needs fixing.
 
-## Main audits and references (30 modules, ordered by importance)
+## Main audits (27 modules, ordered by importance)
 
 | Module | Study | Verdict | What the paper claimed and why this changes it |
 |---|---|---|---|
-| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 29 blinded RCTs (N = 4,244; 33 w/ prevention, 6,409) | Reference | Tracks outcomes across 29 blinded chronic ME/CFS and Long COVID trials: 27 of 29 missed their primary benefit, and the other 2 are either transient/below threshold or small per-protocol results. |
 | [`oxaloacetate-2024-restore-me/`](oxaloacetate-2024-restore-me/) | Cash et al., *Front Neurol* (2024) | Not supported | Claimed oxaloacetate significantly beat placebo for ME/CFS fatigue (p = 0.0039); that p-value compared treated patients only to themselves, all 7 Excel formulas halved p-values with one-sided tests, and placebo improved more between arms. |
 | [`episwitch-2025-3dgenome/`](episwitch-2025-3dgenome/) | Hunter et al., *J Transl Med* (2025, 2026) | Confounded | Marketed a 96%-accurate blood test for ME/CFS; all 47 patients came from one biobank while 41 of 61 controls came from the company's own archive, so the test may simply separate sample sources. |
 | [`simmaron-2025-2026-rapamycin/`](simmaron-2025-2026-rapamycin/) | Ruan (2025) & Gile/Gottschalk (2026) | Not supported | Claimed clinical improvement in open-label rapamycin trials; the posted data omit null step counts, copy visit values across months, and fail metabolite quality checks, leaving clinical benefit unverified (two lab markers hold). |
@@ -31,12 +29,10 @@ This repository contains 37 standalone Python scripts checking published and pre
 | [`huang-2026-ukb-nmr-mgwas/`](huang-2026-ukb-nmr-mgwas/) | Huang et al., *iScience* (2026) | Not supported | Claimed 65 ME/CFS-specific gene-metabolite links in UK Biobank; running standard regression on the authors' own full statistics gives 0 of 65 (0 of 4,050), showing the hits came from adjusting patient and control genetic data unequally. |
 | [`han-2026-postcov-mirna-ratios/`](han-2026-postcov-mirna-ratios/) | Han et al., *Commun Med* (2026) | Not supported | Claimed two blood microRNA ratios were consistently lower in Long COVID across sequencing and PCR; in the deposited files they actually go up in sequencing and down in PCR (a 180-degree flip on all 4 microRNAs), and PCR batch drift is 2.3–4.0x larger than the disease gap. |
 | [`targene-2026-gwas/`](targene-2026-gwas/) | Slaughter et al., *medRxiv* v2 (2026) | Not supported | Claimed 7 new replicated ME/CFS genetic risk variants across UK Biobank and All of Us; exact tests on the preprint's own genotype counts overturn all 7 (0 of 5 in All of Us reach p < 0.05). |
-| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Reference | Checks three SomaScan protein probes cited as ME/CFS biomarkers: each tracks a different protein or shows opposite biology on orthogonal assays (`COL1A1`, `HRG`, opposite mortality sign), warning against taking single aptamers at face value. |
 | [`ensanut-2022-pem/`](ensanut-2022-pem/) | Bello-Chavolla et al. (2024) | Not supported | Claimed post-exertional malaise raised disability risk 3.16-fold; the PEM definition included the disability question itself, and removing that overlap drops the risk ratio to 1.19x (or 1.67x on a broader non-circular score). |
 | [`pxd054533-postcovid-plasma-subtypes/`](pxd054533-postcovid-plasma-subtypes/) | Liu, Yang et al., *J Med Virol* (2025) | Confounded | Claimed stable blood-protein subtypes of Long COVID; the same person rarely stays in the same subtype 6 to 12 months later (agreement 0.12), because the clusters mainly track platelet contamination (r = 0.975) and missing-value fill. |
 | [`icancme-2026-mirna/`](icancme-2026-mirna/) | Vahdani et al. (ICanCME, 2026) | Confounded | Claimed blood microRNAs distinguish ME/CFS from POTS and healthy controls; sample-ID naming splits the groups completely across collection sources, though ME/CFS+POTS vs ME/CFS holds within one consistent format (AUC 0.81–0.90). |
 | [`eguchi-2026-ev-mirna/`](eguchi-2026-ev-mirna/) | Eguchi et al., *J Transl Med* (2026) | Confounded | Claimed 30x–65x jumps in vesicle microRNAs as ME/CFS markers; the signal tracks one global low-RNA yield axis (75% of variance), 0 of 7 markers hold after adjusting for it, and 0 of 9 replicate in an independent cohort (`GSE141770`). |
-| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Reference | Four quick reference checks on widely cited studies: turning continuous `RituxME` scores into yes/no creates ~13-point swings, `DSQ-SF` coding choices, 6 of 6 men placed in placebo in one trial, and `HRG` aptamer correlation. |
 | [`pxd081034-charm-pbmc-ev-proteomics/`](pxd081034-charm-pbmc-ev-proteomics/) | Oda et al., *Cells* (2026) | Confounded | Claimed blood-vesicle proteins track ME/CFS symptom changes; 97% of raw protein signal comes from skin keratin and culture-serum carry-over, and paired tests across all 34 files leave 0 of 37 adjusted hits. |
 | [`griffith-2026-mri-ml-noddi/`](griffith-2026-mri-ml-noddi/) | Huynh (2026) & Singh (2026) | Not supported | Claimed MRI brain classifiers (Huynh) and white-matter lesions (Singh); in Huynh, age/sex alone score 0.74 and selecting features before cross-validation turns random noise into 0.87; in Singh, correcting across all regions removes the ME/CFS hit while 3 Long COVID clusters hold. |
 | [`ljungstrom-2026-ev-alphascreen/`](ljungstrom-2026-ev-alphascreen/) | Ljungström / Oltra et al. (2026) | Not supported | Claimed vesicle-marker differences in severe ME/CFS; the analysis treated duplicate lab wells as separate patients and trimmed outliers, and person-level tests leave 0 of 60 adjusted hits. |
@@ -58,6 +54,16 @@ In these seven studies, the paper's core conclusion stands. Each script document
 | [`michigan-hpa-2004-2020/`](michigan-hpa-2004-2020/) | Pednekar (*IEEE TBME* 2020) / Crofford | Main result holds | Group cortisol comparisons hold (the 2-hour clock-locked sawtooth is equal in patients and controls, p = 0.856); that sawtooth clusters estimated pulses right before even hours, and Fig. 6 repeats the Energy panel. |
 | [`baker-2023-twitch/`](baker-2023-twitch/) | Baker et al., *Brain Commun* (2023) | Main result holds | Overall group differences hold; all 31 Table 2 patient z-scores are half of Table 1's values, and 4 negative fatigue rows mathematically imply physically impossible negative muscle twitches. |
 | [`cpet-get-2026/`](cpet-get-2026/) | `get_GET` (*Sports Med - Open*, 2026) | Main result holds | The exercise-threshold package works as a V-slope tool, but its published formula algebraically cancels out carbon dioxide (max diff 1.5e-11) and shifts 18–35 s if ramp ends are trimmed. |
+
+## Cross-study references (3 modules)
+
+These three scripts summarize outcomes across clinical trials or compare lab assays rather than auditing a single paper's error.
+
+| Module | Scope | What it shows |
+|---|---|---|
+| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 29 blinded chronic RCTs (N = 4,244; 33 w/ prevention, 6,409) | 27 of 29 blinded chronic ME/CFS and Long COVID trials missed their primary benefit; the other 2 are transient/below threshold or small per-protocol results. |
+| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Three protein probes cited as ME/CFS biomarkers each track a different protein or show opposite biology on orthogonal assays (`COL1A1`, `HRG`, opposite mortality sign). |
+| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Four methodological checks: turning continuous `RituxME` scores into yes/no creates ~13-point swings, `DSQ-SF` coding choices, 6 of 6 men placed in placebo in one trial, and `HRG` aptamer correlation. |
 
 ## Quick start
 
