@@ -7,24 +7,25 @@ PMID 42548544; DOI 10.3389/fimmu.2026.1805159).
 Public dataset: Zenodo 10.5281/zenodo.21283519
 (d.limma.result.PASC.Pos_vs_PASC.Neg.csv; 5,415 Olink Explore HT small
 extracellular vesicle proteins across the disclosed n = 13 PASC-positive vs
-n = 10 PASC-negative subset). Targeted ELISA validation on 4 acute-COVID
-proteins (FN1, CFH, HGF, IL17RA) in the overlapping n = 20 vs 11 cohort and
-individual per-person Olink NPX values are not publicly deposited and are not
-audited here.
+n = 10 PASC-negative subset). Targeted ELISA measurements on 4 proteins
+(FN1, CFH, HGF, IL17RA) in the n = 20 vs 11 groups and individual per-person
+Olink NPX values are not publicly deposited and are not audited here.
 
 Independently recomputes directly from the public Zenodo CSV:
   1. Exact protein counts, nominal p < 0.05 hit rate (268/5,415 = 4.95% vs
-     5.00% = 270.8 chance expectation), BH-FDR verification (0/5,415 at 5%,
-     10%, or 50% FDR; smallest adj.P.Val = 0.5074, present in the CSV but
-     not reported in the paper), and limma B-statistics (all 5,415/5,415 <= -3.75).
-  2. Exact inferred limma moderated degrees of freedom (total df = 23.05 ->
-     residual df = 21 for n = 23, confirming an unadjusted two-group model with
-     no adjustment for the disclosed 13.5-year median age gap).
-  3. Abundance-dependent global positive shift (59.21% positive overall,
-     rising to 71.2% in the highest-abundance quartile; Spearman rho = +0.1655
-     between AveExpr and t-statistic) and median-centered rebalancing (122 up
-     vs 111 down; 4.30% at p < 0.05).
-  4. Exact Olink statistics, ranks, and abundance quartiles for the 4 targeted
+     270.8 expected with no group difference), BH-FDR verification (0/5,415 at
+     5%, 10%, or 50% FDR; smallest adj.P.Val = 0.5074, present in the CSV and
+     not reported in the paper), and limma B-statistics (all 5,415/5,415 <= -3.75,
+     below 50% posterior odds under the software's preset 1% prior).
+  2. Implied limma moderated degrees of freedom across all proteins (~75.7% at
+     total df ~23.05 for n = 23 and ~24.3% at total df ~21.05 for n = 21,
+     consistent with an unadjusted two-group model).
+  3. Overall upward lean (59.2% logFC > 0) across mean-NPX (AveExpr) quartiles
+     and arithmetic median centering (122 up vs 111 down; 4.30% at p < 0.05).
+     Note: NPX is a relative scale per protein, not comparable across proteins,
+     and the summary table cannot tell whether this lean is chance, technical,
+     or biological.
+  4. Exact Olink statistics, ranks, and mean-NPX quartiles for the 4 targeted
      ELISA proteins (FN1, CFH, HGF, IL17RA) and other highlighted markers.
 
 Zero hardcoded outputs; zero sample or participant IDs exist in the summary CSV.
@@ -127,7 +128,7 @@ def fetch_csv(cache_dir: Path, csv_override: Path | None) -> Path:
 
 def main() -> None:
     t0 = time.time()
-    ap = argparse.ArgumentParser(description="Reproduce Chandran, Dhillon et al. (2026) Long COVID SEV Olink audit.")
+    ap = argparse.ArgumentParser(description="Reproduce Chandran et al. (2026) Long COVID SEV Olink audit.")
     ap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="Directory for cached Zenodo download")
     ap.add_argument("--csv", type=Path, default=None, help="Optional local path to d.limma.result.PASC.Pos_vs_PASC.Neg.csv")
     args = ap.parse_args()
@@ -141,27 +142,24 @@ def main() -> None:
     q_file = df["adj.P.Val"].to_numpy(dtype=float)
     q_bh = multipletests(p, method="fdr_bh")[1]
     logfc = df["logFC"].to_numpy(dtype=float)
-    fc = df["FC"].to_numpy(dtype=float)
     ave = df["AveExpr"].to_numpy(dtype=float)
     t = df["t"].to_numpy(dtype=float)
     b_stat = df["B"].to_numpy(dtype=float)
 
     print("=" * 80)
-    print("Chandran, Dhillon et al. (2026) Front Immunol — Long COVID SEV Olink Audit")
+    print("Chandran et al. (2026) Front Immunol — Long COVID SEV Olink Audit")
     print("=" * 80)
     print(f"File: {csv_path.name} (MD5={md5}, expected={EXPECTED_CSV_MD5}, match={md5 == EXPECTED_CSV_MD5})")
 
     # 1. Exact counts & BH-FDR verification
     sig = df[df["P.Value"] < 0.05]
     n_p05 = len(sig)
-    binom_p05 = float(stats.binomtest(n_p05, n, 0.05).pvalue)
     closest_above = df[df["P.Value"] >= 0.05].sort_values("P.Value").iloc[0]
     pi0_05 = min(1.0, float((p > 0.5).mean() / 0.5))
-    ks = stats.kstest(p, "uniform")
 
-    print("\n[1] EXACT COUNTS, CHANCE EXPECTATION, & UNREPORTED BH-FDR")
+    print("\n[1] EXACT COUNTS, NULL EXPECTATION, & UNREPORTED BH-FDR")
     print(f"  Total proteins in Zenodo CSV: {n} (paper reports 5,416; 1-row difference)")
-    print(f"  Nominal P < 0.05: {n_p05}/{n} ({100.0 * n_p05 / n:.2f}% vs 5.00% = {0.05 * n:.1f} chance; binomial p={binom_p05:.4f})")
+    print(f"  Nominal P < 0.05: {n_p05}/{n} ({100.0 * n_p05 / n:.2f}% vs 5.00% = {0.05 * n:.1f} expected with no group difference; under correlated proteins random 13-vs-10 splits range widely)")
     print(f"  Nominal P < 0.01: {(p < 0.01).sum()}/{n} (expected {0.01 * n:.1f}) | P < 0.001: {(p < 0.001).sum()}/{n} (expected {0.001 * n:.1f})")
     print(f"  Closest P >= 0.05: {closest_above['Protein']} (P={closest_above['P.Value']:.5f})")
     print(
@@ -172,19 +170,31 @@ def main() -> None:
     print(f"  Exact BH recomputation max abs diff vs adj.P.Val column: {np.max(np.abs(q_bh - q_file)):.2e}")
     print(
         f"  BH-FDR hits: q<0.05 = {(q_file < 0.05).sum()}/{n}, q<0.10 = {(q_file < 0.10).sum()}/{n}, "
-        f"q<0.50 = {(q_file < 0.50).sum()}/{n} | min adj.P.Val = {q_file.min():.4f}"
+        f"q<0.50 = {(q_file < 0.50).sum()}/{n} | min adj.P.Val = {q_file.min():.4f} (paper does not report this)"
     )
-    print(f"  Limma B-statistics: max B = {b_stat.max():.4f} (all {int((b_stat < 0).sum())}/{n} negative)")
-    print(f"  KS vs Uniform(0,1): D={ks.statistic:.4f} (p={ks.pvalue:.2e}) | Storey pi0 (lambda=0.5): {pi0_05:.4f}")
+    print(f"  Limma B-statistics: max B = {b_stat.max():.4f} (all {int((b_stat < 0).sum())}/{n} negative; below 50% posterior odds under preset 1% prior)")
+    print(f"  Storey pi0 (lambda=0.5): {pi0_05:.4f}")
 
-    # Infer exact limma moderated degrees of freedom
-    df_limma = float(brentq(lambda d: 2.0 * stats.t.sf(abs(t[0]), df=d) - p[0], 5.0, 200.0))
-    max_p_err = float(np.max(np.abs(2.0 * stats.t.sf(np.abs(t), df=df_limma) - p)))
-    print(f"  Inferred exact limma moderated total df: {df_limma:.3f} (residual df=21 for n=13+10=23, prior df={df_limma - 21.0:.3f}, max p err={max_p_err:.2e})")
+    # Infer implied limma moderated degrees of freedom across all proteins with |t| > 0.05
+    inferred_dfs = []
+    for ti, pi_v in zip(t, p):
+        if abs(ti) > 0.05:
+            try:
+                inferred_dfs.append(float(brentq(lambda d: 2.0 * stats.t.sf(abs(ti), df=d) - pi_v, 2.0, 200.0)))
+            except ValueError:
+                pass
+    inferred_dfs_arr = np.array(inferred_dfs)
+    n_df23 = int(np.sum((inferred_dfs_arr >= 22.5) & (inferred_dfs_arr <= 23.5)))
+    n_df21 = int(np.sum((inferred_dfs_arr >= 20.5) & (inferred_dfs_arr <= 21.5)))
+    df_limma = float(np.median(inferred_dfs_arr[(inferred_dfs_arr >= 22.5) & (inferred_dfs_arr <= 23.5)]))
+    print(
+        f"  Implied limma total df (across {len(inferred_dfs_arr)} proteins with |t|>0.05): "
+        f"{n_df23} ({100.0 * n_df23 / len(inferred_dfs_arr):.1f}%) at df~23.05 (n=23, resid df=21) | "
+        f"{n_df21} ({100.0 * n_df21 / len(inferred_dfs_arr):.1f}%) at df~21.05 (n=21, two fewer participants)"
+    )
 
-    # 2. Abundance-dependent global positive shift & median re-centering
+    # 2. Overall upward lean across mean-NPX quartiles & arithmetic median centering
     n_up_all = int((logfc > 0).sum())
-    sign_p = float(stats.binomtest(n_up_all, n, 0.5).pvalue)
     r_ave_t = stats.spearmanr(ave, t)
     r_ave_lfc = stats.spearmanr(ave, logfc)
     med_t = float(np.median(t))
@@ -194,19 +204,19 @@ def main() -> None:
     n_cent_up = int(((p_centered < 0.05) & ((t - med_t) > 0)).sum())
     n_cent_dn = int(((p_centered < 0.05) & ((t - med_t) < 0)).sum())
 
-    print("\n[2] ABUNDANCE-DEPENDENT GLOBAL POSITIVE SHIFT & MEDIAN RE-CENTERING")
-    print(f"  All {n} proteins: {n_up_all}/{n} ({100.0 * n_up_all / n:.2f}%) have logFC > 0 (sign-test p={sign_p:.2e}), median t={med_t:+.4f}, median logFC={np.median(logfc):+.4f}")
-    print(f"  Spearman(AveExpr, t-statistic) = {r_ave_t.statistic:+.4f} (p={r_ave_t.pvalue:.2e})")
-    print(f"  Spearman(AveExpr, logFC)       = {r_ave_lfc.statistic:+.4f} (p={r_ave_lfc.pvalue:.2e})")
+    print("\n[2] OVERALL UPWARD LEAN ACROSS MEAN-NPX QUARTILES & ARITHMETIC MEDIAN CENTERING")
+    print(f"  All {n} proteins: {n_up_all}/{n} ({100.0 * n_up_all / n:.2f}%) have logFC > 0, median t={med_t:+.4f}, median logFC={np.median(logfc):+.4f}")
+    print("  Note: NPX is a relative scale per protein (not comparable across proteins); correlated random 13-vs-10 splits often show leans this large; summary table cannot tell chance vs technical vs biology.")
+    print(f"  Spearman(AveExpr, t-statistic) = {r_ave_t.statistic:+.4f} | Spearman(AveExpr, logFC) = {r_ave_lfc.statistic:+.4f}")
 
-    df["ave_q"] = pd.qcut(df["AveExpr"], 4, labels=["Q1_low", "Q2", "Q3", "Q4_high"])
+    df["ave_q"] = pd.qcut(df["AveExpr"], 4, labels=["Q1", "Q2", "Q3", "Q4"])
     for qn, grp in df.groupby("ave_q", observed=False):
         print(
-            f"  Abundance {qn:7s} (n={len(grp):4d}): %UP={100.0 * (grp['logFC'] > 0).mean():.1f}%, "
+            f"  Mean-NPX {qn:2s} (n={len(grp):4d}): %UP={100.0 * (grp['logFC'] > 0).mean():.1f}%, "
             f"median logFC={grp['logFC'].median():+.3f}, P<0.05={(grp['P.Value'] < 0.05).sum():3d} ({100.0 * (grp['P.Value'] < 0.05).mean():.1f}%)"
         )
     print(
-        f"  After subtracting median t-shift ({med_t:+.4f}): P<0.05 = {n_cent_p05}/{n} ({100.0 * n_cent_p05 / n:.2f}%), "
+        f"  Arithmetic median-t centering ({med_t:+.4f}, not evidence of technical cause): P<0.05 = {n_cent_p05}/{n} ({100.0 * n_cent_p05 / n:.2f}%), "
         f"{n_cent_up} UP vs {n_cent_dn} DOWN, min q={q_centered.min():.4f}"
     )
 

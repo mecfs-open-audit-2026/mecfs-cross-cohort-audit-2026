@@ -11,20 +11,22 @@ brain parcels = 3,577 parcel-metric features).
 
 Independently recomputes directly from the public Zenodo archive:
   1. Subjects table verification (77 LC vs 32 HC; 69 LC and 28 HC with
-     Newcastle symptom scores; 100.00% group separation at NC_Score >= 2;
-     Subjects.Sex field recording 'M' for all 109/109 participants).
-  2. Positive-control age test and univariate Long COVID vs HC MRI audit across
-     all 3,577 features (unadjusted and age-adjusted OLS, BH-FDR, and per-metric
-     breakdown across T1rho, T2rho, T1, T2, NDI, ISO, and ODI).
+     Newcastle symptom scores; NC_Score >= 2 separates groups cleanly;
+     as decoded here, Subjects.Sex reads 'M' for all 109/109 people, not
+     matching Table 1 and not confirmed in the authors' software).
+  2. Age biological-signal check and age-only univariate Long COVID vs HC MRI
+     audit across all 3,577 features (plus shuffled-label calibration for the
+     nominal p < 0.05 count; sex could not be adjusted).
   3. Exact closed-form nested / Rao conditional F-tests on published Table 2
-     (cognition-only vs joint vs adding 5 MRI components on top of cognition).
-  4. Multivariate MRI-only rescue across 260 ridge-regularized Hotelling T2
-     permutation tests (13 MRI subsets x 1..20 PCs) and strictly nested 10x5
-     cross-validation across 5 classifier families vs an age-only benchmark.
-  5. Aim 3 Newcastle symptom-score circularity floor (10,000 Monte Carlo
-     simulations of a score with the published group separation d_M = 0.921 and
-     zero within-group severity link) plus empirical MRI-only vs NC_Score tests
-     both pooled (N = 97) and within Long COVID patients alone (n = 69).
+     (cognition-only vs joint vs adding 5 MRI components on top of cognition;
+     block order matches Supplementary Table 2).
+  4. Multivariate MRI-only sensitivity grid across 13 overlapping MRI subsets
+     and nested component counts (1..20 PCs) plus strictly nested 10x5 CV across
+     5 classifier families vs an age-only benchmark.
+  5. Aim 3 Newcastle symptom-score expected pooled R2 from group gap alone
+     (10,000 Monte Carlo simulations with d_M = 0.921 and zero within-group
+     link) plus empirical MRI-only vs NC_Score tests pooled (N = 97) and within
+     Long COVID patients alone (n = 69, with 95% CI on r).
 
 Zero hardcoded outputs; zero individual subject rows or IDs printed.
 
@@ -256,9 +258,9 @@ def main() -> None:
     sex_counts = subj["Sex"].value_counts().to_dict()
 
     print("\n[1] SUBJECTS TABLE & ARCHIVE INTEGRITY")
-    print(f"  Subjects columns ({len(varnames)}): {varnames} (raw cognitive test scores not deposited)")
+    print(f"  Subjects columns ({len(varnames)}): {varnames} (cognitive scores not part of MRI-only deposit)")
     print(f"  Sample counts: N={n} ({n_lc} Long COVID, {n_hc} healthy controls)")
-    print(f"  Subjects.Sex counts: {sex_counts} (Table 1 reports 62 women and 47 men)")
+    print(f"  Subjects.Sex counts (as decoded here; not confirmed in authors' software): {sex_counts} (Table 1 reports 62 women and 47 men)")
     print(f"  Age medians: LC={age_lc_med:.1f} yr vs HC={age_hc_med:.1f} yr (diff={age_lc_med - age_hc_med:+.1f} yr, Welch p={age_welch_p:.4f})")
     print(f"  NC_Score non-missing: N={int(valid_nc.sum())} ({int((valid_nc & (y == 1)).sum())} LC, {int((valid_nc & (y == 0)).sum())} HC)")
     print(
@@ -285,14 +287,10 @@ def main() -> None:
         p_jnt = float(stats.f.sf(F_jnt, 8, df2_jnt))
         F_add = df2_jnt / 5.0 * (T2_joint - T2_cog) / (df_base + T2_cog)
         p_add = float(stats.f.sf(F_add, 5, df2_jnt))
-        df2_mri = df_base - 5 + 1
-        F_mri_only = df2_mri / (5.0 * df_base) * T2_mri
-        p_mri_only = float(stats.f.sf(F_mri_only, 5, df2_mri))
         print(f"  [{label}]")
         print(f"    Cognition alone (3 vars, D2={D2_cog:.3f}, T2={T2_cog:.2f}): F(3, {df2_cog})={F_cog:.3f}, p={p_cog:.5f}")
         print(f"    Joint model     (8 vars, D2={D2_joint:.3f}, T2={T2_joint:.2f}): F(8, {df2_jnt})={F_jnt:.3f}, p={p_jnt:.5f} (paper perm p=0.020)")
-        print(f"    Rao conditional MRI | Cognition (+5 PCs): F(5, {df2_jnt})={F_add:.3f}, p={p_add:.4f}")
-        print(f"    MRI block alone (5 PCs, D2={D2_mri:.3f}, T2={T2_mri:.2f}): F(5, {df2_mri})={F_mri_only:.3f}, p={p_mri_only:.4f}")
+        print(f"    Rao conditional MRI | Cognition (+5 PCs, added D2={D2_mri:.3f}): F(5, {df2_jnt})={F_add:.3f}, p={p_add:.4f}")
 
     # 3. Positive-control age test & univariate Long COVID MRI audit across 3,577 features
     X_mri, n_nan = preprocess_mri(mri)
@@ -319,11 +317,11 @@ def main() -> None:
     q_ageadj = multipletests(p_ageadj, method="fdr_bh")[1]
     vda = np.array([roc_auc_score(y, X_mri[:, j]) for j in range(n_feat)])
 
-    print(f"\n[3] POSITIVE CONTROL (AGE) & UNIVARIATE MRI AUDIT ({n_feat} = 7 x 511 FEATURES)")
+    print(f"\n[3] AGE BIOLOGICAL-SIGNAL CHECK & AGE-ONLY UNIVARIATE MRI AUDIT ({n_feat} = 7 x 511 FEATURES)")
     print(f"  Raw NaN entries before median imputation: {n_nan} across {n_subj_nan} subjects")
     print(f"  Anatomical split: {len(cort_p)} cortical + {len(subc_p)} subcortical/cerebellar/brainstem + {len(wm_p)} WM = {len(parcel_names)} parcels")
     print(
-        f"  POSITIVE CONTROL — Age effect: p<0.05 = {(p_age_eff < 0.05).sum()}/{n_feat} "
+        f"  Age effect (biological signal check): p<0.05 = {(p_age_eff < 0.05).sum()}/{n_feat} "
         f"({100.0 * (p_age_eff < 0.05).mean():.1f}%), BH q<0.05 = {(q_age_eff < 0.05).sum()}/{n_feat}, min p = {p_age_eff.min():.2e}"
     )
     print(
@@ -334,9 +332,23 @@ def main() -> None:
         f"  Long COVID vs HC — Unadjusted Welch t:   p<0.05 = {(p_welch < 0.05).sum()}/{n_feat} "
         f"({100.0 * (p_welch < 0.05).mean():.2f}%)"
     )
+    # Shuffled-label benchmark for age-adjusted nominal p<0.05 count
+    Q_age, _ = np.linalg.qr(np.column_stack([np.ones(n), age]))
+    X_res_age = X_mri - Q_age @ (Q_age.T @ X_mri)
+    X_res_n2 = np.sum(X_res_age**2, axis=0)
+    t_crit_05 = stats.t.ppf(0.975, df=n - 3)
+    r2_crit_05 = (t_crit_05**2) / (t_crit_05**2 + n - 3)
+    rng_u = np.random.RandomState(42)
+    shuf_nom = []
+    for _ in range(500):
+        yp = rng_u.permutation(y).astype(float)
+        yr = yp - Q_age @ (Q_age.T @ yp)
+        r2_s = ((yr @ X_res_age) ** 2) / (np.sum(yr**2) * X_res_n2)
+        shuf_nom.append(int((r2_s > r2_crit_05).sum()))
+    n_obs_nom = int((p_ageadj < 0.05).sum())
     print(
-        f"  Long COVID vs HC — Age-adjusted OLS:     p<0.05 = {(p_ageadj < 0.05).sum()}/{n_feat} "
-        f"({100.0 * (p_ageadj < 0.05).mean():.2f}% vs 5.00% = {0.05 * n_feat:.1f} chance), "
+        f"  Long COVID vs HC — Age-only OLS:         p<0.05 = {n_obs_nom}/{n_feat} "
+        f"({100.0 * n_obs_nom / n_feat:.2f}%; shuffled median={np.median(shuf_nom):.0f}, {100.0 * np.mean(np.array(shuf_nom) <= n_obs_nom):.1f}% <= {n_obs_nom}), "
         f"BH q<0.05 = {(q_ageadj < 0.05).sum()}/{n_feat}, min q = {q_ageadj.min():.4f}, min p = {p_ageadj.min():.5f}"
     )
     print(f"  Vargha-Delaney A across 3,577 features: mean={vda.mean():.4f}, SD={vda.std():.4f}, range=[{vda.min():.3f}, {vda.max():.3f}]")
@@ -350,7 +362,7 @@ def main() -> None:
         )
 
     # 4. Multivariate Hotelling T2 permutation grid (13 MRI subsets x m = 1..20 PCs = 260 tests)
-    print("\n[4] MULTIVARIATE MRI-ONLY HOTELLING T2 GRID (13 SUBSETS x m=1..20 PCs = 260 TESTS, 2,000 PERMS)")
+    print("\n[4] MULTIVARIATE MRI-ONLY HOTELLING T2 SENSITIVITY GRID (13 OVERLAPPING SUBSETS x NESTED m=1..20 PCs, 2,000 PERMS)")
     ks_paper = [15, 11, 11, 15, 15, 15, 11]  # Paper's 93 per-metric components
     pm_unadj, v_unadj, pm_adj, v_adj = [], [], [], []
     for mi, k in enumerate(ks_paper):
@@ -400,7 +412,7 @@ def main() -> None:
         min_m = min(p_by_m, key=p_by_m.get)
         n_lt05 = sum(v < 0.05 for v in p_by_m.values())
         print(f"  {sname:42s}: m=5 p={p_by_m[5]:.4f} | best m={min_m:2d} p={p_by_m[min_m]:.4f} | <0.05: {n_lt05:2d}/20")
-    print(f"  Total null Hotelling T2 tests: {total_tests - total_sig}/{total_tests} ({total_sig}/{total_tests} at p<0.05 vs {0.05 * total_tests:.1f} expected by chance)")
+    print(f"  Across 13 overlapping subsets x nested m=1..20: {total_sig}/{total_tests} cells at perm p<0.05 (no consistent multivariate MRI separation)")
 
     # 5. Strictly nested 10x5 CV across 5 model families
     print("\n[5] STRICTLY NESTED 10x5 CROSS-VALIDATION ON MRI-ONLY")
@@ -482,7 +494,7 @@ def main() -> None:
         _, mc_pooled[i], _ = partial_r2(s_null, nc_val, age_nc)
         _, mc_lc[i], _ = partial_r2(s_null[y_nc == 1], nc_val[y_nc == 1], age_nc[y_nc == 1])
     print(
-        f"  Circularity floor (10,000 sims, d_M={d_M}, zero within-group link): "
+        f"  Expected pooled R2 from group gap alone (10,000 sims, d_M={d_M}, zero within-group link): "
         f"pooled partial R2 mean={mc_pooled.mean():.4f}, median={np.median(mc_pooled):.4f}, "
         f"95% CI=[{np.percentile(mc_pooled, 2.5):.4f}, {np.percentile(mc_pooled, 97.5):.4f}]"
     )
@@ -505,7 +517,9 @@ def main() -> None:
         clf = LogisticRegression(C=0.005, class_weight="balanced", max_iter=500).fit(sc.transform(X_mri[tr] - Ztr @ B), y[tr])
         oof_mri[te] = clf.decision_function(sc.transform(X_mri[te] - Zte @ B))
 
-    print("  Empirical MRI-only scores vs NC_Score (age-adjusted: pooled N=97 vs within-LC n=69):")
+    print("  Empirical MRI-only scores vs NC_Score (age-only adjusted: pooled N=97 vs within-LC n=69):")
+    n_lc_nc = int((valid_nc & (y == 1)).sum())
+    se_z_lc = 1.0 / np.sqrt(n_lc_nc - 4)
     for label, svec in (
         ("In-sample MRI-only LDA (Global PC1..5)", s_glob5),
         ("In-sample MRI-only LDA (Per-metric top 5)", s_pm5),
@@ -514,7 +528,9 @@ def main() -> None:
     ):
         rp, r2p, pp = partial_r2(svec[valid_nc], nc_val, age_nc)
         rl, r2l, pl = partial_r2(svec[valid_nc & (y == 1)], nc[valid_nc & (y == 1)], age[valid_nc & (y == 1)])
-        print(f"    {label:42s}: POOLED R2={r2p:.4f} (p={pp:.4f}) | WITHIN-LC R2={r2l:.4f} (p={pl:.4f})")
+        zl = np.arctanh(np.clip(rl, -0.999, 0.999))
+        ci_lo, ci_hi = float(np.tanh(zl - 1.96 * se_z_lc)), float(np.tanh(zl + 1.96 * se_z_lc))
+        print(f"    {label:42s}: POOLED R2={r2p:.4f} (p={pp:.4f}) | WITHIN-LC r={rl:+.3f} [{ci_lo:+.3f}, {ci_hi:+.3f}] R2={r2l:.4f} (p={pl:.4f})")
 
     X_lc = X_mri[valid_nc & (y == 1)]
     nc_lc = nc[valid_nc & (y == 1)]

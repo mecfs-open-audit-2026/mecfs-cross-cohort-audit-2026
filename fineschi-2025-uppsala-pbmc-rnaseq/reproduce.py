@@ -10,10 +10,11 @@ Independently recomputes from salmon.merged.gene_counts.tsv and SamplesPC.txt:
   1. Sample counts, cohort-wide genetic sex (47F/13M vs 39F/11M), wave balance,
      library depth, and controls with symptom score >= 20 (zero raw sample IDs
      and zero Condition x Wave x Sex < 5 breakdowns printed).
-  2. Technical and blood-cell carryover composites (5.8S rRNA, 60-gene non-polyA
-     small RNAs, replication-dependent histones, globin, neutrophil granules,
-     immediate-early genes, T/B/NK/monocyte lineages) plus sample-order drift
-     and pure-within-control prediction of genome-wide case-control shifts.
+  2. Small non-polyA RNA, 5.8S rRNA, histone, blood-cell, and immediate-early
+     composites plus sample-number trends (strong in controls for small RNAs,
+     weak in patients; deposit holds no site, date, or tube information) and
+     overall OLS check showing adjusting for sample number does not weaken the
+     patient-control list.
   3. Within-patient Dyspnoea sample-order audit across all 13 published dyspnea
      genes (ALAS2, SLC4A1, LTF, HBA2, HBA1, HBB, PHOSPHO1, HBD, CA1, ANXA3,
      SELENBP1, DEFA3, CAMP).
@@ -325,18 +326,21 @@ def main() -> None:
         rp, pp = stats.spearmanr(pat_m["sample_num"], pat_m[col])
         print(f"  {col:11s}: PAT-CTL={diff:+.3f} SD (p={p_cc:.2e}) | CTL order rho={rc:+.3f} (p={pc:.2e}) | PAT order rho={rp:+.3f} (p={pp:.2e})")
 
-    # Within-control correlation predicting genome-wide PAT-vs-CTL shift
+    # Effect-size retention for JAK/STAT after 5.8S adjustment & sample-number adjustment check
     Y_expr = le.values
     is_pat = (meta["Condition"] == "PAT").values
-    diff_unadj = Y_expr[:, is_pat].mean(axis=1) - Y_expr[:, ~is_pat].mean(axis=1)
-    Y_ctl = Y_expr[:, ~is_pat]
-    Y_c = Y_ctl - Y_ctl.mean(axis=1, keepdims=True)
-    for cov in ("RNA58S", "NonPolyA", "IEG"):
-        x = meta.loc[~is_pat, cov].values
-        xc = x - x.mean()
-        r_vec = (Y_c @ xc) / np.sqrt(np.sum(Y_c ** 2, axis=1) * np.sum(xc ** 2) + 1e-30)
-        rho_pred, _ = stats.spearmanr(r_vec, diff_unadj)
-        print(f"  Pure-control correlation with {cov:8s} predicts genome-wide PAT-vs-CTL shift: rho = {rho_pred:+.3f}")
+    y_pat_f = is_pat.astype(float)
+    s58_v = meta["RNA58S"].values
+    jak_ratios = []
+    for g in jak6_genes:
+        yv = le.loc[g].values
+        b0 = sm.OLS(yv, sm.add_constant(y_pat_f)).fit().params[1]
+        b1 = sm.OLS(yv, sm.add_constant(np.column_stack([y_pat_f, s58_v]))).fit().params[1]
+        jak_ratios.append(float(b1 / b0))
+    _, _, q_sn_adj, _ = ols_vectorized(Y_expr, sm.add_constant(np.column_stack([y_pat_f, meta["sample_num"].values.astype(float)])), col_idx=1)
+    _, _, q_unadj_s, _ = ols_vectorized(Y_expr, sm.add_constant(y_pat_f), col_idx=1)
+    print(f"  JAK/STAT OLS effect-size retention after 5.8S rRNA adj: median={100.0*np.median(jak_ratios):.1f}% (all 6 remain raised; per-gene: {', '.join(f'{g}={100*r:.0f}%' for g, r in zip(jak6_genes, jak_ratios))})")
+    print(f"  Overall OLS FDR<0.05 with vs without running sample_num: unadj={int((q_unadj_s<0.05).sum())} -> +sample_num={int((q_sn_adj<0.05).sum())} (does not weaken overall patient-control list)")
 
     # 3. Within-patient Dyspnoea sample-order check (all 13 published genes)
     print("\n=== 3. WITHIN-PATIENT DYSPNOEA 13-GENE SAMPLE-ORDER AUDIT (n=60 PATIENTS) ===")

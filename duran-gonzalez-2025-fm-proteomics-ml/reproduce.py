@@ -11,22 +11,23 @@ total raw proteins). Stool 16S raw reads (HRA009721) are not audited here.
 
 Independently recomputes directly from the public PRIDE archive:
   1. Exact Perseus matrix reconstruction (206 FM vs 44 controls across 319
-     proteins) and multiple-testing comparison across Student's t-test, Welch's
-     t-test, Mann-Whitney U, and sample-number-adjusted linear models.
-  2. Table 3 audit (30 published proteins): epidermal/skin and intracellular
-     lysis/platelet markers (8-10/30), missingness rates, and a 17-protein
-     Geyer plasma platelet QC panel check.
-  3. PRIDE checksum.txt run-order audit (250 Bruker .d.RAW runs across 3
-     96-well plates T1-T3): confirms MS plates and injection order were
-     balanced, while numeric sample IDs (1-300; meaning unstated) are skewed
-     and track reported patient-control differences even holding MS order fixed,
-     and controls sit almost exclusively in even-row edge wells (40/44 vs 0/206).
-  4. Double machine-learning leakage audit (pre-CV p<0.05 selection, full-data
-     [0,1] scaling, and validation-AUC early stopping) on real vs scrambled
-     random labels, plus clean strictly nested 10x5 CV across raw non-imputed,
-     in-fold imputed, Perseus-imputed, and plate-matched subsets.
+     proteins), shuffled-label check of nominal hit count (46/319 vs median 15),
+     and multiple-testing comparison across Student's t-test, Welch's t-test,
+     Mann-Whitney U, and sample-number-adjusted linear models.
+  2. Table 3 audit (30 published proteins): proteins also found in skin,
+     platelets, or blood cells (8-10/30), pairwise rank correlation among the
+     5 skin proteins (~0.0, contamination not established), and 17-protein
+     Geyer plasma platelet panel check.
+  3. PRIDE checksum.txt run inventory (250 Bruker .d.RAW runs across 3 trays)
+     and numeric sample-code checks (AUC 0.76 with bootstrap 95% CI, within-group
+     shuffle alignment, Table 3 size/sign retention, and uninformative-number
+     calibration). Controls were spaced 4 per 24 runs; the deposit does not link
+     samples to wells (earlier plate-edge well assumption withdrawn).
+  4. Non-nested pre-CV selection and validation-AUC stopping audit on real vs
+     shuffled labels, plus clean strictly nested 10x5 CV across raw non-imputed,
+     in-fold imputed, and Perseus-imputed matrices and clean 5-fold permutation.
 
-Zero hardcoded outputs; zero individual sample IDs or well-to-subject mappings printed.
+Zero hardcoded outputs; zero individual sample IDs or < 5 personal counts printed.
 
 Usage:
   OMP_NUM_THREADS=1 python duran-gonzalez-2025-fm-proteomics-ml/reproduce.py
@@ -196,14 +197,25 @@ def main() -> None:
     X_raw_319 = sel_map.loc[df_all["T: Accession"]].to_numpy(dtype=float)
     zero_frac = (X_raw_319 == 0).mean(axis=1)
 
+    # Shuffled-label benchmark for nominal p<0.05 count (46/319 vs median 15)
+    rng_nom = np.random.RandomState(42)
+    n_nom_obs = int((p_file < 0.05).sum())
+    null_noms = []
+    for _ in range(2000):
+        yp = rng_nom.permutation(y)
+        pp = stats.ttest_ind(X[:, yp == 1], X[:, yp == 0], axis=1, equal_var=True).pvalue
+        null_noms.append(int((pp < 0.05).sum()))
+    p_nom_shuf = (1 + sum(v >= n_nom_obs for v in null_noms)) / (len(null_noms) + 1)
+
     print("\n[1] PERSEUS MATRIX RECONSTRUCTION & MULTIPLE-TESTING COMPARISON")
     print(f"  Sheets: SEL DATA={df_sel.shape}, SEL DATA 2pepts={df_2p.shape}, Ctrl vs Pac ALL={df_all.shape}")
-    print(f"  Exact counts: n_FM={n_fm}, n_Ctrl={n_ctrl}, total={n_samp} (paper excludes 8 for incomplete questionnaires/stool -> 199 FM, 43 Ctrl)")
+    print(f"  Profiled counts: n_FM={n_fm}, n_Ctrl={n_ctrl}, total={n_samp} (242 entered paper's final analysis after Methods exclusions)")
     print(
         f"  Max abs reconstruction error vs Perseus columns: "
         f"diff={np.max(np.abs(diff_rec - diff_file)):.2e}, t={np.max(np.abs(t_rec - t_file)):.2e}, p={np.max(np.abs(p_rec - p_file)):.2e}"
     )
-    print(f"  Unadjusted Student's t-test: p<0.05 = {(p_file < 0.05).sum()}/{n_prot}, BH q<0.05 = {(q_file < 0.05).sum()}/{n_prot}, min q = {q_file.min():.4f}")
+    print(f"  Overall group difference (Student t p<0.05): {n_nom_obs}/{n_prot} vs shuffled-label median {np.median(null_noms):.1f} (2,000-perm p={p_nom_shuf:.4f})")
+    print(f"  Unadjusted Student's t-test: p<0.05 = {n_nom_obs}/{n_prot}, BH q<0.05 = {(q_file < 0.05).sum()}/{n_prot}, min q = {q_file.min():.4f}")
     print(f"  Unadjusted Mann-Whitney U:   p<0.05 = {(p_mwu < 0.05).sum()}/{n_prot}, BH q<0.05 = {(q_mwu < 0.05).sum()}/{n_prot}, min q = {q_mwu.min():.4f}")
     print(f"  Unadjusted Welch's t-test:   p<0.05 = {(p_welch < 0.05).sum()}/{n_prot}, BH q<0.05 = {(q_welch < 0.05).sum()}/{n_prot}, min q = {q_welch.min():.4f}")
 
@@ -212,11 +224,15 @@ def main() -> None:
     for i in sorted(hit_idx, key=lambda idx: min(q_file[idx], q_mwu[idx])):
         xc, xf = X[i, is_ctrl], X[i, fm]
         rc, rf = X_raw_319[i, is_ctrl], X_raw_319[i, fm]
+        zf_fm = 100.0 * (rf == 0).mean()
+        zf_ct = 100.0 * (rc == 0).mean()
+        zf_fm_str = "0%" if zf_fm == 0 else ("<5%" if zf_fm < 5 else f"{zf_fm:.1f}%")
+        zf_ct_str = "0%" if zf_ct == 0 else ("<5%" if zf_ct < 5 else f"{zf_ct:.1f}%")
         in_t3 = df_all["T: Accession"].iloc[i] in TABLE3_ACCS
         print(
             f"    {df_all['T: Accession'].iloc[i]:7s} {str(df_all['Entry'].iloc[i]):13s} "
             f"t_q={q_file[i]:.4f} mwu_q={q_mwu[i]:.4f} welch_p={p_welch[i]:.5f} mwu_p={p_mwu[i]:.5f} | "
-            f"med Ctrl={np.median(xc):.2f} FM={np.median(xf):.2f} | raw_zeros FM={100.0 * (rf == 0).mean():.1f}% Ctrl={100.0 * (rc == 0).mean():.1f}% | Table3={in_t3}"
+            f"med Ctrl={np.median(xc):.2f} FM={np.median(xf):.2f} | raw_zeros FM={zf_fm_str} Ctrl={zf_ct_str} | Table3={in_t3}"
         )
 
     # 2. Table 3 & pre-analytical contaminant check
@@ -239,12 +255,19 @@ def main() -> None:
     n_skin = int(df_all.loc[t3_mask, "T: Accession"].isin(SKIN_EPIDERMAL_ACCS).sum())
     n_lysis = int(df_all.loc[t3_mask, "T: Accession"].isin(INTRACELLULAR_LYSIS_ACCS).sum())
     n_plat = int(df_all.loc[t3_mask, "T: Accession"].isin(PLATELET_GRANULE_ACCS).sum())
-    print("\n[2] TABLE 3 CONTAMINANT AUDIT & PLATELET QC PANEL")
+    skin_rows = X[df_all["T: Accession"].isin(SKIN_EPIDERMAL_ACCS).to_numpy()]
+    skin_pair_rhos = [
+        float(stats.spearmanr(skin_rows[i], skin_rows[j]).statistic)
+        for i in range(len(skin_rows))
+        for j in range(i + 1, len(skin_rows))
+    ]
+    print("\n[2] TABLE 3 SKIN/PLATELET/CELL PROTEIN CHECK & PLATELET PANEL")
     print(f"  Table 3 found: {len(t3_df)}/30 | Perseus p<0.05: {(t3_df['p value'] < 0.05).sum()}/30 | non-p<0.05 in n=250: {t3_not_p05}")
-    print(f"  Table 3 pre-analytical markers: {n_skin} epidermal/skin + {n_lysis} intracellular lysis/cytoskeletal + {n_plat} platelet GPIIIa = {n_skin + n_lysis + n_plat}/30 (plus S10A8)")
+    print(f"  Table 3 proteins also found in skin/platelets/cells: {n_skin} skin + {n_lysis} intracellular/cytoskeletal + {n_plat} platelet = {n_skin + n_lysis + n_plat}/30 (plus S10A8)")
+    print(f"  Skin 5-protein pairwise Spearman correlation: mean={np.mean(skin_pair_rhos):+.3f} (do not move together; contamination not established)")
     print(f"  17-protein Geyer plasma platelet panel ({int(pl_mask.sum())} found): composite t={pl_t:+.3f} (p={pl_p:.4f}), MWU p={pl_mwu_p:.4f}, panel enrichment MWU p={pl_enr_p:.4f}")
 
-    # 3. PRIDE checksum.txt plate/run audit + sample-number & plate-edge geometry
+    # 3. PRIDE checksum.txt inventory & numeric sample-code calibration (plate-well claim withdrawn)
     raw_paths = [line.strip().split("\t")[0] for line in ck_path.read_text(encoding="utf-8", errors="replace").splitlines() if ".d.RAW" in line]
     pat = re.compile(r"/\d+_\d+C_Pronacera_T(\d+)_([A-H])(\d+)_S\d+-[A-H]\d+_\d+_(\d+)\.d\.RAW$")
     raw_parsed = []
@@ -253,73 +276,88 @@ def main() -> None:
         m = pat.search(pstr)
         if m:
             raw_parsed.append((int(m.group(1)), row_map[m.group(2)], int(m.group(3)), int(m.group(4))))
-    by_run = sorted(raw_parsed, key=lambda r: r[3])
-    by_well = sorted(raw_parsed, key=lambda r: (r[0], r[1], r[2]))
     plate_counts = dict(sorted(Counter(r[0] for r in raw_parsed).items()))
 
     nums = np.array([int(re.search(r"(\d+)_", c).group(1)) for c in scols], dtype=float)
-    pos = np.arange(n_samp, dtype=float)
-    plate = np.array([0] * 96 + [1] * 96 + [2] * 58)
-    row_in_plate = np.array([(i % 96) // 12 for i in range(n_samp)])
-    col_in_plate = np.array([(i % 96) % 12 for i in range(n_samp)])
-    even_row = (row_in_plate % 2 == 1).astype(int)  # rows B, D, F, H
-    edge_col = np.isin(col_in_plate, [0, 1, 2, 11]).astype(int)  # columns 1, 2, 3, 12
-
-    ct_plate = np.array([[int(((plate == p) & is_ctrl).sum()), int(((plate == p) & fm).sum())] for p in (0, 1, 2)])
-    plate_chi2_p = float(stats.chi2_contingency(ct_plate).pvalue)
-    pos_mwu_p = float(stats.mannwhitneyu(pos[is_ctrl], pos[fm]).pvalue)
     id_mwu_p = float(stats.mannwhitneyu(nums[is_ctrl], nums[fm]).pvalue)
     id_auc = float(roc_auc_score(y, -nums))
+    rng_id = np.random.RandomState(42)
+    boots_id = []
+    for _ in range(2000):
+        idx_b = rng_id.randint(0, n_samp, n_samp)
+        if len(np.unique(y[idx_b])) == 2:
+            boots_id.append(roc_auc_score(y[idx_b], -nums[idx_b]))
+    id_ci_lo, id_ci_hi = float(np.percentile(boots_id, 2.5)), float(np.percentile(boots_id, 97.5))
 
-    rho_id_ctrl = np.array([stats.spearmanr(X[i, is_ctrl], nums[is_ctrl]).statistic for i in range(n_prot)])
-    rho_id_fm = np.array([stats.spearmanr(X[i, fm], nums[fm]).statistic for i in range(n_prot)])
-    pr_id_given_pos = np.array([partial_spearman(X[i], nums, np.column_stack([pos, y]))[0] for i in range(n_prot)])
+    # Within-group shuffle calibration for numeric sample-code alignment
+    def fast_row_corr(M: np.ndarray, v: np.ndarray) -> np.ndarray:
+        vc = v - v.mean()
+        Mc = M - M.mean(axis=1, keepdims=True)
+        return (Mc @ vc) / np.sqrt(np.sum(Mc**2, axis=1) * np.sum(vc**2))
 
-    r_all_part, p_all_part = stats.spearmanr(t_fm_vs_ctrl, pr_id_given_pos)
-    r_all_ctrl, p_all_ctrl = stats.spearmanr(t_fm_vs_ctrl, rho_id_ctrl)
-    r_t3_ctrl, p_t3_ctrl = stats.spearmanr(t_fm_vs_ctrl[t3_mask], rho_id_ctrl[t3_mask])
-    r_t3_fm, p_t3_fm = stats.spearmanr(t_fm_vs_ctrl[t3_mask], rho_id_fm[t3_mask])
+    Xr_c = np.apply_along_axis(stats.rankdata, 1, X[:, is_ctrl])
+    Xr_f = np.apply_along_axis(stats.rankdata, 1, X[:, fm])
+    rc_obs = fast_row_corr(Xr_c, stats.rankdata(nums[is_ctrl]))
+    rf_obs = fast_row_corr(Xr_f, stats.rankdata(nums[fm]))
+    r_all_ctrl = float(stats.spearmanr(t_fm_vs_ctrl, rc_obs).statistic)
+    r_t3_ctrl = float(stats.spearmanr(t_fm_vs_ctrl[t3_mask], rc_obs[t3_mask]).statistic)
+    r_t3_fm = float(stats.spearmanr(t_fm_vs_ctrl[t3_mask], rf_obs[t3_mask]).statistic)
+    n_shuf_id = 2000
+    c_all_s = c_t3c_s = c_t3f_s = 0
+    for _ in range(n_shuf_id):
+        rc_p = fast_row_corr(Xr_c, rng_id.permutation(stats.rankdata(nums[is_ctrl])))
+        rf_p = fast_row_corr(Xr_f, rng_id.permutation(stats.rankdata(nums[fm])))
+        if abs(stats.spearmanr(t_fm_vs_ctrl, rc_p).statistic) >= abs(r_all_ctrl):
+            c_all_s += 1
+        if abs(stats.spearmanr(t_fm_vs_ctrl[t3_mask], rc_p[t3_mask]).statistic) >= abs(r_t3_ctrl):
+            c_t3c_s += 1
+        if abs(stats.spearmanr(t_fm_vs_ctrl[t3_mask], rf_p[t3_mask]).statistic) >= abs(r_t3_fm):
+            c_t3f_s += 1
+    p_shuf_all = (1 + c_all_s) / (n_shuf_id + 1)
+    p_shuf_t3c = (1 + c_t3c_s) / (n_shuf_id + 1)
+    p_shuf_t3f = (1 + c_t3f_s) / (n_shuf_id + 1)
 
-    # Covariate-adjusted OLS & within-FM ID-slope subtraction
+    # Covariate-adjusted OLS, Table 3 size/sign retention, & uninformative-number trial check
+    b_unadj = X[:, fm].mean(axis=1) - X[:, is_ctrl].mean(axis=1)
     p_adj_id = np.empty(n_prot)
+    b_adj_id = np.empty(n_prot)
     for i in range(n_prot):
         m_id = sm.OLS(X[i], sm.add_constant(np.column_stack([y, nums]))).fit()
         p_adj_id[i] = m_id.pvalues[1]
+        b_adj_id[i] = m_id.params[1]
     q_adj_id = multipletests(p_adj_id, method="fdr_bh")[1]
+    t3_med_ret = float(np.median(b_adj_id[t3_mask] / b_unadj[t3_mask]))
+    t3_sign_ret = int((np.sign(b_adj_id[t3_mask]) == np.sign(b_unadj[t3_mask])).sum())
 
-    Z_fm_id = np.column_stack([np.ones(n_fm), nums[fm] - nums[fm].mean()])
-    B_fm_id, *_ = np.linalg.lstsq(Z_fm_id, Xt[fm], rcond=None)
-    Xt_fm_id_adj = Xt - (nums - nums[fm].mean())[:, None] * B_fm_id[1:2, :]
-    _, p_fm_id_sub = stats.ttest_ind(Xt_fm_id_adj[fm], Xt_fm_id_adj[is_ctrl], axis=0, equal_var=True)
-    q_fm_id_sub = multipletests(p_fm_id_sub, method="fdr_bh")[1]
+    zero_fdr_trials = 0
+    for _ in range(500):
+        ns = nums.copy()
+        ns[is_ctrl] = rng_id.permutation(nums[is_ctrl])
+        ns[fm] = rng_id.permutation(nums[fm])
+        D_s = np.column_stack([np.ones(n_samp), y, ns])
+        inv_s = np.linalg.inv(D_s.T @ D_s)
+        B_s = X @ (inv_s @ D_s.T).T
+        s2_s = np.sum((X - B_s @ D_s.T) ** 2, axis=1) / (n_samp - 3)
+        tv_s = B_s[:, 1] / np.sqrt(s2_s * inv_s[1, 1])
+        qv_s = multipletests(2.0 * stats.t.sf(np.abs(tv_s), df=n_samp - 3), method="fdr_bh")[1]
+        if (qv_s < 0.05).sum() == 0:
+            zero_fdr_trials += 1
 
-    print("\n[3] PRIDE CHECKSUM.TXT PLATE AUDIT, SAMPLE-NUMBER SKEW, & PLATE-EDGE PLACEMENT")
-    print(f"  checksum.txt RAW files: {len(raw_parsed)} across plates {plate_counts}, Bruker runs {min(r[3] for r in raw_parsed)}-{max(r[3] for r in raw_parsed)}")
-    print(f"  Bruker injection order == row-major 96-well order: {sum(by_run[i] == by_well[i] for i in range(len(by_run)))}/{len(by_run)}")
-    print(f"  MS plates (T1/T2/T3 Ctrl vs FM): {ct_plate.tolist()}, chi2 p={plate_chi2_p:.4f} (balanced)")
-    print(f"  MS injection sequence (col 0..249): Ctrl med={np.median(pos[is_ctrl]):.1f} vs FM med={np.median(pos[fm]):.1f}, MWU p={pos_mwu_p:.4f} (balanced)")
+    print("\n[3] PRIDE CHECKSUM.TXT INVENTORY & NUMERIC SAMPLE-CODE CHECKS")
+    print(f"  checksum.txt RAW files: {len(raw_parsed)} across trays {plate_counts}, Bruker runs {min(r[3] for r in raw_parsed)}-{max(r[3] for r in raw_parsed)}")
+    print("  Spreadsheet spacing: controls appear at regular intervals (4 in every 24 columns); deposit does not link samples to wells (earlier plate-well point withdrawn)")
     print(
-        f"  Numeric sample ID (1..300; meaning unstated): Ctrl med={np.median(nums[is_ctrl]):.1f} vs FM med={np.median(nums[fm]):.1f}, "
-        f"MWU p={id_mwu_p:.3e} | ID>250: {100.0 * (nums[is_ctrl] > 250).mean():.1f}% Ctrl vs {100.0 * (nums[fm] > 250).mean():.1f}% FM | ID-alone AUC={id_auc:.4f}"
+        f"  Numeric sample code (1..300; meaning undocumented): Ctrl med={np.median(nums[is_ctrl]):.1f} vs FM med={np.median(nums[fm]):.1f}, "
+        f"MWU p={id_mwu_p:.3e} | ID-alone AUC={id_auc:.4f} (95% CI {id_ci_lo:.3f}-{id_ci_hi:.3f})"
     )
-    print(
-        f"  96-well geometry: even rows (B,D,F,H) = {even_row[is_ctrl].sum()}/{n_ctrl} ({100.0 * even_row[is_ctrl].mean():.1f}%) Ctrl vs "
-        f"{even_row[fm].sum()}/{n_fm} ({100.0 * even_row[fm].mean():.1f}%) FM | "
-        f"edge cols (1,2,3,12) = {edge_col[is_ctrl].sum()}/{n_ctrl} ({100.0 * edge_col[is_ctrl].mean():.1f}%) Ctrl vs "
-        f"{edge_col[fm].sum()}/{n_fm} ({100.0 * edge_col[fm].mean():.1f}%) FM"
-    )
-    ev_ed_ctrl = int(((even_row == 1) & (edge_col == 1) & is_ctrl).sum())
-    ev_ed_fm = int(((even_row == 1) & (edge_col == 1) & fm).sum())
-    print(f"  Even-row edge wells (rows B,D,F,H x cols 1,2,3,12): {ev_ed_ctrl}/{n_ctrl} Controls vs {ev_ed_fm}/{n_fm} FM patients")
-    print(f"  Drift alignment across 319 proteins: partial rho(t_FM-Ctrl, ID|pos,grp) = {r_all_part:+.4f} (p={p_all_part:.2e}); within-Ctrl rho = {r_all_ctrl:+.4f} (p={p_all_ctrl:.2e})")
-    print(f"  Drift alignment across 30 Table 3 proteins: within-Ctrl rho = {r_t3_ctrl:+.4f} (p={p_t3_ctrl:.2e}); within-FM rho = {r_t3_fm:+.4f} (p={p_t3_fm:.4f})")
-    print(f"  After adjusting for numeric sample ID (joint OLS): BH q<0.05 = {(q_adj_id < 0.05).sum()}/{n_prot}, min q = {q_adj_id.min():.4f}")
-    print(f"  After subtracting within-FM ID slope only:       BH q<0.05 = {(q_fm_id_sub < 0.05).sum()}/{n_prot}, min q = {q_fm_id_sub.min():.4f}")
+    print(f"  Within-group shuffle alignment (2,000 perms): all-319 ctrl rho={r_all_ctrl:+.3f} (p={p_shuf_all:.4f}) | Table 3 ctrl rho={r_t3_ctrl:+.3f} (p={p_shuf_t3c:.4f}) | Table 3 FM rho={r_t3_fm:+.3f} (p={p_shuf_t3f:.4f})")
+    print(f"  After adjusting for numeric code (joint OLS): BH q<0.05 = {(q_adj_id < 0.05).sum()}/{n_prot} (min q={q_adj_id.min():.4f}); Table 3 retains median {100.0*t3_med_ret:.1f}% of size & {t3_sign_ret}/30 sign")
+    print(f"  Uninformative number with same group imbalance (500 within-group shuffles): 0/319 BH-FDR hits in {100.0*zero_fdr_trials/500:.1f}% of trials")
 
-    # 4. Leaked ML protocol (real vs scrambled random labels) & clean strictly nested 10x5 CV
-    print("\n[4] DOUBLE ML LEAKAGE AUDIT (REAL vs SCRAMBLED LABELS) & CLEAN NESTED 10x5 CV")
+    # 4. Non-nested ML protocol (real vs shuffled labels) & clean strictly nested 10x5 CV
+    print("\n[4] NON-NESTED PRE-CV SELECTION AUDIT (REAL vs SHUFFLED LABELS) & CLEAN NESTED 10x5 CV")
 
-    def eval_leaked_protocol(Xmat: np.ndarray, yvec: np.ndarray, seed: int, use_val_stop: bool = True):
+    def eval_non_nested_protocol(Xmat: np.ndarray, yvec: np.ndarray, seed: int, use_val_stop: bool = True):
         pvals = stats.ttest_ind(Xmat[yvec == 1], Xmat[yvec == 0], axis=0).pvalue
         sel = np.where(pvals < 0.05)[0]
         if len(sel) == 0:
@@ -347,19 +385,19 @@ def main() -> None:
                 aucs_mlp_valbest.append(best_auc)
         return len(sel), float(np.mean(aucs_l2)), float(np.std(aucs_l2)), (float(np.mean(aucs_mlp_valbest)) if aucs_mlp_valbest else float("nan"))
 
-    k_real, l2_r, l2_rs, mlp_rb = eval_leaked_protocol(Xt, y, seed=42, use_val_stop=True)
-    print(f"  REAL labels (leaked pre-CV p<0.05, k={k_real}): L2 AUC={l2_r:.4f}±{l2_rs:.4f} | 4-layer MLP val-stop AUC={mlp_rb:.4f} (paper: 0.77)")
+    k_real, l2_r, l2_rs, mlp_rb = eval_non_nested_protocol(Xt, y, seed=42, use_val_stop=True)
+    print(f"  REAL labels (non-nested pre-CV p<0.05, k={k_real}): L2 AUC={l2_r:.4f}±{l2_rs:.4f} | 4-layer MLP val-stop AUC={mlp_rb:.4f} (paper: 0.77)")
 
     null_ks, null_l2, null_mlp = [], [], []
     for s in range(10):
         y_perm = np.random.RandomState(100 + s).permutation(y)
-        kp, al2, _, amlp = eval_leaked_protocol(Xt, y_perm, seed=100 + s, use_val_stop=(s < 5))
+        kp, al2, _, amlp = eval_non_nested_protocol(Xt, y_perm, seed=100 + s, use_val_stop=(s < 5))
         null_ks.append(kp)
         null_l2.append(al2)
         if s < 5:
             null_mlp.append(amlp)
-    print(f"  SCRAMBLED NULL (10 perms, mean k={np.mean(null_ks):.1f}): Leaked L2 mean AUC={np.mean(null_l2):.4f} (range {min(null_l2):.4f}-{max(null_l2):.4f})")
-    print(f"  SCRAMBLED NULL (5 perms, val-AUC stop):  Leaked MLP mean AUC={np.mean(null_mlp):.4f} (range {min(null_mlp):.4f}-{max(null_mlp):.4f})")
+    print(f"  SHUFFLED LABELS (10 perms, mean k={np.mean(null_ks):.1f}): Non-nested L2 mean AUC={np.mean(null_l2):.4f} (range {min(null_l2):.4f}-{max(null_l2):.4f})")
+    print(f"  SHUFFLED LABELS (5 perms, val-AUC stop):  Non-nested MLP mean AUC={np.mean(null_mlp):.4f} (range {min(null_mlp):.4f}-{max(null_mlp):.4f})")
 
     rskf_outer = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=42)
 
@@ -440,7 +478,7 @@ def main() -> None:
         imp = SimpleImputer(strategy="median").fit(tr)
         return clean_rf(imp.transform(tr), ytr, imp.transform(te))
 
-    print("  Strictly nested 10x5 CV (zero pre-CV leakage):")
+    print("  Strictly nested 10x5 CV (selection & scaling inside each training fold):")
     cv_specs = [
         ("Raw 319 (non-imputed NaN, log2) | HistGB", X_raw319_nan, y, clean_hgb),
         ("Raw 319 (non-imputed, med-norm) | HistGB", X_raw319_mednorm, y, clean_hgb),
@@ -454,8 +492,6 @@ def main() -> None:
         ("Perseus 319 (pre-imputed)       | RF", Xt, y, clean_rf),
         ("Perseus 319 (pre-imputed)       | Linear SVM", Xt, y, nested_linsvm),
         ("Perseus 319 (pre-imputed)       | PLS-DA", Xt, y, nested_plsda),
-        ("Matched even rows only (42v78)  | Nested L2", Xt[even_row == 1], y[even_row == 1], lambda a, b, c: nested_l2(a, b, c, c_grid=(0.001, 0.01, 0.1, 1.0))),
-        ("Matched edge cols only (41v42)  | Nested L2", Xt[edge_col == 1], y[edge_col == 1], lambda a, b, c: nested_l2(a, b, c, c_grid=(0.001, 0.01, 0.1, 1.0))),
     ]
     for label, Xm, ym, fn in cv_specs:
         m_auc, s_auc = eval_cv(Xm, ym, fn)

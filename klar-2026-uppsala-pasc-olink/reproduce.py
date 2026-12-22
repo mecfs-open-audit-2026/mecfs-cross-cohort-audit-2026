@@ -6,13 +6,17 @@ DOI 10.3389/fimmu.2026.1775044; SciLifeLab dataset Klar, Fineschi & Dahl,
 DOI 10.17044/scilifelab.31316779: XL-4180_raw_data.csv, 92 Swedish 34-month PASC
 vs 73 recovered COVID controls, 358 PASS Olink Explore 384 Inflammation assays).
 
-Verdict: Main result holds — all 26/26 published proteins reproduce to 0.0000
-with no significant plate or well imbalance, 26/26 split-plate sign agreement,
-and balanced PC1. Secondary Table 1 inconsistencies (printed BMI 26.3+-5.4 vs
-24.3+-3.6 and p = 0.96 vs stated equal-variance t-test p = 0.00723 from printed
-summaries, plus four categorical rows matching an alternative [[k1, N1],[k2, N2]]
-table while Wave 1 matches neither) are quantified below. The Olink CSV holds no
-clinical columns (Supplementary Table S1 in the paper is not checked here).
+Verdict: Main result holds — all 26/26 published proteins reproduce at printed
+precision (to four decimal places for adjusted p-values under unequal-variance
+t-tests) with no significant plate or well imbalance and balanced PC1. Across
+plates, all 26 share sign as expected for pooled selection (chosen on one plate
+and tested on the other, 22-24 of 26 keep sign and 6-7 reach p < 0.05).
+Secondary Table 1 inconsistencies (printed BMI p = 0.96 does not match the
+~2-unit gap: equal-variance t-test p = 0.00723 on printed summaries, Welch
+0.00504; four categorical rows match replacing non-events with group totals as
+one explanation, while Wave 1 matches neither) are quantified below. BMI is not
+in the deposit (the paper's supplementary table holds it; a BMI-adjusted
+analysis was not done here).
 
 Zero hardcoded outputs; zero raw sample IDs or < 5 personal counts printed.
 
@@ -230,11 +234,32 @@ def main() -> None:
     max_q_err = max(abs(round(r["welch_q"], 4) - PUBLISHED_T2[r["Assay"]][5]) for _, r in t2.iterrows())
     n_up = int((t2["diff"] > 0).sum())
     n_dn = int((t2["diff"] < 0).sum())
-    rho_cd, p_cd = stats.spearmanr(res["cd_p1"], res["cd_p2"])
+    from math import comb
+    rho_cd, _ = stats.spearmanr(res["cd_p1"], res["cd_p2"])
     r_26, _ = stats.pearsonr(t2["d_p1"], t2["d_p2"])
-    print(f"Welch BH-FDR<0.05: {len(welch_set)} hits ({len(welch_set & pub_set)}/26 exact Table 2 match: {n_up} UP, {n_dn} DOWN; max rounded mean/padj diff = {max_mean_err:.4f} / {max_q_err:.4f})")
+    # Cross-plate selection check: top 26 chosen on one plate, tested on the other
+    top26_p1 = res.nsmallest(26, "p_p1")
+    top26_p2 = res.nsmallest(26, "p_p2")
+    p1_to_p2_sign = int(top26_p1["same_sign"].sum())
+    p1_to_p2_p05 = int((top26_p1["p_p2"] < 0.05).sum())
+    p2_to_p1_sign = int(top26_p2["same_sign"].sum())
+    p2_to_p1_p05 = int((top26_p2["p_p1"] < 0.05).sum())
+    # Shuffled-label benchmark for pooled top-26 sign agreement
+    X_raw = mat.to_numpy(dtype=np.float64)
+    rng_shuf = np.random.RandomState(42)
+    m1_arr, m2_arr = plate_num == 0, plate_num == 1
+    shuf_agree = []
+    for _ in range(300):
+        yp = rng_shuf.permutation(is_pat)
+        p_sh = stats.ttest_ind(X_raw[yp], X_raw[~yp], axis=0, equal_var=False, nan_policy="omit").pvalue
+        idx26 = np.argsort(p_sh)[:26]
+        d1_s = np.nanmean(X_raw[m1_arr & yp][:, idx26], axis=0) - np.nanmean(X_raw[m1_arr & (~yp)][:, idx26], axis=0)
+        d2_s = np.nanmean(X_raw[m2_arr & yp][:, idx26], axis=0) - np.nanmean(X_raw[m2_arr & (~yp)][:, idx26], axis=0)
+        shuf_agree.append(int((np.sign(d1_s) == np.sign(d2_s)).sum()))
+    print(f"Welch BH-FDR<0.05: {len(welch_set)} hits ({len(welch_set & pub_set)}/26 exact Table 2 match: {n_up} UP, {n_dn} DOWN; means/p match at printed precision; max padj diff = {max_q_err:.4f} to 4 decimals)")
     print(f"Sensitivity: Student={len(student_set)} ({len(student_set & pub_set)}/26), Mann-Whitney={len(mwu_set)} ({len(mwu_set & pub_set)}/26), Plate-adjusted OLS={len(plate_set)} ({len(plate_set & pub_set)}/26)")
-    print(f"Split-plate replication: {int(t2['same_sign'].sum())}/26 sign agreement (26-DEP Pearson r={r_26:.3f}; panel-wide 358-protein Cohen's d Spearman rho={rho_cd:+.4f}, p={p_cd:.2e}) | >25% below LOD: {int((t2['frac_lod']>0.25).sum())}/26")
+    print(f"Pooled-selection split-plate check: {int(t2['same_sign'].sum())}/26 same sign (expected under pooled selection: shuffled median={np.median(shuf_agree):.0f}/26, all-26 in {100.0*np.mean(np.array(shuf_agree)==26):.1f}% of shuffles; 26-DEP r={r_26:.3f}; panel-wide Cohen's d rho={rho_cd:+.4f})")
+    print(f"Cross-plate out-of-sample (top 26 chosen on one plate, tested on other): PL1->PL2 {p1_to_p2_sign}/26 same sign ({p1_to_p2_p05}/26 p<0.05) | PL2->PL1 {p2_to_p1_sign}/26 same sign ({p2_to_p1_p05}/26 p<0.05) | >25% below LOD: {int((t2['frac_lod']>0.25).sum())}/26")
 
     # 2. Global PC1 balance & sample-number correlation (no collection period in CSV)
     print("\n=== 2. GLOBAL PC1 BALANCE & SAMPLE-NUMBER CORRELATION ===")
@@ -265,13 +290,14 @@ def main() -> None:
     # 3. Secondary Table 1 reporting & BMI checks (strictly >= 5 cells printed)
     print("\n=== 3. SECONDARY TABLE 1 SUMMARY-STATISTIC & BMI CHECKS (CELLS >= 5 ONLY) ===")
     cov_cols_present = [c for c in df.columns if c.lower() in ("bmi", "age", "sex", "gender", "wave")]
-    print(f"Per-sample clinical/BMI columns in public XL-4180_raw_data.csv: {len(cov_cols_present)} ({cov_cols_present}; paper points to Supplementary Table S1, not checked here)")
+    print(f"Per-sample clinical/BMI columns in public XL-4180_raw_data.csv: {len(cov_cols_present)} ({cov_cols_present}; BMI is not in the deposit; the paper's supplementary table holds it; a BMI-adjusted analysis was not done here)")
     tw_bmi, pw_bmi = stats.ttest_ind_from_stats(26.3, 5.4, 92, 24.3, 3.6, 73, equal_var=False)
     ts_bmi, ps_bmi = stats.ttest_ind_from_stats(26.3, 5.4, 92, 24.3, 3.6, 73, equal_var=True)
     _, pw_bmi_worst = stats.ttest_ind_from_stats(26.25, 5.45, 92, 24.35, 3.65, 73, equal_var=False)
-    print(f"Table 1 BMI (26.3+-5.4, n=92 vs 24.3+-3.6, n=73): printed p=0.96 vs stated equal-var t={ts_bmi:+.3f}, p={ps_bmi:.5f} (Welch sensitivity p={pw_bmi:.5f}; worst rounding p={pw_bmi_worst:.5f}; which figure is in error cannot be told)")
+    print(f"Table 1 BMI (26.3+-5.4, n=92 vs 24.3+-3.6, n=73): printed p=0.96 does not match (~2-unit gap; equal-var t={ts_bmi:+.3f}, p={ps_bmi:.5f}; unequal-var p={pw_bmi:.5f}; worst rounding p={pw_bmi_worst:.5f})")
     aligned = sum(float(res.loc[res["Assay"] == g, "diff"].iloc[0]) > 0 for g in BMI_POS) + sum(float(res.loc[res["Assay"] == g, "diff"].iloc[0]) < 0 for g in BMI_NEG)
-    print(f"Authors' Table S3 BMI-associated DEPs (14 positive + SCGB3A2 negative): {aligned}/15 align in sign with higher printed patient BMI ({n_up}/26 DEPs are higher in PASC overall)")
+    p_bmi_chance = (comb(n_up, len(BMI_POS)) / comb(len(t2), len(BMI_POS))) * (comb(n_dn, len(BMI_NEG)) / comb(len(t2) - len(BMI_POS), len(BMI_NEG)))
+    print(f"Authors' Table S3 BMI-associated DEPs (14 positive + SCGB3A2 negative): {aligned}/15 align in sign with higher patient BMI ({n_up}/26 are higher in PASC overall; 15/15 arises {100.0*p_bmi_chance:.1f}% of the time by chance)")
 
     print("Table 1 categorical Fisher 2x2 checks (all counts >= 10; comparing standard [[k1, N1-k1],[k2, N2-k2]] vs alternative [[k1, N1],[k2, N2]]):")
     for label, k1, n1, k2, n2, pub_p in (
