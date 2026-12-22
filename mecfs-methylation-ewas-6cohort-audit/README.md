@@ -12,6 +12,8 @@ Vega 2014), [`GSE93266`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE9
 [`chalder-2026-ptprn2`](../chalder-2026-ptprn2/README.md)). Research use only;
 not medical advice.
 
+**Verdict:** Main claim affected — deduplicating 333 GEO arrays to 275 unique donors and adjusting for control neutrophil differences shrinks 2017 hits by >80% and leaves 0 blood hits across 200 unique participants; smaller or non-blood epigenetic effects remain open.
+
 ## Summary
 
 Four of the six public ME/CFS DNA methylation studies (333 deposited arrays)

@@ -7,6 +7,8 @@ and data:
 (chemical structure descriptors only; no human participants). Research use only;
 not medical advice.
 
+**Verdict:** Main claim affected — the literature-curated metabolite classifier is not a patient diagnostic test and rests on a 6-fold molecular-weight mismatch against heavy HMDB lipids (weight alone reaches training AUC 0.96 vs 0.98; test controls were not deposited).
+
 ## Summary
 
 Cai et al. trained a neural network on chemical descriptors of literature-curated

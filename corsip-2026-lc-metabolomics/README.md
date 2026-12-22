@@ -7,6 +7,8 @@ Microbiology* (2026), PMID 42328163,
 data: [`estefespin/CORSIP_omics`](https://github.com/estefespin/CORSIP_omics) on
 GitHub (NanoString tables and all 6 unfiltered LC-MS metabolomics matrices).
 
+**Verdict:** Main claim affected (metabolomics) — the 24 highlighted metabolites were screened and retested on the same 12 people (shuffled labels match ~1 in 8 times, p = 0.12); the NanoString blood-gene signal reproduces on the deposited matrix (63 genes at 10% FDR) though it is fragile to single participants.
+
 ## Summary
 
 Espín et al. profiled non-hospitalized healthcare workers with Long COVID versus

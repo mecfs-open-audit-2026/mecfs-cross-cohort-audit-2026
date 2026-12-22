@@ -9,6 +9,8 @@ Public data:
 Insight's 2023 corrected Germain et al. supplement (`jci.insight.157621.sdd1.xlsx`,
 [DOI 10.1172/jci.insight.157621](https://doi.org/10.1172/jci.insight.157621)).
 
+**Verdict:** Main claim affected — most follow-up standing and cognitive targets were filled in from health surveys, all 12 predicted scores act like one patient-vs-control score, and the external Cornell validation sheet carries 591 shifted labels; cross-sectional immune and microbiome shifts were not audited here.
+
 ## Summary
 
 BioMapAI trained multi-omics machine-learning models to predict 12 separate ME/CFS

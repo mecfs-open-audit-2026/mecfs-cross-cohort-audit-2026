@@ -7,6 +7,8 @@ Figshare `34050537`
 ([`figshare.com/s/40162a666abbe33b0a6b`](https://figshare.com/s/40162a666abbe33b0a6b);
 14 workbooks + 980-metabolite hippocampal dataset).
 
+**Verdict:** Secondary claim affected — the paper's core respiration, tone-cued fear conditioning, and knockout upper-glycolysis results reproduce; overexpression brain metabolomics sit at chance (42 of 980 nominal hits) with four Figure 3 spreadsheet transcription errors.
+
 ## Summary
 
 Syed et al. reported that raising a stress-induced protein (`WASF3`) in mouse brain

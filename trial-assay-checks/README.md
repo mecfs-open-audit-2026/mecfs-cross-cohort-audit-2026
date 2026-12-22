@@ -10,6 +10,8 @@ Systrom et al. (*Chest* 2022, `NCT03674541`), and Eldjarn et al. (*Nature* 2023,
 Kadoorie Biobank (*Nat Commun* 2025,
 [`10.1038/s41467-025-56935-2`](https://doi.org/10.1038/s41467-025-56935-2)).
 
+**Verdict:** Cross-study benchmark — four compact methodological checks (`RituxME` continuous vs binary endpoints, `DSQ-SF` SPSS coding typo, `NCT03674541` male sex imbalance, and `5412-53` CD27/HRG correlation) characterizing measurement and design caveats without clinical claims.
+
 ## Summary
 
 Four compact checks reproduce recurring endpoint, questionnaire, trial-design, and

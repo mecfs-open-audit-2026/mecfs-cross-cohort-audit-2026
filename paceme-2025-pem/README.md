@@ -6,6 +6,8 @@ Public workbook: Figshare DOI
 [`10.6084/m9.figshare.30053614`](https://doi.org/10.6084/m9.figshare.30053614)
 (`PEM_stacked_FOR_SHARING.xlsx`). Research use only; not medical advice.
 
+**Verdict:** Main claim affected (PEM recovery counts and monthly slope) — 41.9% of baseline-to-Month-6 "PEM-recovered" transitions logged zero severity despite frequent symptoms, and adding Baseline-to-Month-1 shrinks the app-arm slope from -2.53 to -0.95 points (95% CI -3.09 to +1.17); trial efficacy is not inferred.
+
 ## Summary
 
 Sanal-Hayes et al. published monthly post-exertional malaise (PEM) survey

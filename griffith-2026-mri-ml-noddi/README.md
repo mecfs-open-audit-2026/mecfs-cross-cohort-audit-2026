@@ -8,6 +8,8 @@ and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
 parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
 features or code. Research use only; not clinical advice.
 
+**Verdict:** Main claim affected (ME/CFS classifier and ME/CFS NODDI clusters) — in Huynh et al., sex/age alone score 0.74 and pre-CV feature selection inflates noise to 0.87; in Singh et al., FDR ran only on 11 pre-filtered clusters (both ME/CFS clusters drop out under wider correction, whereas three Long COVID brainstem clusters hold up).
+
 ## Summary
 
 Two December 2026 MRI papers from Griffith University / NCNED reported strong

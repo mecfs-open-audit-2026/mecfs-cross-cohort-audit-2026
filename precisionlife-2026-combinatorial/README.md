@@ -7,6 +7,8 @@ data: open supplements (`MOESM1_ESM.docx`, `MOESM2_ESM.xlsx`), NCBI RefSeq
 GRCh38.p14 gene spans (18,970 autosomal protein-coding genes), and Gene
 Ontology annotations. Research use only; not medical advice.
 
+**Verdict:** Main claim affected (pathway enrichment and cross-disease gene overlap) — a 27-fold gene-length bias accounts for all 259-gene pathway enrichments (neurological OR drops from 1.81 to 0.90) and most Long COVID overlap; individual DecodeME GWAS loci and a test-set count score remain.
+
 ## Summary
 
 Sardell et al. searched DecodeME DNA data for multi-variant combinations linked

@@ -10,6 +10,8 @@ Public data: Harvard Dataverse
 [`doi:10.7910/DVN/KBCE6H`](https://doi.org/10.7910/DVN/KBCE6H) (raw Excel workbook
 and CRO SAS printouts), ClinicalTrials.gov v2 API, and PMC Open Access XML.
 
+**Verdict:** Main claim affected — all 7 workbook formulas used one-sided tests and the reported "intergroup p = 0.0039" was within-arm (placebo scored higher between arms); smaller effects remain open in this sample size.
+
 ## Summary
 
 RESTORE ME was a randomized trial of high-dose oxaloacetate (2,000 mg/day) versus

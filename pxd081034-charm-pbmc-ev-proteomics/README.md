@@ -7,6 +7,8 @@ Oda K, Belmonte A, Boulifard D, et al. *Cells* (Oct 29, 2026), 15(21):1969, PMID
 [`PXD081034`](https://www.ebi.ac.uk/pride/archive/projects/PXD081034), plus bovine
 reference sequences (`UniProt UP000009136`).
 
+**Verdict:** Main claim affected — skin, hair, and serum-list contaminants account for 97% of matched MS1 intensity, paired within-batch tests yield 0 of 37 adjusted hits, and no SARS-CoV-2 protein appears; modest true changes cannot be excluded at N = 17.
+
 ## Summary
 
 Oda et al. profiled proteins inside tiny extracellular vesicles released in the lab by

@@ -9,6 +9,8 @@ Secondary check:
 [`uab-cgds-worthey/mecfs-cohort-analysis`](https://github.com/uab-cgds-worthey/mecfs-cohort-analysis)
 (N = 29, Zenodo 17612946). Methodological audit only; not medical advice.
 
+**Verdict:** Main claim affected — genes and pathways were filtered on unadjusted p-values (only 33 of 715 genes, 0 of 18 ion channels, and 2 of 970 pathways pass adjusted columns) and co-expression testing reused selected genes circularly; the 33 surviving adjusted genes remain open to study.
+
 ## Summary
 
 George et al. merged three blood RNA studies (132 people), reported 715 altered

@@ -5,6 +5,8 @@ Todorova, Maes, Nikolova et al. *International Journal of Molecular Sciences* (O
 [`PMC13763008`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13763008/). Public data:
 full-text NCBI PMC JATS XML (no raw individual-level CSVs deposited).
 
+**Verdict:** Main claim affected — controls are 14.6–18.4 years younger (age alone beats the Long COVID model), Table 2 degrees of freedom imply 87% missing data (38 of 294 analyzed), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
+
 ## Summary
 
 Todorova, Maes et al. measured regulatory T-cell and oxidative-stress blood markers in

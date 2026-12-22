@@ -7,6 +7,8 @@ Public data: PMC supplementary workbooks (`JMV-97-e70203-s010.xlsx`, `s011.xlsx`
 `s013.xlsx`, `s014.xlsx`: 442 draws x 663 proteins). Methodological audit only;
 not medical advice.
 
+**Verdict:** Main claim affected — individual plasma subtypes barely persist from 6 to 12 months (kappa = 0.12) and closely track platelet-related proteins and floor-value imputation; whether transient platelet/complement states reflect biology or blood handling remains open.
+
 ## Summary
 
 Liu, Yang et al. profiled 663 plasma proteins across 442 blood draws (acute

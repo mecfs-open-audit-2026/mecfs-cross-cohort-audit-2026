@@ -8,6 +8,8 @@ Public data:
 GEO (54 ME/CFS patients, 21 sedentary controls; `GPL21145` manifest) and open-access
 supplement Table S3.
 
+**Verdict:** Main claim affected — the 22-point saliva PTPRN2 methylation drop is absent in raw scanner files (-0.10 points) and arises during preprocessing across unmixed slides; within-patient symptom rankings were not tested.
+
 ## Summary
 
 Chalder et al. reported a large 22.0 percentage-point drop in saliva DNA methylation

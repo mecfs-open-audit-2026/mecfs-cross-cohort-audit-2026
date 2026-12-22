@@ -9,6 +9,8 @@ al. (Phase II, *J Transl Med* 2026,
 [`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3)). Research use
 only; not clinical advice.
 
+**Verdict:** Main claim affected (uncontrolled efficacy and several lab assays) — open-label trials lacked placebo arms, omitted null daily step counts, failed plasma purine spike validation, and counted repeat wells as people; `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
+
 ## Summary
 
 Simmaron Research ran two uncontrolled, open-label studies of low-dose

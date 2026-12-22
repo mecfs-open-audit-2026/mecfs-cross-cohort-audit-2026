@@ -7,6 +7,8 @@ Public data: Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 20
 KB) and ClinicalTrials.gov v2 API (`NCT05877508`). Research use only; not clinical
 advice.
 
+**Verdict:** Secondary claim affected — the paper's main null clinical trial result holds (`WHO-DAS` p = 0.051 reproduces); three exploratory biomarker analyses (pooled 6,204-term proteomics q-values, flat spinal-cord PET change scores, and a Figure 8 placebo-responder coding discrepancy) need correction or clarification.
+
 ## Summary
 
 Peluso et al. ran the first double-blind, placebo-controlled trial of a monoclonal

@@ -36,19 +36,13 @@ comparator trials, and explicitly verified exclusions summarized in
   (`<= 5` days from onset) prevention setting (`PANORAMIC Norway` N = 144 and
   `SCORPIO-HR` N = 1,888 mITT).
 
-### Companion Deep-Audit Modules
+### Companion Deep-Audit Module
 
 - [`aer002-2026-natcommun-rct/`](../aer002-2026-natcommun-rct/): Open-IPD audit
   of Trial #14 (`NCT05877508`, *Nature Communications* Sep 30, 2026,
-  `PMC13720204`, N = 36).
-- [`zenodo21570751-tpe-longcovid-rct/`](../zenodo21570751-tpe-longcovid-rct/):
-  Open-IPD verification of Trial #23 (`ISRCTN13629437`, *F1000Research* Aug 5,
-  2026, N = 18; `Zenodo 21570751`).
-- [`efgartigimod-2025-pcpots-rct/`](../efgartigimod-2025-pcpots-rct/): Deep
-  audit of Trial #10 (`NCT05633407`), open-label extension `NCT05918978`, and
-  IgG supplementation trials (`NCT03919773`, `NCT06524739`).
-- [`niagen-2025-nr-rct/`](../niagen-2025-nr-rct/): Visit-level dropout (3.12x)
-  and open-label crossover arithmetic on Trial #9 (`NCT04809974`).
+  `PMC13720204`, N = 36). Trials #9 (`NCT04809974`, nicotinamide riboside), #10
+  (`NCT05633407`, efgartigimod), and #23 (`ISRCTN13629437`, plasma exchange) are
+  summarized directly within this benchmark script.
 
 ### Live Upstream Public Sources
 

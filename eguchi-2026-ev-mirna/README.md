@@ -7,6 +7,8 @@ Springer ESM workbooks `MOESM5`–`MOESM8` (550 miRNAs x 20 subjects), PMC XML, 
 independent GEO ME/CFS vesicle cohort
 [`GSE141770`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE141770) (15 vs 15).
 
+**Verdict:** Main claim affected — the 30- to 65-fold vesicle miRNA gap tracks one global low-RNA abundance axis (75% of variance), leaving 0 of 7 tested markers significant after abundance adjustment and 0 of 9 replicating in `GSE141770`; modest effects remain open at n = 6 per group.
+
 ## Summary
 
 Eguchi et al. reported 30- to 65-fold elevations across 114 microRNAs inside blood

@@ -8,6 +8,8 @@ Public data: [`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830)
 (`NII_Data_sharing_MECFS.zip`, 134 diffusion MRI scans: 67 ME/CFS patients, 67
 sedentary controls).
 
+**Verdict:** Main claim affected — one scan batch tilted MRI slices roughly 30 degrees steeper (-1.3 SD in controls alone), and adjusting for header angle cuts the white-matter gap from -0.39 to -0.09 SD; the confidence interval still leaves open a modest deficit up to 0.41 SD.
+
 ## Summary
 
 Yu et al. reported lower brain white-matter Restricted Fraction (a diffusion MRI

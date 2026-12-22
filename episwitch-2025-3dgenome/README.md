@@ -11,6 +11,8 @@ Public data: Full-text XMLs (`PMC12506310`, `PMC13540934`), 2025 Figure 2 and
 spans. Raw intensities, sample-level split labels, code, and the 200-marker list
 were withheld.
 
+**Verdict:** Main claim affected — all 47 cases came from one biobank while 41 of 61 controls came from the company's archive (with a 47-point sex gap), and the 2026 follow-up adds no new samples or ME/CFS-specific hubs; raw intensities were withheld.
+
 ## Summary
 
 Oxford BioDynamics published a 2025 study claiming a 95.7% accurate (66 of 69)

@@ -8,6 +8,8 @@ Public data: Supplementary workbook (`mmc2.xlsx`, Data S1–S8), Supplemental Ta
 ([`doi:10.17632/ch3mb4x8jk.1`](https://doi.org/10.17632/ch3mb4x8jk.1)). Research use
 only; not clinical advice.
 
+**Verdict:** Main claim affected (ME/CFS-specific genetic differences) — ordinary regression on the authors' Mendeley summary statistics yields 0 of 65 (and 0 of 4,050) gene-by-disease hits; shared population metabolite genes (104 of 112) and raw unadjusted metabolite shifts (87 of 135) reproduce, and differences below ~0.27 SD remain open.
+
 ## Summary
 
 Huang et al. analyzed 135 nuclear magnetic resonance (NMR) blood metabolites in 875

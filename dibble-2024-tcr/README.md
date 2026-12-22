@@ -7,6 +7,8 @@ Public deposit: NCBI BioProject / ENA
 ME/CFS Biobank; 302 sorted CD8/CD4 libraries from 159 women, 1.48B read pairs).
 Research use only; not medical advice.
 
+**Verdict:** Secondary claim affected — the paper's main null repertoire-diversity conclusion holds (no diagnosis difference in carry-over or cleaned diversity detected); 10.9% of public reads carry Ion Torrent adapter sequences, serving primarily as a caution for secondary shared-clonotype scans.
+
 ## Summary
 
 Dibble et al. sequenced T-cell receptors in sorted CD8 and CD4 immune cells from

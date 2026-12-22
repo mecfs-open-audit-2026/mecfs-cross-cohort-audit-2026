@@ -11,6 +11,8 @@ Supp. Fig. 5), benchmarked against ULTRADIAN cortisol (n = 212,
 [DOI 10.18710/5TW8YF](https://doi.org/10.18710/5TW8YF)). Research use only; not
 clinical advice.
 
+**Verdict:** Secondary claim affected — the clock-locked 2-hour cortisol sawtooth is equal in patients and controls (p = 0.856) and does not alter patient-vs-control comparisons; it concentrates Pednekar et al.'s estimated hormone pulses before even hours and notes a repeated figure panel.
+
 ## Summary
 
 One inpatient blood-sampling study collecting serum cortisol and plasma ACTH

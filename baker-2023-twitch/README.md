@@ -9,6 +9,8 @@ Audit of Baker et al., *Brain Communications* (2023, 5(3):fcad122,
 `41598_2024_59232_MOESM3_ESM.xlsx`, 26 KB). Research use only; not clinical
 advice.
 
+**Verdict:** Secondary claim affected — the core group comparisons and direction of post-COVID fatigue findings hold (no sign flips); all 31 Table 2 patient z-score means are halved relative to Table 1, and 4 of 84 participants have negative peripheral fatigue values implying negative fatigued twitch forces under the published equations.
+
 ## Summary
 
 Baker et al. used electrical nerve stimulation during muscle contraction

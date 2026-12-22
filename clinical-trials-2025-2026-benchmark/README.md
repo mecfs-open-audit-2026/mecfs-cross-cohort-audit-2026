@@ -5,12 +5,11 @@ ME/CFS and Long COVID efficacy trials from 2025–2026 (N = 4,244: 18 posted on
 ClinicalTrials.gov v2 [N = 2,731] and 11 published or preprint benchmarks
 [N = 1,513]), plus 2 blinded chronic lung-disease or feasibility pilots (31
 chronic trials, N = 4,377) and 2 blinded acute-COVID prevention trials (33
-blinded trials total, N = 6,409). Companion audits:
-[`aer002-2026-natcommun-rct`](../aer002-2026-natcommun-rct/),
-[`zenodo21570751-tpe-longcovid-rct`](../zenodo21570751-tpe-longcovid-rct/),
-[`efgartigimod-2025-pcpots-rct`](../efgartigimod-2025-pcpots-rct/), and
-[`niagen-2025-nr-rct`](../niagen-2025-nr-rct/). Research use only; not clinical
+blinded trials total, N = 6,409). Companion audit:
+[`aer002-2026-natcommun-rct`](../aer002-2026-natcommun-rct/). Research use only; not clinical
 advice.
+
+**Verdict:** Cross-study benchmark — summarizes 29 core blinded chronic ME/CFS and Long COVID RCTs (N = 4,244; 27 of 29 missed primary benefit), noting sample-size and power limits rather than ruling out modest or subgroup treatment effects.
 
 ## Summary
 

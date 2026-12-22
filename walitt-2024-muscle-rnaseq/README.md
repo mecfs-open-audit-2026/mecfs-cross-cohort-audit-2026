@@ -8,6 +8,8 @@ ENA [`PRJNA954397`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA954397) (25
 thigh-muscle biopsies: 13 post-infectious ME/CFS, 12 healthy volunteers).
 Research use only; not medical advice.
 
+**Verdict:** Secondary claim affected — the paper's muscle gene-expression null holds across every adjustment and exclusion model (0 genes at 10% FDR); 1 of 25 libraries has a sex mismatch and 3 carry 14%–53% foreign mitochondrial reads, serving as a QC note for downstream reuse (subtler shifts remain open at n = 13 vs 12).
+
 ## Summary
 
 Walitt et al. profiled gene expression in thigh-muscle biopsies from 13 people

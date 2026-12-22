@@ -531,7 +531,7 @@ def audit_ctgov_18_ledger(cache_dir: Path) -> list[dict]:
         )
     )
 
-    # 15. Efgartigimod in Post-COVID POTS (NCT05633407) — see companion efgartigimod-2025-pcpots-rct/
+    # 15. Efgartigimod in Post-COVID POTS (NCT05633407)
     d_efg = fetch_ctgov("NCT05633407", cache_dir)
     n_efg = d_efg["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
     pms_efg = [o for o in d_efg["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"] if o["type"] == "PRIMARY"]
