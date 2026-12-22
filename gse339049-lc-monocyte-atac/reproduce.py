@@ -1,58 +1,39 @@
 #!/usr/bin/env python3
 """
-Standalone live-download design, batch-confounding, and peak-enrichment audit
-of NCBI GEO GSE339049 (Velthuijs, Roring, Groh, Mhlanga Lab, Radboud
-University; public Jul 22, 2026; N = 48 fresh-blood monocyte ATAC-seq samples:
-18 Severe Long COVID, 13 Mild Long COVID, 17 Nonsymptomatic recovered controls)
-plus companion single-cell PBMC series GSE335593 (public Oct 1, 2026; N = 11).
+Standalone live-download design, technical-similarity, severity-gradient, and
+small-nuclear-RNA overlap audit of NCBI GEO GSE339049 (Velthuijs, Roring, Groh,
+Mhlanga Lab, Radboud University; public Jul 22, 2026; N = 48 fresh-blood
+monocyte ATAC-seq samples: 18 Severe Long COVID, 13 Mild Long COVID, 17
+Nonsymptomatic recovered controls) plus companion single-cell PBMC series
+GSE335593 (public Oct 1, 2026; N = 11).
 
-Downloads all inputs live from NCBI GEO and verifies:
-  1. Complete zero-overlap sequential numeric sample-ID separation between all
-     18 Severe Long COVID samples (integers 43-63) and all 30 Mild +
-     Nonsymptomatic samples (integers 6-41; exact MWU p = 9.51e-9, AUC = 1.000),
-     while Mild and Nonsymptomatic are interleaved (MWU p = 0.645).
-  2. Corroboration from companion series GSE335593 (N = 11 PBMCs from the same
-     study): identical sequential split (IDs 1-5 vs 6-11, MWU p = 0.0043),
-     zero-overlap BMI gap (26.5-35.8 vs 19.2-25.7, MWU p = 0.0080), and
-     divergent time-since-infection distributions (5/5 Non-Severe clustered in
-     1,452-1,479 days vs 6 Severe spanning 450-1,539 days, median 1,073).
-  3. Zero deposited demographic/batch/date/QC covariates in GSE339049, withheld
-     raw FASTQs, 0 chrX/chrY peaks in the 141,471-peak count matrix (chr1-22
-     only), and peak-filtering threshold asymmetry (>15 samples of one group at
-     >=0.3 CPM cannot be met by Mild [n = 13] alone).
-  4. Autosomal PCA (top 10,000 variable peaks) showing within-group sequential
-     sample-number correlations (PC1 within Non-Severe rho = -0.466, p = 0.0095;
-     PC2 library size rho = +0.369, p = 0.010 and within-Severe rho = +0.519,
-     p = 0.027), alongside an honest strictly-disjoint sample-label permutation
-     check showing genome-wide drift correlation is NOT significant once shared
-     samples and peak-peak correlations are respected.
-  5. Pairwise limma-eBayes differential accessibility across 85,096 high-signal
-     autosomal peaks (and all 141,471 peaks): Mild vs Nonsymptomatic = 0 FDR
-     peaks (min q = 0.329); Severe vs Mild = 10 FDR peaks, 6/10 (60%) inside
-     the copy-number-variable chr1q21.1 (143-150 Mb) segmental-duplication
-     locus (OR = 821.9, Fisher p = 8.71e-15); Severe vs Nonsymptomatic = 4,029
-     FDR peaks (3,811 library-size adjusted) with the top 3 peaks globally in
-     chr1q21.1 (single-peak AUC = 0.978-0.998; OR = 2.23, Fisher p = 4.65e-3).
+Nothing here shows that the depositors' biological conclusion is wrong; no
+paper is available yet, and the authors have not had the chance to answer.
 
-Zero hardcoded result tables; zero raw GSM or sample IDs printed.
+Downloads all inputs live from NCBI GEO and UCSC hg38 annotation databases
+(cpgIslandExt.txt.gz and RepeatMasker snRNA records streamed on the fly without
+storing full rmsk.txt.gz on disk), with zero hardcoded result tables, zero raw
+GSM/sample IDs, and zero exact BMI/recovery-time ranges of 5- and 6-person
+groups printed.
 
 Usage:
-  python reproduce.py
-  python reproduce.py --cache-dir /path/to/cache
+  OMP_NUM_THREADS=1 python reproduce.py
+  OMP_NUM_THREADS=1 python reproduce.py --cache-dir /path/to/cache
 """
 
 from __future__ import annotations
 
-import argparse
 import os
-import re
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")
+
+import argparse
+import gzip
+import io
 import tempfile
 import time
+import zlib
 from pathlib import Path
-
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
 import pandas as pd
@@ -70,6 +51,8 @@ GSE339049_COUNTS_URL = (
 GSE335593_GSM_URL = (
     "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE335593&targ=gsm&form=text&view=brief"
 )
+UCSC_CPG_URL = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz"
+UCSC_RMSK_URL = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/rmsk.txt.gz"
 
 
 def fetch_bytes(url: str, dest: Path, min_bytes: int = 500, retries: int = 3) -> bytes:
@@ -88,6 +71,48 @@ def fetch_bytes(url: str, dest: Path, min_bytes: int = 500, retries: int = 3) ->
             if attempt + 1 < retries:
                 time.sleep(2.0 * (attempt + 1))
     raise RuntimeError(f"Failed to download {url}: {last_err}")
+
+
+def fetch_snrna_rmsk(cache_path: Path) -> list[tuple[str, int, int, str]]:
+    """Stream UCSC hg38 RepeatMasker rmsk.txt.gz on the fly and retain only U1/U2/U4/U5 snRNA rows."""
+    if cache_path.exists() and cache_path.stat().st_size > 200:
+        rows = []
+        for ln in cache_path.read_text(encoding="utf-8").splitlines():
+            c, a, b, nm = ln.split("\t")
+            rows.append((c, int(a), int(b), nm))
+        return rows
+
+    want_names = {b"U1", b"U2", b"U4", b"U5"}
+    rows: list[tuple[str, int, int, str]] = []
+    dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    carry = b""
+    with requests.get(UCSC_RMSK_URL, headers=HEADERS, stream=True, timeout=180) as resp:
+        resp.raise_for_status()
+        for chunk in resp.iter_content(chunk_size=1 << 18):
+            if not chunk:
+                continue
+            raw = dec.decompress(chunk)
+            if not raw:
+                continue
+            buf = carry + raw
+            lines = buf.split(b"\n")
+            carry = lines.pop()
+            for ln in lines:
+                if b"\tsnRNA\t" not in ln:
+                    continue
+                parts = ln.split(b"\t")
+                if len(parts) >= 13 and parts[12] == b"snRNA" and parts[10] in want_names:
+                    rows.append((parts[5].decode("ascii"), int(parts[6]), int(parts[7]), parts[10].decode("ascii")))
+    tail = carry + dec.flush()
+    for ln in tail.split(b"\n"):
+        if b"\tsnRNA\t" in ln:
+            parts = ln.split(b"\t")
+            if len(parts) >= 13 and parts[12] == b"snRNA" and parts[10] in want_names:
+                rows.append((parts[5].decode("ascii"), int(parts[6]), int(parts[7]), parts[10].decode("ascii")))
+    if not rows:
+        raise RuntimeError("Failed to extract U1/U2/U4/U5 snRNA annotations from UCSC rmsk.txt.gz")
+    cache_path.write_text("\n".join(f"{c}\t{a}\t{b}\t{nm}" for c, a, b, nm in rows) + "\n", encoding="utf-8")
+    return rows
 
 
 def parse_gse339049_meta(text: str) -> tuple[pd.DataFrame, list[str], list[str]]:
@@ -115,7 +140,7 @@ def parse_gse339049_meta(text: str) -> tuple[pd.DataFrame, list[str], list[str]]
 
 
 def parse_gse335593_meta(text: str) -> pd.DataFrame:
-    """Parse companion GSE335593 STAMP PBMC clinical covariates (anonymized)."""
+    """Parse companion GSE335593 STAMP PBMC clinical covariates (anonymized; no small-group ranges printed)."""
     rows = []
     for block in text.split("^SAMPLE = ")[1:]:
         rec: dict[str, str] = {}
@@ -158,56 +183,122 @@ def limma_ebayes(y_mat: np.ndarray, design: np.ndarray, coef_idx: int = 1) -> pd
     return pd.DataFrame({"log2FC": betas[:, coef_idx], "Z": zvals, "p": pvals, "q": qvals})
 
 
-def sample_perm_spearman_disjoint(
-    target_z: np.ndarray,
-    y_sub: np.ndarray,
-    order_vec: np.ndarray,
-    n_perm: int = 500,
-    seed: int = 42,
-) -> tuple[float, float]:
-    """Exact sample-label permutation test preserving peak-peak correlation structure."""
-    y_c = y_sub - y_sub.mean(axis=1, keepdims=True)
-    y_n = y_c / np.maximum(np.linalg.norm(y_c, axis=1, keepdims=True), 1e-12)
-    x_c = order_vec - order_vec.mean()
-    x_n = x_c / np.linalg.norm(x_c)
-    obs_corr = y_n @ x_n
-    t_rk = stats.rankdata(target_z)
-    t_rk = (t_rk - t_rk.mean()) / np.linalg.norm(t_rk - t_rk.mean())
+def mark_interval_overlap(
+    chroms: np.ndarray,
+    starts: np.ndarray,
+    ends: np.ndarray,
+    intervals: list[tuple[str, int, int]],
+) -> np.ndarray:
+    """Boolean mask of peaks overlapping any (chrom, start, end) interval."""
+    by_chr: dict[str, list[tuple[int, int]]] = {}
+    for c, a, b in intervals:
+        by_chr.setdefault(c, []).append((a, b))
+    out = np.zeros(len(chroms), dtype=bool)
+    for c, ivs in by_chr.items():
+        idx = np.where(chroms == c)[0]
+        if len(idx) == 0:
+            continue
+        # Merge overlapping intervals for fast searchsorted lookup
+        ivs.sort()
+        ma, mb = [], []
+        for a, b in ivs:
+            if not ma or a > mb[-1]:
+                ma.append(a)
+                mb.append(b)
+            elif b > mb[-1]:
+                mb[-1] = b
+        ma_arr = np.asarray(ma, dtype=np.int64)
+        mb_arr = np.asarray(mb, dtype=np.int64)
+        ps = starts[idx]
+        pe = ends[idx]
+        # Any interval with a < pe and b > ps
+        pos = np.searchsorted(ma_arr, pe, side="left") - 1
+        valid = pos >= 0
+        hit = np.zeros(len(idx), dtype=bool)
+        hit[valid] = mb_arr[pos[valid]] > ps[valid]
+        out[idx[hit]] = True
+    return out
 
-    o_rk = stats.rankdata(obs_corr)
-    o_rk = (o_rk - o_rk.mean()) / np.linalg.norm(o_rk - o_rk.mean())
-    obs_rho = float(np.dot(t_rk, o_rk))
 
-    rng = np.random.default_rng(seed)
-    ge = 0
+def gram_mat(X: np.ndarray) -> np.ndarray:
+    Xc = X - X.mean(axis=1, keepdims=True)
+    return (Xc.T @ Xc) / len(Xc)
+
+
+def u_stat_dist(G: np.ndarray, si: np.ndarray, mi: np.ndarray, ni: np.ndarray) -> tuple[float, float, float, float]:
+    """Unbiased squared mean differences (A=S-N, B=S-M, D=M-N) and Mild position lambda=(A+D-B)/(2A)."""
+    def u(a: np.ndarray, b: np.ndarray) -> float:
+        if a is b:
+            n = len(a)
+            g = G[np.ix_(a, a)]
+            return float((g.sum() - np.trace(g)) / (n * (n - 1)))
+        return float(G[np.ix_(a, b)].mean())
+
+    ss, mm, nn = u(si, si), u(mi, mi), u(ni, ni)
+    sm, sn, mn = u(si, mi), u(si, ni), u(mi, ni)
+    A = ss + nn - 2.0 * sn
+    B = ss + mm - 2.0 * sm
+    D = mm + nn - 2.0 * mn
+    lam = (A + D - B) / (2.0 * A) if abs(A) > 1e-12 else float("nan")
+    return A, B, D, lam
+
+
+def quantile_normalize(X: np.ndarray) -> np.ndarray:
+    rk = np.argsort(np.argsort(X, axis=0), axis=0)
+    return np.sort(X, axis=0).mean(axis=1)[rk]
+
+
+def resid_within_group(X: np.ndarray, cov: np.ndarray, groups: tuple[np.ndarray, ...]) -> np.ndarray:
+    """Remove within-group linear effect of covariates, applied across all samples."""
+    c = np.atleast_2d(cov)
+    if c.shape[0] != X.shape[1]:
+        c = c.T
+    ci = c.astype(float).copy()
+    Xi = X.copy()
+    for g in groups:
+        ci[g] -= ci[g].mean(axis=0)
+        Xi[:, g] -= Xi[:, g].mean(axis=1, keepdims=True)
+    B = Xi @ ci @ np.linalg.pinv(ci.T @ ci)
+    return X - B @ (c - c.mean(axis=0)).T
+
+
+def neighbor_distance_ratio(Y: np.ndarray, g_mask: np.ndarray, seq_num: np.ndarray, rng: np.random.Generator, n_perm: int = 2000) -> tuple[float, float]:
+    """Ratio of mean Euclidean squared distance between adjacent-numbered samples to all pairs within a group."""
+    y = Y[:, g_mask].copy()
+    y -= y.mean(axis=1, keepdims=True)
+    G = y.T @ y
+    dd = np.diag(G)[:, None] + np.diag(G)[None, :] - 2.0 * G
+    n = y.shape[1]
+    denom = float(dd.sum() / (n * (n - 1)))
+    order = np.argsort(seq_num[g_mask])
+    obs = float(dd[order[:-1], order[1:]].mean() / denom)
+    le = 0
     for _ in range(n_perm):
-        perm_x = rng.permutation(x_n)
-        p_corr = y_n @ perm_x
-        p_rk = stats.rankdata(p_corr)
-        p_rk = (p_rk - p_rk.mean()) / np.linalg.norm(p_rk - p_rk.mean())
-        if abs(float(np.dot(t_rk, p_rk))) >= abs(obs_rho):
-            ge += 1
-    return obs_rho, float((ge + 1) / (n_perm + 1))
+        p = rng.permutation(n)
+        if float(dd[p[:-1], p[1:]].mean() / denom) <= obs + 1e-12:
+            le += 1
+    return obs, float((le + 1) / (n_perm + 1))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Live design and peak-enrichment audit of GSE339049 + GSE335593."
+        description="Live design, gradient, technical-similarity, and snRNA audit of GSE339049 + GSE335593."
     )
     ap.add_argument(
         "--cache-dir",
         type=Path,
         default=Path(tempfile.gettempdir()) / "mecfs_audit_gse339049",
-        help="Directory to cache downloaded NCBI GEO files.",
+        help="Directory to cache downloaded NCBI GEO and UCSC annotation files.",
     )
     ap.add_argument(
         "--n-perm",
         type=int,
-        default=500,
-        help="Number of sample-label permutations for disjoint drift test (default: 500).",
+        default=2000,
+        help="Number of permutations for gradient / order / PC search tests (default: 2000).",
     )
     args = ap.parse_args()
     args.cache_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
 
     gsm339_txt = fetch_bytes(
         GSE339049_GSM_URL, args.cache_dir / "gse339049_gsms.txt", min_bytes=5_000
@@ -217,16 +308,19 @@ def main() -> None:
     ).decode("utf-8", errors="replace")
     counts_path = args.cache_dir / "GSE339049_Counts.tsv.gz"
     fetch_bytes(GSE339049_COUNTS_URL, counts_path, min_bytes=1_000_000)
+    cpg_bytes = fetch_bytes(UCSC_CPG_URL, args.cache_dir / "cpgIslandExt.txt.gz", min_bytes=50_000)
+    snrna_rows = fetch_snrna_rmsk(args.cache_dir / "rmsk_snrna_u1245.tsv")
 
     meta, char_keys, protocols = parse_gse339049_meta(gsm339_txt)
     meta335 = parse_gse335593_meta(gsm335_txt)
 
     print("=" * 94)
     print("GSE339049 (JUL 2026) + COMPANION GSE335593 (OCT 2026) — MONOCYTE ATAC-SEQ DESIGN AUDIT")
+    print("Note: Nothing here shows the depositors' biological conclusion is wrong; no paper is yet linked.")
     print("=" * 94)
 
-    # 1. Sequential sample-number separation in GSE339049
-    print("\n1. Sequential Sample-ID Separation & Missing Covariates in GSE339049 (N = 48)")
+    # 1. Sequential sample-number separation in GSE339049 (#270, #271, #273)
+    print("\n1. Sequential Sample-Number Separation & Missing Covariates in GSE339049 (N = 48)")
     print(f"  Deposited sample characteristic fields ({len(char_keys)} total): {', '.join(char_keys)}")
     print(f"  Extraction protocol (fresh blood): {protocols[0]}")
     for grp in ["Nonsymptomatic", "Mild", "Severe"]:
@@ -239,42 +333,45 @@ def main() -> None:
     non_nums = meta.loc[meta["group"] != "Severe", "seq_num"].to_numpy()
     mi_nums = meta.loc[meta["group"] == "Mild", "seq_num"].to_numpy()
     ns_nums = meta.loc[meta["group"] == "Nonsymptomatic", "seq_num"].to_numpy()
-    u_sv, p_sv_id = stats.mannwhitneyu(sv_nums, non_nums, alternative="two-sided")
+    u_sv, p_sv_asym = stats.mannwhitneyu(sv_nums, non_nums, alternative="two-sided", method="asymptotic")
+    _, p_sv_exact = stats.mannwhitneyu(sv_nums, non_nums, alternative="two-sided", method="exact")
     auc_sv_id = float(u_sv / (len(sv_nums) * len(non_nums)))
-    _, p_mn_id = stats.mannwhitneyu(mi_nums, ns_nums, alternative="two-sided")
+    _, p_mn_id = stats.mannwhitneyu(mi_nums, ns_nums, alternative="two-sided", method="asymptotic")
     print(
-        f"  Severe (43-63) vs Mild+Nonsymptomatic (6-41): ZERO OVERLAP | "
-        f"AUC = {auc_sv_id:.4f}, exact MWU p = {p_sv_id:.3e}"
+        f"  Severe (43-63) vs Mild+Nonsymptomatic (6-41): ZERO OVERLAP | AUC = {auc_sv_id:.4f} | "
+        f"MWU p = {p_sv_asym:.2e} (normal approx), exact p = {p_sv_exact:.2e}"
     )
     print(f"  Mild vs Nonsymptomatic (interleaved inside 6-41): MWU p = {p_mn_id:.4f}")
-
-    # 2. Companion series GSE335593 clinical covariate check
-    print("\n2. Companion STAMP Single-Cell Series GSE335593 (N = 11 PBMCs from Same Study)")
-    for grp in ["Nonsymptomatic", "Mild", "Severe"]:
-        s = meta335[meta335["group"] == grp]
-        n_m = int((s["sex"] == "Male").sum())
-        print(
-            f"  {grp:15s}: n = {len(s)} | IDs [{s['seq_num'].min()}-{s['seq_num'].max()}] | "
-            f"BMI [{s['bmi_val'].min():.1f}-{s['bmi_val'].max():.1f}] (med {s['bmi_val'].median():.1f}) | "
-            f"Days recovered [{s['days_rec'].min():.0f}-{s['days_rec'].max():.0f}] (med {s['days_rec'].median():.0f}) | "
-            f"Male = {n_m}/{len(s)}"
-        )
-    is_sv335 = meta335["group"] == "Severe"
-    _, p335_id = stats.mannwhitneyu(meta335.loc[is_sv335, "seq_num"], meta335.loc[~is_sv335, "seq_num"])
-    _, p335_bmi = stats.mannwhitneyu(meta335.loc[is_sv335, "bmi_val"], meta335.loc[~is_sv335, "bmi_val"])
-    _, p335_days = stats.mannwhitneyu(meta335.loc[is_sv335, "days_rec"], meta335.loc[~is_sv335, "days_rec"])
-    _, p335_sex = stats.fisher_exact(pd.crosstab(is_sv335, meta335["sex"]).to_numpy())
     print(
-        f"  Severe (n=6) vs Non-Severe (n=5): ID MWU p = {p335_id:.4f} (zero overlap) | "
-        f"BMI MWU p = {p335_bmi:.4f} (zero overlap) | Days recovered MWU p = {p335_days:.4f} | Sex Fisher p = {p335_sex:.4f}"
+        f"  Block structure: {(meta['seq_num']<=42).sum()} samples in 1-42 and {(meta['seq_num']>42).sum()} in 43-63 "
+        f"(fits group-wise enrolment of ~20-21 per group)."
     )
 
-    # 3. Load count matrix, chromosome audit, and filtering asymmetry
+    # 2. Companion series GSE335593 (PRIVACY #281: ZERO small-group BMI/recovery ranges printed!)
+    print("\n2. Companion STAMP Single-Cell Series GSE335593 (N = 11: 6 Severe vs 5 Non-Severe)")
+    is_sv335 = meta335["group"] == "Severe"
+    _, p335_id_ex = stats.mannwhitneyu(meta335.loc[is_sv335, "seq_num"], meta335.loc[~is_sv335, "seq_num"], method="exact")
+    _, p335_bmi_ex = stats.mannwhitneyu(meta335.loc[is_sv335, "bmi_val"], meta335.loc[~is_sv335, "bmi_val"], method="exact")
+    _, p335_bmi_as = stats.mannwhitneyu(meta335.loc[is_sv335, "bmi_val"], meta335.loc[~is_sv335, "bmi_val"], method="asymptotic")
+    _, p335_days_ex = stats.mannwhitneyu(meta335.loc[is_sv335, "days_rec"], meta335.loc[~is_sv335, "days_rec"], method="exact")
+    _, p335_sex = stats.fisher_exact(pd.crosstab(is_sv335, meta335["sex"]).to_numpy())
+    id_no_ov = bool(meta335.loc[is_sv335, "seq_num"].min() > meta335.loc[~is_sv335, "seq_num"].max())
+    bmi_no_ov = bool(meta335.loc[is_sv335, "bmi_val"].max() < meta335.loc[~is_sv335, "bmi_val"].min())
+    print(
+        f"  Severe (n={int(is_sv335.sum())}) vs Non-Severe (n={int((~is_sv335).sum())}): "
+        f"IDs non-overlapping={id_no_ov} (exact MWU p = {p335_id_ex:.4f}) | "
+        f"BMI non-overlapping={bmi_no_ov} (exact MWU p = {p335_bmi_ex:.4f}, normal approx {p335_bmi_as:.4f}) | "
+        f"Days recovered exact MWU p = {p335_days_ex:.4f} | Sex Fisher p = {p335_sex:.4f}"
+    )
+    print("  (Exact BMI and recovery-time ranges of the 5- and 6-person groups are intentionally suppressed.)")
+
+    # 3. Load count matrix, chromosome coverage, library depth, CpG share & filter check (#270, #280)
     df = pd.read_csv(counts_path, sep="\t")
     peak_col = df.columns[0]
     peaks_all = df[peak_col].astype(str).to_numpy()
     chroms_all = np.array([p.split(":")[0] for p in peaks_all])
-    starts_all = np.array([int(p.split(":")[1].split("-")[0]) for p in peaks_all])
+    starts_all = np.array([int(p.split(":")[1].split("-")[0]) for p in peaks_all], dtype=np.int64)
+    ends_all = np.array([int(p.split(":")[1].split("-")[1]) for p in peaks_all], dtype=np.int64)
 
     n_chrx = int((chroms_all == "chrX").sum())
     n_chry = int((chroms_all == "chrY").sum())
@@ -293,62 +390,114 @@ def main() -> None:
     p_ns15 = (cpm[:, m_ns] >= 0.3).sum(axis=1) > 15
     p_mi15 = (cpm[:, m_mi] >= 0.3).sum(axis=1) > 15
 
-    print("\n3. Peak Matrix Chromosome Coverage, Library Depth & Filter Asymmetry")
-    print(
-        f"  Total deposited peaks: {len(df):,} across {n_chrom} chromosomes "
-        f"(chrX = {n_chrx}, chrY = {n_chry}; autosomes chr1-22 only)"
-    )
-    for g1, g2 in [("Severe", "Nonsymptomatic"), ("Severe", "Mild"), ("Mild", "Nonsymptomatic")]:
-        l1 = lib_size[(meta["group"] == g1).to_numpy()]
-        l2 = lib_size[(meta["group"] == g2).to_numpy()]
-        _, pls = stats.mannwhitneyu(l1, l2)
-        print(
-            f"  Library size {g1:14s} (med {np.median(l1)/1e6:.2f}M) vs "
-            f"{g2:14s} (med {np.median(l2)/1e6:.2f}M): MWU p = {pls:.3f}"
-        )
-    print(
-        f"  Protocol filter ('>=0.3 CPM in >15 samples of a single group'): "
-        f"Severe (n=18) = {int(p_sv15.sum()):,} | NS (n=17) = {int(p_ns15.sum()):,} | "
-        f"Mild (n=13) = {int(p_mi15.sum())} (impossible to trigger alone)"
-    )
-    print(
-        f"  Asymmetric low-signal peaks: Severe-only (>15 Sv, <=15 NS) = {int((p_sv15 & ~p_ns15).sum()):,} "
-        f"vs NS-only (>15 NS, <=15 Sv) = {int((p_ns15 & ~p_sv15).sum()):,}"
-    )
-
-    # High-signal autosomal peak universe (CPM >= 2 in >= 50% of samples)
     keep = (cpm >= 2.0).mean(axis=1) >= 0.50
     y_mat = np.log2(cpm[keep] + 0.5)
     y_all = np.log2(cpm + 0.5)
     peaks_k = peaks_all[keep]
     chroms_k = chroms_all[keep]
     starts_k = starts_all[keep]
-    print(f"  High-signal autosomal peaks (CPM >= 2 in >= 50% of samples): {len(peaks_k):,} / {len(df):,}")
+    ends_k = ends_all[keep]
+    n_one_grp_k = int(((p_sv15 ^ p_ns15) & keep).sum())
 
-    # 4. Autosomal PCA & within-group sequential-ID correlations
+    # CpG-island overlap & per-sample technical metrics (depth, CpG share, enrichment slope)
+    cpg_ivs = []
+    for ln in gzip.decompress(cpg_bytes).decode("utf-8", errors="ignore").splitlines():
+        parts = ln.split("\t")
+        if len(parts) >= 4:
+            cpg_ivs.append((parts[1], int(parts[2]), int(parts[3])))
+    cpg_all = mark_interval_overlap(chroms_all, starts_all, ends_all, cpg_ivs)
+    cpg_share = cpm[cpg_all].sum(axis=0) / 1e6
+    mu_y = y_mat.mean(axis=1)
+    enr_slope = ((y_mat - y_mat.mean(axis=0)) * (mu_y - mu_y.mean())[:, None]).sum(axis=0) / ((mu_y - mu_y.mean()) ** 2).sum()
+
+    print("\n3. Peak Matrix Coverage, Library Depth & Fixed-Count Filter Impact")
+    print(f"  Total deposited peaks: {len(df):,} across {n_chrom} chromosomes (chrX = {n_chrx}, chrY = {n_chry}; autosomes only)")
+    for g1, g2 in [("Severe", "Nonsymptomatic"), ("Severe", "Mild"), ("Mild", "Nonsymptomatic")]:
+        l1 = lib_size[(meta["group"] == g1).to_numpy()]
+        l2 = lib_size[(meta["group"] == g2).to_numpy()]
+        _, pls = stats.mannwhitneyu(l1, l2)
+        print(f"  Library size {g1:14s} (med {np.median(l1)/1e6:.2f}M) vs {g2:14s} (med {np.median(l2)/1e6:.2f}M): MWU p = {pls:.3f}")
+    print(
+        f"  Protocol filter ('>=0.3 CPM in >15 samples of one group'): Severe = {int(p_sv15.sum()):,} | "
+        f"NS = {int(p_ns15.sum()):,} | Mild = {int(p_mi15.sum())} | "
+        f"High-signal tested peaks ({len(peaks_k):,}): only {n_one_grp_k} ({int((p_sv15 & ~p_ns15 & keep).sum())} Sv-only, "
+        f"{int((p_ns15 & ~p_sv15 & keep).sum())} NS-only) entered through one group alone (minor effect)."
+    )
+
+    # 4. Within-group neighbor similarity & search-corrected PC correlations (#272, #274)
+    rng = np.random.default_rng(42)
+    seq_all = meta["seq_num"].to_numpy(dtype=float)
+    y_adj_tech = resid_within_group(y_mat, np.column_stack([enr_slope, cpg_share, np.log2(lib_size)]), (m_sv, m_mi, m_ns))
+
+    print("\n4. Within-Group Processing-Order Similarity & Search-Corrected PC Correlations")
+    for lbl, gm in [("Severe", m_sv), ("Mild", m_mi), ("Nonsymptomatic", m_ns)]:
+        r_raw, p_raw = neighbor_distance_ratio(y_mat, gm, seq_all, rng, n_perm=args.n_perm)
+        r_adj, p_adj = neighbor_distance_ratio(y_adj_tech, gm, seq_all, rng, n_perm=args.n_perm)
+        print(
+            f"  Adjacent-number distance ratio ({lbl:14s}): raw = {r_raw:.3f} (perm p = {p_raw:.4f}) -> "
+            f"after depth+CpG+slope adj = {r_adj:.3f} (perm p = {p_adj:.4f})"
+        )
+    # Check Severe vs early/late Non-Severe (no steady drift toward Severe)
+    ns_idx_all = np.where(m_non)[0]
+    ns_ord = ns_idx_all[np.argsort(seq_all[ns_idx_all])]
+    e_idx, l_idx = ns_ord[:15], ns_ord[15:]
+    G_all = gram_mat(y_mat)
+    sv_idx = np.where(m_sv)[0]
+    d_se = u_stat_dist(G_all, sv_idx, e_idx, l_idx)  # A=S-L, B=S-E
+    diff_se = d_se[1] - d_se[0]
+    ge_se = 0
+    for _ in range(args.n_perm):
+        p = rng.permutation(ns_idx_all)
+        dp = u_stat_dist(G_all, sv_idx, p[:15], p[15:])
+        if abs(dp[1] - dp[0]) >= abs(diff_se):
+            ge_se += 1
+    print(f"  Severe distance to early vs late non-severe halves: two-sided perm p = {(ge_se + 1)/(args.n_perm + 1):.3f} (no drift step)")
+
     top10k = np.argsort(y_mat.var(axis=1))[-10000:]
     yc = y_mat[top10k] - y_mat[top10k].mean(axis=1, keepdims=True)
     _, s_vals, vt = np.linalg.svd(yc, full_matrices=False)
     vexp = (s_vals**2) / np.sum(s_vals**2)
 
-    print("\n4. Autosomal PCA (Top 10,000 Variable Peaks) — Within-Group Sequential-ID & Library Drift")
-    seq_all = meta["seq_num"].to_numpy(dtype=float)
-    for k in range(3):
-        pc = vt[k]
-        r_sv, p_sv = stats.pointbiserialr(m_sv.astype(float), pc)
-        r_non, p_non = stats.spearmanr(seq_all[m_non], pc[m_non])
-        r_ns, p_ns = stats.spearmanr(seq_all[m_ns], pc[m_ns])
-        r_mi, p_mi = stats.spearmanr(seq_all[m_mi], pc[m_mi])
-        r_svo, p_svo = stats.spearmanr(seq_all[m_sv], pc[m_sv])
-        r_lib, p_lib = stats.spearmanr(lib_size, pc)
-        print(
-            f"  PC{k+1} ({vexp[k]*100:4.1f}% var): Severe r={r_sv:+.3f} (p={p_sv:.2e}) | "
-            f"NonSev ID rho={r_non:+.3f} (p={p_non:.4f}) [Mild rho={r_mi:+.3f} p={p_mi:.3f}; "
-            f"NS rho={r_ns:+.3f} p={p_ns:.3f}] | Severe-only ID rho={r_svo:+.3f} (p={p_svo:.3f}) | "
-            f"Lib rho={r_lib:+.3f} (p={p_lib:.3f})"
-        )
+    def pc_group_corrs(num_vec: np.ndarray) -> np.ndarray:
+        out = []
+        for g in (m_mi, m_ns, m_sv):
+            r = stats.rankdata(num_vec[g])
+            r = (r - r.mean()) / np.linalg.norm(r - r.mean())
+            n_g = int(g.sum())
+            for k in range(3):
+                x = stats.rankdata(vt[k, g])
+                x = (x - x.mean()) / np.linalg.norm(x - x.mean())
+                rho = float(x @ r)
+                pval = float(2.0 * stats.t.sf(abs(rho) * np.sqrt((n_g - 2) / max(1.0 - rho * rho, 1e-12)), n_g - 2))
+                out.append((rho, pval))
+        return np.array(out)
 
-    # 5. Pairwise limma-eBayes DE across all 3 group contrasts
+    obs_pc = pc_group_corrs(seq_all)
+    min_p_obs = float(obs_pc[:, 1].min())
+    n_lt05_obs = int((obs_pc[:, 1] < 0.05).sum())
+    c_minp = 0
+    c_n05 = 0
+    exp_n05 = 0.0
+    for _ in range(args.n_perm):
+        x = seq_all.copy()
+        for g in (m_mi, m_ns, m_sv):
+            x[g] = rng.permutation(x[g])
+        o = pc_group_corrs(x)
+        if o[:, 1].min() <= min_p_obs + 1e-12:
+            c_minp += 1
+        k05 = int((o[:, 1] < 0.05).sum())
+        exp_n05 += k05
+        if k05 >= n_lt05_obs:
+            c_n05 += 1
+    p_search_min = (c_minp + 1) / (args.n_perm + 1)
+    p_search_cnt = (c_n05 + 1) / (args.n_perm + 1)
+    print(
+        f"  Autosomal PCA (PC1-PC3: {100*vexp[0]:.1f}%, {100*vexp[1]:.1f}%, {100*vexp[2]:.1f}% var; 3 PCs x 3 groups = 9 tests): "
+        f"strongest single rho = {obs_pc[np.argmin(obs_pc[:, 1]), 0]:+.3f} (unadj p = {min_p_obs:.4f}, search-corrected p = {p_search_min:.4f}) | "
+        f"{n_lt05_obs}/9 below p<0.05 vs {exp_n05/args.n_perm:.2f} expected (perm p = {p_search_cnt:.4f})"
+    )
+
+    # 5. Pairwise DE + Noise-Corrected Effect Sizes + Mild Intermediate Gradient (#275, #276, #277)
     def run_pair(ym: np.ndarray, g1: str, g2: str, adj_lib: bool = False) -> pd.DataFrame:
         m = meta["group"].isin([g1, g2]).to_numpy()
         x = (meta.loc[m, "group"] == g1).astype(float).to_numpy()
@@ -364,75 +513,107 @@ def main() -> None:
     res_sn_lib = run_pair(y_mat, "Severe", "Nonsymptomatic", adj_lib=True)
     res_sm = run_pair(y_mat, "Severe", "Mild", adj_lib=False)
     res_mn = run_pair(y_mat, "Mild", "Nonsymptomatic", adj_lib=False)
-
     res_sn_all = run_pair(y_all, "Severe", "Nonsymptomatic", adj_lib=False)
     res_sm_all = run_pair(y_all, "Severe", "Mild", adj_lib=False)
     res_mn_all = run_pair(y_all, "Mild", "Nonsymptomatic", adj_lib=False)
 
-    print("\n5. Pairwise Differential Accessibility (85,096 High-Signal & 141,471 All Autosomal Peaks)")
+    print("\n5. Pairwise DE, Noise-Corrected Effect Sizes & Genome-Wide Mild Position (0 = NS, 1 = Severe)")
     for lbl, r85, r141 in [
         ("Severe vs Nonsymptomatic (18v17)", res_sn, res_sn_all),
         ("Severe vs Mild (18v13)", res_sm, res_sm_all),
         ("Mild vs Nonsymptomatic (13v17)", res_mn, res_mn_all),
     ]:
         print(
-            f"  {lbl:34s}: 85k q<0.05 = {int((r85['q']<0.05).sum()):5d} "
-            f"(min q={r85['q'].min():.3e}, med|lfc|={r85['log2FC'].abs().median():.4f}) | "
+            f"  {lbl:34s}: 85k q<0.05 = {int((r85['q']<0.05).sum()):5d} (min q={r85['q'].min():.3e}) | "
             f"141k q<0.05 = {int((r141['q']<0.05).sum()):5d} (min q={r141['q'].min():.3e})"
         )
+    print(f"  Severe vs Nonsymptomatic (library-size adjusted, 85k): q<0.05 = {int((res_sn_lib['q']<0.05).sum()):5d}")
+
+    si, mi, ni = np.where(m_sv)[0], np.where(m_mi)[0], np.where(m_ns)[0]
+    for nm, Xm in [
+        ("All 85k high-signal peaks", y_mat),
+        ("Quantile-normalized", quantile_normalize(y_mat)),
+        ("Depth+CpG+slope adjusted", y_adj_tech),
+    ]:
+        G = gram_mat(Xm)
+        A, B, D, lam = u_stat_dist(G, si, mi, ni)
+        jvars = []
+        for w, g in enumerate((si, mi, ni)):
+            th = np.array([
+                u_stat_dist(G, *[np.delete(x, k) if q == w else x for q, x in enumerate((si, mi, ni))])
+                for k in range(len(g))
+            ])
+            jvars.append((len(g) - 1) / len(g) * ((th - th.mean(axis=0)) ** 2).sum(axis=0))
+        se_lam = float(np.sqrt(sum(jvars)[3]))
+        # Permute M vs N (pure severe-batch null: lambda = 0) and S vs M (lambda = 1)
+        z_mn = np.r_[mi, ni]
+        l0 = np.array([u_stat_dist(G, si, p[:len(mi)], p[len(mi):])[3] for p in (rng.permutation(z_mn) for _ in range(args.n_perm))])
+        z_sm = np.r_[si, mi]
+        l1 = np.array([u_stat_dist(G, p[:len(si)], p[len(si):], ni)[3] for p in (rng.permutation(z_sm) for _ in range(args.n_perm))])
+        p_pure_batch = float((np.sum(l0 >= lam) + 1) / (args.n_perm + 1))
+        p_m_eq_s = float((np.sum(l1 <= lam) + 1) / (args.n_perm + 1))
+        rms = lambda v: float(np.sign(v) * np.sqrt(abs(v)))
+        print(
+            f"  {nm:26s}: noise-corrected RMS S-N={rms(A):.3f}, S-M={rms(B):.3f}, M-N={rms(D):.3f} | "
+            f"Mild pos = {lam:.2f} +/- {se_lam:.2f} | pure-batch (M=N) 1-sided p = {p_pure_batch:.4f} | M=S p = {p_m_eq_s:.4f}"
+        )
+
+    # Threshold-effect simulation: 13 Mild samples placed 0.47 of the way from NS to Severe
+    d_sn_vec = y_mat[:, m_sv].mean(axis=1) - y_mat[:, m_ns].mean(axis=1)
+    sim_hits = []
+    for _ in range(50):
+        idx_m = rng.choice(ni, size=len(mi), replace=False)
+        y_sim_m = y_mat[:, idx_m] + 0.47 * d_sn_vec[:, None]
+        ym_pair = np.hstack([y_mat[:, m_sv], y_sim_m])
+        des_sim = np.column_stack([np.ones(ym_pair.shape[1]), np.r_[np.ones(len(si)), np.zeros(len(mi))]])
+        r_sim = limma_ebayes(ym_pair, des_sim, coef_idx=1)
+        sim_hits.append(int((r_sim["q"] < 0.05).sum()))
     print(
-        f"  Severe vs Nonsymptomatic (library-size adjusted, 85k): "
-        f"q<0.05 = {int((res_sn_lib['q']<0.05).sum()):5d} (min q={res_sn_lib['q'].min():.3e})"
+        f"  Threshold-effect check (50 sims, n=13 at 0.47 gradient): Severe-vs-Mild q<0.05 median = {int(np.median(sim_hits))} "
+        f"(10th-90th pct = {int(np.percentile(sim_hits, 10))}-{int(np.percentile(sim_hits, 90))})"
     )
 
-    # 6. Honest strictly-disjoint sample-label permutation drift check
-    rho_sn_mi, p_perm_sn_mi = sample_perm_spearman_disjoint(
-        res_sn["Z"].to_numpy(), y_mat[:, m_mi], seq_all[m_mi], n_perm=args.n_perm, seed=101
-    )
-    rho_sm_ns, p_perm_sm_ns = sample_perm_spearman_disjoint(
-        res_sm["Z"].to_numpy(), y_mat[:, m_ns], seq_all[m_ns], n_perm=args.n_perm, seed=102
-    )
-    print(f"\n6. Strictly Disjoint Genome-Wide Drift Check ({args.n_perm} Sample-Label Permutations)")
-    print(
-        f"  Severe-vs-NS vs Within-Mild-Only ID drift (0 shared samples): "
-        f"rho = {rho_sn_mi:+.4f}, sample-perm p = {p_perm_sn_mi:.4f} (not significant)"
-    )
-    print(
-        f"  Severe-vs-Mild vs Within-NS-Only ID drift (0 shared samples): "
-        f"rho = {rho_sm_ns:+.4f}, sample-perm p = {p_perm_sm_ns:.4f} (not significant)"
-    )
-
-    # 7. chr1q21.1 (143-150 Mb) pericentromeric segmental-duplication concentration
+    # 6. Small nuclear RNA (U1/U2/U4/U5) overlap of Severe vs Mild hits (#278, #279)
+    sn_ivs = [(c, a, b) for c, a, b, _ in snrna_rows]
+    u1_ivs = [(c, a, b) for c, a, b, nm in snrna_rows if nm == "U1"]
+    in_snrna = mark_interval_overlap(chroms_k, starts_k, ends_k, sn_ivs)
+    in_u1 = mark_interval_overlap(chroms_k, starts_k, ends_k, u1_ivs)
     in_1q21 = (chroms_k == "chr1") & (starts_k >= 143_000_000) & (starts_k <= 150_000_000)
-    print("\n7. chr1q21.1 (143-150 Mb) Segmental-Duplication Locus Enrichment")
-    for lbl, res in [("Severe vs Nonsymptomatic", res_sn), ("Severe vs Mild", res_sm)]:
-        sig = (res["q"] < 0.05).to_numpy()
-        a = int((in_1q21 & sig).sum())
-        b = int((in_1q21 & ~sig).sum())
-        c = int((~in_1q21 & sig).sum())
-        d = int((~in_1q21 & ~sig).sum())
-        or_val, p_fish = stats.fisher_exact([[a, b], [c, d]])
-        top_idx = np.argsort(res["p"].to_numpy())[:10]
-        n_top3 = int(in_1q21[top_idx[:3]].sum())
-        n_top10 = int(in_1q21[top_idx].sum())
-        print(
-            f"  {lbl:25s}: q<0.05 in chr1q21.1 = {a}/{a+b} ({100*a/(a+b):.1f}%) vs rest {c}/{c+d} "
-            f"({100*c/(c+d):.2f}%) | OR = {or_val:.2f}, Fisher p = {p_fish:.3e} | top3={n_top3}/3, top10={n_top10}/10"
-        )
 
-    print("\n  Top 3 Global Severe-vs-NS Peaks (All Inside chr1q21.1, 143-150 Mb):")
-    top3_idx = np.argsort(res_sn["p"].to_numpy())[:3]
-    for rank_i, idx in enumerate(top3_idx, 1):
-        vals = y_mat[idx]
-        u_pk, p_pk = stats.mannwhitneyu(vals[m_sv], vals[m_non])
-        auc_pk = max(float(u_pk / (m_sv.sum() * m_non.sum())), 1.0 - float(u_pk / (m_sv.sum() * m_non.sum())))
-        print(
-            f"    #{rank_i} {peaks_k[idx]:25s} | Severe={vals[m_sv].mean():.2f}+/-{vals[m_sv].std(ddof=1):.2f} "
-            f"vs Mild={vals[m_mi].mean():.2f}+/-{vals[m_mi].std(ddof=1):.2f} "
-            f"vs NS={vals[m_ns].mean():.2f}+/-{vals[m_ns].std(ddof=1):.2f} | "
-            f"Sv-vs-NS lfc={res_sn.iloc[idx]['log2FC']:+.2f}, q={res_sn.iloc[idx]['q']:.2e} | "
-            f"Severe vs Non-Severe single-peak AUC={auc_pk:.4f} (MWU p={p_pk:.2e})"
-        )
+    sig_sm = (res_sm["q"] < 0.05).to_numpy()
+    n_sm = int(sig_sm.sum())
+    n_sm_sn = int((sig_sm & in_snrna).sum())
+    n_sm_1q = int((sig_sm & in_1q21).sum())
+    n_sm_1q_u1 = int((sig_sm & in_1q21 & in_u1).sum())
+    n_1q_nonsn = int((in_1q21 & ~in_snrna).sum())
+    n_1q_nonsn_hit = int((sig_sm & in_1q21 & ~in_snrna).sum())
+    top3_sn = np.argsort(res_sn["p"].to_numpy())[:3]
+    n_top3_snrna = int(in_snrna[top3_sn].sum())
+
+    # On/off pattern & carrier check on the 8 snRNA hits
+    yc_sn = (y_mat[sig_sm & in_snrna] - y_mat[sig_sm & in_snrna].mean(axis=1, keepdims=True)).mean(axis=0)
+    u_sn_sv, _ = stats.mannwhitneyu(yc_sn[m_sv], yc_sn[m_non], alternative="two-sided")
+    auc_sn = max(float(u_sn_sv / (m_sv.sum() * m_non.sum())), 1.0 - float(u_sn_sv / (m_sv.sum() * m_non.sum())))
+    _, p_sn_mn = stats.mannwhitneyu(yc_sn[m_mi], yc_sn[m_ns], alternative="two-sided")
+    sv_trim = np.sort(yc_sn[m_sv])[4:]
+    mi_trim = np.sort(yc_sn[m_mi])[:-4]
+    diff_full = float(yc_sn[m_sv].mean() - yc_sn[m_mi].mean())
+    diff_trim4 = float(sv_trim.mean() - mi_trim.mean())
+
+    print("\n6. Small Nuclear RNA (U1/U2/U4/U5) Overlap of Severe-vs-Mild Hits (Replaces CNV Explanation)")
+    print(
+        f"  Severe vs Mild hits overlapping U1/U2/U4/U5 snRNA genes: {n_sm_sn}/{n_sm} "
+        f"(among {int(in_snrna.sum())} of {len(peaks_k):,} tested peaks overlapping U1/U2/U4/U5)"
+    )
+    print(
+        f"  Inside chr1:143-150 Mb: {n_sm_1q_u1}/{n_sm_1q} hits overlap U1 snRNA; "
+        f"{n_1q_nonsn_hit}/{n_1q_nonsn} non-snRNA peaks in the segment hit | Severe-vs-NS top 3 at snRNA = {n_top3_snrna}/3"
+    )
+    print(
+        f"  Mean snRNA-hit score: Severe vs Non-Severe AUC = {auc_sn:.4f} | Mild vs NS MWU p = {p_sn_mn:.3f} | "
+        f"S-M diff = {diff_full:+.2f} (dropping 4 most extreme per side = {diff_trim4:+.2f}; not driven by a few carriers)"
+    )
+    print(f"\n[OK] Completed in {time.time() - t0:.1f}s (zero raw IDs or small-group ranges printed).")
 
 
 if __name__ == "__main__":

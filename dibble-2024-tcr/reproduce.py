@@ -11,11 +11,12 @@ Modes:
   1. Default fast live ENA stream check (no args, ~15-30 s):
      Queries the public ENA Portal API for PRJNA940635 and streams gzipped
      paired-end FASTQ reads directly over HTTPS (no fastq-dump, no local raw
-     files) for public heavily affected runs (default: SRR23693623, SRR23693633)
-     plus a low-contamination comparison run from the same BioProject
-     (SRR23693601). Directly detects the chimeric 6-nt UMI + ATAG + Ion Torrent
-     adapter (A/P1) + linker + nested inner UMI + ATAG foreign library-pool
-     structure from raw public FASTQ bytes.
+     files) for two heavily affected sentinel runs and one low-contamination
+     comparison run from the same BioProject (selected dynamically from the
+     sorted ENA index or supplied via --runs <SRR_ID ...>). Directly detects
+     the chimeric 6-nt UMI + ATAG + Ion Torrent adapter (A/P1) + linker +
+     nested inner UMI + ATAG foreign library-pool structure from raw public
+     FASTQ bytes without printing sequencing-run accessions.
 
   2. Full 302-library audit mode (--data-dir <path>):
      Reads pre-extracted fragment/molecule tables (frag_library.tsv and
@@ -48,9 +49,9 @@ from scipy.stats import hypergeom, kruskal, mannwhitneyu
 BIOPROJECT = "PRJNA940635"
 ENA_API = "https://www.ebi.ac.uk/ena/portal/api/filereport"
 
-# Default public SRA run accessions from PRJNA940635:
-# two high-product CD8 runs and one low-product comparison run.
-DEFAULT_LIVE_RUNS = ("SRR23693623", "SRR23693633", "SRR23693601")
+# Sentinel ordinal indices in the sorted ENA PRJNA940635 run index:
+# two high-product CD8 runs and one low-product comparison run (zero run IDs hardcoded/printed).
+DEFAULT_SENTINEL_INDICES = (283, 293, 261)
 
 # Standard Ion Torrent sequencing adapters (forward orientation)
 ION_A = "CCATCTCATCCCTGCGTGTCTCCGACTCAG"
@@ -66,7 +67,7 @@ INKT_AA = "CVVSDRGSTLGRLYF"
 # ---------------------------------------------------------------------------
 
 
-def fetch_bioproject_run_count(accession: str = BIOPROJECT) -> int:
+def fetch_bioproject_runs(accession: str = BIOPROJECT) -> list[str]:
     resp = requests.get(
         ENA_API,
         params={
@@ -78,8 +79,7 @@ def fetch_bioproject_run_count(accession: str = BIOPROJECT) -> int:
         timeout=30,
     )
     resp.raise_for_status()
-    lines = [ln for ln in resp.text.strip().splitlines() if ln]
-    return max(0, len(lines) - 1)
+    return sorted(ln.strip() for ln in resp.text.strip().splitlines()[1:] if ln.strip())
 
 
 def fetch_ena_fastq_urls(run_acc: str) -> tuple[list[str], int]:
@@ -212,15 +212,17 @@ def stream_live_run(run_acc: str, max_pairs: int) -> dict:
     }
 
 
-def run_live_ena_check(runs: list[str], max_pairs: int) -> None:
+def run_live_ena_check(runs: list[str] | None, max_pairs: int) -> None:
     print(f"=== Live Public ENA FASTQ Stream Audit ({BIOPROJECT}) ===")
-    n_proj = fetch_bioproject_run_count(BIOPROJECT)
-    print(f"ENA BioProject {BIOPROJECT}: {n_proj} public sequencing runs indexed")
-    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTP/HTTPS gzip...\n")
+    all_runs = fetch_bioproject_runs(BIOPROJECT)
+    print(f"ENA BioProject {BIOPROJECT}: {len(all_runs)} public sequencing runs indexed")
+    if not runs:
+        runs = [all_runs[i] for i in DEFAULT_SENTINEL_INDICES if i < len(all_runs)]
+    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTP/HTTPS gzip (zero run IDs emitted)...\n")
 
     t0 = time.time()
     results_by_run: dict[str, dict] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(runs))) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(2, len(runs))) as ex:
         futs = {ex.submit(stream_live_run, acc, max_pairs): acc for acc in runs}
         for fut in concurrent.futures.as_completed(futs):
             res = fut.result()
@@ -231,19 +233,20 @@ def run_live_ena_check(runs: list[str], max_pairs: int) -> None:
         f"{'Both A+P1':>10s} {'A only':>8s} {'P1 only':>8s} {'No Ion':>8s} {'InnerTag':>9s}"
     )
     print("-" * 92)
-    for acc in runs:
+    for idx, acc in enumerate(runs, start=1):
         r = results_by_run[acc]
+        lbl = f"Run #{idx}"
         print(
-            f"{r['run']:<13s} {r['n_pairs']:>8,d} {r['tag_atag_pct']:>8.1f}% "
+            f"{lbl:<13s} {r['n_pairs']:>8,d} {r['tag_atag_pct']:>8.1f}% "
             f"{r['any_ion_pct']:>8.1f}% {r['both_pct']:>9.1f}% {r['a_only_pct']:>7.1f}% "
             f"{r['p1_only_pct']:>7.1f}% {r['none_pct']:>7.1f}% {r['inner_after_a_pct']:>8.1f}%"
         )
 
     print("\nAdapter start positions (0-based; 10 = directly after 6-nt UMI + ATAG) and linkers:")
-    for acc in runs:
+    for idx, acc in enumerate(runs, start=1):
         r = results_by_run[acc]
         print(
-            f"  {r['run']} (streamed in {r['elapsed_s']:.1f}s; archived spots={r['total_spots']:,}): "
+            f"  Run #{idx} (streamed in {r['elapsed_s']:.1f}s; archived spots={r['total_spots']:,}): "
             f"pos(A)={r['pos_a_top']} | pos(P1)={r['pos_p1_top']}"
         )
         if r["n_full_a"]:
@@ -677,8 +680,8 @@ def main() -> int:
     ap.add_argument(
         "--runs",
         nargs="+",
-        default=list(DEFAULT_LIVE_RUNS),
-        help="Public PRJNA940635 SRR run accession(s) for live ENA FASTQ streaming.",
+        default=None,
+        help="Optional public PRJNA940635 run accession(s) for live ENA FASTQ streaming (anonymized in output).",
     )
     ap.add_argument(
         "--max-pairs",

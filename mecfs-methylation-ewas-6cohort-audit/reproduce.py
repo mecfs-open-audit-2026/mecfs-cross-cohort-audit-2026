@@ -958,10 +958,11 @@ def main():
             c1, c2 = pair
             npb, ids, rels = ov_summary[pair]
             r_rng = f"r={min(x[2] for x in ids):.3f}-{max(x[2] for x in ids):.3f}" if ids else "none"
-            conc_s = f", status_conc={sum(x[3] for x in ids)}/{len(ids)}, max_opp_hom={max(x[4] for x in ids)}/{npb}" if ids else ""
+            conc_s = f", status_conc={sum(x[3] for x in ids)}/{len(ids)}" if len(ids) >= 5 else ""
+            hom_s = f", max_opp_hom={max(x[4] for x in ids)}/{npb}" if ids else ""
             u_c1 = len({x[0] for x in ids})
             extra = f" ({u_c1}/{len(samps[c1])} unique {c1} subjects)" if pair == ("GSE59489", "GSE93266") else ""
-            print(f"    {c1:9s} <-> {c2:9s} ({npb:3d} probes): identical_pairs={len(ids):2d}{extra} [{r_rng}{conc_s}] | 1st-deg_rel_pairs={len(rels)}")
+            print(f"    {c1:9s} <-> {c2:9s} ({npb:3d} probes): identical_pairs={len(ids):2d}{extra} [{r_rng}{conc_s}{hom_s}] | 1st-deg_rel_pairs={len(rels)}")
         for blood_c in ("GSE93266", "GSE111183", "GSE156792"):
             npb3, ids3, _ = emp_ov_327[blood_c]
             print(f"    {blood_c:9s} <-> GSE327255 ({npb3:3d} emp-tri): identical_pairs={len(ids3):2d} [empirical autosomal polymorphic check]")

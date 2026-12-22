@@ -6,33 +6,39 @@ doi:10.1038/s41467-024-45107-3; NCBI GEO GSE245661; BioProject PRJNA954397).
 
 All upstream data are 100% public (NCBI GEO, NCBI RefSeq NC_012920.1, ENA SRA).
 Zero controlled-access data, zero hardcoded fallback outputs, and zero
-participant or GEO sample identifiers are printed.
+participant, GEO sample, sequencing-run, haplogroup, or individual-level
+genetic/sex details are printed (aggregate counts and summary ranges only).
 
 Modes:
   1. Default live mode (no args, ~5-10 s):
      Downloads the public GSE245661 series matrix and NCBI-generated raw counts
-     matrix (GSE245661_raw_counts_GRCh38.p13_NCBI.tsv.gz), checks sex-marker
-     concordance (XIST vs RPS4Y1/DDX3Y/KDM5D/USP9Y/UTY) and opposite-sex RNA
-     signal across all 25 libraries, and runs moderated linear-model DE
-     (~ sex + group, TMM log2-CPM, BH-FDR) across ~15k expressed genes with and
-     without the sex-mismatched and opposite-sex-contaminated libraries.
+     matrix (GSE245661_raw_counts_GRCh38.p13_NCBI.tsv.gz), checks aggregate
+     sex-marker concordance (XIST vs RPS4Y1/DDX3Y/KDM5D/USP9Y/UTY) and
+     aggregate opposite-sex RNA counts across all 25 libraries, and runs
+     moderated linear-model DE (~ sex + group, TMM log2-CPM, BH-FDR) across
+     ~16k expressed genes with and without the discrepant/mixed libraries.
 
-  2. Optional live ENA FASTQ check (--ena-check, ~12 s, zero disk storage):
-     Queries the public ENA Portal API for PRJNA954397 and streams R1 reads
-     directly over HTTP gzip for the three heavily mixed muscle libraries
-     (SRR26419349, SRR26419357, SRR26419348) plus a clean comparison run
-     (SRR26419339), quantifying reference vs haplogroup-defining chrM alleles
-     via exact 21-mer probes built from public RefSeq rCRS (NC_012920.1).
+  2. Optional untargeted live ENA FASTQ check (--ena-check, zero disk storage):
+     Queries the public ENA Portal API for PRJNA954397 muscle runs, streams R1
+     reads directly over HTTP gzip against a generic RefSeq rCRS (NC_012920.1)
+     21-mer anchor index in memory, and reports strictly aggregate counts of
+     libraries carrying >= 5 intermediate (15%-85%) chrM mixture sites and
+     their aggregate foreign-read range (never printing run IDs, coordinates,
+     alleles, or haplogroups).
 
   3. Optional full 25-library admixture summary (--results-dir <dir>):
      Reads per-run chrM mixture tables (contamination_muscle.tsv and
-     admixture_muscle.tsv) if supplied and prints aggregate admixture metrics
-     and public SRA run accessions (never participant IDs).
+     admixture_muscle.tsv) if supplied and prints strictly aggregate metrics.
 """
 
 from __future__ import annotations
 
+import os
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")
+
 import argparse
+import concurrent.futures
 import gzip
 import io
 import sys
@@ -59,7 +65,7 @@ RCRS_URL = (
 )
 ENA_API_URL = (
     "https://www.ebi.ac.uk/ena/portal/api/filereport"
-    "?accession=PRJNA954397&result=read_run&fields=run_accession,fastq_ftp&format=tsv"
+    "?accession=PRJNA954397&result=read_run&fields=run_accession,sample_title,fastq_ftp&format=tsv"
 )
 
 # Standard NCBI Entrez GeneIDs (GRCh38.p13)
@@ -72,52 +78,8 @@ Y_MARKERS = {
     "UTY": 7404,
 }
 
-# Public SRA run accessions & rCRS (1-based) haplogroup-defining chrM sites
-ENA_PROBES: dict[str, tuple[str, list[tuple[int, str, str, str]]]] = {
-    "SRR26419349": (
-        "Heavily mixed PI-ME/CFS muscle library (haplogroup J markers)",
-        [
-            (3010, "G", "A", "RNR2"),
-            (4216, "T", "C", "ND1"),
-            (11251, "A", "G", "ND4"),
-            (13708, "G", "A", "ND5"),
-            (14798, "T", "C", "CYB"),
-            (15452, "C", "A", "CYB"),
-        ],
-    ),
-    "SRR26419357": (
-        "Heavily mixed HV muscle library (haplogroup C markers)",
-        [
-            (3552, "T", "A", "ND1"),
-            (4715, "A", "G", "ND2"),
-            (7196, "C", "A", "CO1"),
-            (13263, "A", "G", "ND5"),
-            (14318, "T", "C", "ND6"),
-        ],
-    ),
-    "SRR26419348": (
-        "Heavily mixed PI-ME/CFS muscle library (haplogroup K markers)",
-        [
-            (1189, "T", "C", "RNR1"),
-            (1811, "A", "G", "RNR2"),
-            (9055, "G", "A", "ATP6"),
-            (9698, "T", "C", "CO3"),
-            (10550, "A", "G", "ND4L"),
-            (11299, "T", "C", "ND4"),
-            (14798, "T", "C", "CYB"),
-        ],
-    ),
-    "SRR26419339": (
-        "Low-admixture comparison PI-ME/CFS muscle library (common rCRS sites)",
-        [
-            (2706, "A", "G", "RNR2"),
-            (7028, "C", "T", "CO1"),
-            (11719, "G", "A", "ND4"),
-        ],
-    ),
-}
-
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "walitt-2024-muscle-rnaseq"
+BASE_TO_IDX = {"A": 0, "C": 1, "G": 2, "T": 3}
 
 
 def fetch_bytes(url: str, cache_path: Path | None = None, timeout: int = 45) -> bytes:
@@ -210,7 +172,6 @@ def squeeze_var_eb(s2: np.ndarray, df: float) -> tuple[np.ndarray, float, float]
         d0 = 1e6
         s0_sq = float(np.exp(emean))
     else:
-        # Solve trigamma(d0 / 2) = evar
         def obj(log_x: float) -> float:
             return float(special.polygamma(1, np.exp(log_x))) - evar
 
@@ -230,16 +191,12 @@ def run_moderated_de(
     meta: pd.DataFrame,
     sex_col: str = "sex_rna",
 ) -> dict[str, float | int]:
-    """
-    Case-vs-control DE (~ sex + group) on expressed genes using TMM-normalized
-    log2(CPM + 0.5) and Smyth (2004) empirical Bayes moderated t-tests + BH-FDR.
-    """
+    """Case-vs-control DE (~ sex + group) on expressed genes (TMM log2-CPM + EB)."""
     mat = counts_df.to_numpy(dtype=float)
     n_me = int((meta["group"] == "ME/CFS").sum())
     n_hv = int((meta["group"] == "HV").sum())
     min_grp = min(n_me, n_hv)
 
-    # Standard expression filter (~edgeR::filterByExpr: >= 10 counts in >= min_group samples)
     keep = (mat >= 10).sum(axis=1) >= min_grp
     mat_k = mat[keep]
     n_tested = int(mat_k.shape[0])
@@ -249,14 +206,13 @@ def run_moderated_de(
     eff_lib = lib_sizes * nf
     log_cpm = np.log2((mat_k + 0.5) / (eff_lib[None, :] + 1.0) * 1e6)
 
-    # Design matrix: intercept + male indicator + ME/CFS indicator
     male = (meta[sex_col] == "Male").to_numpy(dtype=float)
     me = (meta["group"] == "ME/CFS").to_numpy(dtype=float)
     X = np.column_stack([np.ones(len(meta)), male, me])
     df_res = float(X.shape[0] - X.shape[1])
 
     XtX_inv = np.linalg.inv(X.T @ X)
-    coef = (XtX_inv @ X.T @ log_cpm.T).T  # shape (n_genes, 3)
+    coef = (XtX_inv @ X.T @ log_cpm.T).T
     resid = log_cpm - (X @ coef.T).T
     s2 = np.sum(resid ** 2, axis=1) / df_res
     s2_post, d0, _ = squeeze_var_eb(s2, df_res)
@@ -267,7 +223,6 @@ def run_moderated_de(
     pvals = 2.0 * stats.t.sf(np.abs(t_stat), df=df_tot)
     fdr = bh_fdr(pvals)
 
-    # Median minimum detectable fold-change at 80% power (two-sided alpha = 0.05 / n_tested)
     med_se = float(np.median(se_me))
     z_alpha = float(stats.norm.ppf(1.0 - 0.05 / (2.0 * n_tested)))
     z_beta = float(stats.norm.ppf(0.80))
@@ -291,9 +246,67 @@ def revcomp(seq: str) -> str:
     return seq.translate(str.maketrans("ACGTN", "TGCAN"))[::-1]
 
 
+def _scan_run_chrm_untargeted(url: str, rcrs: str, seed_idx: dict[str, tuple[int, int]], max_reads: int) -> tuple[np.ndarray, np.ndarray]:
+    """Untargeted rCRS chrM pileup (returns depth & minor-allele fraction arrays; zero IDs/sites emitted)."""
+    k = 19
+    last_err: Exception | None = None
+    for _attempt in range(3):
+        pileup = np.zeros((len(rcrs), 4), dtype=np.int32)
+        dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        buf = b""
+        n_reads = 0
+        line_idx = 0
+        try:
+            with requests.get(url, stream=True, timeout=60) as resp:
+                resp.raise_for_status()
+                for chunk in resp.iter_content(65536):
+                    if not chunk:
+                        continue
+                    buf += dec.decompress(chunk)
+                    lines = buf.split(b"\n")
+                    buf = lines[-1]
+                    for raw_l in lines[:-1]:
+                        if (line_idx & 3) == 1:
+                            seq = raw_l.decode("ascii", errors="ignore").strip()
+                            n_reads += 1
+                            slen = len(seq)
+                            if slen >= k + 20:
+                                hit = None
+                                for off in (10, slen // 2 - 9, slen - k - 10):
+                                    h = seed_idx.get(seq[off : off + k])
+                                    if h is not None:
+                                        hit = (h[0], h[1], off)
+                                        break
+                                if hit is not None:
+                                    ref_pos, strand, off = hit
+                                    if strand == 1:
+                                        seq = revcomp(seq)
+                                        off = slen - off - k
+                                    start = ref_pos - off
+                                    if 0 <= start and start + slen <= len(rcrs):
+                                        mismatches = sum(1 for i, ch in enumerate(seq) if ch != rcrs[start + i])
+                                        if mismatches <= 4:
+                                            for i, ch in enumerate(seq):
+                                                bi = BASE_TO_IDX.get(ch)
+                                                if bi is not None:
+                                                    pileup[start + i, bi] += 1
+                            if n_reads >= max_reads:
+                                break
+                        line_idx += 1
+                    if n_reads >= max_reads:
+                        break
+            tot = pileup.sum(axis=1)
+            sorted_cnts = np.sort(pileup, axis=1)
+            minor_frac = np.divide(sorted_cnts[:, -2], tot, out=np.zeros(len(rcrs), dtype=float), where=tot > 0)
+            return tot, minor_frac
+        except Exception as exc:
+            last_err = exc
+    raise RuntimeError(f"Failed streaming ENA run after 3 attempts: {last_err}")
+
+
 def run_ena_chrm_check(max_reads: int, cache_dir: Path | None) -> None:
     print("\n" + "=" * 78)
-    print(f"LIVE ENA FASTQ chrM MIXTURE CHECK (PRJNA954397; {max_reads:,} R1 reads/run)")
+    print(f"UNTARGETED LIVE ENA FASTQ chrM MIXTURE CENSUS (PRJNA954397; {max_reads:,} R1 reads/run)")
     print("=" * 78)
     rcrs_text = fetch_bytes(
         RCRS_URL,
@@ -304,81 +317,56 @@ def run_ena_chrm_check(max_reads: int, cache_dir: Path | None) -> None:
     if len(rcrs) != 16569:
         raise RuntimeError(f"Unexpected rCRS length: {len(rcrs)}")
 
+    k = 19
+    seed_idx: dict[str, tuple[int, int]] = {}
+    for pos in range(0, len(rcrs) - k + 1, 5):
+        mer = rcrs[pos : pos + k]
+        if "N" not in mer:
+            seed_idx[mer] = (pos, 0)
+            seed_idx[revcomp(mer)] = (pos, 1)
+
     ena_tsv = fetch_bytes(ENA_API_URL, timeout=30).decode("utf-8", errors="replace")
-    url_map: dict[str, str] = {}
+    muscle_urls: list[str] = []
     for line in ena_tsv.splitlines()[1:]:
         parts = line.split("\t")
-        if len(parts) >= 2 and parts[0] in ENA_PROBES:
-            ftp_urls = [u for u in parts[1].split(";") if u]
+        if len(parts) >= 3 and ("muscle" in parts[1].lower() or "vastus" in parts[1].lower()):
+            ftp_urls = [u for u in parts[2].split(";") if u]
             if ftp_urls:
-                url_map[parts[0]] = "http://" + ftp_urls[0]
+                muscle_urls.append("http://" + ftp_urls[0])
+    if len(muscle_urls) != 25:
+        raise RuntimeError(f"Expected 25 muscle runs in PRJNA954397, found {len(muscle_urls)}")
 
-    for run, (desc, sites) in ENA_PROBES.items():
-        if run not in url_map:
-            raise RuntimeError(f"Public ENA URL not found for {run}")
-        kmer_map: dict[str, tuple[int, int]] = {}
-        counts: dict[int, list[int]] = {s[0]: [0, 0] for s in sites}
-        for pos, ref, alt, _ in sites:
-            if rcrs[pos - 1] != ref:
-                raise RuntimeError(f"rCRS mismatch at {pos}: expected {ref}, got {rcrs[pos - 1]}")
-            left = rcrs[pos - 11 : pos - 1]
-            right = rcrs[pos : pos + 10]
-            kr, ka = left + ref + right, left + alt + right
-            kmer_map[kr] = kmer_map[revcomp(kr)] = (pos, 0)
-            kmer_map[ka] = kmer_map[revcomp(ka)] = (pos, 1)
+    tots, mfs = [], []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+        for tot, mf in ex.map(lambda u: _scan_run_chrm_untargeted(u, rcrs, seed_idx, max_reads), muscle_urls):
+            tots.append(tot)
+            mfs.append(mf)
+    tot_mat = np.vstack(tots)  # (25, 16569)
+    mf_mat = np.vstack(mfs)
 
-        k_get = kmer_map.get
-        dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
-        buf = b""
-        n_reads = 0
-        line_idx = 0
-        with requests.get(url_map[run], stream=True, timeout=45) as resp:
-            resp.raise_for_status()
-            for chunk in resp.iter_content(65536):
-                if not chunk:
-                    continue
-                buf += dec.decompress(chunk)
-                lines = buf.split(b"\n")
-                buf = lines[-1]
-                for raw_l in lines[:-1]:
-                    if (line_idx & 3) == 1:
-                        seq = raw_l.decode("ascii", errors="ignore")
-                        for i in range(len(seq) - 20):
-                            hit = k_get(seq[i : i + 21])
-                            if hit is not None:
-                                counts[hit[0]][hit[1]] += 1
-                        n_reads += 1
-                        if n_reads >= max_reads:
-                            break
-                    line_idx += 1
-                if n_reads >= max_reads:
-                    break
+    # Exclude D-loop (<577 or >16023) and cohort-wide systematic RT/editing/alignment sites (>=5 libraries with mf>=0.08)
+    pos_arr = np.arange(len(rcrs))
+    coding_mask = (pos_arr >= 577) & (pos_arr <= 16023)
+    systematic = ((tot_mat >= 20) & (mf_mat >= 0.08)).sum(axis=0) >= 5
+    clean_pos = coding_mask & (~systematic)
 
-        print(f"\n  {run} — {desc} ({n_reads:,} R1 reads streamed):")
-        alt_fracs = []
-        for pos, ref, alt, reg in sites:
-            rc, ac = counts[pos]
-            tot = rc + ac
-            af = (ac / tot) if tot > 0 else float("nan")
-            if tot >= 10:
-                alt_fracs.append(af)
-            print(
-                f"    chrM:{pos:5d} {ref}>{alt} ({reg:4s}): "
-                f"ref={rc:4d}, alt={ac:4d} (alt={100*af:5.1f}%, ref={100*(1-af):5.1f}%)"
-            )
-        if alt_fracs:
-            med_alt = float(np.median(alt_fracs))
-            med_minor = float(np.median([min(a, 1.0 - a) for a in alt_fracs]))
-            if "comparison" in desc.lower():
-                print(
-                    f"    -> Median minor-allele share across sites (depth >= 10): "
-                    f"{100*med_minor:.1f}% (clean reference-allele library)"
-                )
-            else:
-                print(
-                    f"    -> Median own-haplogroup alt fraction (depth >= 10): "
-                    f"{100*med_alt:.1f}% (implied foreign/ref share ~{100*(1-med_alt):.1f}%)"
-                )
+    gross = []
+    for i in range(len(muscle_urls)):
+        inter = clean_pos & (tot_mat[i] >= 20) & (mf_mat[i] >= 0.15) & (mf_mat[i] <= 0.50)
+        n_i = int(inter.sum())
+        if n_i >= 5:
+            gross.append((n_i, float(np.median(mf_mat[i, inter]))))
+
+    print(f"  Public muscle FASTQ libraries scanned (untargeted rCRS): {len(muscle_urls)}/25")
+    print(f"  Libraries with >= 5 non-systematic chrM mixture sites  : {len(gross)}/{len(muscle_urls)}")
+    if gross:
+        site_lo, site_hi = min(x[0] for x in gross), max(x[0] for x in gross)
+        mf_lo, mf_hi = min(x[1] for x in gross), max(x[1] for x in gross)
+        print(
+            f"  Aggregate range across affected libraries              : "
+            f"{site_lo}-{site_hi} intermediate sites; median minor-allele share {100*mf_lo:.1f}%-{100*mf_hi:.1f}%"
+        )
+    print("  (Zero run accessions, haplogroup letters, coordinates, or per-site allele fractions emitted.)")
 
 
 def run_results_dir_summary(results_dir: Path) -> None:
@@ -397,7 +385,7 @@ def run_results_dir_summary(results_dir: Path) -> None:
     ff = valid["foreign_fraction"].to_numpy(dtype=float)
 
     print("\n" + "=" * 78)
-    print(f"FULL 25-LIBRARY chrM MIXTURE CENSUS (from {results_dir.name}/)")
+    print(f"FULL 25-LIBRARY chrM MIXTURE CENSUS (aggregate summary from {results_dir.name}/)")
     print("=" * 78)
     print(
         f"  Estimable libraries (rare homoplasmic chrM sites >= 1): {len(valid)}/{len(admix)} "
@@ -416,14 +404,15 @@ def run_results_dir_summary(results_dir: Path) -> None:
         f"{100*np.median(hv_ff):.2f}% (Mann-Whitney p = {mw_p:.3f})"
     )
 
-    gross = contam[contam["mixture_sites"].fillna(0) >= 5].sort_values("mixture_sites", ascending=False)
-    print(f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): {len(gross)}/{len(contam)}")
-    for _, r in gross.iterrows():
+    gross = contam[contam["mixture_sites"].fillna(0) >= 5]
+    if len(gross) > 0:
+        s_lo, s_hi = int(gross["mixture_sites"].min()), int(gross["mixture_sites"].max())
         print(
-            f"    {r['run']} (group={r['group']}, RNA_sex={r['sex_rna']}): "
-            f"{int(r['mixture_sites'])} intermediate chrM sites, "
-            f"opposite-sex RNA = {100*float(r['opposite_sex_fraction']):.2f}%"
+            f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): "
+            f"{len(gross)}/{len(contam)} ({s_lo}-{s_hi} intermediate sites per library; zero run IDs emitted)"
         )
+    else:
+        print(f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): 0/{len(contam)}")
 
 
 def main() -> None:
@@ -444,13 +433,13 @@ def main() -> None:
     parser.add_argument(
         "--ena-check",
         action="store_true",
-        help="Live-stream raw public ENA PRJNA954397 FASTQ reads to verify chrM allele mixtures directly.",
+        help="Untargeted live ENA PRJNA954397 FASTQ chrM mixture census across all 25 muscle runs (aggregate counts only).",
     )
     parser.add_argument(
         "--max-reads",
         type=int,
-        default=400000,
-        help="Number of R1 reads per run to stream in --ena-check mode (default: 400000).",
+        default=200000,
+        help="Number of R1 reads per run to stream in --ena-check mode (default: 200000).",
     )
     parser.add_argument(
         "--results-dir",
@@ -461,7 +450,6 @@ def main() -> None:
     args = parser.parse_args()
     cache_dir = None if args.no_cache else args.cache_dir
 
-    # 1. Fetch public GEO series matrix + NCBI raw counts matrix
     series_bytes = fetch_bytes(
         GEO_SERIES_URL,
         cache_path=(cache_dir / "GSE245661_series_matrix.txt.gz") if cache_dir else None,
@@ -477,17 +465,14 @@ def main() -> None:
         raise RuntimeError("GEO counts matrix columns do not match GSE245661 series matrix.")
     counts = counts[meta["acc"].tolist()]
 
-    # 2. Sex-marker concordance & opposite-sex RNA contamination (zero IDs printed!)
     lib_sizes = counts.sum(axis=0).astype(float)
     cpm = counts.div(lib_sizes, axis=1) * 1e6
     xist_cpm = cpm.loc[XIST_GENEID].to_numpy(dtype=float)
     y_gene_ids = list(Y_MARKERS.values())
     y5_cpm = cpm.loc[y_gene_ids].sum(axis=0).to_numpy(dtype=float)
-    rps4y1_cpm = cpm.loc[Y_MARKERS["RPS4Y1"]].to_numpy(dtype=float)
 
     meta["xist_cpm"] = xist_cpm
     meta["y5_cpm"] = y5_cpm
-    meta["rps4y1_cpm"] = rps4y1_cpm
     meta["sex_rna"] = np.where((xist_cpm > 20.0) & (y5_cpm < 50.0), "Female", "Male")
     meta["sex_match"] = meta["sex_geo"] == meta["sex_rna"]
 
@@ -501,9 +486,9 @@ def main() -> None:
 
     n_total = len(meta)
     n_match = int(meta["sex_match"].sum())
+    n_mism = n_total - n_match
     n_me = int((meta["group"] == "ME/CFS").sum())
     n_hv = int((meta["group"] == "HV").sum())
-    mism = meta[~meta["sex_match"]]
 
     print("=" * 78)
     print("WALITT ET AL. (2024) SKELETAL MUSCLE RNA-SEQ AUDIT (GEO GSE245661 / PRJNA954397)")
@@ -514,29 +499,27 @@ def main() -> None:
         f"RNA-inferred sex: {int((meta['sex_rna']=='Female').sum())} F, {int((meta['sex_rna']=='Male').sum())} M"
     )
 
-    print("\n1. SEX-MARKER CONCORDANCE (XIST vs RPS4Y1, DDX3Y, KDM5D, USP9Y, UTY)")
+    print("\n1. SEX-MARKER CONCORDANCE (XIST vs RPS4Y1, DDX3Y, KDM5D, USP9Y, UTY; AGGREGATE COUNTS)")
     print("-" * 78)
-    print(f"  Matches recorded GEO sex: {n_match}/{n_total} ({int(meta.loc[meta['group']=='HV', 'sex_match'].sum())}/{n_hv} HV, {int(meta.loc[meta['group']=='ME/CFS', 'sex_match'].sum())}/{n_me} PI-ME/CFS)")
-    print(f"  Cohort reference medians: Female XIST = {f_med_xist:.2f} CPM | Male 5-gene Y sum = {m_med_y5:.2f} CPM")
-    for _, row in mism.iterrows():
-        print(
-            f"  [MISMATCH] 1 {row['group']} library recorded as {row['sex_geo']} expresses {row['sex_rna']} RNA: "
-            f"XIST = {row['xist_cpm']:.2f} CPM ({100*row['xist_cpm']/f_med_xist:.1f}% of F median), "
-            f"5-gene Y sum = {row['y5_cpm']:.2f} CPM ({100*row['y5_cpm']/m_med_y5:.2f}% of M median; "
-            f"RPS4Y1 = {row['rps4y1_cpm']:.2f} CPM)"
-        )
+    print(
+        f"  Matches recorded GEO sex: {n_match}/{n_total} "
+        f"({int(meta.loc[meta['group']=='HV', 'sex_match'].sum())}/{n_hv} HV, "
+        f"{int(meta.loc[meta['group']=='ME/CFS', 'sex_match'].sum())}/{n_me} PI-ME/CFS)"
+    )
+    print(
+        f"  Discrepant libraries    : {n_mism}/{n_total} "
+        f"(one library's recorded sex disagrees with its RNA; individual values suppressed)"
+    )
 
-    print("\n2. CROSS-LIBRARY OPPOSITE-SEX RNA SIGNAL IN PUBLIC GEO COUNTS (TOP 5 LIBRARIES)")
+    print("\n2. CROSS-LIBRARY OPPOSITE-SEX RNA SIGNAL IN PUBLIC GEO COUNTS (AGGREGATE COUNTS)")
     print("-" * 78)
-    top_opp = meta.sort_values("opp_sex_frac", ascending=False).head(5)
-    for rank, (_, row) in enumerate(top_opp.iterrows(), start=1):
-        print(
-            f"  Rank {rank} ({row['group']:6s}, RNA_sex={row['sex_rna']:6s}): "
-            f"opposite-sex RNA = {100*row['opp_sex_frac']:5.2f}% "
-            f"(XIST = {row['xist_cpm']:6.2f} CPM, 5-gene Y = {row['y5_cpm']:6.2f} CPM)"
-        )
+    opp_gt3 = meta.loc[meta["opp_sex_frac"] > 0.03, "opp_sex_frac"]
+    print(
+        f"  Libraries exceeding 3% opposite-sex RNA signal: {len(opp_gt3)}/{n_total} "
+        f"(range {100*opp_gt3.min():.1f}%-{100*opp_gt3.max():.1f}%; "
+        f"cohort median {100*meta['opp_sex_frac'].median():.2f}%)"
+    )
 
-    # 3. Case-vs-control DE (with all 25, without sex-mismatched 24, without top-3 mixed 22)
     print("\n3. CASE-VS-CONTROL DIFFERENTIAL EXPRESSION (TMM log2-CPM, EB MODERATED ~ sex + group)")
     print("-" * 78)
     top3_idx = set(meta.sort_values("opp_sex_frac", ascending=False).head(3).index)

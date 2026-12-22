@@ -1,15 +1,16 @@
 # Dibble et al. (2024) Public TCR Sequencing (`PRJNA940635`) Forensic Audit
 
+> **Research use only — not clinical advice.** This audit evaluates technical, statistical, and reproducibility properties of published sequencing datasets; it does not diagnose, treat, or provide medical guidance for any individual.
+
 Standalone public forensic audit of the UK ME/CFS Biobank T-cell receptor hybrid-capture dataset (Dibble et al., *BMC Research Notes* 2024, "Comparison of T-cell receptor diversity of people with myalgic encephalomyelitis versus controls", DOI [`10.1186/s13104-023-06616-4`](https://doi.org/10.1186/s13104-023-06616-4); NCBI BioProject / ENA [`PRJNA940635`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA940635), `302` passing sorted CD8/CD4 gDNA libraries from `159` women, `1.48B` total read pairs).
 
 > **Honest Scope Note:** Carry-over contamination in `PRJNA940635` is **balanced across diagnostic groups** (`ME/CFS vs not ME/CFS` Mann-Whitney `p = 0.46` in CD8, `p = 0.73` in CD4; 4-group Kruskal-Wallis `p = 0.63` in CD8, `p = 0.080` in CD4). Accordingly, **Dibble et al.'s published repertoire-diversity null is NOT biased by this artifact** (it is only noisier; molecule-level scrubbed clonality and richness remain null, e.g. CD8 top TRB clone median `6.26%` vs `6.94%`, `p = 0.76`). However, **any naive downstream search for shared/public ME/CFS clonotypes on the raw deposited reads produces severe false positives** (`96.2%` of `≥10`-person beta sequences occur on foreign Ion-format product fragments; in blind synthetic-label calibrations tied to foreign-DNA share, `~57%` of naive read-level scans reach `FWER p < 0.05`). After fragment- and molecule-level scrubbing, no primary shared-clonotype or convergence-group scan approaches significance (`min FWER p = 0.27`–`0.28`).
 
 ## Key Findings
 
-1. **Direct live ENA FASTQ signature (zero downloads, ~15 s):** Streaming the first `50,000` paired reads directly over HTTPS gzip from ENA `ftp.sra.ebi.ac.uk` reveals chimeric foreign library-pool molecules beginning with this study's `6-nt UMI + ATAG` immediately followed at 0-based position `10` by full-length **Ion Torrent sequencing adapters (A and P1)**, an 8-nt inner barcode linker, and frequently a **second nested `6-nt UMI + ATAG`** before receptor sequence:
-   - **`SRR23693623`** (heavily affected CD8 run): **`89.0%`** of read pairs carry Ion Torrent adapters (`62.0%` both A + P1, `14.2%` A only, `12.8%` P1 only, `11.0%` none); **`40.7%`** of full-adapter-A mates carry a nested inner `6-nt UMI + ATAG`.
-   - **`SRR23693633`** (heavily affected CD8 run): **`86.5%`** carry Ion Torrent adapters (`65.5%` both, `11.0%` A only, `10.0%` P1 only, `13.5%` none); **`40.9%`** carry a nested inner `6-nt UMI + ATAG`, with the **exact same top five 8-nt linkers in identical proportions** (`GGTGATAC` 33%, `ACCAGCTC` 13%, `GGTGCGAG` 11%, `ACCAGATA` 7%, `TTCAGCTC` 4%) — diagnostic of shared carry-over from finished Ion-format library pools re-ligated with this study's adapters.
-   - **`SRR23693601`** (low-contamination comparison run from the same BioProject): **`1.3%`** Ion adapter (`98.7%` none), **`0.0%`** nested inner tag.
+1. **Direct live ENA FASTQ signature (zero downloads, ~15 s):** Streaming the first `50,000` paired reads directly over HTTPS gzip from ENA `ftp.sra.ebi.ac.uk` across three sentinel public runs from `PRJNA940635` reveals chimeric foreign library-pool molecules beginning with this study's `6-nt UMI + ATAG` immediately followed at 0-based position `10` by full-length **Ion Torrent sequencing adapters (A and P1)**, an 8-nt inner barcode linker, and frequently a **second nested `6-nt UMI + ATAG`** before receptor sequence:
+   - **Two heavily affected runs (`87–89%` Ion adapter share):** `89.0%` (`62.0%` both A + P1, `14.2%` A only, `12.8%` P1 only, `11.0%` none; `40.7%` nested inner `6-nt UMI + ATAG`) and `86.5%` (`65.5%` both, `11.0%` A only, `10.0%` P1 only, `13.5%` none; `40.9%` nested inner `6-nt UMI + ATAG`), carrying the **exact same top five 8-nt linkers in identical proportions** (`GGTGATAC` 33%, `ACCAGCTC` 13%, `GGTGCGAG` 11%, `ACCAGATA` 7%, `TTCAGCTC` 4%) — diagnostic of shared carry-over from finished Ion-format library pools re-ligated with this study's adapters.
+   - **One clean comparison run from the same BioProject (`1.3%`):** `1.3%` Ion adapter (`98.7%` none), `0.0%` nested inner tag.
 
 2. **Full 302-library contamination & artifact census (`--data-dir`):** Across `133,022,636` receptor junction read pairs in all `302` passing libraries:
    - **Ion-format carry-over product:** **`10.88%`** (`14,477,289`) of all receptor junction read pairs; per-library median **`2.20%`** (CD8 `4.49%`, CD4 `1.34%`; 10th–90th pct `0.26%–29.16%`), **`73/302`** libraries `>10%` (`60` CD8, `13` CD4), **`13/154`** CD8 libraries `>50%` (`0/148` CD4), maximum **`94.34%`**.
@@ -24,14 +25,14 @@ Standalone public forensic audit of the UK ME/CFS Biobank T-cell receptor hybrid
 ## Usage
 
 ```bash
-# Default fast live ENA stream check (~15 s, zero downloads, zero fastq-dump):
-python reproduce.py
+# Default fast live ENA stream check (~15 s, zero downloads, zero fastq-dump; anonymized run labels):
+OMP_NUM_THREADS=1 python reproduce.py
 
 # Optional: inspect custom public PRJNA940635 runs or read depth:
-python reproduce.py --runs SRR23693623 SRR23693633 --max-pairs 100000
+OMP_NUM_THREADS=1 python reproduce.py --runs <SRR_ID_1> <SRR_ID_2> --max-pairs 100000
 
 # Full 302-library audit from pre-extracted fragment/molecule tables:
-python reproduce.py --data-dir /path/to/extracted_tcr --roster /path/to/roster.tsv
+OMP_NUM_THREADS=1 python reproduce.py --data-dir /path/to/extracted_tcr --roster /path/to/roster.tsv
 ```
 
-All outputs are computed live from public ENA FASTQ streams or supplied fragment/molecule tables with zero hardcoded fallback results and zero participant identifiers printed.
+All outputs are computed live from public ENA FASTQ streams or supplied fragment/molecule tables with zero hardcoded fallback results and zero participant or sequencing-run identifiers printed.

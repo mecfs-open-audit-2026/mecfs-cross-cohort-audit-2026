@@ -7,21 +7,24 @@ Scientific Reports (published online 2026-10-21; DOI: 10.1038/s41598-026-77064-w
 Public repositories: MassIVE MSV000098368 (Long_Covid_Study_DB.sqlite) & NCBI GEO GSE295721 / SRA PRJNA1256254.
 
 What this standalone script verifies live from public upstream files:
-  1. Cohort design, pre-analytical collection-tube QC (PG_change_collection_cutoff), and MS batch randomization
-     (crediting exemplary 10-plate DIA proteomics and 9-plate lipidomics randomization and exclusion of 32 post-cutoff samples).
-  2. Complete Illumina NovaSeq X Plus flowcell confounding in leukocyte RNA-seq (PRJNA1256254 / GSE295721):
-     150/150 analysis_group_7 PASC on Run 125 (227Y3NLT4) vs 44/44 noPASC on Run 129 (22C2T3LT4), Fisher P = 1.14e-44;
-     validated by a built-in natural experiment inside held-out PASC_fu (split across both flowcells), paired same-patient
-     longitudinal crossover (125->125 flat vs 125->129 collapse), within-tube-lot checks, QoL adjustment, and genome-wide counts.
-  3. Exact held-out flowcell transfer test of the authors' published formula_id=52 linear score and 9-feature Figure 4C panel,
-     plus identification of #1 HBE1 (omitted from Discussion, median 2 vs 8-10 raw reads) and #2 MT-RNR1 (Entrez 4549,
-     chrM mitochondrial 12S rRNA, misidentified in Discussion as nuclear 45S rRNA Entrez 6052).
-  4. Strict zero-leakage per-ome nested 5-fold CV decomposition (AUROC, PR-AUC vs 0.7647 base rate, Balanced Accuracy).
-  5. Exact audit of the 40 claimed PASC lipids (proving pooled 24,868-feature cross-ome BH-FDR inflation; 40 -> 0/1,729
-     within lipidomics even on the authors' own p-values, and 0/1,729 under M2 vs 696/1,729 in Acute COVID).
-  6. Balanced verification of what HOLDS UP in batch-randomized DIA LC-MS/MS proteomics: FCN3, C4B, NOTCH3, NRP1,
-     HSPG2, TF, HP, and FTL Sex x Dx across M2, M3, calendar-overlap, two PASC enrollment subsets ('first' & 'second'
-     compared against the same 44 controls), and Acute_fu vs Healthy.
+  1. Cohort design (all 400 SQLite rows across all cohort labels, 269 DB vs 300 GEO RNA samples vs 221 stated in paper,
+     and analysis_group_2 longitudinal split), collection-tube QC (PG_change_collection_cutoff), and MS plate randomization.
+  2. Complete library-preparation and sequencing-batch confounding in leukocyte RNA-seq (PRJNA1256254 / GSE295721,
+     visible as flowcell 227Y3NLT4 vs 22C2T3LT4 on an LH-prefixed instrument whereas GEO states NovaSeq 6000):
+     150/150 analysis_group_7 PASC on Run 125 vs 44/44 noPASC on Run 129 (Fisher P = 1.14e-44); paired same-patient
+     longitudinal crossover (genome-wide undo-share + 8 named genes), within-tube-lot checks, QoL adjustment (both
+     ordinary and HC3 robust SEs), proteome vs transcriptome batch contrast, and within-Run-129 signal audit.
+  3. Exact flowcell transfer test of the authors' published formula_id=52 weights (all n=45 PASC_fu and the 35/45 truly
+     held-out rows not in analysis_group_1), 9-feature Figure 4C panel, repaired 300/300 GEO count-label join (16/16),
+     plus #1 HBE1 and #2 MT-RNR1 (NCBI Gene 4549, vs nuclear 45S cluster RNR1 NCBI Gene 6052 described in Discussion).
+  4. Strict zero-leakage per-ome nested 5-fold CV (incl. re-tuned Proteins+Lipids) alongside the authors' own unscaled
+     L1 recipe with and without RNA (showing AUROC ~0.57 without RNA under the published recipe vs ~0.90 re-tuned).
+  5. Exact audit of the 40 reported PASC lipids: 0/1,729 at 5% within-lipid FDR (min q = 0.0719; 4 at 10%, 29 at 20%),
+     showing removing RNA from pooled BH-FDR does NOT change the count of 40 (proteins+lipids still gives 40), and
+     estimating a lipid-specific FDR nearer 15%-25% than 5%.
+  6. What is NOT explained by the RNA batch: batch-randomized DIA LC-MS/MS proteomics (10 plates), including the shared-
+     control two-wave filter baseline (864/6,972 = 12.4% of all proteins pass), wave-vs-wave differences, and disjoint
+     control-half replication rates for FCN3, C4B, NOTCH3, and NRP1.
 
 Research use only — not clinical advice.
 Zero raw participant IDs, GEO GSM IDs, SRA SRR IDs, or sample filenames are emitted to stdout.
@@ -184,7 +187,7 @@ def get_flowcell_table(cache_dir: Path | None, flowcell_tsv: Path | None) -> pd.
                 pass
         return srr, "ERR", "ERR", "ERR", "ERR"
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
         rows = list(ex.map(query_hdr, m["Run"].tolist()))
     hdr_df = pd.DataFrame(rows, columns=["Run", "instrument", "run_num", "flowcell", "lane"])
     full = m.merge(hdr_df, on="Run", how="left")
@@ -351,7 +354,7 @@ def main() -> int:
 
         # Load core metadata and batch maps
         pm = pd.read_sql("SELECT * FROM patient_metadata", con)
-        for c in ["Age", "BMI", "SF.36.QOL.Score", "ever_admitted", "Collection_date", "PG_change_collection_cutoff", "analysis_group_1", "analysis_group_7"]:
+        for c in ["Age", "BMI", "SF.36.QOL.Score", "ever_admitted", "Collection_date", "PG_change_collection_cutoff", "analysis_group_1", "analysis_group_2", "analysis_group_7"]:
             if c in pm.columns:
                 pm[c] = pd.to_numeric(pm[c], errors="coerce")
         pm["sex_f"] = (pm["Sex"] == "F").astype(int)
@@ -446,8 +449,9 @@ def main() -> int:
         _, p_plat_g7 = stats.ttest_ind(g7.loc[g7["dx"] == 1, "platelet_score"].dropna(), g7.loc[g7["dx"] == 0, "platelet_score"].dropna(), equal_var=False)
         _, p_hem_g7 = stats.ttest_ind(g7.loc[g7["dx"] == 1, "hemolysis_score"].dropna(), g7.loc[g7["dx"] == 0, "hemolysis_score"].dropna(), equal_var=False)
         _, p_gmed_g7 = stats.ttest_ind(g7.loc[g7["dx"] == 1, "prot_gmed"].dropna(), g7.loc[g7["dx"] == 0, "prot_gmed"].dropna(), equal_var=False)
+        coh_counts = pm["Cohort"].value_counts(dropna=False).to_dict()
         print(
-            f"  SQLite patient_metadata total: N = {len(pm)} samples | "
+            f"  SQLite patient_metadata total: N = {len(pm)} samples across {len(coh_counts)} Cohort labels ({coh_counts}) | "
             f"Primary analysis_group_7: N = {len(g7)} unique patients "
             f"({int(g7['dx'].sum())} PASC [{int((g7['PASC_Cohort']=='first').sum())} first + {int((g7['PASC_Cohort']=='second').sum())} second] "
             f"vs {int((g7['dx']==0).sum())} noPASC [{int((g7['Cohort']=='Healthy').sum())} Healthy + {int((g7['Cohort']=='Acute_fu').sum())} Acute_fu])"
@@ -455,6 +459,23 @@ def main() -> int:
         print(
             f"  analysis_group_1 repeat audit: {len(g1)} rows across {g1['unique_patient_id'].nunique()} unique patients "
             f"(includes {int((g1['Cohort']=='PASC_fu').sum())} longitudinal PASC_fu repeat rows from the same individuals)"
+        )
+        if "analysis_group_2" in pm.columns:
+            ag2 = pm[pm["analysis_group_2"] == 1]
+            ag2_fu = ag2[ag2["Cohort"] == "PASC_fu"]
+            print(
+                f"  analysis_group_2 paired longitudinal audit: {len(ag2)} rows ({ag2['unique_patient_id'].nunique()} pairs) | "
+                f"PASC_fu batch split = {int((ag2_fu['run_num']==125).sum())} same-batch (Run 125) vs "
+                f"{int((ag2_fu['run_num']==129).sum())} cross-batch (Run 129)"
+            )
+        lo_dt = g7.loc[g7["dx"] == 0, "Collection_date"].min()
+        hi_dt = g7.loc[g7["dx"] == 0, "Collection_date"].max()
+        p_in_win = int(((g7["dx"] == 1) & (g7["Collection_date"] >= lo_dt) & (g7["Collection_date"] <= hi_dt)).sum())
+        print(
+            f"  Collection-period overlap (ag7): {p_in_win}/{int((g7['dx']==1).sum())} PASC samples collected inside noPASC window "
+            f"({int(lo_dt)}-{int(hi_dt)}); RNA-seq sample counts: 221 stated in paper, "
+            f"{len(set(pd.read_sql('SELECT DISTINCT sample_id FROM rnaseq_measurements', con)['sample_id']))} in SQLite, "
+            f"{len(fc_df)} runs on GEO (incl. {int((fc_df['geo_cohort']=='PASC Trajectory').sum())} undescribed PASC Trajectory runs)."
         )
         print(
             f"  Collection-tube cutoff (credit Figure S1): PG_cutoff=1 PASC (n={len(p_post)}) jumps in platelet "
@@ -474,9 +495,9 @@ def main() -> int:
         )
 
         # =========================================================================
-        # SECTION 2: 100% ILLUMINA FLOWCELL CONFOUNDING IN LEUKOCYTE RNA-SEQ
+        # SECTION 2: 100% PROCESSING/SEQUENCING BATCH CONFOUNDING IN LEUKOCYTE RNA-SEQ
         # =========================================================================
-        print("\n[2] LEUKOCYTE RNA-SEQ ILLUMINA NOVASEQ X PLUS FLOWCELL FORENSICS (PRJNA1256254 / GSE295721)")
+        print("\n[2] LEUKOCYTE RNA-SEQ LIBRARY-PREP & SEQUENCING BATCH FORENSICS (PRJNA1256254 / GSE295721)")
         rna_sids = set(pd.read_sql("SELECT DISTINCT sample_id FROM rnaseq_measurements", con)["sample_id"])
         jr = pm.loc[pm.index.isin(rna_sids)].copy()
         jr["is_125"] = (jr["run_num"] == 125).astype(int)
@@ -489,27 +510,27 @@ def main() -> int:
         _, p_fc7 = stats.fisher_exact([[pasc_125, pasc_129], [ctrl_125, ctrl_129]])
         n_geo_p125 = int(((fc_df["geo_cohort"] == "PASC") & (fc_df["run_num"] == 125)).sum())
         n_geo_p_tot = int((fc_df["geo_cohort"] == "PASC").sum())
-        n_geo_p_l3 = int(((fc_df["geo_cohort"] == "PASC") & (fc_df["run_num"] == 125) & (fc_df["lane"] == 3)).sum())
-        n_geo_p_l4 = int(((fc_df["geo_cohort"] == "PASC") & (fc_df["run_num"] == 125) & (fc_df["lane"] == 4)).sum())
         n_geo_c129 = int((fc_df["geo_cohort"].isin(["Healthy", "Post-COVID no PASC"]) & (fc_df["run_num"] == 129)).sum())
         n_geo_c_tot = int(fc_df["geo_cohort"].isin(["Healthy", "Post-COVID no PASC"]).sum())
         n_geo_h = int((fc_df["geo_cohort"] == "Healthy").sum())
         n_geo_pc = int((fc_df["geo_cohort"] == "Post-COVID no PASC").sum())
         n_ok_fc = int(fc_df["run_num"].notna().sum())
+        inst_prefixes = sorted({str(x)[:2] for x in fc_df["instrument"].dropna().unique()})
         print(
             f"  Live PRJNA1256254 read-header audit: {n_ok_fc}/{len(fc_df)} SRA runs parsed "
-            f"({int(jr['run_num'].notna().sum())}/{len(jr)} SQLite RNA-seq samples matched):"
+            f"(instrument prefixes={inst_prefixes}, whereas GEO states NovaSeq 6000; "
+            f"{int(jr['run_num'].notna().sum())}/{len(jr)} SQLite RNA-seq samples matched):"
         )
         print(
-            f"    GEO all-300: PASC = {n_geo_p125}/{n_geo_p_tot} ({n_geo_p_l3} L3 + {n_geo_p_l4} L4) on Run 125 (LH00401:125:227Y3NLT4) vs {n_geo_p_tot - n_geo_p125} on Run 129; "
-            f"Healthy ({n_geo_h}) + Post-COVID noPASC ({n_geo_pc}) = {n_geo_c129}/{n_geo_c_tot} on Run 129 (LH00401:129:22C2T3LT4 L1) vs {n_geo_c_tot - n_geo_c129} on Run 125."
+            f"    GEO all-300: PASC = {n_geo_p125}/{n_geo_p_tot} on Run 125 (LH00401:125:227Y3NLT4) vs {n_geo_p_tot - n_geo_p125} on Run 129; "
+            f"Healthy ({n_geo_h}) + Post-COVID noPASC ({n_geo_pc}) = {n_geo_c129}/{n_geo_c_tot} on Run 129 (LH00401:129:22C2T3LT4) vs {n_geo_c_tot - n_geo_c129} on Run 125."
         )
         jr7_h = int((jr7["Cohort"] == "Healthy").sum())
         jr7_a = int((jr7["Cohort"] == "Acute_fu").sum())
         print(
             f"    SQLite analysis_group_7: PASC = {pasc_125} Run 125 / {pasc_129} Run 129 | "
             f"noPASC = {ctrl_125} Run 125 / {ctrl_129} Run 129 ({jr7_h} Healthy + {jr7_a} Acute_fu) | "
-            f"Fisher exact P = {p_fc7:.3e} (100.0% SEPARATION!)"
+            f"Fisher exact P = {p_fc7:.3e} (100.0% batch-diagnosis alignment)"
         )
         pfu = jr[jr["Cohort"] == "PASC_fu"].copy()
         p125_c0 = int(((pfu["is_125"] == 1) & (pfu["PG_change_collection_cutoff"] == 0)).sum())
@@ -517,9 +538,9 @@ def main() -> int:
         p129_c0 = int(((pfu["is_125"] == 0) & (pfu["PG_change_collection_cutoff"] == 0)).sum())
         p129_c1 = int(((pfu["is_125"] == 0) & (pfu["PG_change_collection_cutoff"] == 1)).sum())
         print(
-            f"    Built-in natural experiment — SQLite PASC_fu (n={len(pfu)}): "
-            f"{int((pfu['is_125']==1).sum())} on Run 125 L4 ({p125_c0} PG_cutoff=0, {p125_c1} PG_cutoff=1) vs "
-            f"{int((pfu['is_125']==0).sum())} on Run 129 L1 ({p129_c0} PG_cutoff=0, {p129_c1} PG_cutoff=1)"
+            f"    Longitudinal follow-up split (non-randomized) — SQLite PASC_fu (n={len(pfu)}): "
+            f"{int((pfu['is_125']==1).sum())} on Run 125 ({p125_c0} PG_cutoff=0, {p125_c1} PG_cutoff=1) vs "
+            f"{int((pfu['is_125']==0).sum())} on Run 129 ({p129_c0} PG_cutoff=0, {p129_c1} PG_cutoff=1)"
         )
 
         # Fetch key RNA features (normalized_counts & raw Counts)
@@ -552,7 +573,7 @@ def main() -> int:
 
         for g, desc in [
             ("HBE1", "embryonic globin; omitted from Discussion"),
-            ("RNR1", "chrM MT-RNR1 12S rRNA; misidentified in Discussion as nuclear 45S rRNA"),
+            ("RNR1", "NCBI Gene 4549 (MT-RNR1, chrM 12S rRNA); Discussion describes nuclear 45S cluster RNR1 (NCBI Gene 6052)"),
         ]:
             bid = sym2bid[g]
             entrez = sym2entrez[g]
@@ -579,15 +600,15 @@ def main() -> int:
         diff_fc = pairs[pairs["is_125"] == 0]
         print(
             f"\n  Paired same-patient longitudinal crossover (n={len(pairs)} pairs; all baseline T1 on Run 125) "
-            f"+ QoL-adjusted PASC_fu regression:"
+            f"+ QoL-adjusted PASC_fu regression (ordinary & HC3 robust SEs):"
         )
-        hdr_s = f"SameFC 125->125 (n={len(same_fc)})"
-        hdr_d = f"CrossFC 125->129 (n={len(diff_fc)})"
+        hdr_s = f"SameBatch 125->125 (n={len(same_fc)})"
+        hdr_d = f"CrossBatch 125->129 (n={len(diff_fc)})"
         print(
             f"  {'Gene':10s} | {hdr_s:22s} | {hdr_d:24s} | "
-            f"{'PASC_fu Run125 adj QoL+Tube':28s} | {'QoL P':>7s}"
+            f"{'PASC_fu Run125 (OLS P / HC3 P)':34s} | {'QoL P (OLS/HC3)':>15s}"
         )
-        print("  " + "-" * 102)
+        print("  " + "-" * 116)
         for g in ["HBE1", "RNR1", "POTEE", "POTEI", "POTEJ", "MIR1244-2", "RPL39", "RPS18P9"]:
             bid = sym2bid[g]
             d_s = (same_fc["sample_id_t2"].map(R_key[bid]) - same_fc["sample_id_t1"].map(R_key[bid])).dropna()
@@ -596,15 +617,25 @@ def main() -> int:
             _, pdiff = stats.ttest_1samp(d_d, 0.0)
             pfu["_y"] = pfu.index.map(R_key[bid])
             sub_q = pfu[["_y", "is_125", "SF.36.QOL.Score", "Age", "sex_f", "BMI", "PG_change_collection_cutoff"]].dropna()
-            mq = sm.OLS(
-                sub_q["_y"],
-                sm.add_constant(sub_q[["is_125", "SF.36.QOL.Score", "Age", "sex_f", "BMI", "PG_change_collection_cutoff"]]),
-            ).fit(cov_type="HC3")
+            Xq = sm.add_constant(sub_q[["is_125", "SF.36.QOL.Score", "Age", "sex_f", "BMI", "PG_change_collection_cutoff"]])
+            mq_ols = sm.OLS(sub_q["_y"], Xq).fit()
+            mq_hc3 = sm.OLS(sub_q["_y"], Xq).fit(cov_type="HC3")
             print(
                 f"  {g:10s} | d={d_s.mean():+5.2f} (P={ps:5.3f})        | "
                 f"d={d_d.mean():+5.2f} (P={pdiff:8.2e})       | "
-                f"beta={mq.params['is_125']:+5.2f} (P={mq.pvalues['is_125']:8.2e})       | {mq.pvalues['SF.36.QOL.Score']:7.3f}"
+                f"beta={mq_ols.params['is_125']:+5.2f} ({mq_ols.pvalues['is_125']:.2e} / {mq_hc3.pvalues['is_125']:.2e}) | "
+                f"{mq_ols.pvalues['SF.36.QOL.Score']:6.3f} / {mq_hc3.pvalues['SF.36.QOL.Score']:6.3f}"
             )
+
+        # Proteome-wide negative control vs transcriptome on the exact same PASC_fu batch split (#44)
+        pfu_p = pfu.loc[pfu.index.intersection(P_norm.index)].dropna(subset=["is_125", "PG_change_collection_cutoff"])
+        Xp_fu = np.column_stack([np.ones(len(pfu_p)), pfu_p[["is_125", "PG_change_collection_cutoff"]].values.astype(float)])
+        _, pp_fu = fast_ols_vectorized(P_norm.loc[pfu_p.index].values, Xp_fu, target_idx=1)
+        qp_fu = multipletests(np.nan_to_num(pp_fu, nan=1.0), method="fdr_bh")[1]
+        print(
+            f"\n  Proteome-wide negative control on PASC_fu RNA-batch split (n={len(pfu_p)}, tube-lot adj): "
+            f"{int((qp_fu < 0.05).sum())}/{len(qp_fu)} proteins at BH q<0.05 ({100*np.nanmean(pp_fu < 0.05):.1f}% at p<0.05)"
+        )
 
         # Within-same-tube-lot contrast in PASC_fu (RNA vs DIA proteomics)
         print("\n  Within-same-tube-lot PASC_fu contrast (RNA-seq vs batch-randomized DIA proteomics):")
@@ -621,7 +652,7 @@ def main() -> int:
                 f"DIA FCN3 P={p_fcn:.3f}, C4B P={p_c4b:.3f}, NOTCH3 P={p_not:.3f}"
             )
 
-        # Genome-wide GSE295721 counts natural experiment (16,146 expressed genes)
+        # Genome-wide GSE295721 counts natural experiment (16,146 expressed genes; repaired 300/300 label join)
         gse_cnt_bytes = fetch_cached_bytes(
             GSE_COUNTS_URL, (args.cache_dir / "GSE295721_counts_per_sample_300samples.csv.gz") if args.cache_dir else None
         )
@@ -629,12 +660,30 @@ def main() -> int:
         scols = [c for c in gdf.columns if c not in ("Unnamed: 0", "ENTREZID", "SYMBOL", "GENENAME")]
         tset = set(fc_df["title"])
         cmap = {}
+        unmatched_cols = []
         for c in scols:
             nc = re.sub(r"^X|\.BAM$", "", c)
+            matched = False
             for cand in (nc, "LC" + nc, "LC" + nc.replace(".", "-"), nc.replace(".", "-")):
                 if cand in tset:
                     cmap[cand] = c
+                    matched = True
                     break
+            if not matched:
+                unmatched_cols.append((c, "LC" + nc.replace(".", "-") if c.startswith("X") else nc))
+
+        # Repair unique 1-character label typos between GEO count columns and GEO titles (#48: 12/12 -> 16/16)
+        def _ed1(a: str, b: str) -> int:
+            return sum(1 for x, y in zip(a, b) if x != y) + abs(len(a) - len(b))
+
+        left_t = [t for t in fc_df["title"] if t not in cmap]
+        n_fuzzy = 0
+        for orig_c, norm_c in unmatched_cols:
+            cands = [t for t in left_t if _ed1(norm_c, t) == 1]
+            if len(cands) == 1 and sum(_ed1(nc2, cands[0]) == 1 for _, nc2 in unmatched_cols) == 1:
+                cmap[cands[0]] = orig_c
+                n_fuzzy += 1
+
         fc_g = fc_df[fc_df["title"].isin(cmap)].copy()
         fc_g["col"] = fc_g["title"].map(cmap)
         fc_g["is_125"] = (fc_g["run_num"] == 125).astype(int)
@@ -659,29 +708,90 @@ def main() -> int:
             return d, t, p
 
         d_pc, t_pc, p_pc = vttest(c_p125, c_c129)
-        d_ff, t_ff, _ = vttest(c_f125, c_f129)
-        _, t_fc, _ = vttest(c_f129, c_c129)
+        d_ff, t_ff, p_ff = vttest(c_f125, c_f129)
+        d_fc, t_fc, p_fc = vttest(c_f129, c_c129)
         q_pc = multipletests(p_pc, method="fdr_bh")[1]
+        q_ff = multipletests(p_ff, method="fdr_bh")[1]
+        q_fc = multipletests(p_fc, method="fdr_bh")[1]
         sig = q_pc < 0.05
         r_sig, _ = stats.pearsonr(d_pc[sig], d_ff[sig])
         same_s = float(np.mean(np.sign(d_pc[sig]) == np.sign(d_ff[sig])))
         r_same, _ = stats.pearsonr(t_pc, t_fc)
-        # Same-flowcell Run 129 check on HBE1, RNR1, POTEE, POTEI, POTEJ
+
+        # Genome-wide paired undo-share across the authors' 1,718 published RNA DEGs (#42, #45)
+        sig1718_e = pd.read_sql(
+            """
+            SELECT b.standardized_name AS entrez
+            FROM pvalues p JOIN biomolecules b ON p.biomolecule_id = b.biomolecule_id
+            WHERE p.formula = 57 AND b.omics_id = 3 AND b.keep = '1' AND p.q_value < 0.05
+            """,
+            con,
+        )["entrez"].astype(str).tolist()
+        log_g_str = log_g.copy()
+        log_g_str.index = log_g_str.index.astype(str)
+        sig1718_e = [e for e in sig1718_e if e in log_g_str.index]
+        # Map SQLite sample_id -> GEO count column via pm_Sample
+        sid2col = pm["Sample"].map(dict(zip(fc_g["pm_Sample"].dropna(), fc_g.loc[fc_g["pm_Sample"].notna(), "col"]))).to_dict()
+        c_g7_p = [sid2col[s] for s in jr7[jr7["group7_PASCnoPASC"] == "PASC"].index if pd.notna(sid2col.get(s))]
+        c_g7_c = [sid2col[s] for s in jr7[jr7["group7_PASCnoPASC"] == "noPASC"].index if pd.notna(sid2col.get(s))]
+        # Use log2-CPM on the 1,718 published hits for scale-invariant undo-share
+        lib_g = cnt_m.sum(axis=0).values
+        logcpm_g = pd.DataFrame(np.log2((cnt_m.values + 0.5) / (lib_g[None, :] + 1.0) * 1e6), index=log_g_str.index, columns=cnt_m.columns)
+        ec_1718 = logcpm_g.loc[sig1718_e, c_g7_p].mean(axis=1).values - logcpm_g.loc[sig1718_e, c_g7_c].mean(axis=1).values
+        ec_norm2 = float(ec_1718 @ ec_1718)
+        pair_shares, pair_is125 = [], []
+        for _, pr in pairs.iterrows():
+            c1, c2 = sid2col.get(pr["sample_id_t1"]), sid2col.get(pr["sample_id_t2"])
+            if pd.notna(c1) and pd.notna(c2):
+                dl = logcpm_g.loc[sig1718_e, c2].values - logcpm_g.loc[sig1718_e, c1].values
+                pair_shares.append(float((ec_1718 @ (-dl)) / ec_norm2))
+                pair_is125.append(int(pr["is_125"]))
+        pair_shares = np.asarray(pair_shares, dtype=float)
+        pair_is125 = np.asarray(pair_is125, dtype=int)
+        rng_b = np.random.default_rng(42)
+        s_cr = pair_shares[pair_is125 == 0]
+        s_sa = pair_shares[pair_is125 == 1]
+        bs_cr = [s_cr[rng_b.integers(0, len(s_cr), len(s_cr))].mean() for _ in range(3000)]
+        bs_sa = [s_sa[rng_b.integers(0, len(s_sa), len(s_sa))].mean() for _ in range(3000)]
+        obs_diff_u = float(s_cr.mean() - s_sa.mean())
+        perm_u = np.array([
+            (lambda p: pair_shares[p == 0].mean() - pair_shares[p == 1].mean())(rng_b.permutation(pair_is125))
+            for _ in range(5000)
+        ])
+        p_undo = float((np.sum(np.abs(perm_u) >= abs(obs_diff_u)) + 1) / 5001)
+        # Share of published 1,718-gene difference persisting inside Run 129 (#45)
+        f129_sh = float((ec_1718 @ (logcpm_g.loc[sig1718_e, c_f129].mean(axis=1).values - logcpm_g.loc[sig1718_e, c_c129].mean(axis=1).values)) / ec_norm2)
+        t129_sh = float((ec_1718 @ (logcpm_g.loc[sig1718_e, c_t129].mean(axis=1).values - logcpm_g.loc[sig1718_e, c_c129].mean(axis=1).values)) / ec_norm2)
+
+        # Same-flowcell Run 129 check on ALL 8 named genes (fills MIR1244-2, RPL39, RPS18P9! #45)
         same_fc_res = []
-        for g in ["HBE1", "RNR1", "POTEE", "POTEI", "POTEJ"]:
+        for g in ["HBE1", "RNR1", "POTEE", "POTEI", "POTEJ", "MIR1244-2", "RPL39", "RPS18P9"]:
             eid = gdf.loc[gdf["SYMBOL"] == g, "ENTREZID"].iloc[0]
             xa, xb = log_g.loc[eid, c_f129].values, log_g.loc[eid, c_c129].values
             _, p_sf = stats.ttest_ind(xa, xb, equal_var=False)
-            same_fc_res.append(f"{g} d={xa.mean()-xb.mean():+.3f} (P={p_sf:.3f})")
-        print(f"\n  Genome-wide GSE295721 natural experiment ({int(keep_g.sum())} expressed genes, log2 counts):")
+            same_fc_res.append(f"{g} d={xa.mean()-xb.mean():+.3f} (P={p_sf:.2e})" if p_sf < 0.001 else f"{g} d={xa.mean()-xb.mean():+.3f} (P={p_sf:.3f})")
+
+        print(f"\n  Genome-wide GSE295721 natural experiment ({len(fc_g)}/300 cols matched incl. {n_fuzzy} 1-char label repairs; {int(keep_g.sum())} expressed genes):")
+        print(
+            f"    Paired undo-share across {len(sig1718_e)} published RNA DEGs (n={len(pair_shares)} pairs, log2-CPM): "
+            f"cross-batch={s_cr.mean():+.2f} [{np.quantile(bs_cr,0.025):+.2f}, {np.quantile(bs_cr,0.975):+.2f}] vs "
+            f"same-batch={s_sa.mean():+.2f} [{np.quantile(bs_sa,0.025):+.2f}, {np.quantile(bs_sa,0.975):+.2f}] "
+            f"(diff={obs_diff_u:+.2f}, 5,000-perm P={p_undo:.4f})"
+        )
         print(
             f"    Among {int(sig.sum())} FDR<0.05 PASC(125) vs Ctrl(129) genes: "
             f"same-sign with PASC_fu(125 vs 129) = {100*same_s:.1f}% (r={r_sig:+.3f}); "
-            f"genome-wide t-corr with same-flowcell PASC_fu(129) vs Ctrl(129) = {r_same:+.3f}"
+            f"PASC_fu(125 vs 129) FDR<0.05 = {int((q_ff<0.05).sum())} genes; "
+            f"genome-wide t-corr with same-batch Run-129 PASC_fu vs Ctrl = {r_same:+.3f}"
         )
-        print(f"    Same-flowcell Run 129 ONLY (PASC_fu n={len(c_f129)} vs Ctrl n={len(c_c129)}): " + " | ".join(same_fc_res))
+        print(
+            f"    Inside Run 129 ONLY (PASC_fu n={len(c_f129)} vs Ctrl n={len(c_c129)}): "
+            f"{int((q_fc<0.05).sum())} transcripts at FDR<0.05; share of published 1,718-gene diff remaining = "
+            f"{f129_sh:.2f} (PASC_fu) and {t129_sh:.2f} (PASC Trajectory)"
+        )
+        print("    Inside Run 129 named genes (8/8): " + " | ".join(same_fc_res))
 
-        # Full-transcriptome L1 RNA-seq transfer check
+        # Full-transcriptome L1 RNA-seq transfer check (now 16/16 Run-125 PASC_fu after 1-char join repair! #48)
         X_rtr = log_g.loc[keep_g, c_p125 + c_c129].T.values
         y_rtr = np.array([1] * len(c_p125) + [0] * len(c_c129))
         sc_r = StandardScaler().fit(X_rtr)
@@ -695,15 +805,15 @@ def main() -> int:
             f"PASC_fu(Run125)={(pr_f125>=0.5).sum()}/{len(pr_f125)} ({100*(pr_f125>=0.5).mean():.1f}%), "
             f"PASC_fu(Run129)={(pr_f129>=0.5).sum()}/{len(pr_f129)} ({100*(pr_f129>=0.5).mean():.1f}%), "
             f"PASC_Traj(Run129)={(pr_t129>=0.5).sum()}/{len(pr_t129)} ({100*(pr_t129>=0.5).mean():.1f}%) | "
-            f"Flowcell AUROC = {auc_rna_tr:.4f}"
+            f"Batch AUROC = {auc_rna_tr:.4f}"
         )
-        del gdf, cnt_m, log_g, E, X_rtr
+        del gdf, cnt_m, log_g, log_g_str, logcpm_g, E, X_rtr
         gc.collect()
 
         # =========================================================================
         # SECTION 3: PUBLISHED FORMULA-52 / FIG 4C CLASSIFIER FLOWCELL TRANSFER
         # =========================================================================
-        print("\n[3] PUBLISHED CLASSIFIER (FORMULA_ID=52 & FIG 4C 9-FEATURE PANEL) HELD-OUT PASC_fu TRANSFER")
+        print("\n[3] PUBLISHED CLASSIFIER (FORMULA_ID=52 & FIG 4C 9-FEATURE PANEL) PASC_fu TRANSFER")
         L_40012 = pd.read_sql(
             """
             SELECT r.sample_id, lm.normalized_abundance
@@ -717,7 +827,7 @@ def main() -> int:
             con,
         )
 
-        df9 = jr[["Cohort", "analysis_group_7", "Age", "BMI", "sex_f", "is_125", "PG_change_collection_cutoff"]].copy()
+        df9 = jr[["Cohort", "analysis_group_1", "analysis_group_7", "unique_patient_id", "Age", "BMI", "sex_f", "is_125", "PG_change_collection_cutoff"]].copy()
         for g in ["HBE1", "RNR1", "USP32P1", "XIST"]:
             df9[g] = df9.index.map(R_key[sym2bid[g]])
         for g in ["ADAMTS2", "FCN3", "RGPD3"]:
@@ -725,33 +835,67 @@ def main() -> int:
         df9["Lipid_40012"] = df9.index.map(L_40012)
 
         FEAT9 = ["HBE1", "RNR1", "USP32P1", "ADAMTS2", "FCN3", "XIST", "Lipid_40012", "BMI", "Age"]
-        tr7 = df9[(df9["analysis_group_7"] == 1) & df9[FEAT9].notna().all(axis=1)].copy()
+        tr7 = df9[(df9["analysis_group_7"] == 1) & df9[FEAT9 + ["RGPD3"]].notna().all(axis=1)].copy()
         tr7["y"] = (tr7["Cohort"] == "PASC").astype(int)
-        fu_ev = df9[(df9["Cohort"] == "PASC_fu") & df9[FEAT9].notna().all(axis=1)].copy()
+        fu_ev = df9[(df9["Cohort"] == "PASC_fu") & df9[FEAT9 + ["RGPD3"]].notna().all(axis=1)].copy()
         is_125_fu = fu_ev["is_125"].values == 1
+        not_in_ag1 = fu_ev["analysis_group_1"].fillna(0).values != 1
 
         bid2col = {
             "21322": "HBE1", "37456": "RNR1", "26264": "USP32P1", "40012": "Lipid_40012",
             "37825": "XIST", "2226": "ADAMTS2", "300": "RGPD3", "1814": "FCN3", "Age": "Age", "BMI": "BMI",
         }
+        rna_bids = {"21322", "37456", "26264", "37825"}
         sc_tr52 = np.zeros(len(tr7))
         sc_fu52 = np.zeros(len(fu_ev))
+        sc_tr_rna = np.zeros(len(tr7))
+        sc_tr_hbe = np.zeros(len(tr7))
+        sc_tr_rnr = np.zeros(len(tr7))
         for _, row in ml52.iterrows():
             b = str(row["biomolecule_id"])
             if b in bid2col:
-                sc_tr52 += float(row["mean"]) * df9.loc[tr7.index, bid2col[b]].values
-                sc_fu52 += float(row["mean"]) * df9.loc[fu_ev.index, bid2col[b]].values
+                w = float(row["mean"])
+                vtr = df9.loc[tr7.index, bid2col[b]].values
+                vfu = df9.loc[fu_ev.index, bid2col[b]].values
+                sc_tr52 += w * vtr
+                sc_fu52 += w * vfu
+                if b in rna_bids:
+                    sc_tr_rna += w * vtr
+                if b == "21322":
+                    sc_tr_hbe += w * vtr
+                if b == "37456":
+                    sc_tr_rnr += w * vtr
         t_52, p_52 = stats.ttest_ind(sc_fu52[is_125_fu], sc_fu52[~is_125_fu], equal_var=False)
+        gap_52 = float(sc_tr52[tr7["y"] == 1].mean() - sc_tr52[tr7["y"] == 0].mean())
+        rna_share = float((sc_tr_rna[tr7["y"] == 1].mean() - sc_tr_rna[tr7["y"] == 0].mean()) / gap_52)
+        hbe_share = float((sc_tr_hbe[tr7["y"] == 1].mean() - sc_tr_hbe[tr7["y"] == 0].mean()) / gap_52)
+        rnr_share = float((sc_tr_rnr[tr7["y"] == 1].mean() - sc_tr_rnr[tr7["y"] == 0].mean()) / gap_52)
+        # Paired drop as % of gap
+        tr_map52 = dict(zip(tr7["unique_patient_id"], sc_tr52))
+        fu_ev["_sc52"] = sc_fu52
+        fu_ev["_base52"] = fu_ev["unique_patient_id"].map(tr_map52)
+        fu_pr = fu_ev.dropna(subset=["_base52"])
+        drop_cr_pct = float(-(fu_pr.loc[fu_pr["is_125"] == 0, "_sc52"] - fu_pr.loc[fu_pr["is_125"] == 0, "_base52"]).mean() / gap_52)
+        drop_sa_pct = float(-(fu_pr.loc[fu_pr["is_125"] == 1, "_sc52"] - fu_pr.loc[fu_pr["is_125"] == 1, "_base52"]).mean() / gap_52)
+        auc_fu35 = roc_auc_score(is_125_fu[not_in_ag1].astype(int), sc_fu52[not_in_ag1])
+        t_35, p_35 = stats.ttest_ind(sc_fu52[not_in_ag1 & is_125_fu], sc_fu52[not_in_ag1 & ~is_125_fu], equal_var=False)
         print(
-            f"  Exact published SQLite formula_id=52 linear score ({len(ml52)} features, zero refit) on held-out PASC_fu (n={len(fu_ev)}):"
+            f"  Exact published SQLite formula_id=52 raw uncentered score ({len(ml52)} features incl. protein RGPD3, zero refit):"
         )
         print(
-            f"    Train ag7 AUROC = {roc_auc_score(tr7['y'], sc_tr52):.4f} (PASC={sc_tr52[tr7['y']==1].mean():+.3f}, noPASC={sc_tr52[tr7['y']==0].mean():+.3f})"
+            f"    Train ag7 AUROC = {roc_auc_score(tr7['y'], sc_tr52):.4f} (PASC={sc_tr52[tr7['y']==1].mean():+.3f}, noPASC={sc_tr52[tr7['y']==0].mean():+.3f}; "
+            f"4-RNA share of gap = {100*rna_share:.1f}% [HBE1 {100*hbe_share:.1f}%, RNR1 {100*rnr_share:.1f}%])"
         )
         print(
-            f"    Held-out PASC_fu: Run 125 (n={int(is_125_fu.sum())}) mean={sc_fu52[is_125_fu].mean():+.3f} vs "
+            f"    All PASC_fu (n={len(fu_ev)}; {int((~not_in_ag1).sum())} were in ag1 fitting set): "
+            f"Run 125 (n={int(is_125_fu.sum())}) mean={sc_fu52[is_125_fu].mean():+.3f} vs "
             f"Run 129 (n={int((~is_125_fu).sum())}) mean={sc_fu52[~is_125_fu].mean():+.3f} | "
-            f"Flowcell AUROC = {roc_auc_score(is_125_fu.astype(int), sc_fu52):.4f} (t={t_52:+.2f}, P={p_52:.2e})"
+            f"Batch AUROC = {roc_auc_score(is_125_fu.astype(int), sc_fu52):.4f} (t={t_52:+.2f}, P={p_52:.2e})"
+        )
+        print(
+            f"    Truly held-out PASC_fu (not in ag1, n={int(not_in_ag1.sum())}: {int((not_in_ag1 & is_125_fu).sum())} vs {int((not_in_ag1 & ~is_125_fu).sum())}): "
+            f"Batch AUROC = {auc_fu35:.4f} (t={t_35:+.2f}, P={p_35:.2e}) | "
+            f"Paired drop vs PASC-noPASC gap: cross-batch = {100*drop_cr_pct:.0f}%, same-batch = {100*drop_sa_pct:.0f}%"
         )
         for lbl, fcols in [
             ("9-Feature Fig 4C panel (all 9)", FEAT9),
@@ -824,6 +968,7 @@ def main() -> int:
         X_rna = R_g7.loc[common_nb1].values.astype(float)
         art_bids = [sym2bid[g] for g in ("HBE1", "RNR1", "XIST", "USP32P1")]
         X_rna_no4 = R_g7.loc[common_nb1, [c for c in R_g7.columns if c not in art_bids]].values.astype(float)
+        X_pl = np.hstack([X_prot, X_lip, X_demo])
         X_multi = np.hstack([X_prot, X_lip, X_rna])
         ov_mask = np.array([(g7.loc[s, "Collection_date"] >= 20210401) and (g7.loc[s, "Collection_date"] <= 20220809) for s in common_nb1])
 
@@ -835,7 +980,9 @@ def main() -> int:
             ("LipiDex2 Lipidomics only (randomized, L1)", X_lip, y_cv, True, 500),
             ("DIA Proteomics only (randomized, L1)", X_prot, y_cv, True, 500),
             ("DIA Proteomics — Calendar Overlap (L1)", X_prot[ov_mask], y_cv[ov_mask], True, 500),
-            ("Leukocyte RNA-seq only (flowcell-conf., L1)", X_rna, y_cv, True, 500),
+            ("Proteins + Lipids + Demo (no RNA, L1)", X_pl, y_cv, True, 500),
+            ("Proteins + Lipids + Demo — Cal Overlap (L1)", X_pl[ov_mask], y_cv[ov_mask], True, 500),
+            ("Leukocyte RNA-seq only (batch-conf., L1)", X_rna, y_cv, True, 500),
             ("RNA-seq excl. HBE1/RNR1/XIST/USP32P1 (L1)", X_rna_no4, y_cv, True, 500),
             ("Full Multi-Omics (L1)", X_multi, y_cv, True, 500),
         ]:
@@ -845,16 +992,42 @@ def main() -> int:
                 f"{res['base_rate']:5.3f} | {res['auroc']:6.3f} | {res['prauc']:6.3f} | "
                 f"{res['prauc_lift']:+6.3f} | {res['bacc']:6.3f}"
             )
-        del R_g7, X_rna, X_rna_no4, X_multi, X_prot, X_lip
+
+        # Authors' own unscaled L1 recipe (C chosen once on all data for ~8 features, 5-fold x 10) with vs without RNA (#49)
+        def eval_authors_recipe(Xm_raw: np.ndarray, ym: np.ndarray):
+            Xv = SimpleImputer(strategy="median").fit_transform(Xm_raw)
+            grid = np.logspace(-2, -0.5, 20)
+            nzs = []
+            for C in grid:
+                mm = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=C, class_weight="balanced", tol=1e-3, max_iter=3000, random_state=43).fit(Xv, ym)
+                nzs.append(int((mm.coef_ != 0).sum()))
+            Cb = float(grid[int(np.argmin(np.abs(np.array(nzs) - 8)))])
+            rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=43)
+            aucs, prs = [], []
+            for tr, te in rskf.split(Xv, ym):
+                mm = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=Cb, class_weight="balanced", tol=1e-3, max_iter=3000, random_state=43).fit(Xv[tr], ym[tr])
+                sc_te = mm.decision_function(Xv[te])
+                aucs.append(roc_auc_score(ym[te], sc_te))
+                prs.append(average_precision_score(ym[te], sc_te))
+            return float(np.mean(aucs)), float(np.mean(prs)), float(np.std(prs)), nzs[int(np.argmin(np.abs(np.array(nzs) - 8)))]
+
+        ar_all = eval_authors_recipe(np.hstack([X_prot, X_lip, X_rna, X_demo]), y_cv)
+        ar_no_rna = eval_authors_recipe(X_pl, y_cv)
+        print(
+            f"\n  Authors' own unscaled L1 recipe (C fixed on full data for ~8 features, base rate={y_cv.mean():.3f}):\n"
+            f"    With RNA (all 3 omes + demo, nz={ar_all[3]}):    AUROC={ar_all[0]:.3f} | PR-AUC={ar_all[1]:.3f} (SD {ar_all[2]:.3f})\n"
+            f"    Without RNA (prot+lip+demo, nz={ar_no_rna[3]}): AUROC={ar_no_rna[0]:.3f} | PR-AUC={ar_no_rna[1]:.3f} (SD {ar_no_rna[2]:.3f})"
+        )
+        del R_g7, X_rna, X_rna_no4, X_multi, X_pl, X_prot, X_lip
         gc.collect()
 
         # =========================================================================
-        # SECTION 5: POOLED CROSS-OME BH-FDR AUDIT OF THE 40 CLAIMED PASC LIPIDS
+        # SECTION 5: WITHIN-LIPIDOMICS vs POOLED CROSS-OME BH-FDR AUDIT (#52)
         # =========================================================================
-        print("\n[5] POOLED CROSS-OME BH-FDR AUDIT OF THE 40 CLAIMED PASC LIPIDS (40 -> 0 / 1,729!)")
+        print("\n[5] WITHIN-LIPIDOMICS vs POOLED CROSS-OME BH-FDR AUDIT OF THE 40 REPORTED PASC LIPIDS")
         pv57 = pd.read_sql(
             """
-            SELECT p.biomolecule_id, b.omics_id, p.p_value, p.q_value
+            SELECT p.biomolecule_id, b.omics_id, p.effect_size, p.p_value, p.q_value
             FROM pvalues p JOIN biomolecules b ON p.biomolecule_id = b.biomolecule_id
             WHERE p.formula = 57 AND b.keep = '1'
             """,
@@ -865,22 +1038,55 @@ def main() -> int:
         max_p_pool = float(pv57.loc[pv57["q_value"] < 0.05, "p_value"].max())
         print(
             f"  SQLite formula 57 POOLED across all 3 omes: N = {n_pool_tot:,d} features | "
-            f"pooled q<0.05 = {n_pool_sig:,d} (relaxed pooled p-value cutoff <= {max_p_pool:.5f})"
+            f"pooled q<0.05 = {n_pool_sig:,d} (pooled p-value cutoff <= {max_p_pool:.5f})"
         )
         for oid, oname in [(1, "Proteomics"), (2, "Lipidomics"), (3, "RNA-seq")]:
             sub = pv57[pv57["omics_id"] == oid]
             q_in = multipletests(sub["p_value"].fillna(1.0), method="fdr_bh")[1]
+            extra_l = ""
+            if oid == 2:
+                pi0_l = min(1.0, float((sub["p_value"] > 0.5).mean() / 0.5))
+                est_fd = pi0_l * len(sub) * max_p_pool / max(int((sub["q_value"] < 0.05).sum()), 1)
+                extra_l = (
+                    f" | within q<0.10={int((q_in<0.10).sum())}, q<0.20={int((q_in<0.20).sum())}, "
+                    f"p<0.05={int((sub['p_value']<0.05).sum())} (exp {0.05*len(sub):.0f}) | "
+                    f"Storey pi0~{pi0_l:.2f} -> est lipid-specific FDR among the 40 ~ {100*est_fd:.0f}%"
+                )
             print(
                 f"  SQLite formula 57 {oname:10s} (n={len(sub):5d}): "
-                f"Published pooled-{n_pool_tot:,d} q<0.05 = {int((sub['q_value']<0.05).sum()):4d} | "
-                f"Within-ome BH q<0.05 = {int((q_in<0.05).sum()):4d} (min within-ome q = {np.min(q_in):.4f})"
+                f"Published pooled q<0.05 = {int((sub['q_value']<0.05).sum()):4d} | "
+                f"Within-ome BH q<0.05 = {int((q_in<0.05).sum()):4d} (min within-ome q = {np.min(q_in):.4f}){extra_l}"
             )
+        # Critical control (#52): pooled BH over Proteins + Lipids ONLY (removing RNA altogether!)
+        pv_pl = pv57[pv57["omics_id"].isin([1, 2])]
+        q_pl = multipletests(pv_pl["p_value"].fillna(1.0), method="fdr_bh")[1]
+        n_lip_no_rna = int(((q_pl < 0.05) & (pv_pl["omics_id"].values == 2)).sum())
+        n_prot_no_rna = int(((q_pl < 0.05) & (pv_pl["omics_id"].values == 1)).sum())
+        print(
+            f"  Pooled BH over Proteins + Lipids ONLY (removing RNA completely, n={len(pv_pl):,d}): "
+            f"lipids q<0.05 = {n_lip_no_rna} (unchanged!), proteins q<0.05 = {n_prot_no_rna}"
+        )
+        # Authors' own Acute vs Healthy lipid p-values (formula=43) & Unsaturation_Level='Very High' (#52)
+        pv43_l = pd.read_sql(
+            """
+            SELECT p.biomolecule_id, b.omics_id, p.p_value, p.q_value
+            FROM pvalues p JOIN biomolecules b ON p.biomolecule_id = b.biomolecule_id
+            WHERE p.formula = 43 AND b.omics_id = 2 AND b.keep = '1'
+            """,
+            con,
+        )
+        q43_in = multipletests(pv43_l["p_value"].fillna(1.0), method="fdr_bh")[1]
+        print(
+            f"  Authors' own Acute vs Healthy lipids (SQLite formula 43, n={len(pv43_l):,d}): "
+            f"within-lipid BH q<0.05 = {int((q43_in<0.05).sum())}, pooled q<0.05 = {int((pv43_l['q_value']<0.05).sum())}"
+        )
 
-        # Full LipiDex2 M2 (+Batch+Platelet+Hemolysis) for PASC vs noPASC & Acute COVID vs Healthy + PUFA gradient
+        # Full LipiDex2 M2 (+Batch+Platelet+Hemolysis) for PASC vs noPASC & Acute COVID vs Healthy + Unsaturation check
         bm_l = pd.read_sql(
             """
             SELECT b.biomolecule_id, b.standardized_name,
                    MAX(CASE WHEN bm.metadata_type='Lipid_Class' THEN bm.metadata_value END) AS lipid_class,
+                   MAX(CASE WHEN bm.metadata_type='Unsaturation_Level' THEN bm.metadata_value END) AS unsat_lvl,
                    MAX(CASE WHEN bm.metadata_type='NumFattyAcylUnsaturations' THEN bm.metadata_value END) AS unsat
             FROM biomolecules b LEFT JOIN biomolecules_metadata bm ON b.biomolecule_id = bm.biomolecule_id
             WHERE b.omics_id = 2 AND b.keep = '1'
@@ -889,6 +1095,14 @@ def main() -> int:
             con,
         ).set_index("biomolecule_id")
         bm_l["unsat"] = pd.to_numeric(bm_l["unsat"], errors="coerce")
+        l57 = pv57[pv57["omics_id"] == 2].merge(bm_l[["unsat_lvl"]], left_on="biomolecule_id", right_index=True, how="left")
+        vh_eff = l57.loc[l57["unsat_lvl"] == "Very High", "effect_size"].dropna()
+        ot_eff = l57.loc[l57["unsat_lvl"].notna() & (l57["unsat_lvl"] != "Very High"), "effect_size"].dropna()
+        p_vh = float(stats.mannwhitneyu(vh_eff, ot_eff).pvalue)
+        print(
+            f"  Authors' formula 57 Unsaturation_Level='Very High' (n={len(vh_eff)}) vs other annotated lipids (n={len(ot_eff)}): "
+            f"mean effect = {vh_eff.mean():+.3f} vs {ot_eff.mean():+.3f} (MWU P = {p_vh:.2e}; matches Fig 2H negative bar)"
+        )
 
         # Load Acute+Healthy lipids for comparator
         ac_sids = pm[pm["Cohort"].isin(["Acute", "Healthy"])].index.tolist()
@@ -941,9 +1155,9 @@ def main() -> int:
         gc.collect()
 
         # =========================================================================
-        # SECTION 6: WHAT HOLDS UP — BATCH-RANDOMIZED DIA LC-MS/MS PROTEOMICS
+        # SECTION 6: WHAT IS NOT EXPLAINED BY THE RNA BATCH (DIA PROTEOMICS, #54)
         # =========================================================================
-        print("\n[6] WHAT HOLDS UP: BATCH-RANDOMIZED DIA LC-MS/MS PROTEOMICS REPLICATION (10 RANDOMIZED PLATES)")
+        print("\n[6] WHAT IS NOT EXPLAINED BY THE RNA BATCH: BATCH-RANDOMIZED DIA PROTEOMICS (10 PLATES)")
         for b in sorted(pm["prot_batch"].dropna().unique())[1:]:
             pm[f"pb_{int(b)}"] = (pm["prot_batch"] == b).astype(float)
         pb_cols = [f"pb_{int(b)}" for b in sorted(pm["prot_batch"].dropna().unique())[1:]]
@@ -960,6 +1174,53 @@ def main() -> int:
         sub_ctrl["is_afu"] = (sub_ctrl["Cohort"] == "Acute_fu").astype(int)
         sub_ac = pm[pm["Cohort"].isin(["Acute", "Healthy"])].copy()
         sub_ac["dx"] = (sub_ac["Cohort"] == "Acute").astype(int)
+
+        # Proteome-wide baseline for the shared-control two-wave filter & wave-vs-wave drift (#54)
+        sg7_p = sub_g7.loc[sub_g7.index.intersection(P_norm.index)].dropna(subset=["Age", "sex_f", "BMI"])
+        m_w1 = (sg7_p["PASC_Cohort"] == "first") | (sg7_p["dx"] == 0)
+        m_w2 = (sg7_p["PASC_Cohort"] == "second") | (sg7_p["dx"] == 0)
+        X_w1 = np.column_stack([np.ones(int(m_w1.sum())), sg7_p.loc[m_w1, ["dx", "Age", "sex_f", "BMI"]].values.astype(float)])
+        X_w2 = np.column_stack([np.ones(int(m_w2.sum())), sg7_p.loc[m_w2, ["dx", "Age", "sex_f", "BMI"]].values.astype(float)])
+        b_w1_all, p_w1_all = fast_ols_vectorized(P_norm.loc[sg7_p.index[m_w1]].values, X_w1, target_idx=1)
+        b_w2_all, p_w2_all = fast_ols_vectorized(P_norm.loc[sg7_p.index[m_w2]].values, X_w2, target_idx=1)
+        n_both_w = int(((p_w1_all < 0.05) & (p_w2_all < 0.05) & (np.sign(b_w1_all) == np.sign(b_w2_all))).sum())
+        sg7_cases = sg7_p[sg7_p["dx"] == 1].copy()
+        sg7_cases["is_w2"] = (sg7_cases["PASC_Cohort"] == "second").astype(float)
+        X_ww = np.column_stack([np.ones(len(sg7_cases)), sg7_cases[["is_w2", "Age", "sex_f", "BMI"]].values.astype(float)])
+        _, p_ww = fast_ols_vectorized(P_norm.loc[sg7_cases.index].values, X_ww, target_idx=1)
+        q_ww = multipletests(np.nan_to_num(p_ww, nan=1.0), method="fdr_bh")[1]
+        pv57_p = pv57[pv57["omics_id"] == 1].copy()
+        pv57_p["rank"] = pv57_p["p_value"].rank()
+        rank_map_p = dict(zip(pv57_p["biomolecule_id"], pv57_p["rank"]))
+        # Disjoint control-half replication (400 splits) for FCN3, C4B, NOTCH3, NRP1
+        rng_p = np.random.default_rng(3)
+        ctl_idx = sg7_p[sg7_p["dx"] == 0].index.to_numpy()
+        w1_idx = sg7_p[sg7_p["PASC_Cohort"] == "first"].index.to_numpy()
+        w2_idx = sg7_p[sg7_p["PASC_Cohort"] == "second"].index.to_numpy()
+        disj_rates = {}
+        for g in ("FCN3", "C4B", "NOTCH3", "NRP1"):
+            bid = gene_to_bid_p[g]
+            ok_cnt = 0
+            for _ in range(400):
+                perm = rng_p.permutation(len(ctl_idx))
+                h1, h2 = ctl_idx[perm[:len(ctl_idx)//2]], ctl_idx[perm[len(ctl_idx)//2:]]
+                d1 = sg7_p.loc[np.r_[w1_idx, h1]]
+                d2 = sg7_p.loc[np.r_[w2_idx, h2]]
+                X1 = np.column_stack([np.ones(len(d1)), d1[["dx", "Age", "sex_f", "BMI"]].values.astype(float)])
+                X2 = np.column_stack([np.ones(len(d2)), d2[["dx", "Age", "sex_f", "BMI"]].values.astype(float)])
+                b1, p1 = fast_ols_vectorized(P_norm.loc[d1.index, [bid]].values, X1, target_idx=1)
+                b2, p2 = fast_ols_vectorized(P_norm.loc[d2.index, [bid]].values, X2, target_idx=1)
+                if p1[0] < 0.05 and p2[0] < 0.05 and np.sign(b1[0]) == np.sign(b2[0]):
+                    ok_cnt += 1
+            disj_rates[g] = 100.0 * ok_cnt / 400.0
+        print(
+            f"  Proteome-wide shared-control two-wave baseline: {n_both_w}/{P_norm.shape[1]} proteins ({100*n_both_w/P_norm.shape[1]:.1f}%) "
+            f"pass p<0.05 in both PASC waves with same sign; {int((q_ww<0.05).sum())}/{P_norm.shape[1]} proteins differ between waves at FDR<0.05."
+        )
+        print(
+            "  Formula-57 ranks & disjoint control-half replication (400 splits): "
+            + ", ".join(f"{g} rank={int(rank_map_p[gene_to_bid_p[g]])} ({disj_rates[g]:.0f}%)" for g in ("FCN3", "C4B", "NOTCH3", "NRP1"))
+        )
 
         bio_genes = [g for ax in ("EV_Complement", "Endothelial_Pericyte", "Iron_Axis", "Sickness_Redox") for g in TARGET_AXES[ax]]
         prows = []
