@@ -14,7 +14,11 @@ This repository contains 37 standalone Python scripts that re-check published ME
 
 ## Main re-analyses (20 studies)
 
-Ordered by importance. **Not supported** means statistical, coding, imputation, or data-leakage problems leave a headline figure unsupported on the public files as reported; **Confounded** means the claimed effect cannot be separated from unmixed batches, sample sources, scanner differences, or background noise; **Partial** means one headline figure shifts while other core findings hold.
+Ordered by importance:
+
+- **Not supported** — statistical, coding, imputation, or data-leakage problems leave a headline figure unsupported on the public files as reported.
+- **Confounded** — the claimed effect cannot be separated from unmixed batches, sample sources, scanner differences, or background noise.
+- **Partial** — one headline figure shifts while other core findings hold.
 
 | Study | Verdict | What the re-analysis found |
 |---|---|---|
