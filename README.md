@@ -1,6 +1,6 @@
 # Public Raw-Data Audits of ME/CFS and Long COVID Studies
 
-This repository contains 53 standalone Python and R scripts checking technical,
+This repository contains 54 standalone Python and R scripts checking technical,
 statistical, and data-processing issues in published and pre-publication ME/CFS,
 fibromyalgia, and Long COVID studies. Every script downloads or streams the
 original public files directly (GEO, ENA/SRA, MassIVE, PRIDE, OpenNeuro,
@@ -29,13 +29,13 @@ files so any reader can verify or refute each number independently.
 | [`huang-2026-ukb-nmr-mgwas/`](huang-2026-ukb-nmr-mgwas/) | Huang et al., *iScience* (2026) | Ordinary regression on the authors' full Mendeley stats gives 0 of 65 (0 of 4,050) gene-by-disease hits; unequal proxy conditioning drives the 65. | 3.5 min |
 | [`aer002-2026-natcommun-rct/`](aer002-2026-natcommun-rct/) | Peluso et al., *Nat Commun* (2026) | Reproduces null Table 2 clinical outcomes (`WHO-DAS` p = 0.051), shows proteomics pooled 6,204 model terms (0 of 1,034 per contrast), and checks PET and Fig. 8. | 4 s |
 
-## All other checks (44 modules)
+## All other checks (45 modules)
 
 ### Clinical trials and symptom studies
 
 | Module | Study | Summary |
 |---|---|---|
-| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 24 blinded RCTs (2025–2026, N = 3,402) | 23 of 24 blinded trials missed primary benefit; all 24 missed durable, clinically meaningful efficacy. |
+| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 29 core blinded RCTs (N = 4,244; 33 w/ prev, 6,409) | 27 of 29 core blinded chronic trials missed primary benefit; the other 2 are transient/sub-threshold or small per-protocol. |
 | [`zenodo21570751-tpe-longcovid-rct/`](zenodo21570751-tpe-longcovid-rct/) | Bihariesingh-Sanchit et al. (2026) | Pilot sham plasma-exchange trial (N = 18; 80% power needs 1.44 SD) confirms 0 of 24 between-arm gains. |
 | [`efgartigimod-2025-pcpots-rct/`](efgartigimod-2025-pcpots-rct/) | Efgartigimod & IVIG POTS trials | Anti-FcRn cut IgG by 75 points (N = 53) without changing symptoms (p = 0.32–0.78); 3.3x higher dropout. |
 | [`niagen-2025-nr-rct/`](niagen-2025-nr-rct/) | Wu et al., *eClinicalMedicine* (2025) | Nicotinamide riboside missed all 14 primary endpoints with 3.1x dropout; open-label gains fit expectation. |
@@ -64,6 +64,7 @@ files so any reader can verify or refute each number independently.
 
 | Module | Study | Summary |
 |---|---|---|
+| [`maguire-2026-nature-virus-reactivation/`](maguire-2026-nature-virus-reactivation/) | Maguire et al., *Nature* (2026) | Confirms 0 of 7 herpesviruses predict Long COVID; `Anelloviridae` p = 0.012 has a 4-level model bug and fades at 6–12 mo. |
 | [`mecfs-methylation-ewas-6cohort-audit/`](mecfs-methylation-ewas-6cohort-audit/) | All 6 open GEO methylation cohorts | Deduplicating 333 arrays to 275 unique donors and adjusting for control neutrophil share (>80% shrinkage) leaves 0 blood hits. |
 | [`gse339049-lc-monocyte-atac/`](gse339049-lc-monocyte-atac/) | Velthuijs et al. (`GSE339049`, 2026) | Severe IDs do not overlap controls, yet Mild sits halfway between groups; 8 of 10 Severe-vs-Mild hits are snRNAs. |
 | [`gse221921-fm-blood-rnaseq/`](gse221921-fm-blood-rnaseq/) | Mohapatra et al., *Sci Rep* (2024) | Blood RNA-seq has a disclosed 51-point sex imbalance, 9 sex mismatches, and large blood-cell shifts. |
@@ -75,7 +76,7 @@ files so any reader can verify or refute each number independently.
 | [`george-2026-kcn-repurposing/`](george-2026-kcn-repurposing/) | George et al., *Front Bioinform* (2026) | Two main statistical problems: no multiple-testing control (33 of 715 genes, 2 of 970 terms pass) and circular WGCNA. |
 | [`tate-2025-rrbs-methylation/`](tate-2025-rrbs-methylation/) | Peppercorn, Tate et al., *IJMS* (2025) | Both RRBS methylomes yield 0 complete-case adjusted hits (n = 5/group); PCA stops without pre-selection. |
 | [`precisionlife-2026-combinatorial/`](precisionlife-2026-combinatorial/) | Sardell et al., *J Transl Med* (2026) | A 27x gene-length bias removes all 259-gene pathway enrichments once length is controlled (neuro OR 0.90). |
-| [`dibble-2024-tcr/`](dibble-2024-tcr/) | Dibble et al., *BMC Res Notes* (2024) | 10.9% of T-cell receptor reads (96% of shared sequences) are carry-over contamination; balanced, null holds. |
+| [`dibble-2024-tcr/`](dibble-2024-tcr/) | Dibble et al., *BMC Res Notes* (2024) | 10.9% of T-cell reads carry Ion-format adapters; 51 of 53 widely shared beta sequences also appear on carry-over fragments. |
 | [`walitt-2024-muscle-rnaseq/`](walitt-2024-muscle-rnaseq/) | Walitt et al., *Nat Commun* (2024) | Three of 25 NIH muscle libraries carry 14%–53% foreign mitochondrial reads, one swaps sex, 0 of 16,107 pass. |
 
 ### Brain imaging, exercise physiology, and diagnostic models

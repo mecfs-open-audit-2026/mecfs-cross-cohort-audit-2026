@@ -11,12 +11,12 @@ Modes:
   1. Default fast live ENA stream check (no args, ~15-30 s):
      Queries the public ENA Portal API for PRJNA940635 and streams gzipped
      paired-end FASTQ reads directly over HTTPS (no fastq-dump, no local raw
-     files) for two heavily affected sentinel runs and one low-contamination
-     comparison run from the same BioProject (selected dynamically from the
-     sorted ENA index or supplied via --runs <SRR_ID ...>). Directly detects
-     the chimeric 6-nt UMI + ATAG + Ion Torrent adapter (A/P1) + linker +
-     nested inner UMI + ATAG foreign library-pool structure from raw public
-     FASTQ bytes without printing sequencing-run accessions.
+     files) for randomly sampled public runs from the BioProject (or explicit
+     runs supplied via --runs <SRR_ID ...>). Directly detects the chimeric
+     6-nt UMI + ATAG + Ion Torrent adapter (A/P1) + variable-length barcode
+     linker (4-15 nt) + nested inner UMI + ATAG foreign library-pool structure
+     from raw public FASTQ bytes without printing sequencing-run accessions or
+     raw read sequences.
 
   2. Full 302-library audit mode (--data-dir <path>):
      Reads pre-extracted fragment/molecule tables (frag_library.tsv and
@@ -34,6 +34,7 @@ import collections
 import concurrent.futures
 import gzip
 import multiprocessing as mp
+import random
 import re
 import sys
 import time
@@ -48,10 +49,6 @@ from scipy.stats import hypergeom, kruskal, mannwhitneyu
 
 BIOPROJECT = "PRJNA940635"
 ENA_API = "https://www.ebi.ac.uk/ena/portal/api/filereport"
-
-# Sentinel ordinal indices in the sorted ENA PRJNA940635 run index:
-# two high-product CD8 runs and one low-product comparison run (zero run IDs hardcoded/printed).
-DEFAULT_SENTINEL_INDICES = (283, 293, 261)
 
 # Standard Ion Torrent sequencing adapters (forward orientation)
 ION_A = "CCATCTCATCCCTGCGTGTCTCCGACTCAG"
@@ -137,7 +134,6 @@ def stream_live_run(run_acc: str, max_pairs: int) -> dict:
     n_full_a = 0
     inner_after_a = 0
     double_a = 0
-    example: tuple[str, str] | None = None
 
     try:
         while n < max_pairs:
@@ -165,7 +161,7 @@ def stream_live_run(run_acc: str, max_pairs: int) -> dict:
                     if r[i : i + 30] == ION_A:
                         n_full_a += 1
                         link_a[r[i + 30 : i + 38]] += 1
-                        if INNER_TAG_RE.match(r[i + 38 : i + 48]):
+                        if INNER_TAG_RE.search(r[i + 34 : i + 55]):
                             inner_after_a += 1
                         if r.find(ION_A[:16], i + 30) >= 0:
                             double_a += 1
@@ -175,8 +171,6 @@ def stream_live_run(run_acc: str, max_pairs: int) -> dict:
                     pos_p1[j] += 1
             if len(hit) == 2:
                 k = "both"
-                if example is None:
-                    example = (a[:80], b[:80])
             elif "A" in hit:
                 k = "A_only"
             elif "P1" in hit:
@@ -208,17 +202,16 @@ def stream_live_run(run_acc: str, max_pairs: int) -> dict:
         "link_a_top": [(lk, 100.0 * cnt / n_full_a) for lk, cnt in link_a.most_common(5)] if n_full_a else [],
         "inner_after_a_pct": 100.0 * inner_after_a / n_full_a if n_full_a else 0.0,
         "double_a_pct": 100.0 * double_a / n_full_a if n_full_a else 0.0,
-        "example": example,
     }
 
 
-def run_live_ena_check(runs: list[str] | None, max_pairs: int) -> None:
+def run_live_ena_check(runs: list[str] | None, max_pairs: int, sample_n: int = 3) -> None:
     print(f"=== Live Public ENA FASTQ Stream Audit ({BIOPROJECT}) ===")
     all_runs = fetch_bioproject_runs(BIOPROJECT)
     print(f"ENA BioProject {BIOPROJECT}: {len(all_runs)} public sequencing runs indexed")
     if not runs:
-        runs = [all_runs[i] for i in DEFAULT_SENTINEL_INDICES if i < len(all_runs)]
-    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTP/HTTPS gzip (zero run IDs emitted)...\n")
+        runs = random.sample(all_runs, k=min(sample_n, len(all_runs)))
+    print(f"Streaming up to {max_pairs:,} paired reads per run directly over HTTP/HTTPS gzip (zero run IDs or raw reads emitted)...\n")
 
     t0 = time.time()
     results_by_run: dict[str, dict] = {}
@@ -252,15 +245,10 @@ def run_live_ena_check(runs: list[str] | None, max_pairs: int) -> None:
         if r["n_full_a"]:
             link_str = ", ".join(f"{lk}:{pct:.0f}%" for lk, pct in r["link_a_top"])
             print(
-                f"    after full adapter A (n={r['n_full_a']:,}): top 8-nt linkers [{link_str}]; "
-                f"nested inner 6-nt+ATAG={r['inner_after_a_pct']:.1f}%; second A={r['double_a_pct']:.1f}%"
+                f"    after full adapter A (n={r['n_full_a']:,}): top 8-nt prefixes [{link_str}]; "
+                f"nested inner 6-nt+ATAG (4-15 nt linker)={r['inner_after_a_pct']:.1f}%; second A={r['double_a_pct']:.1f}%"
             )
 
-    first_ex = next((results_by_run[a]["example"] for a in runs if results_by_run[a]["example"]), None)
-    if first_ex:
-        print("\nExample chimeric read pair (first 80 nt of mate 1 and mate 2):")
-        print(f"  R1: {first_ex[0]}")
-        print(f"  R2: {first_ex[1]}")
     print(f"\nLive stream audit completed in {time.time() - t0:.1f}s.")
 
 
