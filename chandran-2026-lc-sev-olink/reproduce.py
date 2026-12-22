@@ -16,7 +16,7 @@ Independently recomputes directly from the public Zenodo CSV:
   1. Exact protein counts, nominal p < 0.05 hit rate (268/5,415 = 4.95% vs
      5.00% = 270.8 chance expectation), BH-FDR verification (0/5,415 at 5%,
      10%, or 50% FDR; smallest adj.P.Val = 0.5074, present in the CSV but
-     omitted from the paper), and limma B-statistics (all 5,415/5,415 <= -3.75).
+     not reported in the paper), and limma B-statistics (all 5,415/5,415 <= -3.75).
   2. Exact inferred limma moderated degrees of freedom (total df = 23.05 ->
      residual df = 21 for n = 23, confirming an unadjusted two-group model with
      no adjustment for the disclosed 13.5-year median age gap).
@@ -159,7 +159,7 @@ def main() -> None:
     pi0_05 = min(1.0, float((p > 0.5).mean() / 0.5))
     ks = stats.kstest(p, "uniform")
 
-    print("\n[1] EXACT COUNTS, CHANCE EXPECTATION, & SUPPRESSED BH-FDR")
+    print("\n[1] EXACT COUNTS, CHANCE EXPECTATION, & UNREPORTED BH-FDR")
     print(f"  Total proteins in Zenodo CSV: {n} (paper reports 5,416; 1-row difference)")
     print(f"  Nominal P < 0.05: {n_p05}/{n} ({100.0 * n_p05 / n:.2f}% vs 5.00% = {0.05 * n:.1f} chance; binomial p={binom_p05:.4f})")
     print(f"  Nominal P < 0.01: {(p < 0.01).sum()}/{n} (expected {0.01 * n:.1f}) | P < 0.001: {(p < 0.001).sum()}/{n} (expected {0.001 * n:.1f})")

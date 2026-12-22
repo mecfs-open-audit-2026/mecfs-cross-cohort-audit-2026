@@ -7,11 +7,12 @@ DOI 10.17044/scilifelab.31316779: XL-4180_raw_data.csv, 92 Swedish 34-month PASC
 vs 73 recovered COVID controls, 358 PASS Olink Explore 384 Inflammation assays).
 
 Verdict: Main result holds — all 26/26 published proteins reproduce to 0.0000
-with clean plate/well randomization, 26/26 split-plate sign agreement, and
-balanced blood-processing PC1. Secondary Table 1 reporting errors (printed BMI
-p = 0.96 vs exact Welch p = 0.00504 alongside 15/26 BMI-associated proteins in
-Table S3 and omitted per-sample covariates, plus a Table 1 Fisher 2x2 total-N
-coding bug) are quantified below.
+with no significant plate or well imbalance, 26/26 split-plate sign agreement,
+and balanced PC1. Secondary Table 1 inconsistencies (printed BMI 26.3+-5.4 vs
+24.3+-3.6 and p = 0.96 vs stated equal-variance t-test p = 0.00723 from printed
+summaries, plus four categorical rows matching an alternative [[k1, N1],[k2, N2]]
+table while Wave 1 matches neither) are quantified below. The Olink CSV holds no
+clinical columns (Supplementary Table S1 in the paper is not checked here).
 
 Zero hardcoded outputs; zero raw sample IDs or < 5 personal counts printed.
 
@@ -233,10 +234,10 @@ def main() -> None:
     r_26, _ = stats.pearsonr(t2["d_p1"], t2["d_p2"])
     print(f"Welch BH-FDR<0.05: {len(welch_set)} hits ({len(welch_set & pub_set)}/26 exact Table 2 match: {n_up} UP, {n_dn} DOWN; max rounded mean/padj diff = {max_mean_err:.4f} / {max_q_err:.4f})")
     print(f"Sensitivity: Student={len(student_set)} ({len(student_set & pub_set)}/26), Mann-Whitney={len(mwu_set)} ({len(mwu_set & pub_set)}/26), Plate-adjusted OLS={len(plate_set)} ({len(plate_set & pub_set)}/26)")
-    print(f"Split-plate replication: {int(t2['same_sign'].sum())}/26 sign agreement (26-DEP Pearson r={r_26:.3f}; all-358 Cohen's d Spearman rho={rho_cd:+.4f}, p={p_cd:.2e}) | >25% below LOD: {int((t2['frac_lod']>0.25).sum())}/26")
+    print(f"Split-plate replication: {int(t2['same_sign'].sum())}/26 sign agreement (26-DEP Pearson r={r_26:.3f}; panel-wide 358-protein Cohen's d Spearman rho={rho_cd:+.4f}, p={p_cd:.2e}) | >25% below LOD: {int((t2['frac_lod']>0.25).sum())}/26")
 
-    # 2. Intracellular lysis PC1 balance & recruitment-phase tracking
-    print("\n=== 2. INTRACELLULAR LYSIS PC1 BALANCE & PHASE SYMMETRY ===")
+    # 2. Global PC1 balance & sample-number correlation (no collection period in CSV)
+    print("\n=== 2. GLOBAL PC1 BALANCE & SAMPLE-NUMBER CORRELATION ===")
     X = mat.to_numpy(dtype=np.float64)
     col_means = np.nanmean(X, axis=0)
     inds = np.where(np.isnan(X))
@@ -258,21 +259,21 @@ def main() -> None:
     pc1_qs = multipletests(pc1_ps, method="fdr_bh")[1]
     pc1_hits = {assays[j] for j in range(len(assays)) if pc1_qs[j] < 0.05}
     print(f"PC1 ({var_exp[0]*100:.1f}% variance; r={r_pc1_ly:.3f} with {len(lysis_markers)} intracellular/platelet probes): balanced across groups (PC1 p={p_pc1_grp:.4f}; lysis score p={p_ly_grp:.4f})")
-    print(f"PC1 vs sequential sample number (matches 2023 vs 2024 collection phases): PASC rho={rho_pat_id:+.3f} (p={p_pat_id:.2e}) | Controls rho={rho_ctl_id:+.3f} (p={p_ctl_id:.2e})")
+    print(f"PC1 vs sequential sample number (no collection period recorded in CSV): PASC rho={rho_pat_id:+.3f} (p={p_pat_id:.2e}) | Controls rho={rho_ctl_id:+.3f} (p={p_ctl_id:.2e})")
     print(f"PC1-adjusted OLS BH-FDR<0.05: {len(pc1_hits)} total hits, preserving {len(pc1_hits & pub_set)}/26 published DEPs")
 
     # 3. Secondary Table 1 reporting & BMI checks (strictly >= 5 cells printed)
     print("\n=== 3. SECONDARY TABLE 1 SUMMARY-STATISTIC & BMI CHECKS (CELLS >= 5 ONLY) ===")
     cov_cols_present = [c for c in df.columns if c.lower() in ("bmi", "age", "sex", "gender", "wave")]
-    print(f"Per-sample demographic/BMI columns in public XL-4180_raw_data.csv: {len(cov_cols_present)} ({cov_cols_present})")
+    print(f"Per-sample clinical/BMI columns in public XL-4180_raw_data.csv: {len(cov_cols_present)} ({cov_cols_present}; paper points to Supplementary Table S1, not checked here)")
     tw_bmi, pw_bmi = stats.ttest_ind_from_stats(26.3, 5.4, 92, 24.3, 3.6, 73, equal_var=False)
     ts_bmi, ps_bmi = stats.ttest_ind_from_stats(26.3, 5.4, 92, 24.3, 3.6, 73, equal_var=True)
     _, pw_bmi_worst = stats.ttest_ind_from_stats(26.25, 5.45, 92, 24.35, 3.65, 73, equal_var=False)
-    print(f"Table 1 BMI (26.3+-5.4, n=92 vs 24.3+-3.6, n=73): printed p=0.96 vs exact Welch t={tw_bmi:+.3f}, p={pw_bmi:.5f} (Student p={ps_bmi:.5f}; worst rounding p={pw_bmi_worst:.5f})")
+    print(f"Table 1 BMI (26.3+-5.4, n=92 vs 24.3+-3.6, n=73): printed p=0.96 vs stated equal-var t={ts_bmi:+.3f}, p={ps_bmi:.5f} (Welch sensitivity p={pw_bmi:.5f}; worst rounding p={pw_bmi_worst:.5f}; which figure is in error cannot be told)")
     aligned = sum(float(res.loc[res["Assay"] == g, "diff"].iloc[0]) > 0 for g in BMI_POS) + sum(float(res.loc[res["Assay"] == g, "diff"].iloc[0]) < 0 for g in BMI_NEG)
-    print(f"Authors' Table S3 BMI-associated DEPs (14 positive + SCGB3A2 negative): {aligned}/15 align with PASC's +2.0 kg/m^2 higher BMI")
+    print(f"Authors' Table S3 BMI-associated DEPs (14 positive + SCGB3A2 negative): {aligned}/15 align in sign with higher printed patient BMI ({n_up}/26 DEPs are higher in PASC overall)")
 
-    print("Table 1 categorical Fisher 2x2 checks (all counts >= 10; comparing exact [[k1, N1-k1],[k2, N2-k2]] vs buggy [[k1, N1],[k2, N2]]):")
+    print("Table 1 categorical Fisher 2x2 checks (all counts >= 10; comparing standard [[k1, N1-k1],[k2, N2-k2]] vs alternative [[k1, N1],[k2, N2]]):")
     for label, k1, n1, k2, n2, pub_p in (
         ("Female", 74, 92, 60, 73, 0.85),
         ("Wave 1", 35, 92, 17, 73, 0.09),
@@ -283,8 +284,8 @@ def main() -> None:
         ("Secondary education", 31, 92, 15, 73, 0.18),
     ):
         _, p_true = stats.fisher_exact([[k1, n1 - k1], [k2, n2 - k2]])
-        _, p_bug = stats.fisher_exact([[k1, n1], [k2, n2]])
-        print(f"  {label:20s} ({k1}/{n1} vs {k2}/{n2}): printed p={pub_p:.2f} | exact Fisher p={p_true:.4f} | total-N bug p={p_bug:.4f}")
+        _, p_alt = stats.fisher_exact([[k1, n1], [k2, n2]])
+        print(f"  {label:20s} ({k1}/{n1} vs {k2}/{n2}): printed p={pub_p:.2f} | standard Fisher p={p_true:.4f} | alternative total-N p={p_alt:.4f}")
 
     print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")
 

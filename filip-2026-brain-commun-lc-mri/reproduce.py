@@ -12,7 +12,7 @@ brain parcels = 3,577 parcel-metric features).
 Independently recomputes directly from the public Zenodo archive:
   1. Subjects table verification (77 LC vs 32 HC; 69 LC and 28 HC with
      Newcastle symptom scores; 100.00% group separation at NC_Score >= 2;
-     corrupted Subjects.Sex field recording 'M' for all 109/109 participants).
+     Subjects.Sex field recording 'M' for all 109/109 participants).
   2. Positive-control age test and univariate Long COVID vs HC MRI audit across
      all 3,577 features (unadjusted and age-adjusted OLS, BH-FDR, and per-metric
      breakdown across T1rho, T2rho, T1, T2, NDI, ISO, and ODI).

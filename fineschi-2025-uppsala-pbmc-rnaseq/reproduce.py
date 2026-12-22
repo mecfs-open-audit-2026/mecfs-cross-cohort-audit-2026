@@ -17,10 +17,11 @@ Independently recomputes from salmon.merged.gene_counts.tsv and SamplesPC.txt:
   3. Within-patient Dyspnoea sample-order audit across all 13 published dyspnea
      genes (ALAS2, SLC4A1, LTF, HBA2, HBA1, HBB, PHOSPHO1, HBD, CA1, ANXA3,
      SELENBP1, DEFA3, CAMP).
-  4. Stepwise ablation across pure 5.8S rRNA, pure NonPolyA, IEG, blood-cell
-     composition, and full adjustment (pure-Python OLS unconditionally + exact R
-     edgeR QL and limma-voom when R with edgeR + limma is installed) tracking
-     genome-wide FDR hits, all 6 JAK/STAT genes, and 94 nuclear OXPHOS genes.
+  4. Stepwise covariate adjustment across pure 5.8S rRNA, pure NonPolyA, IEG,
+     blood-cell composition, and full adjustment (pure-Python OLS
+     unconditionally + exact R edgeR QL and limma-voom when R with edgeR +
+     limma is installed) tracking genome-wide FDR hits, all 6 JAK/STAT genes,
+     and 94 nuclear OXPHOS genes.
 
 Zero hardcoded outputs; zero sample IDs or < 5 personal breakdowns printed.
 
@@ -355,10 +356,10 @@ def main() -> None:
         f1 = sm.OLS(zscore(vals), sm.add_constant(np.column_stack([dys_pat, sn_pat]))).fit()
         if g in ("HBA2", "HBA1", "HBB", "LTF", "ANXA3", "ALAS2"):
             print(f"  {g:8s}: order rho={r_sn:+.3f} (p={p_sn:.2e}) | Dyspnoea unadj p={f0.pvalues[1]:.4f} -> order-adj p={f1.pvalues[1]:.4f}")
-    print(f"All 13/13 published Dyspnoea genes plunge with patient sample order: rho range [{min(rhos_d):.3f}, {max(rhos_d):.3f}], p range [{min(ps_d):.2e}, {max(ps_d):.2e}]")
+    print(f"All 13/13 published Dyspnoea genes fall with patient sample number: rho range [{min(rhos_d):.3f}, {max(rhos_d):.3f}], p range [{min(ps_d):.2e}, {max(ps_d):.2e}]")
 
-    # 4. Stepwise ablation (pure-Python OLS + composites)
-    print("\n=== 4. STEPWISE ABLATION: COMPOSITES (JAK6 & NUCLEAR OXPHOS) + PURE-PYTHON OLS ===")
+    # 4. Stepwise covariate adjustment (pure-Python OLS + composites)
+    print("\n=== 4. STEPWISE COVARIATE ADJUSTMENT: 6-GENE JAK/STAT & NUCLEAR OXPHOS + PURE-PYTHON OLS ===")
     meta["is_pat"] = (meta["Condition"] == "PAT").astype(float)
     meta["is_male"] = (meta["Sex"] == "M").astype(float)
     wd = pd.get_dummies(meta["Wave"], prefix="W", drop_first=True).astype(float)
@@ -399,7 +400,7 @@ def main() -> None:
 
     # 5. Optional exact R edgeR QL + limma-voom verification
     if not args.no_r and has_r_edger_limma():
-        print("\n=== 5. OPTIONAL EXACT R edgeR QL & limma-voom ABLATION & TOP-20 AUDIT ===")
+        print("\n=== 5. OPTIONAL EXACT R edgeR QL & limma-voom COVARIATE ADJUSTMENT & TOP-20 AUDIT ===")
         designs = {
             "M0_Unadj": "~ Condition",
             "M1_SexWave": "~ Condition + Sex + Wave",

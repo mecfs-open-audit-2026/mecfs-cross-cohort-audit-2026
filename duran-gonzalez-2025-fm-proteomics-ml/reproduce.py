@@ -12,15 +12,15 @@ total raw proteins). Stool 16S raw reads (HRA009721) are not audited here.
 Independently recomputes directly from the public PRIDE archive:
   1. Exact Perseus matrix reconstruction (206 FM vs 44 controls across 319
      proteins) and multiple-testing comparison across Student's t-test, Welch's
-     t-test, Mann-Whitney U, and enrollment-ID-adjusted linear models.
-  2. Table 3 audit (30 published proteins): epidermal/skin keratins and
-     intracellular lysis/platelet proteins (8-10/30), missingness rates, and a
-     17-protein Geyer plasma platelet QC panel check.
+     t-test, Mann-Whitney U, and sample-number-adjusted linear models.
+  2. Table 3 audit (30 published proteins): epidermal/skin and intracellular
+     lysis/platelet markers (8-10/30), missingness rates, and a 17-protein
+     Geyer plasma platelet QC panel check.
   3. PRIDE checksum.txt run-order audit (250 Bruker .d.RAW runs across 3
      96-well plates T1-T3): confirms MS plates and injection order were
-     balanced, while enrollment numeric IDs are heavily skewed and track
-     reported patient-control differences even holding MS order fixed, and
-     controls sit deterministically in even-row edge wells (40/44 vs 0/206).
+     balanced, while numeric sample IDs (1-300; meaning unstated) are skewed
+     and track reported patient-control differences even holding MS order fixed,
+     and controls sit almost exclusively in even-row edge wells (40/44 vs 0/206).
   4. Double machine-learning leakage audit (pre-CV p<0.05 selection, full-data
      [0,1] scaling, and validation-AUC early stopping) on real vs scrambled
      random labels, plus clean strictly nested 10x5 CV across raw non-imputed,
@@ -244,7 +244,7 @@ def main() -> None:
     print(f"  Table 3 pre-analytical markers: {n_skin} epidermal/skin + {n_lysis} intracellular lysis/cytoskeletal + {n_plat} platelet GPIIIa = {n_skin + n_lysis + n_plat}/30 (plus S10A8)")
     print(f"  17-protein Geyer plasma platelet panel ({int(pl_mask.sum())} found): composite t={pl_t:+.3f} (p={pl_p:.4f}), MWU p={pl_mwu_p:.4f}, panel enrichment MWU p={pl_enr_p:.4f}")
 
-    # 3. PRIDE checksum.txt plate/run audit + enrollment ID & plate-edge geometry
+    # 3. PRIDE checksum.txt plate/run audit + sample-number & plate-edge geometry
     raw_paths = [line.strip().split("\t")[0] for line in ck_path.read_text(encoding="utf-8", errors="replace").splitlines() if ".d.RAW" in line]
     pat = re.compile(r"/\d+_\d+C_Pronacera_T(\d+)_([A-H])(\d+)_S\d+-[A-H]\d+_\d+_(\d+)\.d\.RAW$")
     raw_parsed = []
@@ -293,13 +293,13 @@ def main() -> None:
     _, p_fm_id_sub = stats.ttest_ind(Xt_fm_id_adj[fm], Xt_fm_id_adj[is_ctrl], axis=0, equal_var=True)
     q_fm_id_sub = multipletests(p_fm_id_sub, method="fdr_bh")[1]
 
-    print("\n[3] PRIDE CHECKSUM.TXT PLATE AUDIT, ENROLLMENT-ID SKEW, & PLATE-EDGE PLACEMENT")
+    print("\n[3] PRIDE CHECKSUM.TXT PLATE AUDIT, SAMPLE-NUMBER SKEW, & PLATE-EDGE PLACEMENT")
     print(f"  checksum.txt RAW files: {len(raw_parsed)} across plates {plate_counts}, Bruker runs {min(r[3] for r in raw_parsed)}-{max(r[3] for r in raw_parsed)}")
     print(f"  Bruker injection order == row-major 96-well order: {sum(by_run[i] == by_well[i] for i in range(len(by_run)))}/{len(by_run)}")
     print(f"  MS plates (T1/T2/T3 Ctrl vs FM): {ct_plate.tolist()}, chi2 p={plate_chi2_p:.4f} (balanced)")
     print(f"  MS injection sequence (col 0..249): Ctrl med={np.median(pos[is_ctrl]):.1f} vs FM med={np.median(pos[fm]):.1f}, MWU p={pos_mwu_p:.4f} (balanced)")
     print(
-        f"  Enrollment numeric ID (1..300): Ctrl med={np.median(nums[is_ctrl]):.1f} vs FM med={np.median(nums[fm]):.1f}, "
+        f"  Numeric sample ID (1..300; meaning unstated): Ctrl med={np.median(nums[is_ctrl]):.1f} vs FM med={np.median(nums[fm]):.1f}, "
         f"MWU p={id_mwu_p:.3e} | ID>250: {100.0 * (nums[is_ctrl] > 250).mean():.1f}% Ctrl vs {100.0 * (nums[fm] > 250).mean():.1f}% FM | ID-alone AUC={id_auc:.4f}"
     )
     print(
@@ -313,7 +313,7 @@ def main() -> None:
     print(f"  Even-row edge wells (rows B,D,F,H x cols 1,2,3,12): {ev_ed_ctrl}/{n_ctrl} Controls vs {ev_ed_fm}/{n_fm} FM patients")
     print(f"  Drift alignment across 319 proteins: partial rho(t_FM-Ctrl, ID|pos,grp) = {r_all_part:+.4f} (p={p_all_part:.2e}); within-Ctrl rho = {r_all_ctrl:+.4f} (p={p_all_ctrl:.2e})")
     print(f"  Drift alignment across 30 Table 3 proteins: within-Ctrl rho = {r_t3_ctrl:+.4f} (p={p_t3_ctrl:.2e}); within-FM rho = {r_t3_fm:+.4f} (p={p_t3_fm:.4f})")
-    print(f"  After adjusting for enrollment ID (joint OLS):   BH q<0.05 = {(q_adj_id < 0.05).sum()}/{n_prot}, min q = {q_adj_id.min():.4f}")
+    print(f"  After adjusting for numeric sample ID (joint OLS): BH q<0.05 = {(q_adj_id < 0.05).sum()}/{n_prot}, min q = {q_adj_id.min():.4f}")
     print(f"  After subtracting within-FM ID slope only:       BH q<0.05 = {(q_fm_id_sub < 0.05).sum()}/{n_prot}, min q = {q_fm_id_sub.min():.4f}")
 
     # 4. Leaked ML protocol (real vs scrambled random labels) & clean strictly nested 10x5 CV

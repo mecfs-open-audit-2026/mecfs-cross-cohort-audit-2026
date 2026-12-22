@@ -4,37 +4,39 @@ Standalone streaming raw-data audit of Fricke, Mai, Mueller-Hilke et al.,
 Frontiers in Immunology (Nov 2025, PMC12634634, PMID 41280901,
 DOI 10.3389/fimmu.2025.1710783) on NCBI GEO GSE286325
 (Rostock PBMC BD Rhapsody single-cell RNA-seq: 44 outpatient Long COVID cases vs
-44 healthcare-worker E6 biobank controls; 132,402 cells across 7 raw .h5mu runs).
+44 controls recruited from a monitored healthcare-worker cohort; 132,402 cells
+across 7 raw .h5mu runs).
 
 Streams all 7 raw .h5mu archives directly in 4,000-cell chunks (< 1.0 GiB RSS,
 single-threaded) and dynamically resolves GEO FTP URLs from the series matrix so
-zero GSM accessions, donor IDs, or per-run < 5 sex counts appear anywhere in
-code or stdout.
+zero GSM accessions, donor IDs, named sample tags, single-sample cell counts, or
+< 5 (or subtraction-recoverable) sex counts appear anywhere in code or stdout.
 
 Independently recomputes:
-  1. Run-by-run cell and multiplet census proving:
+  1. Run-by-run cell and multiplet census showing:
      - Raw total = 132,402 cells (paper: 132,230).
-     - QC-passing cells INCLUDING multiplets (200 <= n_genes <= 4000, mt <= 25%)
-       = 118,955 (matches paper's 118,843 within 0.09%) vs 97,836 assigned
-       singlets, showing ~19,505 multiplets were retained.
-     - Run 7 + Run 8 FASTQs were merged in WTA_c78 (33.1% multiplets,
-       14,815/44,801, colliding one Run 7 case + one Run 8 control on
-       SampleTag06_hs, 3,429 cells).
-  2. Cohort-wide Runs 1-6 genetic sex via bimodal chrY separation (26F/7M vs
-     27F/6M, Fisher p = 1.00, matching Table 1's 20.5% male) and cell-type
-     proportion balance.
-  3. Pre-cartridge -80 C biobank HSPA1A (HSP70) freeze-thaw imprint: 2x higher
-     in E6 control T cells (-0.923 log2-CPM, p = 1.5e-8), tracking monocyte
-     HSPA1A vial-by-vial (rho = +0.819, p = 8.2e-17) while internal SPIKE CD3+
-     controls remain flat (5.91-6.27).
-  4. Baseline E6 control monocyte activation (IL1B, CCL3, CXCL8, NFKBIA) and
-     unmixed WTA78 pooled-tag replication (SampleTag01-05 vs SampleTag07-11).
-  5. Donor-level pseudobulk DE across all 6 lineages (pure-Python TMM OLS
+     - QC-passing cells keeping multiplet-flagged and undetermined cells
+       (200 <= n_genes <= 4000, mt <= 25%) = 118,955 (close to paper's 118,843
+       within 0.09%, incl. ~19,505 multiplet-flagged cells) vs 97,836 assigned
+       singlets.
+     - Run 7 + Run 8 FASTQs were analysed together in WTA_c78 (33.1%
+       multiplet-flagged, 14,815/44,801; one tag in the merged file holds cells
+       from a patient and a control).
+  2. Cohort-wide Runs 1-6 genetically inferred sex balance via bimodal chrY
+     separation (Fisher p = 1.00, ~18%-21% male in each group; exact counts
+     omitted to prevent Table 1 differencing) and cell-type proportion balance.
+  3. Donor-level HSPA1A (HSP70) difference: 2x higher in control T cells
+     (-0.923 log2-CPM, p = 1.5e-8), tracking monocyte HSPA1A donor-by-donor
+     (rho = +0.819, p = 8.2e-17) while internal SPIKE CD3+ controls stay flat
+     (5.91-6.27).
+  4. Baseline control monocyte expression (IL1B, CCL3, CXCL8, NFKBIA) and
+     unmixed WTA78 pooled-tag replication (excluding the mixed tag).
+  5. Donor-level pseudobulk DE across all 6 lineages (pure-Python OLS
      unconditionally + exact R edgeR QL & limma-voom when R is installed),
-     refuting "monocyte-confined" (2,613 T-cell hits > 2,145 classical monocyte
-     hits), plus strictly non-circular HSPA1A ablation (cuts monocyte DEGs
-     47%-61% and removes OSM while leaving IL1B/CCL3/CCL4/CXCL8 significant)
-     and transparent comparison against within-monocyte IEG adjustment.
+     showing 2,613 T-cell hits > 2,145 classical monocyte hits without a
+     fold-change cut-off, plus strictly non-circular HSPA1A adjustment (cuts
+     monocyte DEGs 47%-61% and removes OSM while leaving IL1B/CCL3/CCL4/CXCL2/
+     CXCL8 significant) and comparison against within-monocyte IEG adjustment.
 
 Usage:
   OMP_NUM_THREADS=1 python fricke-2025-rostock-pbmc-scrna/reproduce.py
@@ -311,7 +313,6 @@ def stream_extract_all_runs(tag_group: dict[tuple[str, str], str], h5mu_paths: d
                 "n_pass_all": int(qc_pass.sum()),
                 "n_pass_assigned": int((qc_pass & is_assigned).sum()),
                 "n_pass_mult": int((qc_pass & is_mult).sum()),
-                "n_st06": int((st_arr == "SampleTag06_hs").sum()),
             })
 
             if run != "WTA78":
@@ -455,20 +456,22 @@ def main() -> None:
 
     common_genes, run_qc_df, donor_qc_df, pb_dfs, pb_78_df, wta78_info = stream_extract_all_runs(tag_group, h5mu_paths)
 
-    print("=== 1. RAW .h5mu CELL CENSUS, WTA78 COLLISION & RETAINED MULTIPLETS ===")
+    print("=== 1. RAW .h5mu CELL CENSUS, JOINT WTA78 RUN & MULTIPLET COUNTS ===")
     print(f"Common genes across 7 raw .h5mu runs: {len(common_genes):,}")
     print(run_qc_df.to_string(index=False))
     print(f"TOTAL raw cells: {int(run_qc_df['n_cells_raw'].sum()):,} (paper: 132,230)")
-    print(f"TOTAL QC-passing cells INCLUDING multiplets: {int(run_qc_df['n_pass_all'].sum()):,} (paper: 118,843 -> matches within {abs(int(run_qc_df['n_pass_all'].sum())-118843)/118843*100:.2f}%)")
-    print(f"TOTAL QC-passing assigned singlets ONLY:     {int(run_qc_df['n_pass_assigned'].sum()):,} (retained QC-passing multiplets: {int(run_qc_df['n_pass_mult'].sum()):,})")
-    st06_r7 = tag_group.get(("WTA7", "SampleTag06_hs"), "?")
-    st06_r8 = tag_group.get(("WTA8", "SampleTag06_hs"), "?")
-    print(f"WTA78 SampleTag06_hs collision: Run 7 ({st06_r7}) + Run 8 ({st06_r8}), {int(run_qc_df.loc[run_qc_df['run']=='WTA78','n_st06'].iloc[0]):,} cells")
+    print(f"TOTAL QC-passing cells keeping multiplet/undetermined: {int(run_qc_df['n_pass_all'].sum()):,} (paper: 118,843 -> within {abs(int(run_qc_df['n_pass_all'].sum())-118843)/118843*100:.2f}%)")
+    print(f"TOTAL QC-passing assigned singlets ONLY:               {int(run_qc_df['n_pass_assigned'].sum()):,} (QC-passing multiplet-flagged cells: {int(run_qc_df['n_pass_mult'].sum()):,})")
+    n_mixed_tags = sum(
+        {tag_group.get(("WTA7", f"SampleTag{i:02d}_hs")), tag_group.get(("WTA8", f"SampleTag{i:02d}_hs"))} == {"LC", "CTL"}
+        for i in range(1, 13)
+    )
+    print(f"WTA78 tag-mixing check: {n_mixed_tags} tag in the merged file holds cells from a patient and a control (tag name and cell count omitted)")
     if wta78_info:
         print(f"WTA78 Pipeline_Inputs: {wta78_info}")
 
-    # 2. Cohort-wide Runs 1-6 genetic sex (NO per-run <5 breakdowns!)
-    print("\n=== 2. COHORT-WIDE RUNS 1-6 GENETIC SEX & CELL-TYPE BALANCE (33 LC vs 33 CTL) ===")
+    # 2. Cohort-wide Runs 1-6 genetic sex (NO exact counts that allow Table 1 differencing!)
+    print("\n=== 2. COHORT-WIDE RUNS 1-6 GENETIC SEX BALANCE & CELL-TYPE BALANCE (33 LC vs 33 CTL) ===")
     y_genes = [g for g in ("RPS4Y1", "DDX3Y", "UTY", "KDM5D", "USP9Y", "EIF1AY") if g in common_genes]
     human_idx = donor_qc_df.index[donor_qc_df["group"].isin(["LC", "CTL"])]
     spike_idx = donor_qc_df.index[donor_qc_df["group"] == "SPIKE"]
@@ -487,7 +490,7 @@ def main() -> None:
     n_f_ctl = int((hum["group"].eq("CTL") & hum["Sex"].eq("F")).sum())
     _, p_sex = stats.fisher_exact([[n_m_lc, n_f_lc], [n_m_ctl, n_f_ctl]])
     print(f"Bimodal chrY_all gap: [{y_sorted[max_gap_i]:.3f}, {y_sorted[max_gap_i+1]:.3f}] (midpoint {y_thresh:.3f})")
-    print(f"Runs 1-6 cohort-wide genetic sex: LC {n_f_lc}F/{n_m_lc}M ({100*n_m_lc/33:.1f}% M) vs CTL {n_f_ctl}F/{n_m_ctl}M ({100*n_m_ctl/33:.1f}% M), Fisher p={p_sex:.4f} (matches Table 1 20.5% M)")
+    print(f"Runs 1-6 genetically inferred sex: balanced across groups (~18%-21% male per group, Fisher p={p_sex:.4f}; exact Runs 1-6 counts omitted to prevent Table 1 differencing)")
 
     prop_ps = []
     for col in ("prop_Monocyte_classical", "prop_Monocyte_nonclassical", "prop_Natural_killer", "prop_B", "prop_T_all", "prop_Dendritic"):
@@ -495,8 +498,8 @@ def main() -> None:
         prop_ps.append((col, pm))
     print(f"Major cell-type proportion MWU p-value range: {min(p for _, p in prop_ps):.4f} ({min(prop_ps, key=lambda x: x[1])[0]}) to {max(p for _, p in prop_ps):.4f} ({max(prop_ps, key=lambda x: x[1])[0]})")
 
-    # 3. Pre-cartridge HSPA1A stress & SPIKE controls
-    print("\n=== 3. PRE-CARTRIDGE HSPA1A (HSP70) IMPRINT & BASELINE E6 ACTIVATION ===")
+    # 3. Donor-level HSPA1A difference & SPIKE controls
+    print("\n=== 3. DONOR-LEVEL HSPA1A (HSP70) DIFFERENCE & BASELINE CONTROL EXPRESSION ===")
     ieg_genes = [g for g in ("FOS", "FOSB", "JUN", "JUNB", "EGR1", "DUSP1", "IER2", "NR4A1", "ATF3", "ZFP36") if g in common_genes]
     hum["t_HSPA1A"] = lcpm_t.loc["HSPA1A", human_idx].values
     hum["mono_HSPA1A"] = lcpm_mono.loc["HSPA1A", human_idx].reindex(human_idx).values
@@ -514,8 +517,8 @@ def main() -> None:
     rho_lc, _ = stats.spearmanr(hum_m.loc[hum_m["group"] == "LC", "t_HSPA1A"], hum_m.loc[hum_m["group"] == "LC", "mono_HSPA1A"])
     rho_ctl, _ = stats.spearmanr(hum_m.loc[hum_m["group"] == "CTL", "t_HSPA1A"], hum_m.loc[hum_m["group"] == "CTL", "mono_HSPA1A"])
     print(f"Internal SPIKE CD3+ T-cell HSPA1A across WTA1-6: range {spike_hsp.min():.3f}–{spike_hsp.max():.3f} (SD={spike_hsp.std():.3f})")
-    print(f"Donor T-cell HSPA1A: LC {t_lc.mean():.3f} vs E6 CTL {t_ctl.mean():.3f} (diff={t_lc.mean()-t_ctl.mean():+.3f} log2-CPM, Welch p={p_t_hsp:.2e})")
-    print(f"Vial-by-vial T-cell vs Monocyte HSPA1A: ALL rho={rho_all:+.3f} (p={p_all:.2e}) | within-LC rho={rho_lc:+.3f} | within-CTL rho={rho_ctl:+.3f}")
+    print(f"Donor T-cell HSPA1A: LC {t_lc.mean():.3f} vs CTL {t_ctl.mean():.3f} (diff={t_lc.mean()-t_ctl.mean():+.3f} log2-CPM, Welch p={p_t_hsp:.2e})")
+    print(f"Donor-by-donor T-cell vs Monocyte HSPA1A: ALL rho={rho_all:+.3f} (p={p_all:.2e}) | within-LC rho={rho_lc:+.3f} | within-CTL rho={rho_ctl:+.3f}")
 
     y_bin_ctl = (hum_m["group"] == "CTL").astype(int).values
     for g in ("IL1B", "CCL3", "CXCL8", "NFKBIA", "HSPA1A"):
@@ -523,18 +526,26 @@ def main() -> None:
         auc = roc_auc_score(y_bin_ctl, vals)
         med_ctl = 2 ** float(np.median(vals[y_bin_ctl == 1])) - 1.0
         med_lc = 2 ** float(np.median(vals[y_bin_ctl == 0])) - 1.0
-        print(f"  E6 CTL baseline monocyte {g:6s}: CTL med {med_ctl:6.0f} CPM vs LC med {med_lc:5.0f} CPM (AUROC={auc:.3f})")
+        print(f"  Control baseline monocyte {g:6s}: CTL med {med_ctl:6.0f} CPM vs LC med {med_lc:5.0f} CPM (AUROC={auc:.3f})")
 
     lcpm_78 = log2_cpm(pb_78_df)
-    lc_tags = [f"SampleTag{i:02d}_hs" for i in range(1, 6)]
-    ctl_tags = [f"SampleTag{i:02d}_hs" for i in range(7, 12)]
-    print("Unmixed WTA78 pooled tags (SampleTag01-05 pure LC vs SampleTag07-11 pure CTL):")
+    lc_tags = [
+        f"SampleTag{i:02d}_hs"
+        for i in range(1, 13)
+        if tag_group.get(("WTA7", f"SampleTag{i:02d}_hs")) == "LC" and tag_group.get(("WTA8", f"SampleTag{i:02d}_hs")) == "LC"
+    ]
+    ctl_tags = [
+        f"SampleTag{i:02d}_hs"
+        for i in range(1, 13)
+        if tag_group.get(("WTA7", f"SampleTag{i:02d}_hs")) == "CTL" and tag_group.get(("WTA8", f"SampleTag{i:02d}_hs")) == "CTL"
+    ]
+    print(f"Unmixed WTA78 pooled tags ({len(lc_tags)} pure patient tags vs {len(ctl_tags)} pure control tags, excluding mixed tag):")
     for g in ("CCL3", "CXCL8", "HSPA1A"):
         v1, v0 = lcpm_78.loc[g, lc_tags].values, lcpm_78.loc[g, ctl_tags].values
         _, pv = stats.ttest_ind(v1, v0, equal_var=False)
         print(f"  WTA78 Mono {g:6s}: LC-CTL = {v1.mean()-v0.mean():+.3f} log2-CPM (Welch p={pv:.4f})")
 
-    # 4. Donor-level pseudobulk DE across all 6 lineages + non-circular monocyte ablation
+    # 4. Donor-level pseudobulk DE across all 6 lineages + non-circular monocyte adjustment
     print("\n=== 4. DONOR-LEVEL PSEUDOBULK DE ACROSS ALL 6 LINEAGES (RUNS 1-6) ===")
     for lin in LINEAGES:
         n_col = "n_cells_qc" if lin == "ALL_PBMC" else f"n_{lin}"
@@ -544,7 +555,7 @@ def main() -> None:
         print(f"  Pure-Python OLS [{lin:21s}, {int((sub_m['group']=='LC').sum()):2d}v{int((sub_m['group']=='CTL').sum()):2d}, n={ng:5d}]: FDR<0.05={nfdr:4d} (lambda={lam:.2f})")
 
     if not args.no_r and has_r_edger_limma():
-        print("\n=== 5. OPTIONAL EXACT R edgeR QL & limma-voom LINEAGE & NON-CIRCULAR ABLATION ===")
+        print("\n=== 5. OPTIONAL EXACT R edgeR QL & limma-voom LINEAGE & NON-CIRCULAR ADJUSTMENT ===")
         lin_rows = []
         mono_targets = ["IL1B", "CCL3", "CCL4", "CXCL2", "CXCL8", "TNF", "OSM", "IL1RN", "NFKBIA", "HSPA1A"]
         for lin in LINEAGES:
@@ -575,10 +586,10 @@ def main() -> None:
             "M3_QC_MonoIEG": "~ group + run + Sex + log_mono_cells + mean_pct_mt + mono_IEG",
         }
         m_sum, m_gen, _ = run_r_lineage_de(pb_dfs["Monocyte_classical"][mono_cols_h], hum_m, mono_designs, mono_targets)
-        print("\nClassical Monocyte Non-Circular Ablation (edgeR QL):")
+        print("\nClassical Monocyte Non-Circular Covariate Adjustment (edgeR QL):")
         print(m_sum[m_sum["method"] == "edgeR_QL"][["model", "n_genes", "fdr05", "up", "down", "lambda"]].to_string(index=False))
         piv = m_gen.pivot(index="gene", columns="model", values="FDR")[list(mono_designs.keys())]
-        print("\nCytokine FDR across ablation models (edgeR QL):")
+        print("\nCytokine FDR across covariate-adjustment models (edgeR QL):")
         print(piv.to_string(float_format=lambda x: f"{x:.3g}"))
     else:
         print("\n=== 5. OPTIONAL R edgeR/limma-voom SKIPPED (R/edgeR/limma unavailable or --no-r) ===")

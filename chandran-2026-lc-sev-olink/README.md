@@ -4,11 +4,11 @@ Paper: Chandran, Chen, Ram, Spikes, Chalise & Dhillon, *Frontiers in Immunology*
 Public data: [Zenodo `10.5281/zenodo.21283519`](https://doi.org/10.5281/zenodo.21283519) (`d.limma.result.PASC.Pos_vs_PASC.Neg.csv`; 5,415 Olink Explore HT proteins across the disclosed subset of 13 Long COVID vs 10 recovered participants).  
 Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows fewer nominal p < 0.05 hits than expected by chance (268 of 5,415, or 4.95%) and zero hits passing false-discovery adjustment (smallest adjusted p = 0.507, present in the Zenodo file but omitted from the paper), alongside an abundance-dependent global upward shift; the paper's targeted ELISA tests on four acute-COVID proteins are not publicly deposited and were not audited here.
+**Verdict:** Main claim affected (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows fewer nominal p < 0.05 hits than expected by chance (268 of 5,415, or 4.95%) and zero hits passing false-discovery adjustment (smallest adjusted p = 0.507, present in the Zenodo file but not reported in the paper), alongside an abundance-dependent global upward shift; the paper's targeted ELISA tests on four acute-COVID proteins are not publicly deposited and were not audited here.
 
 ## Summary
 
-Chandran, Dhillon et al. profiled blood small extracellular vesicles in 13 Long COVID patients and 10 recovered controls across 5,416 Olink proteins, reporting 269 significantly dysregulated proteins and four figures of pathway and protein-network biology. Inspecting the authors' own deposited results table on Zenodo shows that only 268 of 5,415 proteins cross an unadjusted p < 0.05 — slightly fewer than the 5% (271 proteins) expected purely by chance — and zero proteins pass false-discovery adjustment for running thousands of tests (smallest adjusted p = 0.507). Those adjusted p-values sit inside the uploaded Zenodo CSV but are never mentioned in the paper. Nearly 60% of all 5,415 proteins also tilt upward in Long COVID, concentrated among high-abundance proteins; subtracting that global offset balances the nominal hits evenly between increases and decreases at 4.30% overall.
+The paper reports blood small extracellular vesicle proteins in 13 Long COVID patients and 10 recovered controls across 5,416 Olink proteins, presenting 269 dysregulated proteins and four figures of pathway and protein-network biology. Inspecting the authors' own deposited results table on Zenodo shows that only 268 of 5,415 proteins cross an unadjusted p < 0.05 — slightly fewer than the 5% (271 proteins) expected purely by chance — and zero proteins pass false-discovery adjustment for running thousands of tests (smallest adjusted p = 0.507). Those adjusted p-values sit inside the uploaded Zenodo CSV but are not mentioned in the paper. Nearly 60% of all 5,415 proteins also tilt upward in Long COVID, concentrated among high-abundance proteins; subtracting that global offset balances the nominal hits evenly between increases and decreases at 4.30% overall (a vesicle-loading or normalization difference is one explanation).
 
 ## Main findings
 
@@ -17,7 +17,7 @@ Across all 5,415 rows in `d.limma.result.PASC.Pos_vs_PASC.Neg.csv` (one row fewe
 | Audit check (`Zenodo 21283519`, 5,415 Olink proteins, n = 13 vs 10) | Observed result | Interpretation |
 |---|---|---|
 | Nominal p < 0.05 (vs 5.00% = 270.8 chance) | 268 / 5,415 (4.95%, binomial p = 0.901) | Slightly below pure chance |
-| False-discovery adjusted hits (`adj.P.Val` in CSV) | 0 / 5,415 at 5%, 10%, or 50% (min 0.5074) | Present in Zenodo table; omitted from paper |
+| False-discovery adjusted hits (`adj.P.Val` in CSV) | 0 / 5,415 at 5%, 10%, or 50% (min 0.5074) | Present in Zenodo table; not reported in paper |
 | Empirical-Bayes log-odds (`B` statistic) | 5,415 / 5,415 negative (max -3.75) | Every protein sits below 50% posterior odds |
 | Proteins shifted upward (`logFC > 0`) | 3,206 / 5,415 (59.21%, sign-test p = 5.8e-42) | Global upward shift; 71.2% in top quartile |
 | Nominal p < 0.05 after subtracting median shift (`t = +0.256`) | 233 / 5,415 (4.30%): 122 up vs 111 down | Asymmetric 209-up/59-down skew disappears |
@@ -31,8 +31,8 @@ In fairness to the authors, they explicitly stated in Methods that unadjusted p 
 
 ## Questions for the authors
 
-1. Because the uploaded Zenodo `limma` table already contains `adj.P.Val` (smallest 0.5074) and negative `B` values for all 5,415 proteins, why were multiple-testing adjusted p-values omitted from the manuscript and Figures 2–5?
-2. Could an abundance-dependent vesicle-loading shift (71.2% positive in the top abundance quartile) or the unadjusted 13.5-year median age gap contribute to the 209-up versus 59-down skew?
+1. Because the uploaded Zenodo `limma` table already contains `adj.P.Val` (smallest 0.5074) and negative `B` values for all 5,415 proteins, why were multiple-testing adjusted p-values not reported in the manuscript and Figures 2–5?
+2. Could an abundance-dependent loading or normalization shift (71.2% positive in the top abundance quartile) or the unadjusted 13.5-year median age gap contribute to the 209-up versus 59-down skew?
 3. Would the authors deposit per-person Olink NPX values and individual Figure 6 ELISA values (with age and comorbidity covariates) so independent groups can check whether the four targeted markers hold after age and total-protein adjustment?
 
 ## Reproduce
