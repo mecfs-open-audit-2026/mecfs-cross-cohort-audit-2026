@@ -103,7 +103,8 @@ Research use only; not clinical advice.
      38 longitudinal observations in 25 subjects attenuates 4 of 5 testable
      clinical correlations to null (`SSS PEM` p = 0.0019 -> 0.661, `Fatigue`
      p = 0.291, `Sleep` p = 0.340, `OI` p = 0.153; `MFI` p = 0.0433).
-   - **`IMPDH` `Fig 4N`:** Contains <5 subjects/group (not N = 6) x 8 kinetic
-     reads (60–81 min). True subject-level ANOVA is non-significant (F = 2.87,
-     p = 0.1333; `BSL` vs `HC` p = 0.2639), compared to the pseudoreplicated
-     24/group ANOVA (F = 26.51, p = 2.87e-9).
+   - **`IMPDH` `Fig 4N`:** Contains <5 subjects/group (not N = 6) with repeated
+     kinetic reads (60–81 min) entered as independent observations. True
+     subject-level ANOVA is non-significant (F = 2.87, p = 0.1333; `BSL` vs `HC`
+     p = 0.2639), compared to the pseudoreplicated repeated-reads ANOVA
+     (F = 26.51, p = 2.87e-9).

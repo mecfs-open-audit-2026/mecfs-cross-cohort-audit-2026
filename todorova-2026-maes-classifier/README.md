@@ -30,7 +30,8 @@ Table 1 shows large baseline imbalances. Healthy controls average 30.3 years old
 in ME/CFS (+14.6 yr, p = 5.67e-13), alongside BMI and vaccination gaps. Age alone —
 with zero blood markers — achieves a skew-adjusted discrimination score (AUC) of 0.797
 for Long COVID vs controls (Gaussian 0.853) and 0.742 for ME/CFS vs controls
-(Gaussian 0.785), beating the authors' Table 7 Long COVID vs controls biomarker model
+(Gaussian 0.785); in this module's own comparison (not independently checked),
+that sits above the authors' Table 7 Long COVID vs controls biomarker model
 (AUC = 0.577, Hosmer–Lemeshow p < 0.0001).
 
 Algebraically inverting the exact relationship between partial eta-squared and F
@@ -56,7 +57,7 @@ half of Long COVID and control values sit at the ELISA detection floor for `MDA`
 
 | Audit check (`PMC13763008` XML tables) | Recomputed result |
 |---|---|
-| Age gap & age-only AUC (Table 1) | LC +18.39 yr (age AUC 0.797 / 0.853 vs Table 7 0.577); ME/CFS +14.56 yr (0.742 / 0.785) |
+| Age gap & age-only AUC (Table 1) | LC +18.39 yr (age AUC 0.797 / 0.853; own comparison vs Table 7 0.577); ME/CFS +14.56 yr (0.742 / 0.785) |
 | Table 2 ANCOVA inversion (15 markers) | `df1 = 2, df2 = 34.0` -> N ~ 38/294 (complete-case selection; reproduces 15/15 `Age p`) |
 | Attrition, Table 3 & Table 5 | 9/16 age-null, 10/16 BMI-null; Table 3 LC vs ME/CFS 0/6; Table 5 FDR 0/5 |
 | Random forest & Treg importance | 3-class RF 30/89 (33.7%) LC correct (text says 57%); Treg/Th17 importance 0.000–0.008 |

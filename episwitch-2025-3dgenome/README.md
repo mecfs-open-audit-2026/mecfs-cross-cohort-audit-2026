@@ -9,9 +9,9 @@ Medicine* (Aug 2026), [DOI
 Public data: Full-text XMLs (`PMC12506310`, `PMC13540934`), 2025 Figure 2 and
 `MOESM3–7_ESM.xlsx`, 2026 `MOESM1–5_ESM.xlsx`, and NCBI RefSeq `GRCh38.p14` gene
 spans. Raw intensities, sample-level split labels, code, and the 200-marker list
-were withheld.
+were not released.
 
-**Verdict:** Main claim affected — all 47 cases came from one biobank while 41 of 61 controls came from the company's archive (with a 47-point sex gap), and the 2026 follow-up adds no new samples or ME/CFS-specific hubs; raw intensities were withheld.
+**Verdict:** Main claim affected — all 47 cases came from one biobank while 41 of 61 controls came from the company's archive (with a 47-point sex gap), and the 2026 follow-up adds no new samples or ME/CFS-specific hubs; raw intensities were not released.
 
 ## Summary
 
@@ -62,7 +62,7 @@ list (6 from RA alone, 2 from MS, 1 from Long COVID, 1 from PTSD).
 ## What holds up and limits
 
 Because raw array intensities, sample-level split labels, analysis code, and the
-200-marker list were withheld in both publications, this audit cannot re-train the
+200-marker list were not released in both publications, this audit cannot re-train the
 classifier, test accuracy inside same-biobank sex-matched samples, or rule out an
 underlying biological signal in a fresh matched cohort. What the public tables do
 show is that neither paper validates a diagnostic blood test for ME/CFS or a shared

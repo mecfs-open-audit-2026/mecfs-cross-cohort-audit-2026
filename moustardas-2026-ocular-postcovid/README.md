@@ -24,7 +24,7 @@ biomarkers, and a 10-feature classifier with a cross-validated AUC of 0.91
 (called "accuracy" in the abstract; clinical-only model 0.77). Re-analyzing the
 open Source Data shows that the 0.91 figure is inflated by about 0.14–0.15 by
 choosing features on the whole dataset before cross-validation: it drops to at
-most about 0.74–0.75 with selection inside folds (0.65 to 0.81 across folds,
+most about 0.74–0.75 with selection inside folds (person-level 95% interval 0.65 to 0.81,
 against 0.88–0.90 when features are chosen on everyone first; even this may be
 optimistic because the 177 deposited proteins were pre-selected on everyone).
 Proteins add nothing shown over clinical measures chosen the same way
@@ -49,7 +49,7 @@ Five of the six tear proteins in the 10-feature model (`FCRL2`, `TRIM5`,
 paper's own proteomics table. Evaluating the fixed 10 features in 5-fold
 cross-validation reproduces an AUC of 0.893 (apparent in-sample 0.951), whereas
 repeating feature selection inside each training fold lowers the score by about
-0.14–0.15 to at most about 0.74–0.75 (0.65 to 0.81 across derivations; our
+0.14–0.15 to at most about 0.74–0.75 (person-level 95% interval 0.65 to 0.81; our
 script's L1 model offered all 34 clinical and 177 pre-screened protein features
 gives 0.742, SD 0.023), and even this may be optimistic because the 177
 deposited proteins were pre-selected on everyone. Proteins add nothing shown

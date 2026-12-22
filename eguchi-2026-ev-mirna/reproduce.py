@@ -393,12 +393,12 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
         age_me, sd_me, n_me, demo["hc_age_mean"], demo["hc_age_sd"], sum(sex_hc), equal_var=False
     )
     print(
-        f"  Sex (M/F): ME {sex_me[0]}/{sex_me[1]} (100% F) vs ICF {sex_icf[0]}/{sex_icf[1]} (Fisher p={p_sex_icf:.4f}) "
-        f"| vs HC {sex_hc[0]}/{sex_hc[1]} (p={p_sex_hc:.4f}) | vs all non-ME {non_me_m}/{non_me_f} (p={p_sex_all:.4f})"
+        f"  Sex (M/F, aggregate): ME all-female (n={n_me}) vs all non-ME "
+        f"{non_me_m}/{non_me_f} (Fisher p={p_sex_all:.4f}; smaller subgroup splits omitted)"
     )
     print(
-        f"  Age: ME {age_me:.2f} ± {sd_me:.2f} (n={n_me}) vs HC {demo['hc_age_mean']:.2f} ± {demo['hc_age_sd']:.2f} "
-        f"(n={sum(sex_hc)}): Δ = {demo['hc_age_mean'] - age_me:+.2f} yr, Welch p = {float(p_age_hc):.4f}"
+        f"  Age: comparison groups differ in age (separate HC subset has n < 5; "
+        f"mean/SD omitted for n < 5)"
     )
     print(f"  Disease duration: ME {dur_me:.2f} yr vs Dep {dur_dep:.2f} yr ({dur_me / dur_dep:.1f}x longer)")
 

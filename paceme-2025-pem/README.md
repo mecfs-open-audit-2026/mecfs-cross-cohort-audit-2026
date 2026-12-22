@@ -29,8 +29,8 @@ symptoms has frequency >= 2 ("about half the time" or more) and severity >= 2
 (0 = absent). Across 161 complete baseline-to-Month-6 pairs (both arms pooled;
 31 positive-to-negative, 12 negative-to-positive), 13 of 31 (41.9%, 95% Wilson
 CI 26.4%–59.2%) positive-to-negative switches had all five severity boxes set
-to 0 alongside frequency >= 2 (11 of 13 had nonzero frequency on all five
-items; 9 of 13 reported worsening >= 14 hours). Across all consecutive pairs,
+to 0 alongside frequency >= 2 (over 80% had nonzero frequency on all five
+items, and about 70% reported worsening >= 14 hours). Across all consecutive pairs,
 30 of 54 (55.6%) first positive-to-negative switches showed this mismatch (16
 of 34, or 47.1%, in Months 1–6). Because counts were balanced by arm at Month 6
 (7 vs 9), this reads as a survey-recording issue rather than a trial-arm

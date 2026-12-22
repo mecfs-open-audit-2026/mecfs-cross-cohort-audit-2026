@@ -12,7 +12,7 @@ A DSQ-PEM screen is positive when >= 1 of 5 symptoms has both frequency >= 2
 - **Baseline to Month 6 (n = 161 complete pairs; 31 positive-to-negative, 12
   negative-to-positive):** 13 of 31 (41.9%, 95% Wilson CI 26.4%–59.2%) had all
   5 severity ratings recorded as 0 while >= 1 symptom had frequency >= 2.
-  Eleven of 13 had nonzero frequency on all 5 items, and 9 of 13 reported usual
+  Over 80% of those 13 had nonzero frequency on all 5 items, and about 70% reported usual
   worsening duration >= 14 h (vs 6 of 18 in other negative screens).
 - **Marginal and entry counts:** Marginal negative screens rose from 19 (13
   discordant, 6 other) at baseline to 38 (16 discordant, 22 other) at Month 6.

@@ -19,8 +19,9 @@ al.), without releasing feature tables or code. In Huynh et al., patients and
 controls differed sharply in sex (71.7% vs 34.3% female) and age (45.1 vs 39.9
 years) — demographics that alone reach AUC = 0.738 and were preserved by
 `CovBat` — while selecting 26 features across all participants before
-cross-validation leaks test labels and yields AUC = 0.867 on simulated pure
-white noise (vs 0.49 when nested inside folds). In Singh et al.,
+cross-validation leaks test labels: a simulation of this kind of selection step
+on pure white noise gives about 0.87 (vs 0.49 when nested inside folds; our
+simulation, not a re-run of the paper's pipeline). In Singh et al.,
 false-discovery adjustment ran only on the 11 clusters already filtered below
 p = 0.05; three Long COVID brainstem clusters hold up across wider corrections,
 whereas the two ME/CFS clusters are fragile rather than refuted (surviving
@@ -34,11 +35,10 @@ In Huynh et al. (`PMC13873781`, N = 173: 106 ME/CFS vs 67 controls), sex
 (OR = 4.85, p = 1.74e-6) gives zero-biology AUC = 0.687, age (p = 0.0065) gives
 0.620, and both combined reach AUC = 0.738 (scanner p = 0.533 is minor).
 Passing `age` and `sex` as `mod` into `CovBat` preserves rather than removes
-demographic morphology. Running three-stage supervised selection (279 -> 26
-features) across all 10 outer folds leaks 100% of labels: simulating the exact
-pipeline on pure white noise yields leaked LR AUC = 0.867 and SVM = 0.857 vs
-leak-free 0.489 and 0.492 (+0.37 bias, matching published 0.86 with zero
-signal), and adding `CovBat`-preserved demographic morphology hits 0.898 and
+demographic morphology. Selecting features (279 -> 26) across all 10 outer folds leaks test labels: a
+simulation of this kind of selection step on pure white noise gives about 0.87
+(LR AUC = 0.867 and SVM = 0.857 vs leak-free 0.489 and 0.492; our simulation,
+not a re-run of the paper's pipeline), and adding `CovBat`-preserved demographic morphology hits 0.898 and
 0.892. `Data_Sheet_1.docx` also notes post-hoc hyperparameter narrowing (`SVM`
 `C` in a 0.10 log10-decade range), and Table 5 shows `Testing > Validation` AUC
 in 4 of 5 models.
@@ -62,7 +62,7 @@ FDR.
 | Audit check | Live-computed result | Comparison |
 |---|---|---|
 | Huynh Table 1 `Sex + Age` alone (N = 173) | Zero-biology AUC = 0.7381 | Preserved by `CovBat` `mod` |
-| Huynh 3-stage selection on white noise | Leaked LR = 0.8674, SVM = 0.8572 | Leak-free 0.4889 / 0.4920 (+0.37) |
+| Huynh-style 3-stage selection on white noise (our simulation) | Leaked LR = 0.8674, SVM = 0.8572 | Leak-free 0.4889 / 0.4920 (not a re-run of paper's pipeline) |
 | Huynh noise + `Sex + Age` proxy | Leaked LR = 0.8978, SVM = 0.8922 | Leak-free 0.5983 / 0.6021 (+0.30) |
 | Singh BH on pre-filtered m = 11 | 11/11 pass (2/2 ME/CFS) | Exact 4-decimal match |
 | Singh BH m = 18 / m = 70 / Bonf 18 | 8/11 -> 4/11 (2/2 -> 0/2 ME/CFS) | 3/3 LC brainstem NDI survive all |
