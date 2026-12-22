@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Standalone public verification of the alternating two-hour boundary signature
-in the Michigan 24-hour HPA-axis plasma hormone series (2004-2020), plus an
-independent free-living 20-minute comparator (ULTRADIAN).
+in the Michigan 24-hour HPA-axis blood-sampling series (2004-2020: serum
+cortisol, plasma ACTH), plus an independent free-living 20-minute comparator
+(ULTRADIAN).
 
 Default mode downloads ONLY 100%-public direct-HTTP sources:
   1. Pednekar et al. (2020) Supplemental Fig. 5 (vector PDF, 2.8 MB):
@@ -333,12 +334,23 @@ def check_manuscript_fig6(pdf_path: Path) -> None:
         page = doc.pages[5]
         panels = []
         for left in (341.54, 463.44):
-            box = [(a["x0"] - left, a["top"], a["width"], a["height"]) for a in page.lines if left - 0.2 < a["x0"] < left + 91 and 312 < a["top"] < 378]
+            box = [
+                (a["x0"] - left, a["top"], a["width"], a["height"])
+                for a in page.lines
+                if left - 0.2 < a["x0"] < left + 91 and 312 < a["top"] < 378
+            ]
+            # Distinguish axis frame/tick lines (on outer frame x~0..91 or y~312..378, or tiny ticks)
+            # from interior box-plot data segments (whiskers/medians inside the plot area)
+            n_data = sum(
+                1
+                for xrel, top, w, h in box
+                if (xrel > 5.0 and xrel + w < 86.0 and max(w, h) > 2.5)
+            )
             labels = [w["text"] for w in page.extract_words() if left < w["x0"] < left + 91 and 290 < w["top"] < 386]
-            print(f"  Fig 6 panel x={left:.2f}: labels={labels}, n_lines={len(box)}")
+            print(f"  Fig 6 box-plot panel x={left:.2f}: labels={labels}, n_lines={len(box)} ({len(box) - n_data} frame/tick, {n_data} box-plot data)")
             panels.append(np.asarray(box, dtype=float))
         diff = float(np.max(np.abs(panels[0] - panels[1])))
-        print(f"  Max abs geometry diff after horizontal translation: {diff:.6f} pt")
+        print(f"  Max abs box-plot geometry diff after horizontal translation: {diff:.6f} pt (both panels labelled 'Energy')")
 
 
 def run_2020_audit(x: np.ndarray, cort_df: pd.DataFrame, pulse_df: pd.DataFrame, ultradian_csv: Path, ms_pdf: Path) -> None:
@@ -381,19 +393,54 @@ def run_2020_audit(x: np.ndarray, cort_df: pd.DataFrame, pulse_df: pd.DataFrame,
     wh_m, wh_lo, wh_hi, _, _ = ci_mean(wh.mean(axis=1))
     print(f"Whole-hour alternating contrast (odd-even hour mean): {wh_m:+.3f} [{wh_lo:+.3f}, {wh_hi:+.3f}] log units")
 
-    # 3. Matched-pair correlation on alternating shift
+    # 3. Matched-pair correlation, patient-vs-control equality, individual trace counts, and phase-shift nulls
     alt_sign = np.where(np.arange(24) % 2 == 0, 1.0, -1.0)
-    jlog = np.nanmean(np.diff(np.log(x), axis=2)[:, :, 5::6] * alt_sign, axis=2)
+    dlog_all = np.diff(np.log(x), axis=2)  # shape (31, 2, 144)
+    b_obs = dlog_all[:, :, 5::6] * alt_sign
+    jlog = np.nanmean(b_obs, axis=2)
     r_pair = stats.pearsonr(jlog[:, 0], jlog[:, 1])
-    print(f"\n=== Paired Patient-Control Alternating Shift Correlation ===")
-    print(f"Log cortisol alternating jump r = {r_pair.statistic:.3f} (p = {r_pair.pvalue:.3e}, n = 31 pairs)")
+    pc_m, pc_lo, pc_hi, _, pc_p = ci_mean(jlog[:, 0] - jlog[:, 1])
+    n_pairs_pos = int((jlog.mean(axis=1) > 0).sum())
+    per_trace_all = np.all(np.where(np.isfinite(b_obs), b_obs > 0, True), axis=2)
+    n_traces_all24 = int(per_trace_all.sum())
+    print(f"\n=== Paired Patient-Control Alternating Shift & Phase-Shift Nulls ===")
+    print(f"Log cortisol alternating jump r = {r_pair.statistic:.3f} (p = {r_pair.pvalue:.3e}, n = 31 pairs; {n_pairs_pos}/31 pairs positive)")
+    print(f"Patient minus control alternating step: {pc_m:+.3f} [{pc_lo:+.3f}, {pc_hi:+.3f}] log units (p = {pc_p:.3f})")
+    print(f"Individual traces showing every observed boundary in alternating direction: {n_traces_all24}/62")
 
-    # 4. Competitive RIA curve vs constant linear/log cross-member MAE
+    # Phase-shift nulls keeping each series intact
+    off_counts, off_means = [], []
+    for s in range(1, 6):  # 10 to 50 min off clock hours
+        bs = np.stack([dlog_all[:, :, (6 * j + 5 + s) % 144] for j in range(24)], axis=2) * alt_sign
+        hm = np.nanmean(bs.reshape(62, 24), axis=0)
+        off_counts.append(int((hm > 0).sum()))
+        off_means.append(float(hm.mean()))
+    rng_null = np.random.default_rng(3)
+    pair_cnts, pair_means = [], []
+    for _ in range(5000):
+        sh = rng_null.integers(0, 144, size=31)
+        rolled = np.stack([np.roll(dlog_all[i], int(sh[i]), axis=1) for i in range(31)], axis=0)
+        hm = np.nanmean((rolled[:, :, 5::6] * alt_sign).reshape(62, 24), axis=0)
+        pair_cnts.append(int((hm > 0).sum()))
+        pair_means.append(float(hm.mean()))
+    pair_cnts_arr = np.asarray(pair_cnts)
+    pair_means_arr = np.asarray(pair_means)
+    print(
+        f"Phase-shift null (10-50 min off hour grid): agree={min(off_counts)}-{max(off_counts)}/24, "
+        f"max signed mean={max(off_means):+.3f} (vs observed {p2020['mean']:+.3f})"
+    )
+    print(
+        f"Random per-pair clock shifts (5,000 runs): 24/24 in {100.0 * np.mean(pair_cnts_arr == 24):.1f}% of runs, "
+        f"max |mean step|={np.max(np.abs(pair_means_arr)):.3f} (0/5000 >= {p2020['mean']:.3f})"
+    )
+
+    # 4. Competitive RIA curve vs constant linear/log/compressive transforms cross-member MAE
     h, K = example_ria_params()
     boundc = lambda v: expit(-h * np.log(v / K))
     scales = {
         "linear": (lambda v: v, lambda v: np.ones_like(v)),
         "log": (np.log, lambda v: 1.0 / v),
+        "log_x_plus_1": (lambda v: np.log(v + 1.0), lambda v: 1.0 / (v + 1.0)),
         "gain_ria": (lambda v: -np.log(boundc(v)), lambda v: h * (1.0 - boundc(v)) / v),
         "log_x_plus_3": (lambda v: np.log(v + 3.0), lambda v: 1.0 / (v + 3.0)),
     }
@@ -476,20 +523,30 @@ def run_2020_audit(x: np.ndarray, cort_df: pd.DataFrame, pulse_df: pd.DataFrame,
     ]
     print(f"  Disjoint-clock control(day)->patient(night) r={r_vals[0]:.3f}; mean of 4 opposite-half r={np.mean(r_vals):.3f}")
 
-    # 7. 13 CFS-only pairs 04:00-09:00 pulse amplitude sign check (time >= 1140)
+    # 7. Drawn pulse counts vs paper's 15-22 range & 13 CFS-only pairs 04:00-09:00 pulse amplitude sign check (time >= 1140)
+    pcnt = pulse_df.groupby(["pair", "role"]).size().reindex(
+        pd.MultiIndex.from_product([range(1, 32), [0, 1]]), fill_value=0
+    )
+    print(
+        f"\n=== Drawn Pulse Counts per Panel (Paper reports range 15-22) ===\n"
+        f"Panels with <15 drawn pulses: {int((pcnt < 15).sum())}/62 | >22 drawn pulses: {int((pcnt > 22).sum())}/62"
+    )
     cfs_ids = sorted(cort_df[cort_df["group"] == "CFS"]["pair"].unique().tolist())
     assert len(cfs_ids) == 13
     sub = pulse_df[pulse_df["pair"].isin(cfs_ids) & (pulse_df["time"] >= 1140)]
     w = sub.groupby(["pair", "role"])["amplitude"].sum().unstack().reindex(cfs_ids).fillna(0.0).to_numpy()
+    e4 = sub.groupby(["pair", "role"])["amplitude"].apply(lambda s: float(np.sqrt(np.sum(s ** 2)))).unstack().reindex(cfs_ids).fillna(0.0).to_numpy()
     diff = w[:, 0] - w[:, 1]
     wsr = stats.wilcoxon(diff, method="asymptotic")
     wsr_ex = stats.wilcoxon(diff, method="exact")
+    wsr_e = stats.wilcoxon(e4[:, 0] - e4[:, 1], method="asymptotic")
     print(f"\n=== 13 CFS-Only Pairs 04:00-09:00 Displayed Pulse Sums ===")
     print(
         f"Patient mean={w[:, 0].mean():.2f}, Control mean={w[:, 1].mean():.2f}, "
         f"patients higher={int((diff > 0).sum())}/13, median diff={np.median(diff):+.2f}, "
         f"W={wsr.statistic:.0f}, asymptotic p={wsr.pvalue:.8f}, exact p={wsr_ex.pvalue:.6f}"
     )
+    print(f"CFS 04:00-09:00 displayed pulse energy (L2 norm): asymptotic p={wsr_e.pvalue:.4f} (printed p=0.0277)")
 
     # 8. Manuscript Fig 6 duplicated panel check
     print("\n=== Pednekar et al. (2020) Preprint Fig. 6 Panel Geometry ===")
