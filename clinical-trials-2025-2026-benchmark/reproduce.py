@@ -38,8 +38,8 @@ Live-verifies:
      oral Prednisolone + Vitamin B1/B6/B12) — live-parsed from PMC13720163 XML
      and official mmc1.docx supplement. Bringing the combined 2025-2026 blinded
      tally to 24 RCTs (N = 3,402 enrolled): 23/24 statistically null on primary
-     endpoint, and 24/24 failing clinically meaningful (>= MCID) or durable
-     off-drug efficacy (including 4/4 blinded IgG-clearance / plasma-removal
+     endpoint, and 24/24 did not demonstrate clinically meaningful (>= MCID) or
+     durable off-drug efficacy (including 4/4 blinded IgG-clearance / plasma-removal
      RCTs, N = 161, with zero double-counting of #14 AER002).
   8. Separate Unblinded / Single-Blind / Active-Dose Comparators (8 trials,
      N = 733; strictly excluded from the 24-trial blinded tally):
@@ -975,13 +975,12 @@ def audit_previtacov_benchmark(cache_dir: Path) -> dict:
     centre_idx = next(i for i, r in enumerate(t4_rows) if r and "centre" in r[0].lower())
     t_bi_p, _, _, t_bi_n, _, _ = _bang_2arm(centre_idx)
 
-    # Safety IRR (Prednisolone = arms 0+2; No-Pred = arms 1+3)
+    # Safety event counts (Prednisolone = arms 0+2; No-Pred = arms 1+3; multiple AEs/person are non-independent)
     arm_n = ae_counts["arm_n"]
     n_pred_s, n_nop_s = arm_n[0] + arm_n[2], arm_n[1] + arm_n[3]
     ae_p = ae_counts["total_ae"][0] + ae_counts["total_ae"][2]
     ae_n = ae_counts["total_ae"][1] + ae_counts["total_ae"][3]
     irr_ae = (ae_p / n_pred_s) / (ae_n / n_nop_s)
-    p_irr = float(stats.binomtest(ae_p, ae_p + ae_n, p=n_pred_s / (n_pred_s + n_nop_s)).pvalue)
     rel_p = ae_counts["rel_ae"][0] + ae_counts["rel_ae"][2]
     rel_n = ae_counts["rel_ae"][1] + ae_counts["rel_ae"][3]
     _, p_rel_ae = stats.fisher_exact([[rel_p, n_pred_s - rel_p], [rel_n, n_nop_s - rel_n]])
@@ -1008,23 +1007,24 @@ def audit_previtacov_benchmark(cache_dir: Path) -> dict:
     )
     print(
         f"  Table 3 Safety (Baseline to Day 60)   : Total AEs {ae_p}/{n_pred_s} vs {ae_n}/{n_nop_s} "
-        f"(+{100*(irr_ae-1):.1f}%, IRR={irr_ae:.3f}, exact binomial p={p_irr:.4f}); "
-        f"drug-related AEs {rel_p}/{n_pred_s} ({100*rel_p/n_pred_s:.1f}%) vs {rel_n}/{n_nop_s} ({100*rel_n/n_nop_s:.1f}%), Fisher p={p_rel_ae:.4f}"
+        f"(+{100*(irr_ae-1):.1f}% crude event rate; multiple AEs/person non-independent); "
+        f"per-patient drug-related AEs {rel_p}/{n_pred_s} ({100*rel_p/n_pred_s:.1f}%) vs {rel_n}/{n_nop_s} ({100*rel_n/n_nop_s:.1f}%), Fisher p={p_rel_ae:.4f}"
     )
     print(
-        f"  Off-Drug Durability & Transparency    : mmc1 embeds {n_efig_imgs} eFigure panels; eFigure 1 shows complete off-drug "
-        f"loss (PROMIS Total d60 p=0.35, d180 p=0.38; Fatigue d60 p=0.14, d180 p=0.22; 4/5 domains NS/borderline at d28); "
+        f"  Off-Drug Durability & Transparency    : mmc1 embeds {n_efig_imgs} eFigure panels; eFigure 1 is not statistically significant "
+        f"off-drug at days 60 and 180 (PROMIS Total d60 p=0.35, d180 p=0.38; Fatigue d60 p=0.14, d180 p=0.22; 4/5 domains NS/borderline at d28); "
         f"TAP cognitive testing transparently deferred to separate paper."
     )
     return dict(
         trial="PreVitaCOV Pred+VitB (eClinMed Oct 2026)",
         nct="NCT05638633",
         n=t3_n,
-        status="SUB-MCID/TRANSIENT",
+        status="SUB-MCID/NON-SIG-OFFDRUG",
         detail=(
             f"Vit B NULL ({prim['vitb_eff']}, p={prim['vitb_p']}, 0/8); Prednisolone d28 PROMIS {prim['pred_eff']} (p={prim['pred_p']}) "
             f"& 1-min STS {sts['pred_eff']} (p={sts['pred_p']}), Bang BI {p_bi_p:+.3f}/{p_bi_n:+.3f}, YET strictly <3.0 MCID, "
-            f"null off-drug (d60 p=0.35, d180 p=0.38), & +{100*(irr_ae-1):.1f}% AEs (IRR={irr_ae:.3f}, p={p_irr:.4f})"
+            f"not sig off-drug (d60 p=0.35, d180 p=0.38), total AEs {ae_p}/{n_pred_s} vs {ae_n}/{n_nop_s}, "
+            f"drug-related {100*rel_p/n_pred_s:.1f}% vs {100*rel_n/n_nop_s:.1f}% (p={p_rel_ae:.3f})"
         ),
     )
 
@@ -1327,14 +1327,14 @@ def main() -> None:
     print("6. COMPLETE 2025-2026 BLINDED INTERVENTIONAL RCT LEDGER (18 CT.gov v2 + 6 BENCHMARKS = 24 RCTs)")
     print("=" * 92)
     print(f"  Registry-posted CT.gov v2 RCTs (>= 2025-01-01): 18/18 primary NULL, N = {sum(r['n'] for r in ct18):,} enrolled.")
-    print(f"  Published/preprint benchmark RCTs (6 trials):    5/6  stat-null; 6/6 fail >=MCID or off-drug durability, N = {sum(r['n'] for r in pub6):,} enrolled.")
+    print(f"  Published/preprint benchmark RCTs (6 trials):    5/6  stat-null; 6/6 did not demonstrate >=MCID or durable off-drug efficacy, N = {sum(r['n'] for r in pub6):,} enrolled.")
     print(f"    - {hotloco['trial']} ({hotloco['nct']}, N = {hotloco['n']}): {hotloco['detail']}")
     print(f"    - {plex['trial']} ({plex['nct']}, N = {plex['n']}): {plex['detail']}")
     print(f"    - {bihariesingh['trial']} ({bihariesingh['nct']}, N = {bihariesingh['n']}): {bihariesingh['detail']}")
     print(f"    - {previtacov['trial']} ({previtacov['nct']}, N = {previtacov['n']}): {previtacov['detail']}")
     print(
         f"  Combined 24-trial blinded 2025-2026 ledger:     23/24 statistically null on primary endpoint; "
-        f"24/24 failing >=MCID or durable off-drug efficacy, N = {sum(r['n'] for r in all24):,} enrolled."
+        f"24/24 did not demonstrate clinically meaningful (>=MCID) or durable off-drug efficacy, N = {sum(r['n'] for r in all24):,} enrolled."
     )
     print("  Blinded IgG-clearance / plasma-removal subset:   4/4  primary NULL, N = 161 enrolled (Efgartigimod 53, PLEX 50, IAMPOCO 40, Bihariesingh TPE 18).")
     print("  Caveat: Several trials are small (N = 16-53) and cannot exclude modest or subgroup effects;")

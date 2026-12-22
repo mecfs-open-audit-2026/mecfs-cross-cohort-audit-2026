@@ -979,7 +979,7 @@ def main():
         c_m = int(((s156["case"] == 1) & (s156["inferred_sex"] == "M")).sum())
         h_f = int(((s156["case"] == 0) & (s156["inferred_sex"] == "F")).sum())
         h_m = int(((s156["case"] == 0) & (s156["inferred_sex"] == "M")).sum())
-        print(f"    GSE156792 chrX sex check     : Cases={c_f}F/{c_m}M, Controls={h_f}F/{h_m}M (total {c_m+h_m} males; exact match to Herrera 2018 text 46F/15M & 36F/12M, omitted from GEO metadata)")
+        print(f"    GSE156792 chrX sex check     : Cases={c_f}F/{c_m}M, Controls={h_f}F/{h_m}M (total {c_m+h_m} males; matches Herrera 2017 bioRxiv preprint 10.1101/237958 46F/15M & 36F/12M; sex/age/QC flags omitted from GEO metadata)")
 
         # -------------------------------------------------------------------
         # SECTION 2: Houseman 6-Cell Deconvolution & Sentrix Slide Confounding
@@ -1006,6 +1006,31 @@ def main():
             neup_s = f"{neu_p:.2e}" if np.isfinite(neu_p) else "N/A"
             slp_s = f"{sl_p:.2e}" if np.isfinite(sl_p) else "N/A"
             print(f"    {coh:10s} {tissue:10s} {f'{nc}/{nh}':9s} {neu0_s:10s} {neu1.mean():9.1f}% {neup_s:10s} {var1:6.1f}% {r2_c:11.3f} {mono_s:13s} {slp_s:12s}")
+        # Non-overlapping remainder of GSE93266 (excluding nested 24 GSE59489 subjects & 1 internal dup -> n=50)
+        in_59 = {x[1] for x in ov_summary[("GSE59489", "GSE93266")][1]}
+        rem93 = samps["GSE93266"].drop(index=list(in_59 | dup_drop["GSE93266"]))
+        r93_h = 100.0 * rem93.loc[rem93["case"] == 0, "cell_Neu"]
+        r93_c = 100.0 * rem93.loc[rem93["case"] == 1, "cell_Neu"]
+        p_rem_mwu = float(stats.mannwhitneyu(r93_h, r93_c).pvalue)
+        p_rem_t = float(stats.ttest_ind(r93_h, r93_c, equal_var=False).pvalue)
+        print(
+            f"    -> GSE93266 non-GSE59489 remainder (n={len(rem93)}: {len(r93_c)} case / {len(r93_h)} ctrl): "
+            f"Neu Ctrl={r93_h.mean():.1f}% vs Case={r93_c.mean():.1f}% (MWU rank P={p_rem_mwu:.3f}, Welch P={p_rem_t:.3f}; nested 2014 subset drives overall GSE93266 shift)"
+        )
+        # GSE111183 cell-fraction balance check across all 6 Houseman fractions
+        s11 = samps["GSE111183"]
+        p11_cells = {
+            ct: float(stats.ttest_ind(s11.loc[s11["case"] == 1, f"cell_{ct}"], s11.loc[s11["case"] == 0, f"cell_{ct}"], equal_var=False).pvalue)
+            for ct in ("CD4T", "CD8T", "NK", "Bcell", "Mono", "Neu")
+        }
+        p11_mwu = {
+            ct: float(stats.mannwhitneyu(s11.loc[s11["case"] == 1, f"cell_{ct}"], s11.loc[s11["case"] == 0, f"cell_{ct}"]).pvalue)
+            for ct in ("CD4T", "CD8T", "NK", "Bcell", "Mono", "Neu")
+        }
+        print(
+            f"    -> GSE111183 cell-fraction balance (N={len(s11)}): 0/6 Houseman fractions differ "
+            f"(Welch P={min(p11_cells.values()):.2f}-{max(p11_cells.values()):.2f}; MWU P={min(p11_mwu.values()):.2f}-{max(p11_mwu.values()):.2f})"
+        )
 
         # -------------------------------------------------------------------
         # SECTION 3: de Vega 2017 Table 2 (10/10) & 2014 Pyro (3/3) Audit
@@ -1028,18 +1053,23 @@ def main():
         print(f"    SUMMARY: {n_r90}/13 probes have |r_Neu| >= 0.90; {n_m1_null}/13 collapse to P >= 0.05 after Houseman cell adjustment.")
 
         # -------------------------------------------------------------------
-        # SECTION 4: 0/5 Epigenetic Aging Clocks Meta-Analysis (N=278 & N=275)
+        # SECTION 4: Epigenetic Aging Clocks Meta-Analysis (N=275 & N=278)
         # -------------------------------------------------------------------
-        print("\n[4] EPIGENETIC AGING CLOCKS (0/5 ACCELERATED IN ME/CFS)")
+        print("\n[4] EPIGENETIC AGING CLOCKS (NO ACCELERATED AGING DETECTED; POWER & TISSUE LIMITS)")
         s327 = samps["GSE327255"].copy()
         cov327 = ["chron_age", "sex_num", "cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono", "comp_Epi", "AHRR_cg05575921"]
-        print("    GSE327255 (N=75, sole open cohort with observed ChronAge):")
+        print("    GSE327255 (N=75 saliva, sole open cohort with observed ChronAge; powered only for >=5 yr shifts):")
         for ck in ("Horvath2013", "Hannum2013", "PhenoAge2018", "Zhang2019_EN"):
             r_cal, p_cal = stats.pearsonr(s327["chron_age"], s327[ck])
             slp, itc, _, _, _ = stats.linregress(s327["chron_age"], s327[ck])
             s327[f"EAA_{ck}"] = s327[ck] - (itc + slp * s327["chron_age"])
             b1, se1, p1 = ols_effect(s327, f"EAA_{ck}", cov327)
-            print(f"      {ck:14s}: calib r={r_cal:.4f} (P={p_cal:.2e}) | Adj EAA = {b1:+.2f} +/- {se1:.2f} yr (P={p1:.3f})")
+            print(f"      {ck:14s}: calib r={r_cal:.4f} (P={p_cal:.2e}) | Adj EAA = {b1:+.2f} +/- {se1:.2f} yr (P={p1:.3f}, MDE80={2.802*se1:.2f} yr)")
+        # DunedinPACE cell-mix sensitivity check in GSE59489 (unvalidated in saliva/PBMC mixtures)
+        s59 = samps["GSE59489"].copy()
+        b59_0, _, p59_0 = ols_effect(s59, "DunedinPACE", [])
+        b59_1, _, p59_1 = ols_effect(s59, "DunedinPACE", ["cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono", "AHRR_cg05575921"])
+        print(f"    DunedinPACE cell-mix sensitivity (GSE59489 PBMC): unadj={b59_0:+.3f} yr/yr (P={p59_0:.4f}) -> cell-adj={b59_1:+.3f} yr/yr (P={p59_1:.3f})")
 
         drop_278 = {
             "GSE93266": dup_drop["GSE93266"], "GSE111183": set(),
@@ -1081,7 +1111,8 @@ def main():
             print(f"    {coh:10s} {f'{nc}/{nh}':9s} {len(r['cpg']):9,d} {lam0:7.3f} {fdr0:12,d} {lam1:7.3f} {fdr1:12,d}")
             if "qn0" in r:
                 ql0, qf0, qh0 = r["qn0"]; ql1, qf1, qh1 = r["qn1"]
-                print(f"      -> GSE111183 Quantile-Normalized check: M0 lam={ql0:.3f} (FDR<0.05={qf0:,d}, {qh0:.1f}% hypo) -> M1 lam={ql1:.3f} (FDR<0.05={qf1:,d}, {qh1:.1f}% hypo)")
+                n_terms11 = len(c_pbmc_cov) + 2
+                print(f"      -> GSE111183 Quantile-Normalized check (M1 fits {n_terms11} model terms in N={nc+nh}, df={nc+nh-n_terms11}): M0 lam={ql0:.3f} (FDR<0.05={qf0:,d}, {qh0:.1f}% hypo) -> M1 lam={ql1:.3f} (FDR<0.05={qf1:,d}, {qh1:.1f}% hypo)")
         lam93u = float(np.median(stats.chi2.isf(np.clip(ewas_res["GSE93266"]["M1_u"]["pM"], 1e-300, 1.0), 1))) / 0.454936423119572
         fdr93u = int((multipletests(ewas_res["GSE93266"]["M1_u"]["pM"], method="fdr_bh")[1] < 0.05).sum())
         print(f"    GSE93266 (N=74 strict unique) M1 check: lam={lam93u:.3f}, FDR<0.05={fdr93u}")
