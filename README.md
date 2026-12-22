@@ -42,7 +42,7 @@ files so any reader can verify or refute each number independently.
 | [`simmaron-2025-2026-rapamycin/`](simmaron-2025-2026-rapamycin/) | Ruan (2025) & Gile/Gottschalk (2026) | Uncontrolled rapamycin trials have copied visits, omitted wearables, and failed spike checks; BECLIN-1 holds. |
 | [`paceme-2025-pem/`](paceme-2025-pem/) | UK Pace Me RCT, *Nat Commun* (2025) | 42%–56% of "recovered" PEM rows logged zero severity despite crashes; full-baseline app gap is -0.95 pts. |
 | [`ensanut-2022-pem/`](ensanut-2022-pem/) | Bello-Chavolla et al. (2024) | Reported 3.16x PEM-to-disability risk falls to 1.19x once the disability item leaves the PEM score. |
-| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Four checks: continuous RituxME scoring, DSQ-SF coding, 6 of 6 men in placebo (Systrom), SomaScan HRG. |
+| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Four checks: continuous vs binary RituxME (~13 pts from dichotomizing), DSQ-SF coding, 6 of 6 men in placebo, HRG locus. |
 
 ### Proteomics, metabolomics, and laboratory assays
 
@@ -52,27 +52,27 @@ files so any reader can verify or refute each number independently.
 | [`corsip-2026-lc-metabolomics/`](corsip-2026-lc-metabolomics/) | Espín, Yang et al. (2026) | NanoString reproduces but is fragile to one record; metabolomics reuses screening data (shuffled ~1 in 8). |
 | [`hwang-2026-wasf3-brain/`](hwang-2026-wasf3-brain/) | Syed et al. / Hwang Lab, *PNAS* (2026) | Oxygen use and cued fear reproduce; Tg brain metabolites sit at chance (42 of 980 p <= 0.05) with 4 sheet errors. |
 | [`scheibenbogen-2025-ebv-gpcr-autoantibodies/`](scheibenbogen-2025-ebv-gpcr-autoantibodies/) | Hoheisel, Scheibenbogen et al. (2025) | 24 of 25 controls ran on four days before any patient, so day-to-day drift matches the reported group gap. |
-| [`pmc13826043-fm-drg-multiomics/`](pmc13826043-fm-drg-multiomics/) | Hall et al., *Neurobiol Pain* (2026) | Post-mortem nerve sheet uses undeclared one-tailed tests (0 of 335 two-tailed hits) with +10.3 BMI gap. |
-| [`pxd059686-pcc-vitd-serum/`](pxd059686-pcc-vitd-serum/) | Xie et al., *J Proteome Res* (2025) | Open serum tables use unadjusted p < 0.05 with fewer hits than chance (0 of 336 adjusted) and 7.6% floor fill. |
-| [`pxd054533-postcovid-plasma-subtypes/`](pxd054533-postcovid-plasma-subtypes/) | Liu, Yang et al., *J Med Virol* (2025) | 442 draws come from 226 donors with 12.8% minimum fill; platelet score and fill predict subtype S3 (0.97). |
-| [`pcpots-2026-serum-proteomics/`](pcpots-2026-serum-proteomics/) | *Auton Neurosci* (2025, `PXD052725`) | 12 of 28 elevated POTS proteins match platelet/clotting panels; cases and controls came from two sites. |
+| [`pmc13826043-fm-drg-multiomics/`](pmc13826043-fm-drg-multiomics/) | Hall et al., *Neurobiol Pain* (2026) | Supplementary sheet has a one-tailed column (Fig. 5 matches two-tailed tests); 0 of 335 metabolites pass correction (4 vs 6). |
+| [`pxd059686-pcc-vitd-serum/`](pxd059686-pcc-vitd-serum/) | Xie et al., *J Proteome Res* (2025) | Open serum tables use unadjusted p < 0.05 (0 of 336 adjusted; 23% of shuffles match), with inverted labels and 7.6% fill. |
+| [`pxd054533-postcovid-plasma-subtypes/`](pxd054533-postcovid-plasma-subtypes/) | Liu, Yang et al., *J Med Virol* (2025) | Same-donor subtype barely persists 6 to 12 months (kappa = 0.12); subtypes track platelet proteins (0.975) and floor fill. |
+| [`pcpots-2026-serum-proteomics/`](pcpots-2026-serum-proteomics/) | *Auton Neurosci* (2025, `PXD052725`) | 12 of 28 elevated POTS proteins sit on blood-handling lists vs 2.8 expected from 720 quantified (platelet-driven, two sites). |
 | [`ljungstrom-2026-ev-alphascreen/`](ljungstrom-2026-ev-alphascreen/) | Ljungström / Oltra et al. (2026) | Treating duplicate wells as separate people and trimming outliers drive claims; person tests give 0 of 60. |
-| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Three cited SomaScan probes track different proteins than labeled (`COL1A1`, `HRG`, opposing mortality). |
+| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Extending published low correlations, three cited aptamers track different targets (`COL1A1`, `HRG`, opposing mortality). |
 | [`vu-2023-ccr5/`](vu-2023-ccr5/) | Vu et al., *Cell Rep Med* (2024) | Platelet CCL5 ratios match CellChat v1.1.3's exact 7/4 identity whenever receptor expression is zero. |
 
 ### Gene expression, epigenetics, miRNA, and immune sequencing
 
 | Module | Study | Summary |
 |---|---|---|
-| [`mecfs-methylation-ewas-6cohort-audit/`](mecfs-methylation-ewas-6cohort-audit/) | All 6 open GEO methylation cohorts | Deduplicating 333 arrays to 275 unique donors and adjusting for shipped-blood neutrophils leaves 0 blood hits. |
+| [`mecfs-methylation-ewas-6cohort-audit/`](mecfs-methylation-ewas-6cohort-audit/) | All 6 open GEO methylation cohorts | Deduplicating 333 arrays to 275 unique donors and adjusting for control neutrophil share (>80% shrinkage) leaves 0 blood hits. |
 | [`gse339049-lc-monocyte-atac/`](gse339049-lc-monocyte-atac/) | Velthuijs et al. (`GSE339049`, 2026) | Severe IDs do not overlap controls, yet Mild sits halfway between groups; 8 of 10 Severe-vs-Mild hits are snRNAs. |
 | [`gse221921-fm-blood-rnaseq/`](gse221921-fm-blood-rnaseq/) | Mohapatra et al., *Sci Rep* (2024) | Blood RNA-seq has a disclosed 51-point sex imbalance, 9 sex mismatches, and large blood-cell shifts. |
 | [`gse297499-yale-csf-rnaseq/`](gse297499-yale-csf-rnaseq/) | Yale COVID Mind (`GSE297499`, 2026) | 71 of 85 extreme spinal-fluid genes are zero in one group; quality adjustment leaves 0 at 5% (236 at 10%). |
-| [`gse350411-ont-pccfs-isoforms/`](gse350411-ont-pccfs-isoforms/) | Long-read PBMC RNA (`GSE350411`) | Inferred sex is 4F/1M vs 1F/4M despite "sex-matched" text, 99% of hits used raw p < 0.05, and sums diverge. |
+| [`gse350411-ont-pccfs-isoforms/`](gse350411-ont-pccfs-isoforms/) | Long-read PBMC RNA (`GSE350411`) | Opposite inferred sex ratios contradict "sex-matched" (p = 0.21 random), 99% used raw p < 0.05 (1 CYP27A1 transcript passes). |
 | [`eguchi-2026-ev-mirna/`](eguchi-2026-ev-mirna/) | Eguchi et al., *J Transl Med* (2026) | 30x–65x vesicle miRNA gap tracks one low-RNA abundance axis (75% variance); 0 of 7 tested markers hold. |
-| [`gse352406-icancme-discovery-mirna/`](gse352406-icancme-discovery-mirna/) | Vahdani et al. (`GSE352406`, 2026) | Pilot array screen (n = 5/group, 0 adjusted hits) has 10x–147x lower POTS RNA yield, inverted by scaling. |
-| [`icancme-2026-mirna/`](icancme-2026-mirna/) | Vahdani et al. (ICanCME, 2026) | Reported 0.94–0.99 miRNA scores track Calgary-vs-Montreal site (0.85 within one group), age, sex, row shift. |
-| [`john-2026-kcn-repurposing/`](john-2026-kcn-repurposing/) | John et al., *Front Bioinform* (2026) | R scripts leak diagnosis into batch removal and omit FDR (Dalfampridine q = 0.80); 5 of 7 KCN absent. |
+| [`gse352406-icancme-discovery-mirna/`](gse352406-icancme-discovery-mirna/) | Vahdani et al. (`GSE352406`, 2026) | Pilot array (0 adjusted hits in group-wide tests; 8 in POTS vs ME+POTS) has near-zero signal in 4 of 5 POTS arrays. |
+| [`icancme-2026-mirna/`](icancme-2026-mirna/) | Vahdani et al. (ICanCME, 2026) | Sample-code format completely confounds ME vs POTS and POTS vs HC; ME+POTS vs ME holds at AUC 0.81–0.90 within one format. |
+| [`george-2026-kcn-repurposing/`](george-2026-kcn-repurposing/) | George et al., *Front Bioinform* (2026) | Two main statistical problems: no multiple-testing control (33 of 715 genes, 2 of 970 terms pass) and circular WGCNA. |
 | [`tate-2025-rrbs-methylation/`](tate-2025-rrbs-methylation/) | Peppercorn, Tate et al., *IJMS* (2025) | Both RRBS methylomes yield 0 complete-case adjusted hits (n = 5/group); PCA stops without pre-selection. |
 | [`precisionlife-2026-combinatorial/`](precisionlife-2026-combinatorial/) | Sardell et al., *J Transl Med* (2026) | A 27x gene-length bias removes all 259-gene pathway enrichments once length is controlled (neuro OR 0.90). |
 | [`dibble-2024-tcr/`](dibble-2024-tcr/) | Dibble et al., *BMC Res Notes* (2024) | 10.9% of T-cell receptor reads (96% of shared sequences) are carry-over contamination; balanced, null holds. |
@@ -84,13 +84,13 @@ files so any reader can verify or refute each number independently.
 |---|---|---|
 | [`mwgch-2026-2day-cpet-osf-deposit/`](mwgch-2026-2day-cpet-osf-deposit/) | Bomans et al., *PLOS ONE* (2026) | All 13 of 13 Table 4 reliability rows reproduce after fixing shifted columns; notes missing IDs and 1-sided tests. |
 | [`marinkovic-2023-pasc-mrs-gaba/`](marinkovic-2023-pasc-mrs-gaba/) | Marinkovic et al., *Brain Sci* (2023) | Adjusted brain GABA gap reproduces (p = 0.019, N = 38), but unadjusted GABA is p = 0.101 and rests on alcohol. |
-| [`yu-2026-fmri-rrf/`](yu-2026-fmri-rrf/) | Qiang Yu (`zenodo:19078496`, 2026) | The same 30-degree MRI tilt (127 of 127 scans) hits Yu's fMRI release and removes all 264 adjusted voxels. |
-| [`osf4t259-fm-eeg-type1ss/`](osf4t259-fm-eeg-type1ss/) | `OSF:4t259` fibromyalgia EEG (2026) | Putting diagnosis first in Jamovi MANCOVA outputs unadjusted Type-I tests; partial Type-III gives p = 0.295, 0.912. |
+| [`yu-2026-fmri-rrf/`](yu-2026-fmri-rrf/) | Qiang Yu (`zenodo:19078496`, 2026) | Exploratory audit (no paper tested): diffusion tilt halves ROI gap (+0.57 to +0.28 s, inconclusive); 264 voxels fragile to order/>20 s. |
+| [`osf4t259-fm-eeg-type1ss/`](osf4t259-fm-eeg-type1ss/) | `OSF:4t259` fibromyalgia EEG (2026) | Working deposit: Jamovi fixes group-before-covariate order (Pillai p = 0.032 first vs 0.461 partial; P2 Type-III p = 0.295, 0.912). |
 | [`michigan-hpa-2004-2020/`](michigan-hpa-2004-2020/) | Pednekar (*IEEE TBME* 2020) / Crofford | Average serum cortisol steps up at all 12 even hours and down at odd hours (equal in controls); Fig. 6 repeats Energy. |
 | [`dti-alps-2026/`](dti-alps-2026/) | DTI-ALPS check (*Front Neurosci* 2026) | DTI-ALPS genetics closely track fiber shape (r = 0.83; mode R² 44.6%) with no detectable link to DecodeME. |
 | [`openneuro-2026-neurocovid-audits/`](openneuro-2026-neurocovid-audits/) | OpenNeuro `ds005364` & `ds009198` | `ds005364` has a 355x scan-protocol split and 5.9-degree tilt; `ds009198` has a 14.8-year age gap and swaps. |
 | [`griffith-2026-mri-ml-noddi/`](griffith-2026-mri-ml-noddi/) | Huynh (2026) & Singh (2026) | Sex/age alone score 0.74 and noise selection hits 0.87 in Huynh; Singh applied correction only to 11 hits. |
-| [`cai-2025-pasc-metabolite-ml/`](cai-2025-pasc-metabolite-ml/) | Cai et al., *Metabolites* (2025) | Random lipid controls are 6x heavier than patient metabolites; molecular weight alone scores 0.96 vs 0.90 model. |
+| [`cai-2025-pasc-metabolite-ml/`](cai-2025-pasc-metabolite-ml/) | Cai et al., *Metabolites* (2025) | Heavy lipid controls (6x heavier) let weight alone score 0.96 vs 0.98 on training (test controls undeposited); class differs too. |
 | [`todorova-2026-maes-classifier/`](todorova-2026-maes-classifier/) | Todorova, Maes et al., *IJMS* (2026) | Table 2 degrees of freedom imply 87% missing data (38 of 294); age alone (0.80) beats the Long COVID model (0.58). |
 | [`baker-2023-twitch/`](baker-2023-twitch/) | Baker et al., *Brain Commun* (2023) | All 31 Table 2 patient z-scores are half of Table 1, and all 4 negative fatigue rows imply negative twitches. |
 | [`cpet-get-2026/`](cpet-get-2026/) | `get_GET` (*Sports Med - Open*, 2026) | Published gas-exchange threshold code ignores carbon dioxide (max diff 1.5e-11) and shifts 18–35 s if trimmed. |

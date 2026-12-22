@@ -4,8 +4,9 @@ Independent Statistical Audit & Reproduction of OSF Deposit 4t259 (August 2026):
 "Stage-specific electrophysiological correlates of working memory in fibromyalgia"
 (Fibromyalgia Sternberg EEG / temporospatial PCA dataset, N = 34: 16 FM vs 18 HC)
 
-Live-fetches the Jamovi (.omv) analysis bundles and tsPCA factor Excel tables directly
-from OSF public download URLs with zero hardcoded headline numbers and zero participant IDs.
+Working pre-publication deposit (analysis may change). Live-fetches the Jamovi (.omv)
+analysis bundles and tsPCA factor Excel tables directly from OSF public download URLs
+with zero hardcoded headline numbers and zero participant IDs.
 
 Usage:
     python3 reproduce.py [--cache-dir DIR]
@@ -96,6 +97,24 @@ def hedges_g_ci(x1, x0):
     return float(g), float(g - 1.95996 * se), float(g + 1.95996 * se)
 
 
+def pillai_1df(Y: np.ndarray, X_full: np.ndarray, X_red: np.ndarray, X_err: np.ndarray | None = None) -> tuple[float, float, float]:
+    """Exact Pillai's trace and F-test for a 1-df multivariate hypothesis."""
+    if X_err is None:
+        X_err = X_full
+    n, p = Y.shape
+    df_e = n - X_err.shape[1]
+    res_err = Y - X_err @ np.linalg.lstsq(X_err, Y, rcond=None)[0]
+    E = res_err.T @ res_err
+    fit_full = X_full @ np.linalg.lstsq(X_full, Y, rcond=None)[0]
+    fit_red = X_red @ np.linalg.lstsq(X_red, Y, rcond=None)[0]
+    diff = fit_full - fit_red
+    H = diff.T @ diff
+    V = float(np.trace(H @ np.linalg.inv(H + E)))
+    f_val = (V / (1.0 - V)) * ((df_e - p + 1.0) / p)
+    p_val = float(stats.f.sf(f_val, p, df_e - p + 1))
+    return V, float(f_val), p_val
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Reproduce OSF:4t259 FM Sternberg EEG Type-I vs Type-III SS audit.")
     parser.add_argument("--cache-dir", type=Path, default=None, help="Optional directory to cache downloaded files.")
@@ -108,7 +127,7 @@ def main() -> int:
     try:
         # STEP 1: Live-fetch Jamovi .omv bundles & tsPCA Excel tables from OSF
         print("=" * 88)
-        print("STEP 1: Live-fetch OSF:4t259 (FM Sternberg EEG / tsPCA, N=34) from OSF API")
+        print("STEP 1: Live-fetch OSF:4t259 (Working Pre-Publication Deposit; FM EEG / tsPCA, N=34)")
         print("=" * 88)
         paths = {}
         for fn, url in OSF_FILES.items():
@@ -154,13 +173,26 @@ def main() -> int:
                   f"r_with_dx = {r_dx:.3f} (R^2 = {r_dx**2:.3f}) | g = {g:+.2f} [{lo:+.2f}, {hi:+.2f}] | VIF = {vifs[col]:.2f}")
         print(f"  Full 5-predictor model VIFs: diagnosis = {vifs['fm']:.2f}, NRS-pain = {vifs['Pain']:.2f}")
 
-        # STEP 3: Exact Reproduction of Jamovi Type-I (Sequential) SS vs Type-III (Partial) SS
+        # STEP 3: Pillai Multivariate Test & Jamovi Type-I (Sequential) vs Type-III (Partial) SS
         print("\n" + "=" * 88)
-        print("STEP 3: Exact Reproduction of Jamovi MANCOVA Type-I (Sequential) SS vs Type-III (Partial) SS")
+        print("STEP 3: Pillai Multivariate Tests & Jamovi Type-I (Sequential) vs Type-III (Partial) SS")
         print("=" * 88)
-        print("  Note: Jamovi's MANCOVA module wraps R manova()/summary.aov(), which uses Type-I sequential SS.")
-        print("        Entering 'diagnosis' first assigns the UNADJUSTED group SS to diagnosis while dividing")
-        print("        by the covariate-reduced residual MS (df = 28).")
+        print("  Note: Jamovi's MANCOVA module always places factors before covariates (fixed software order,")
+        print("        not an author choice). With group first, it gives a valid unadjusted group test divided")
+        print("        by covariate-adjusted residual error; with group last, it equals the partial test.")
+        Y_p2 = df_mod[["Enc_P2", "Ret_P2"]].values
+        X_int = np.ones((len(df_mod), 1))
+        X_fm = sm.add_constant(df_mod[["fm"]].values)
+        X_cov = sm.add_constant(df_mod[["STAIT", "STAIS", "Pain", "BDI"]].values)
+        X_all = sm.add_constant(df_mod[["fm", "STAIT", "STAIS", "Pain", "BDI"]].values)
+        v_first, f_first, p_first = pillai_1df(Y_p2, X_fm, X_int, X_err=X_all)
+        v_last, f_last, p_last = pillai_1df(Y_p2, X_all, X_cov, X_err=X_all)
+        v_unadj, f_unadj, p_unadj = pillai_1df(Y_p2, X_fm, X_int, X_err=X_fm)
+        print(f"  P2 Multivariate Pillai's trace (Enc_P2, Ret_P2):")
+        print(f"    Diagnosis FIRST (Jamovi fixed Type-I): V = {v_first:.4f}, F(2,27) = {f_first:.4f}, p = {p_first:.4f}")
+        print(f"    Diagnosis LAST  (Type-III partial)   : V = {v_last:.4f}, F(2,27) = {f_last:.4f}, p = {p_last:.4f}")
+        print(f"    Unadjusted MANOVA (no covariates)    : V = {v_unadj:.4f}, F(2,31) = {f_unadj:.4f}, p = {p_unadj:.4f}")
+
         for dv in ["Enc_P2", "Ret_P2", "Enc_P3", "Ret_P3"]:
             fit = smf.ols(f"{dv} ~ fm + STAIT + STAIS + Pain + BDI", data=df_mod).fit()
             a1 = anova_lm(fit, typ=1)
@@ -209,12 +241,13 @@ def main() -> int:
             b_lo, b_hi = float(np.percentile(boot_ind, 2.5)), float(np.percentile(boot_ind, 97.5))
             sobel_se = float(np.sqrt((b_est ** 2) * (a_se ** 2) + (a_est ** 2) * (b_se ** 2)))
             sobel_p = float(2.0 * stats.norm.sf(abs(ind / sobel_se)))
+            note = " (deposited .omv mediation output uses a different SE and reports p = 0.039)" if dv == "Ret_P2" else ""
             print(f"  {dv}: Indirect (dx -> STAIS -> {dv}) = {ind:+.4f} (boot 95%CI [{b_lo:+.4f}, {b_hi:+.4f}], Sobel p = {sobel_p:.4f}) | "
-                  f"Direct (dx | STAIS) = {c_dir:+.4f} [{ci_dir[0]:+.4f}, {ci_dir[1]:+.4f}] (p = {c_p:.4f})")
+                  f"Direct (dx | STAIS) = {c_dir:+.4f} [{ci_dir[0]:+.4f}, {ci_dir[1]:+.4f}] (OLS p = {c_p:.4f}){note}")
 
-        # STEP 5: Complete 40-Factor tsPCA Multiplicity Audit (20 Encoding + 20 Retrieval Factors)
+        # STEP 5: 4-Factor vs 40-Factor tsPCA Multiplicity Audit
         print("\n" + "=" * 88)
-        print("STEP 5: Complete 40-Factor tsPCA Multiplicity Audit (20 Encoding + 20 Retrieval Factors)")
+        print("STEP 5: 4-Factor vs 40-Factor tsPCA Multiplicity Audit (20 Encoding + 20 Retrieval Factors)")
         print("=" * 88)
         rows40 = []
         for stage, tbl in [("Encoding", enc_df), ("Retrieval", ret_df)]:
@@ -240,16 +273,24 @@ def main() -> int:
         df40 = pd.DataFrame(rows40)
         df40["q_welch_40"] = multipletests(df40["p_welch"], method="fdr_bh")[1]
         df40["q_stud_40"] = multipletests(df40["p_stud"], method="fdr_bh")[1]
-        print(f"  Factors with Welch p < 0.05  : {int((df40['p_welch'] < 0.05).sum())} / 40")
-        print(f"  Factors with 40-factor BH q < 0.05 (Welch)  : {int((df40['q_welch_40'] < 0.05).sum())} / 40 (min q = {df40['q_welch_40'].min():.4f})")
-        print(f"  Factors with 40-factor BH q < 0.05 (Student): {int((df40['q_stud_40'] < 0.05).sum())} / 40 (min q = {df40['q_stud_40'].min():.4f})")
-        print(f"  Headline 4 OMV factors surviving 40-factor BH q < 0.10: {int(((df40['is_hl'] == 1) & (df40['q_welch_40'] < 0.10)).sum())} / 4")
-        print("\n  All 4 headline OMV factors + all factors with Welch p < 0.05:")
+
+        # 4-factor family (the 4 targeted P2/P3 factors in the deposited .omv bundles)
+        df40["q_welch_4"] = np.nan
+        df40["q_stud_4"] = np.nan
+        hl_mask = df40["is_hl"] == 1
+        df40.loc[hl_mask, "q_welch_4"] = multipletests(df40.loc[hl_mask, "p_welch"], method="fdr_bh")[1]
+        df40.loc[hl_mask, "q_stud_4"] = multipletests(df40.loc[hl_mask, "p_stud"], method="fdr_bh")[1]
+
+        print(f"  4-factor family (targeted P2/P3): P2 BH q = {df40.loc[hl_mask, 'q_welch_4'].min():.4f} (Welch) / {df40.loc[hl_mask, 'q_stud_4'].min():.4f} (equal-variance)")
+        print(f"  40-factor family (all exported) : Welch p < 0.05 = {int((df40['p_welch'] < 0.05).sum())} / 40 | BH q < 0.05 = {int((df40['q_welch_40'] < 0.05).sum())} / 40 (min q = {df40['q_welch_40'].min():.4f})")
+        print(f"  Targeted 4 OMV factors surviving 40-factor BH q < 0.10: {int(((df40['is_hl'] == 1) & (df40['q_welch_40'] < 0.10)).sum())} / 4")
+        print("\n  All 4 targeted .omv factors + all exported factors with Welch p < 0.05:")
         show = df40[(df40["is_hl"] == 1) | (df40["p_welch"] < 0.05)].sort_values("p_welch")
         for r in show.itertuples():
-            tag = "[OMV-HEADLINE]" if r.is_hl else "[OMITTED]     "
+            tag = "[IN .OMV]    " if r.is_hl else "[NOT IN .OMV]"
+            q4_txt = f"q_4(W/S)={r.q_welch_4:.4f}/{r.q_stud_4:.4f}, " if r.is_hl else ""
             print(f"    {tag} {r.stage:9s} {r.factor:7s} | g = {r.g:+.2f} [{r.g_lo:+.2f}, {r.g_hi:+.2f}] | "
-                  f"p_welch = {r.p_welch:.5f}, q_40 = {r.q_welch_40:.4f} | "
+                  f"p_welch = {r.p_welch:.5f}, {q4_txt}q_40 = {r.q_welch_40:.4f} | "
                   f"mood_adj beta = {r.b_mood:+.3f} [{r.ci_mood_lo:+.3f}, {r.ci_mood_hi:+.3f}] (p={r.p_mood:.4f}) | "
                   f"allcov beta = {r.b_all:+.3f} [{r.ci_all_lo:+.3f}, {r.ci_all_hi:+.3f}] (p={r.p_all:.4f})")
 

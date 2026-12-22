@@ -1,89 +1,93 @@
-# Post-COVID POTS Serum Proteomics Handling Audit (`PXD052725` / `PMC13832274`)
+# Post-COVID POTS Serum Proteomics (`PXD052725` / `PMC13832274`)
 
-*Autonomic Neuroscience: Basic and Clinical* (May 2025),
-[`PMC13832274`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13832274/), PRIDE
-[`PXD052725`](https://www.ebi.ac.uk/pride/archive/projects/PXD052725). External public
-references: Geyer et al. (*EMBO Mol Med* 2019,
-[`PMC6835559`](https://pmc.ncbi.nlm.nih.gov/articles/PMC6835559/), Table EV2
-plasma-quality panels) and the Bergen ME/CFS SomaScan 7k serum cohort (Hoel et al.,
-*Cell Reports Medicine* 2026,
+*Autonomic Neuroscience: Basic and Clinical* (April 2025 issue; published online
+8 February 2025), DOI
+[`10.1016/j.autneu.2025.103247`](https://doi.org/10.1016/j.autneu.2025.103247),
+[`PMC13832274`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13832274/), journal
+supplement (`mmc2.xlsx`), and PRIDE
+[`PXD052725`](https://www.ebi.ac.uk/pride/archive/projects/PXD052725) (deposited
+May 2025). External references: Geyer et al. (*EMBO Mol Med* 2019,
+[`PMC6835559`](https://pmc.ncbi.nlm.nih.gov/articles/PMC6835559/), Table EV2) and
+the Bergen ME/CFS serum cohort (Hoel et al., *Cell Reports Medicine* 2026,
 [`PMC13006441`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13006441/), `mmc2.xlsx`,
-N = 79).
+79 participants).
 
 ## Summary
 
-A May 2025 serum proteomics pilot compared 9 Post-COVID POTS patients with 9 healthy
-controls, reporting 31 altered serum proteins (28 increased, 3 decreased) and a
-14-protein network module (`M7`) as POTS biomarkers. Cross-checking the 28 upregulated
-proteins against a pre-specified external reference panel of blood-processing quality
-markers (Geyer et al. 2019) matches 12 of 28 upregulated proteins (42.9%) to platelet,
-clotting, and red-blood-cell contamination lists, versus 0 of 3 downregulated proteins.
-Because patients were recruited from the Johns Hopkins POTS Registry while controls
-came from a separate NYU study, differences in blood clotting, centrifugation, or
-freezing between hospitals cannot be separated from biological platelet activation
-using the published tables.
+A serum proteomics pilot compared 9 Post-COVID POTS patients with 9 healthy controls
+and reported 31 altered proteins (28 higher, 3 lower) plus the 14 driving proteins of
+the 94-protein network module `M7`. Against the 720 quantified proteins in the journal's
+supplementary workbook (`mmc2.xlsx`), 12 of the 28 elevated proteins appear on a
+pre-specified external list of blood-processing quality markers (Geyer et al. 2019),
+against 2.8 expected by chance (p = 3.4e-6). The excess is mainly platelet proteins,
+with no red-cell excess. Because patients came from the Johns Hopkins POTS Registry and
+controls came from an NYU study, handling differences between sites cannot be separated
+from biological platelet activation, though the study's own protein pattern does not
+identify a specific handling fault.
 
 ## Main findings
 
-Parsing the published XML confirms 31 Table 1 proteins (28 higher, 3 lower in POTS)
-and 14 `M7` module proteins, along with separate institutional recruitment sources for
-cases (Johns Hopkins POTS Registry) and controls (NYU School of Medicine). Matching
-those 28 upregulated proteins against Geyer et al.'s 94-gene quality-control reference
-(Table EV2) identifies 12 direct overlaps: 7 platelet proteins (`CFL1`, `FLNA`,
-`PFN1`, `PLEK`, `TAGLN2`, `TLN1`, `TPM4`), 4 coagulation proteins (`F11`, `FGA`,
-`GP1BA`, `SERPINA5`), and 1 red-blood-cell protein (`CA2`). Three of the 14 `M7`
-module proteins sit on the Geyer panel (`GP1BA`, `TAGLN2`, `TLN1`), and several other
-upregulated entries (`GP6`, `TREML1`, `COTL1`, `CNN2`, `PDLIM1`, `TUBA4A`) are also
-platelet or cytoskeletal proteins.
+Parsing the published XML and `mmc2.xlsx` (Tables S5 and S10) confirms 720 quantified
+proteins, 31 significant hits (28 up, 3 down), and 94 proteins in module `M7` (of which
+Table 2 highlights 14 driving proteins). Of the 720 quantified proteins, 72 (10.0%) sit
+on Geyer et al.'s 94-gene blood-processing reference panels. Among the 28 elevated POTS
+proteins, 12 overlap that list vs 2.8 expected (hypergeometric p = 3.4e-6): 7 platelet
+proteins vs 1.0 expected (p = 2.4e-5), 4 coagulation proteins vs 1.2 expected
+(p = 0.025), and 1 red-cell protein vs 0.8 expected (p = 0.57). Three of the 14 `M7`
+driving proteins (and 29 of all 94 in full `M7`) sit on the Geyer list.
 
-To check how these proteins behave in independent human serum, we tested all 28
-upregulated POTS proteins across the 7,326 SomaScan aptamers in the 79-person Bergen
-ME/CFS serum cohort (`PMC13006441`). The 28 mapped aptamers (22 genes) show modest
-enrichment for correlation with canonical platelet markers (`PF4`, `PPBP`, `THBS1`:
-median r = +0.159 vs +0.005 background, one-sided Mann–Whitney p = 3.96e-4; `M7`
-median r = +0.170, p = 2.97e-3) and red-blood-cell markers (median r = +0.125 vs
--0.005, p = 0.039). In that independent ME/CFS serum dataset (a different condition on
-a different platform), 19 of the 22 mapped proteins are lower rather than higher in
-patients (median -0.527 SD), while the Bergen platelet score itself does not differ
-between ME/CFS and controls (p = 0.49).
+Per-sample values in `mmc2.xlsx` (`Table S5`) show a mixed pattern rather than one clear
+processing artifact. The 26 quantified Geyer platelet proteins are elevated as a group
+(+1.10 SD in POTS, permutation p = 0.034), yet three canonical secreted platelet-granule
+markers are not raised: PF4 (log2FC -0.17, p = 0.12), PPBP (-0.12, p = 0.25), and THBS1
+(+0.06, p = 0.58). The rise sits mainly in platelet cell-body proteins. The four
+coagulation hits also mix plasma-vs-serum directions — FGA, F11, and SERPINA5 are
+plasma-high while GP1BA is serum-high, yet all four rose — so the pattern does not
+identify a specific handling fault.
 
-| Audit check (`PMC13832274`, `PMC6835559`, `PMC13006441`) | Recomputed result |
+In the independent 79-person Bergen ME/CFS serum cohort (`PMC13006441`, 7,326 aptamers),
+the 28 aptamers mapping to 22 elevated POTS genes correlate modestly with a canonical
+platelet score (median r = +0.159 vs +0.005 background, person-permutation one-sided
+p = 0.030; `M7` driving proteins median r = +0.170, p = 0.033). Correlation with a
+red-cell score does not pass 0.05 under person permutation (median r = +0.125 vs -0.005,
+p = 0.053).
+
+| Check (`PMC13832274`, `mmc2.xlsx`, `PMC6835559`, `PMC13006441`) | Recomputed result |
 |---|---|
-| Table 1 hits (N = 9 vs 9) & recruitment sites | 31 proteins (28 up, 3 down); cases from Johns Hopkins, controls from NYU |
-| Overlap with Geyer et al. (2019) quality panels (94 genes) | 12 of 28 (42.9%) up (7 platelet, 4 coagulation, 1 RBC); 0 of 3 down; 3 of 14 `M7` |
-| Bergen serum platelet-marker correlation (28 aptamers / 22 genes) | Median r = +0.159 vs +0.005 background (p = 3.96e-4; 4/28 > 0.30, 6/28 < 0) |
-| Bergen serum RBC-marker correlation | Median r = +0.125 vs -0.005 background (p = 0.039) |
-| Direction in Bergen ME/CFS serum (other disease & platform) | 19 of 22 mapped proteins lower, not higher (median -0.527 SD; platelet score p = 0.49) |
+| Quantified proteins & hits (9 POTS vs 9 HC) | 720 tested; 31 hits (28 up, 3 down); Hopkins cases vs NYU controls |
+| Geyer overlap vs 720-protein background (72/720 on list) | 12 of 28 up vs 2.8 expected (p = 3.4e-6); 29 of 94 in full `M7` (3 of 14 driving) |
+| Geyer breakdown by panel (observed vs expected) | Platelet 7 vs 1.0 (p = 2.4e-5); coag 4 vs 1.2 (p = 0.025); RBC 1 vs 0.8 (p = 0.57) |
+| Internal POTS marker pattern (`Table S5`) | Platelet panel +1.10 SD (p = 0.034); PF4 -0.17, PPBP -0.12, THBS1 +0.06; mixed coag polarity |
+| Bergen serum correlation (person-permutation p) | Platelet r = +0.159 vs +0.005 (p = 0.030); RBC r = +0.125 vs -0.005 (p = 0.053) |
 
 ## What holds up and limits
 
-Because PRIDE `PXD052725` deposits large raw vendor archives (13.7 GB `.pdResult`,
-13.9 GB `.msf`, and 24 `.raw` files) without a lightweight per-sample protein
-intensity matrix, this check cannot evaluate per-sample handling drift directly.
-Without single-site, double-spun platelet-poor EDTA plasma or matched clotting and
-processing logs from both hospitals, the published tables cannot distinguish
-pre-analytical site handling from true platelet activation in POTS. With only 9
-patients and 9 controls, the 3 downregulated proteins (`IGHG4`, `IGHG2`, `SFTPB`) also
-require independent single-site replication.
+The paper reports its recruitment sites and describes one serum protocol for both groups:
+clotting at room temperature for at least 30 minutes, centrifugation at 1,300 x g for
+10 minutes (up to 20 minutes), and storage at -80 °C. PRIDE `PXD052725` holds only vendor
+files, but Tables S3 and S5 of `mmc2.xlsx` give the full per-sample protein table. The
+paper does not give tube type, time to freezing, or freeze-thaw cycles, or say whether
+both sites followed the protocol identically.
+
+With 9 patients and 9 controls from two separate hospitals, neither site-level handling
+differences nor true platelet activation can be excluded. Bergen profiles a different
+illness (ME/CFS) on a different platform with no handling record, so its direction
+neither supports nor contradicts the POTS result.
 
 ## Questions for the authors
 
-1. Were blood-collection tubes, room-temperature clotting times, centrifugation
-   speeds, time-to-freezing, and freeze-thaw cycles matched between the Johns Hopkins
-   POTS cases and NYU healthy controls?
-2. Do any of the 28 upregulated proteins or `M7` module proteins replicate in
-   single-site, double-spun platelet-poor EDTA plasma (>= 2,500 x g)?
-3. Will the team deposit a lightweight per-sample protein quantification table (with
-   anonymized site and processing metadata) in `PXD052725` so pre-analytical
-   sensitivity can be tested directly?
+1. Although one serum protocol is described, were tube type, exact clotting time, time
+   to freezing, and freeze-thaw cycles identical across the Hopkins and NYU sites, and
+   can anonymized processing details be shared?
+2. Do the 28 elevated proteins or `M7` driving proteins replicate in single-site,
+   double-spun platelet-poor EDTA plasma (>= 2,500 x g)?
 
 ## Reproduce
 
-Run [`reproduce.py`](reproduce.py) (~12 s live download from PMC Open Access). Full
-protein overlap lists, IRB identifiers, and Bergen correlation details are in
-[DETAILS.md](DETAILS.md).
+Run [`reproduce.py`](reproduce.py) (~13 s live download). Full gene lists, IRB codes,
+internal marker checks, and Bergen permutation details are in [DETAILS.md](DETAILS.md).
 
 ```bash
-python pcpots-2026-serum-proteomics/reproduce.py
+python3 pcpots-2026-serum-proteomics/reproduce.py
 # Optional: --cache-dir /path/to/cache
 ```

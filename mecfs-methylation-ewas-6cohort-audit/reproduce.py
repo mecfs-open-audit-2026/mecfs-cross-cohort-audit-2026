@@ -9,19 +9,20 @@ Live reproduction from public NCBI GEO, biolearn GitHub, and PMC OA / Springer f
      Zero raw participant IDs or GEO GSM sample identifiers are ever printed.
   2. Constrained Houseman 6-cell leukocyte deconvolution (Reinius 450K / Salas EPIC)
      + published EpiDISH saliva fractions (Chalder et al. 2026 Table S3), documenting
-     severe pre-analytical neutrophil contamination in GSE59489 & GSE93266 and
-     11/14 monoculture EPIC BeadChip slides in GSE327255.
-  3. Direct probe-level re-test of de Vega 2017 Table 2 (10/10 headline probes) and
-     de Vega 2014 pyrosequencing probes (3/3: LY86, HIPK3, LCN2) before vs after
-     Houseman leukocyte regression adjustment.
+     higher estimated neutrophil share in controls in GSE59489 & GSE93266, joint
+     cell-share differences in GSE111183, and 11/14 single-group slides in GSE327255.
+  3. Direct probe-level re-test of de Vega 2017 Table 2 (10/10 probes) and de Vega
+     2014 pyrosequencing probes (3/3: LY86, HIPK3, LCN2) plus 80% effect-size
+     shrinkage across the 53,242 unadjusted hits after cell adjustment and in
+     neutrophil-matched pairs.
   4. Five published epigenetic aging clocks (Horvath 2013, Hannum 2013, Levine
      PhenoAge 2018, Zhang 2019 EN, chronological-age-free DunedinPACE) + intrinsic
      clock-vs-clock divergences across N=278 and strictly deduplicated N=275 humans.
-  5. Full-genome autosomal EWAS (M0 unadjusted vs M1 Cell+Sex+Age+Smoking adjusted)
-     showing FDR collapse in GSE93266 (53,242 -> 0) and GSE111183 (89,569 -> 0; also
-     verified after cross-array quantile normalization), targeted NR3C1/FKBP5 and
-     PTPRN2 (cg19803194 + rs4909073) / PHB2 checks, and unbiased cross-cohort
-     Blood-3 (439k CpGs) & All-4 (368k CpGs) fixed/random-effects meta-analyses.
+  5. Full-genome autosomal EWAS comparing M0 (unadjusted), M_cell (cell shares only),
+     and M1 (cell shares + Zhang2019_EN array-estimated age + AHRR_cg05575921 smoking
+     proxy; explicitly separating array-estimated age in GSE111183 raw & QN), targeted
+     NR3C1/FKBP5 and PTPRN2 (cg19803194) / PHB2 checks, and cross-cohort Blood-3
+     (439k CpGs, with 80% power MDE) & All-4 (368k CpGs) meta-analyses.
 
 Strict Resource Hygiene:
   - OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
@@ -634,7 +635,7 @@ def build_design_matrix(df: pd.DataFrame, covs: list):
     return proj, c11, Q, df_r
 
 
-def run_ewas_in_memory(cpg_list: list, B_all: np.ndarray, samp_df: pd.DataFrame, auto_cpgs: set, models: dict, do_qn_model: str = None):
+def run_ewas_in_memory(cpg_list: list, B_all: np.ndarray, samp_df: pd.DataFrame, auto_cpgs: set, models: dict, do_qn_models: list = None):
     """Run vectorized QR-OLS in 100k chunks directly on the single-load float32 beta matrix."""
     auto_idx = np.fromiter((i for i, c in enumerate(cpg_list) if c in auto_cpgs), dtype=np.int64)
     auto_names = [cpg_list[i] for i in auto_idx]
@@ -648,7 +649,7 @@ def run_ewas_in_memory(cpg_list: list, B_all: np.ndarray, samp_df: pd.DataFrame,
         sub = samp_df.iloc[sub_idx].reset_index(drop=True)
         projs[mname] = (np.asarray(sub_idx, dtype=np.int64), *build_design_matrix(sub, covs))
 
-    store = {mname: {"bM": [], "seM": [], "pM": [], "dB": []} for mname in models}
+    store = {mname: {"bM": [], "seM": [], "pM": [], "dB": [], "seB": []} for mname in models}
     n_rows = Ba.shape[0]
     for s0 in range(0, n_rows, 100000):
         Bc = Ba[s0:s0 + 100000].astype(np.float64, copy=True)
@@ -666,32 +667,44 @@ def run_ewas_in_memory(cpg_list: list, B_all: np.ndarray, samp_df: pd.DataFrame,
             rss = np.maximum(np.sum(Mm * Mm, axis=1) - np.sum(QtM * QtM, axis=1), 1e-18)
             se = np.sqrt((rss / dfr) * c11)
             p = 2.0 * stats.t.sf(np.abs(bM / np.maximum(se, 1e-15)), dfr)
+            dB = Bm @ proj
+            QtB = Bm @ Q
+            rssB = np.maximum(np.sum(Bm * Bm, axis=1) - np.sum(QtB * QtB, axis=1), 1e-18)
+            seB = np.sqrt((rssB / dfr) * c11)
             st = store[mname]
             st["bM"].append(bM.astype(np.float32))
             st["seM"].append(se.astype(np.float32))
             st["pM"].append(p.astype(np.float64))
-            st["dB"].append((Bm @ proj).astype(np.float32))
+            st["dB"].append(dB.astype(np.float32))
+            st["seB"].append(seB.astype(np.float32))
 
     out = {"cpg": cpg_out}
     for mname, st in store.items():
-        out[mname] = {k: np.concatenate(v) for k, v in st.items()}
+        d_out = {k: np.concatenate(v) for k, v in st.items()}
+        if mname != "M1_u":
+            d_out.pop("seB", None)
+        out[mname] = d_out
 
-    if do_qn_model:
+    if do_qn_models:
         Bfull = Ba.astype(np.float64, copy=True)
+        del Ba
         if np.isnan(Bfull).any():
             med = np.nanmedian(Bfull, axis=1, keepdims=True)
             med = np.where(np.isfinite(med), med, 0.5)
             Bfull = np.where(np.isfinite(Bfull), Bfull, med)
         order = np.argsort(Bfull, axis=0)
         rank_mean = np.take_along_axis(Bfull, order, axis=0).mean(axis=1)
-        Bqn = np.empty_like(Bfull)
         for j in range(Bfull.shape[1]):
-            Bqn[order[:, j], j] = rank_mean
-        Bqn = np.clip(Bqn, 1e-4, 1.0 - 1e-4)
-        Mqn = np.log2(Bqn / (1.0 - Bqn))
-        for tag, mkey in (("qn0", "M0"), ("qn1", do_qn_model)):
+            Bfull[order[:, j], j] = rank_mean
+        del order, rank_mean
+        np.clip(Bfull, 1e-4, 1.0 - 1e-4, out=Bfull)
+        # In-place M-value transform: log2(B / (1 - B)) without extra 170 MB arrays
+        Bfull /= (1.0 - Bfull)
+        np.log2(Bfull, out=Bfull)
+        out["qn"] = {}
+        for mkey in do_qn_models:
             sidx, proj, c11, Q, dfr = projs[mkey]
-            Mm = Mqn[:, sidx]
+            Mm = Bfull[:, sidx]
             bM = Mm @ proj
             QtM = Mm @ Q
             rss = np.maximum(np.sum(Mm * Mm, axis=1) - np.sum(QtM * QtM, axis=1), 1e-18)
@@ -699,10 +712,55 @@ def run_ewas_in_memory(cpg_list: list, B_all: np.ndarray, samp_df: pd.DataFrame,
             p = 2.0 * stats.t.sf(np.abs(bM / np.maximum(se, 1e-15)), dfr)
             lam = float(np.median(stats.chi2.isf(np.clip(p, 1e-300, 1.0), 1))) / 0.454936423119572
             fdr = multipletests(p, method="fdr_bh")[1]
-            out[tag] = (lam, int((fdr < 0.05).sum()), float(100.0 * np.mean(bM[p < 0.05] < 0)))
-        del Bfull, Bqn, Mqn
-    del Ba
+            out["qn"][mkey] = (lam, int((fdr < 0.05).sum()), float(100.0 * np.mean(bM[p < 0.05] < 0)))
+        del Bfull
+    else:
+        del Ba
     return out
+
+
+def joint_cell_perm_p(df: pd.DataFrame, cell_cols: list, n_perm: int = 2000, seed: int = 42) -> float:
+    """Multivariate permutation test (Hotelling T^2 via pinv) on joint cell-share difference."""
+    X = df[cell_cols].to_numpy(dtype=np.float64)
+    y = df["case"].to_numpy(dtype=int)
+    n1 = int((y == 1).sum())
+    n0 = int((y == 0).sum())
+    X_c = X - X.mean(axis=0, keepdims=True)
+    # Use total covariance pinv (monotone transform of Hotelling T^2 / Pillai trace for 2 groups)
+    S_inv = np.linalg.pinv((X_c.T @ X_c) / max(1, len(y) - 1))
+
+    def stat_fn(mask):
+        d = X[mask].mean(axis=0) - X[~mask].mean(axis=0)
+        return float(d @ S_inv @ d)
+
+    obs = stat_fn(y == 1)
+    rng = np.random.default_rng(seed)
+    ge = 0
+    for _ in range(n_perm):
+        yp = rng.permutation(y)
+        if stat_fn(yp == 1) >= obs - 1e-12:
+            ge += 1
+    return float((ge + 1) / (n_perm + 1))
+
+
+def greedy_neu_matched_pairs(df: pd.DataFrame, max_diff: float = 0.05) -> list:
+    """Greedy 1:1 matching of cases and controls on estimated neutrophil share."""
+    c_idx = df.index[df["case"] == 1].tolist()
+    h_idx = df.index[df["case"] == 0].tolist()
+    pairs = []
+    for ci in c_idx:
+        for hi in h_idx:
+            diff = abs(float(df.loc[ci, "cell_Neu"] - df.loc[hi, "cell_Neu"]))
+            if diff <= max_diff:
+                pairs.append((diff, ci, hi))
+    pairs.sort()
+    used_c, used_h, kept = set(), set(), []
+    for _, ci, hi in pairs:
+        if ci not in used_c and hi not in used_h:
+            used_c.add(ci)
+            used_h.add(hi)
+            kept.extend([ci, hi])
+    return sorted(kept)
 
 
 def trimodal_overlap(c1, c2, d0_mats, samps):
@@ -752,6 +810,8 @@ def ewas_meta_vectorized(cohort_packs: list):
     S = np.empty((n, k), dtype=np.float64)
     P = np.empty((n, k), dtype=np.float64)
     DB = np.empty((n, k), dtype=np.float64)
+    has_seb = all("seB" in md for _, md in cohort_packs)
+    SEB = np.empty((n, k), dtype=np.float64) if has_seb else None
     for j, (cpgs, md) in enumerate(cohort_packs):
         imap = {g: i for i, g in enumerate(cpgs)}
         pos = np.fromiter((imap[g] for g in shared), dtype=np.int64, count=n)
@@ -759,6 +819,8 @@ def ewas_meta_vectorized(cohort_packs: list):
         S[:, j] = np.maximum(md["seM"][pos], 1e-8)
         P[:, j] = md["pM"][pos]
         DB[:, j] = md["dB"][pos]
+        if has_seb:
+            SEB[:, j] = np.maximum(md["seB"][pos], 1e-8)
 
     W = 1.0 / (S ** 2)
     sumW = np.sum(W, axis=1)
@@ -766,6 +828,12 @@ def ewas_meta_vectorized(cohort_packs: list):
     se_fe = np.sqrt(1.0 / sumW)
     p_fe = 2.0 * stats.norm.sf(np.abs(b_fe / se_fe))
     dB_fe = np.sum(W * DB, axis=1) / sumW
+    if has_seb:
+        seB_fe = np.sqrt(1.0 / np.sum(1.0 / (SEB ** 2), axis=1))
+        mde_pp_med = float(np.median(6.1683 * seB_fe) * 100.0)
+        mde_pp_p90 = float(np.percentile(6.1683 * seB_fe, 90) * 100.0)
+    else:
+        mde_pp_med, mde_pp_p90 = float("nan"), float("nan")
 
     Q = np.sum(W * ((B - b_fe[:, None]) ** 2), axis=1)
     C = sumW - np.sum(W ** 2, axis=1) / sumW
@@ -789,6 +857,8 @@ def ewas_meta_vectorized(cohort_packs: list):
         "n_fdr_re": int((fdr_re < 0.05).sum()),
         "n_rep3_fdr": int(((n_p05_conc >= 3) & (fdr_fe < 0.05)).sum()),
         "n_rep3_bonf": int(((n_p05_conc >= 3) & (p_fe < 1e-7)).sum()),
+        "mde_pp_med": mde_pp_med,
+        "mde_pp_p90": mde_pp_p90,
     }
 
 
@@ -833,8 +903,10 @@ def main():
         ov_summary = {}
         emp_ov_327 = {}
 
-        c_pbmc_cov = ["cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono", "cell_Neu", "Zhang2019_EN", "AHRR_cg05575921"]
-        c_cd3_cov = ["sex_num", "cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono", "Zhang2019_EN", "AHRR_cg05575921"]
+        c_cells6 = ["cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono", "cell_Neu"]
+        c_pbmc_cov = c_cells6 + ["Zhang2019_EN", "AHRR_cg05575921"]
+        c_cd3_cells = ["sex_num", "cell_CD4T", "cell_CD8T", "cell_NK", "cell_Bcell", "cell_Mono"]
+        c_cd3_cov = c_cd3_cells + ["Zhang2019_EN", "AHRR_cg05575921"]
         c_sal_cov = ["sex_num", "chron_age", "comp_Epi", "cell_CD4T", "cell_NK", "cell_Bcell", "cell_Mono", "cell_Neu", "AHRR_cg05575921"]
 
         for coh, _, plat, tissue, fmt, run_ewas in COHORT_SPECS:
@@ -910,15 +982,33 @@ def main():
                 for _, j, _, _, _ in ov_summary[("GSE93266", "GSE93266")][1]:
                     dup_drop["GSE93266"].add(j)
                 keep93 = [i for i in range(len(sdf)) if i not in dup_drop["GSE93266"]]
-                mspec = {"M0": (list(range(len(sdf))), []), "M1": (list(range(len(sdf))), c_pbmc_cov), "M1_u": (keep93, c_pbmc_cov)}
+                match93 = greedy_neu_matched_pairs(sdf.iloc[keep93])
+                mspec = {
+                    "M0": (list(range(len(sdf))), []),
+                    "M0_u": (keep93, []),
+                    "M_cell": (list(range(len(sdf))), c_cells6),
+                    "M_cell_u": (keep93, c_cells6),
+                    "M_match": (match93, []),
+                    "M1": (list(range(len(sdf))), c_pbmc_cov),
+                    "M1_u": (keep93, c_pbmc_cov),
+                }
                 ewas_res[coh] = run_ewas_in_memory(cpg_list, B_all, sdf, man["auto_cpgs"], mspec)
+                ewas_res[coh]["n_match_pairs"] = len(match93) // 2
             elif coh == "GSE111183":
                 ov_summary[("GSE93266", "GSE111183")] = trimodal_overlap("GSE93266", "GSE111183", d0_mats, samps)
                 for _, j, _, _, _ in ov_summary[("GSE93266", "GSE111183")][1]:
                     dup_drop["GSE111183"].add(j)
                 keep11 = [i for i in range(len(sdf)) if i not in dup_drop["GSE111183"]]
-                mspec = {"M0": (list(range(len(sdf))), []), "M1": (list(range(len(sdf))), c_pbmc_cov), "M1_u": (keep11, c_pbmc_cov)}
-                ewas_res[coh] = run_ewas_in_memory(cpg_list, B_all, sdf, man["auto_cpgs"], mspec, do_qn_model="M1")
+                mspec = {
+                    "M0": (list(range(len(sdf))), []),
+                    "M0_u": (keep11, []),
+                    "M_cell": (list(range(len(sdf))), c_cells6),
+                    "M_cell_u": (keep11, c_cells6),
+                    "M_cell_ahrr": (list(range(len(sdf))), c_cells6 + ["AHRR_cg05575921"]),
+                    "M1": (list(range(len(sdf))), c_pbmc_cov),
+                    "M1_u": (keep11, c_pbmc_cov),
+                }
+                ewas_res[coh] = run_ewas_in_memory(cpg_list, B_all, sdf, man["auto_cpgs"], mspec, do_qn_models=["M0", "M_cell", "M1"])
             elif coh == "GSE156792":
                 ov_summary[("GSE93266", "GSE156792")] = trimodal_overlap("GSE93266", "GSE156792", d0_mats, samps)
                 ov_summary[("GSE59489", "GSE156792")] = trimodal_overlap("GSE59489", "GSE156792", d0_mats, samps)
@@ -929,13 +1019,32 @@ def main():
                 for _, j, _, _, _ in ov_summary[("GSE156792", "GSE156792")][1]:
                     dup_drop["GSE156792"].add(j)
                 keep156 = [i for i in range(len(sdf)) if i not in dup_drop["GSE156792"]]
-                mspec = {"M0": (keep156, []), "M1_u": (keep156, c_cd3_cov)}
+                mspec = {"M0": (keep156, []), "M0_u": (keep156, []), "M_cell_u": (keep156, c_cd3_cells), "M1_u": (keep156, c_cd3_cov)}
                 ewas_res[coh] = run_ewas_in_memory(cpg_list, B_all, sdf, man["auto_cpgs"], mspec)
             elif coh == "GSE327255":
                 for blood_c in ("GSE93266", "GSE111183", "GSE156792"):
                     emp_ov_327[blood_c] = trimodal_overlap(blood_c, "GSE327255", emp_tri_mats, samps)
                 mspec = {"M0": (list(range(len(sdf))), []), "M1_u": (list(range(len(sdf))), c_sal_cov)}
                 ewas_res[coh] = run_ewas_in_memory(cpg_list, B_all, sdf, man["auto_cpgs"], mspec)
+
+            if coh in ewas_res:
+                # Extract scalar per-cohort summaries immediately and drop large non-meta arrays to stay well < 1.5 GiB RSS
+                r = ewas_res[coh]
+                r["summary"] = {}
+                for mk in ("M0", "M_cell", "M_cell_u", "M_cell_ahrr", "M1", "M1_u"):
+                    if mk in r:
+                        lam_k = float(np.median(stats.chi2.isf(np.clip(r[mk]["pM"], 1e-300, 1.0), 1))) / 0.454936423119572
+                        fdr_k = int((multipletests(r[mk]["pM"], method="fdr_bh")[1] < 0.05).sum())
+                        r["summary"][mk] = (lam_k, fdr_k)
+                if coh == "GSE93266":
+                    hit0 = multipletests(r["M0"]["pM"], method="fdr_bh")[1] < 0.05
+                    r["shrink"] = (
+                        int(hit0.sum()),
+                        float(np.median(r["M_cell"]["bM"][hit0] / r["M0"]["bM"][hit0])),
+                        float(np.median(r["M_match"]["bM"][hit0] / r["M0"]["bM"][hit0])),
+                    )
+                for drop_k in ("M0", "M_cell", "M_match", "M_cell_ahrr", "M1"):
+                    r.pop(drop_k, None)
 
             del B_all, cpg_list
             gc.collect()
@@ -948,44 +1057,32 @@ def main():
         print(f"Download time: {t_dl:.1f}s | Zero raw participant/GSM identifiers printed.")
         print("=" * 84)
 
-        print("\n[1] CROSS-COHORT & WITHIN-COHORT GENETIC-IDENTITY OVERLAP (TRIMODAL DIRECT CpG-SNPs)")
-        print("    (Method: shared autosomal SNP_DISTANCE==0, MAF 0.20-0.50, empirical SD>=0.16, range>=0.65)")
-        for pair in [
-            ("GSE59489", "GSE93266"), ("GSE93266", "GSE93266"), ("GSE93266", "GSE156792"),
-            ("GSE59489", "GSE156792"), ("GSE93266", "GSE111183"), ("GSE156792", "GSE156792"),
-            ("GSE111183", "GSE156792"),
-        ]:
-            c1, c2 = pair
-            npb, ids, rels = ov_summary[pair]
-            r_rng = f"r={min(x[2] for x in ids):.3f}-{max(x[2] for x in ids):.3f}" if ids else "none"
-            conc_s = f", status_conc={sum(x[3] for x in ids)}/{len(ids)}" if len(ids) >= 5 else ""
-            hom_s = f", max_opp_hom={max(x[4] for x in ids)}/{npb}" if ids else ""
-            u_c1 = len({x[0] for x in ids})
-            extra = f" ({u_c1}/{len(samps[c1])} unique {c1} subjects)" if pair == ("GSE59489", "GSE93266") else ""
-            print(f"    {c1:9s} <-> {c2:9s} ({npb:3d} probes): identical_pairs={len(ids):2d}{extra} [{r_rng}{conc_s}{hom_s}] | 1st-deg_rel_pairs={len(rels)}")
-        for blood_c in ("GSE93266", "GSE111183", "GSE156792"):
-            npb3, ids3, _ = emp_ov_327[blood_c]
-            print(f"    {blood_c:9s} <-> GSE327255 ({npb3:3d} emp-tri): identical_pairs={len(ids3):2d} [empirical autosomal polymorphic check]")
-
-        def _gid_internal(s):
-            m = re.search(r"\b(G\d{5})\b", str(s))
-            return m.group(1) if m else ""
-        g93_set = {_gid_internal(t) for t in samps["GSE93266"]["title"] if _gid_internal(t)}
-        n102_ov93 = sum(1 for t in samps["GSE102504"]["title"] if _gid_internal(t) in g93_set)
-        n102_c, n102_h = int((samps["GSE102504"]["case"] == 1).sum()), int((samps["GSE102504"]["case"] == 0).sum())
-        print(f"    GSE102504 summary            : N={len(samps['GSE102504'])} ({n102_c} ME/CFS, {n102_h} controls; case-only subtyping cohort); overlaps GSE93266 on {n102_ov93}/25 arrays (49 + 25 - {n102_ov93} = {49+25-n102_ov93} cases)")
+        print("\n[1] AGGREGATE COHORT DEDUPLICATION SUMMARY (ZERO SMALL-CELL PAIR OR RELATIVE BREAKDOWNS)")
+        total_arrays = sum(len(samps[c]) for c, *_ in COHORT_SPECS)
+        npb59, ids59, _ = ov_summary[("GSE59489", "GSE93266")]
+        u59 = len({x[0] for x in ids59})
+        n_blood_u = sum(len(samps[c]) - len(dup_drop[c]) for c in ("GSE93266", "GSE111183", "GSE156792"))
+        n_sal_u = len(samps["GSE327255"])
+        n_c_tot = sum(int((samps[c].drop(index=list(dup_drop[c]))["case"] == 1).sum()) for c in ("GSE93266", "GSE111183", "GSE156792", "GSE327255"))
+        n_h_tot = sum(int((samps[c].drop(index=list(dup_drop[c]))["case"] == 0).sum()) for c in ("GSE93266", "GSE111183", "GSE156792", "GSE327255"))
+        n_sal_ov = sum(len(emp_ov_327[b][1]) for b in ("GSE93266", "GSE111183", "GSE156792"))
+        print(f"    Total deposited arrays across 6 GEO series: {total_arrays}")
+        print(f"    GSE59489 (2014) nesting in GSE93266 (2017): {u59}/{len(samps['GSE59489'])} unique arrays shared ({npb59} trimodal CpG-SNPs)")
+        print(f"    GSE102504 (2018) case-only subtyping cohort: N={len(samps['GSE102504'])} ME/CFS, 0 controls (excluded from case-control pooling)")
+        print(f"    GSE327255 (saliva) overlap with blood series: {n_sal_ov} shared arrays")
+        print(f"    Unique case-control arrays after aggregate deduplication: {n_blood_u + n_sal_u} ({n_c_tot} ME/CFS, {n_h_tot} controls; {n_blood_u} blood, {n_sal_u} saliva)")
 
         s156 = samps["GSE156792"]
         c_f = int(((s156["case"] == 1) & (s156["inferred_sex"] == "F")).sum())
         c_m = int(((s156["case"] == 1) & (s156["inferred_sex"] == "M")).sum())
         h_f = int(((s156["case"] == 0) & (s156["inferred_sex"] == "F")).sum())
         h_m = int(((s156["case"] == 0) & (s156["inferred_sex"] == "M")).sum())
-        print(f"    GSE156792 chrX sex check     : Cases={c_f}F/{c_m}M, Controls={h_f}F/{h_m}M (total {c_m+h_m} males; matches Herrera 2017 bioRxiv preprint 10.1101/237958 46F/15M & 36F/12M; sex/age/QC flags omitted from GEO metadata)")
+        print(f"    GSE156792 chrX sex check: Cases={c_f}F/{c_m}M, Controls={h_f}F/{h_m}M (total {c_m+h_m} males; matches Herrera 2017 bioRxiv preprint 10.1101/237958; sex/age/QC flags omitted from GEO metadata)")
 
         # -------------------------------------------------------------------
         # SECTION 2: Houseman 6-Cell Deconvolution & Sentrix Slide Confounding
         # -------------------------------------------------------------------
-        print("\n[2] LEUKOCYTE DECONVOLUTION (NEUTROPHIL CONTAMINATION) & SENTRIX SLIDE CONFOUNDING")
+        print("\n[2] LEUKOCYTE DECONVOLUTION (ESTIMATED NEUTROPHIL SHARE) & SENTRIX SLIDE CONFOUNDING")
         print(f"    {'Cohort':10s} {'Tissue':10s} {'N(C/H)':9s} {'Neu_Ctrl%':10s} {'Neu_Case%':10s} {'Neu_P':10s} {'PC1%':7s} {'PC1_R2_cell':11s} {'Slides(mono)':13s} {'Slide_chi2_P':12s}")
         for coh, _, _, tissue, _, _ in COHORT_SPECS:
             sdf = samps[coh]
@@ -1016,21 +1113,24 @@ def main():
         p_rem_t = float(stats.ttest_ind(r93_h, r93_c, equal_var=False).pvalue)
         print(
             f"    -> GSE93266 non-GSE59489 remainder (n={len(rem93)}: {len(r93_c)} case / {len(r93_h)} ctrl): "
-            f"Neu Ctrl={r93_h.mean():.1f}% vs Case={r93_c.mean():.1f}% (MWU rank P={p_rem_mwu:.3f}, Welch P={p_rem_t:.3f}; nested 2014 subset drives overall GSE93266 shift)"
+            f"Neu Ctrl={r93_h.mean():.1f}% vs Case={r93_c.mean():.1f}% (MWU P={p_rem_mwu:.3f}, Welch P={p_rem_t:.3f}; smaller and inconclusive with {len(r93_h)} controls)"
         )
-        # GSE111183 cell-fraction balance check across all 6 Houseman fractions
+        # GSE111183 univariate vs joint multivariate permutation test on all 6 Houseman cell fractions
         s11 = samps["GSE111183"]
         p11_cells = {
             ct: float(stats.ttest_ind(s11.loc[s11["case"] == 1, f"cell_{ct}"], s11.loc[s11["case"] == 0, f"cell_{ct}"], equal_var=False).pvalue)
             for ct in ("CD4T", "CD8T", "NK", "Bcell", "Mono", "Neu")
         }
-        p11_mwu = {
-            ct: float(stats.mannwhitneyu(s11.loc[s11["case"] == 1, f"cell_{ct}"], s11.loc[s11["case"] == 0, f"cell_{ct}"]).pvalue)
-            for ct in ("CD4T", "CD8T", "NK", "Bcell", "Mono", "Neu")
-        }
+        p11_joint = joint_cell_perm_p(s11, c_cells6, n_perm=2000, seed=42)
+        zh11_c = float(s11.loc[s11["case"] == 1, "Zhang2019_EN"].mean())
+        zh11_h = float(s11.loc[s11["case"] == 0, "Zhang2019_EN"].mean())
         print(
-            f"    -> GSE111183 cell-fraction balance (N={len(s11)}): 0/6 Houseman fractions differ "
-            f"(Welch P={min(p11_cells.values()):.2f}-{max(p11_cells.values()):.2f}; MWU P={min(p11_mwu.values()):.2f}-{max(p11_mwu.values()):.2f})"
+            f"    -> GSE111183 cell-share check (N={len(s11)}): univariate 0/6 differ (Welch P={min(p11_cells.values()):.2f}-{max(p11_cells.values()):.2f}), "
+            f"BUT joint 6-fraction multivariate permutation P={p11_joint:.4f} (fractions jointly differ)!"
+        )
+        print(
+            f"    -> GSE111183 array-estimated Zhang2019_EN clock age: Cases={zh11_c:.1f} yr vs Controls={zh11_h:.1f} yr "
+            f"(diff={zh11_c-zh11_h:+.1f} yr, despite paper Florida ages 46.3 vs 45.6 yr)"
         )
 
         # -------------------------------------------------------------------
@@ -1096,29 +1196,60 @@ def main():
                 print(f"      {metric:24s}: FE={mr['b_fe']:+.4f} +/- {mr['se_fe']:.4f} {unit} (P={mr['p_fe']:.3f}, I2={mr['I2']:.1f}%, MDE80={mr['MDE80_fe']:.3f}) | RE P={mr['p_re']:.3f}")
 
         # -------------------------------------------------------------------
-        # SECTION 5 & 6: Full-Genome EWAS Collapse & Cross-Cohort Meta
+        # SECTION 5 & 6: Full-Genome EWAS (M0 vs M_cell vs M1) & Cross-Cohort Meta
         # -------------------------------------------------------------------
-        print("\n[5] FULL-GENOME AUTOSOMAL EWAS: M0 (UNADJUSTED) -> M1 (CELL+SEX+AGE+SMOKING)")
-        print(f"    {'Cohort':10s} {'N(C/H)':9s} {'AutoCpGs':9s} {'M0_lam':7s} {'M0_FDR<0.05':12s} {'M1_lam':7s} {'M1_FDR<0.05':12s}")
+        print("\n[5] FULL-GENOME AUTOSOMAL EWAS: M0 (UNADJ) vs M_cell (CELL SHARES ONLY) vs M1 (+ARRAY-EST AGE +AHRR)")
+        print("    Explicit M1 blood covariates: 6 Houseman cell shares (CD4T, CD8T, NK, Bcell, Mono, Neu) +")
+        print("                                  Zhang2019_EN (array-estimated age) + AHRR_cg05575921 (smoking proxy) [+ sex in GSE156792].")
+        print(f"    {'Cohort':10s} {'N(C/H)':9s} {'AutoCpGs':9s} {'M0_lam(FDR)':16s} {'M_cell_lam(FDR)':16s} {'M1_lam(FDR)':16s}")
         for coh in ("GSE93266", "GSE111183", "GSE156792", "GSE327255"):
             r = ewas_res[coh]
-            m1_key = "M1" if "M1" in r else "M1_u"
+            smry = r["summary"]
+            m1_key = "M1" if "M1" in smry else "M1_u"
+            mc_key = "M_cell" if "M_cell" in smry else ("M_cell_u" if "M_cell_u" in smry else None)
             sub = samps[coh].drop(index=list(dup_drop[coh])) if coh == "GSE156792" else samps[coh]
             nc, nh = int((sub["case"] == 1).sum()), int((sub["case"] == 0).sum())
-            lam0 = float(np.median(stats.chi2.isf(np.clip(r["M0"]["pM"], 1e-300, 1.0), 1))) / 0.454936423119572
-            fdr0 = int((multipletests(r["M0"]["pM"], method="fdr_bh")[1] < 0.05).sum())
-            lam1 = float(np.median(stats.chi2.isf(np.clip(r[m1_key]["pM"], 1e-300, 1.0), 1))) / 0.454936423119572
-            fdr1 = int((multipletests(r[m1_key]["pM"], method="fdr_bh")[1] < 0.05).sum())
-            print(f"    {coh:10s} {f'{nc}/{nh}':9s} {len(r['cpg']):9,d} {lam0:7.3f} {fdr0:12,d} {lam1:7.3f} {fdr1:12,d}")
-            if "qn0" in r:
-                ql0, qf0, qh0 = r["qn0"]; ql1, qf1, qh1 = r["qn1"]
+            lam0, fdr0 = smry["M0"]
+            lam1, fdr1 = smry[m1_key]
+            mc_s = f"{smry[mc_key][0]:.3f} ({smry[mc_key][1]:,d})" if mc_key else "N/A"
+            print(f"    {coh:10s} {f'{nc}/{nh}':9s} {len(r['cpg']):9,d} {f'{lam0:.3f} ({fdr0:,d})':16s} {mc_s:16s} {f'{lam1:.3f} ({fdr1:,d})':16s}")
+            if coh == "GSE93266":
+                n_hit0, ratio_cell, ratio_match = r["shrink"]
+                print(
+                    f"      -> GSE93266 effect-size shrinkage across {n_hit0:,} unadjusted hits: "
+                    f"median M_cell/M0 = {ratio_cell:.2f}x (~{100*(1-ratio_cell):.0f}% shrinkage); "
+                    f"in {r['n_match_pairs']} neutrophil-matched pairs = {ratio_match:.2f}x"
+                )
+            if "qn" in r:
+                ql0, qf0, qh0 = r["qn"]["M0"]
+                qlc, qfc, qhc = r["qn"]["M_cell"]
+                ql1, qf1, qh1 = r["qn"]["M1"]
+                lam_ca, fdr_ca = smry["M_cell_ahrr"]
                 n_terms11 = len(c_pbmc_cov) + 2
-                print(f"      -> GSE111183 Quantile-Normalized check (M1 fits {n_terms11} model terms in N={nc+nh}, df={nc+nh-n_terms11}): M0 lam={ql0:.3f} (FDR<0.05={qf0:,d}, {qh0:.1f}% hypo) -> M1 lam={ql1:.3f} (FDR<0.05={qf1:,d}, {qh1:.1f}% hypo)")
-        lam93u = float(np.median(stats.chi2.isf(np.clip(ewas_res["GSE93266"]["M1_u"]["pM"], 1e-300, 1.0), 1))) / 0.454936423119572
-        fdr93u = int((multipletests(ewas_res["GSE93266"]["M1_u"]["pM"], method="fdr_bh")[1] < 0.05).sum())
+                print(
+                    f"      -> GSE111183 raw M_cell+AHRR (WITHOUT Zhang clock): lam={lam_ca:.3f}, FDR<0.05={fdr_ca:,d} "
+                    f"(adding array-estimated Zhang clock drops lam from {lam_ca:.3f} to {lam1:.3f})"
+                )
+                print(
+                    f"      -> GSE111183 Quantile-Normalized (compare vs 17,296 published; N={nc+nh}, M1 fits {n_terms11} terms, df={nc+nh-n_terms11}): "
+                    f"M0 lam={ql0:.3f} (FDR<0.05={qf0:,d}, {qh0:.1f}% hypo) | "
+                    f"M_cell (no clock) lam={qlc:.3f} (FDR<0.05={qfc:,d}) | "
+                    f"M1 (+Zhang clock +AHRR) lam={ql1:.3f} (FDR<0.05={qf1:,d})"
+                )
+        lam93u, fdr93u = ewas_res["GSE93266"]["summary"]["M1_u"]
         print(f"    GSE93266 (N=74 strict unique) M1 check: lam={lam93u:.3f}, FDR<0.05={fdr93u}")
 
         print("\n[6] UNBIASED CROSS-COHORT GENOME-WIDE EWAS META-ANALYSIS (STRICTLY UNIQUE HUMANS)")
+        meta_b3_m0 = ewas_meta_vectorized([
+            (ewas_res["GSE93266"]["cpg"], ewas_res["GSE93266"]["M0_u"]),
+            (ewas_res["GSE111183"]["cpg"], ewas_res["GSE111183"]["M0_u"]),
+            (ewas_res["GSE156792"]["cpg"], ewas_res["GSE156792"]["M0_u"]),
+        ])
+        meta_b3_cell = ewas_meta_vectorized([
+            (ewas_res["GSE93266"]["cpg"], ewas_res["GSE93266"]["M_cell_u"]),
+            (ewas_res["GSE111183"]["cpg"], ewas_res["GSE111183"]["M_cell_u"]),
+            (ewas_res["GSE156792"]["cpg"], ewas_res["GSE156792"]["M_cell_u"]),
+        ])
         meta_b3 = ewas_meta_vectorized([
             (ewas_res["GSE93266"]["cpg"], ewas_res["GSE93266"]["M1_u"]),
             (ewas_res["GSE111183"]["cpg"], ewas_res["GSE111183"]["M1_u"]),
@@ -1130,8 +1261,17 @@ def main():
             (ewas_res["GSE156792"]["cpg"], ewas_res["GSE156792"]["M1_u"]),
             (ewas_res["GSE327255"]["cpg"], ewas_res["GSE327255"]["M1_u"]),
         ])
-        for tag, m in [("Blood-3 M1 (N=200 unique)", meta_b3), ("All-4 M1   (N=275 unique)", meta_a4)]:
-            print(f"    {tag}: CpGs={len(m['cpg']):,d} | lam_FE={m['lam_fe']:.3f}, lam_RE={m['lam_re']:.3f} | FE_FDR<0.05={m['n_fdr_fe']} | RE_FDR<0.05={m['n_fdr_re']} | Bonf<1e-7={m['n_bonf_fe']} | >=3_rep_FDR={m['n_rep3_fdr']} | >=3_rep_Bonf={m['n_rep3_bonf']}")
+        for tag, m in [
+            ("Blood-3 M0   (unadj, N=200)", meta_b3_m0),
+            ("Blood-3 Cell (no clock, N=200)", meta_b3_cell),
+            ("Blood-3 M1   (full, N=200)", meta_b3),
+            ("All-4   M1   (full, N=275)", meta_a4),
+        ]:
+            mde_s = f" | MDE80(p<1e-7) med={m['mde_pp_med']:.2f} pp, p90={m['mde_pp_p90']:.2f} pp" if np.isfinite(m["mde_pp_med"]) else ""
+            print(
+                f"    {tag:30s}: CpGs={len(m['cpg']):,d} | lam_FE={m['lam_fe']:.3f}, lam_RE={m['lam_re']:.3f} | "
+                f"FE_FDR<0.05={m['n_fdr_fe']:,d} | RE_FDR<0.05={m['n_fdr_re']:,d} | Bonf<1e-7={m['n_bonf_fe']:,d}{mde_s}"
+            )
 
         # -------------------------------------------------------------------
         # SECTION 7: Targeted NR3C1/FKBP5 & PTPRN2 (cg19803194) / PHB2 Checks

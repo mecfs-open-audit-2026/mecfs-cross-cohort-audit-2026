@@ -1,97 +1,103 @@
 # Qiang Yu (2026) — Breath-Holding fMRI Respiration Response Function Audit
 
-Technical audit of the public breath-holding fMRI deposit at
-[`Zenodo 19078496`](https://doi.org/10.5281/zenodo.19078496) (N = 174 scans:
-80 ME/CFS, 94 sedentary controls; March 18, 2026), cross-checked against native
-acquisition headers from the companion deposit
+Technical audit of [`Zenodo 19078496`](https://doi.org/10.5281/zenodo.19078496)
+(N = 174 scans: 80 ME/CFS, 94 sedentary controls; March 18, 2026), cross-checked
+against native diffusion MRI headers from
 [`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830) (see
-[`../yu-2026-mri/`](../yu-2026-mri/)). Research use only; not clinical advice.
+[`../yu-2026-mri/`](../yu-2026-mri/)). **No published claim is tested here:** no
+paper or preprint on these RRF maps was found as of December 22, 2026; the
+264-voxel model below is our own exploratory check. Research use only; not
+clinical advice.
 
 ## Summary
 
 This Zenodo archive shares brain-wide breathing-response maps from 80 ME/CFS
-patients and 94 sedentary healthy controls aligned to standard `MNI152` space,
-which removes how each scan was originally angled in the scanner. Checking
-aggregate native scan headers across the 127 shared anonymized scan indices in
-the companion deposit shows the same 30-degree slice-tilt protocol switch found
-in the paired structural MRI release, with patients scanned much earlier in the
-sequence than controls (p = 6.58e-6). That protocol switch coincides with a
-twofold shift in whole-brain response timing across 97.3% of tilted scans and
-numerical blow-ups up to 10^10 in 97.1% of amplitude maps. After adjusting for
-scan tilt or protocol regime, the only whole-brain case-control signal
-surviving multiple-testing adjustment drops from 264 voxels to zero
-(min q = 0.8182).
+patients and 94 sedentary controls resampled into `MNI152` space, which removes
+native slice orientation. Matching 127 overlapping scan indices against the
+companion diffusion deposit (`Zenodo 16916830`) shows that diffusion scans from
+the same sessions or participants switched tilt by ~30 degrees early in
+recruitment (fMRI tilt itself is not deposited), and patients appear earlier in
+the scan sequence than controls (p = 6.58e-6). Two map issues stand out: a
+high-mean timing group with a long late tail above 20 s (commoner in early scans)
+and amplitude outliers above 100 in 169 of 174 maps (largest 1e10). Adjusting for
+diffusion tilt halves an unadjusted `Cerebellum - OFC` gap from +0.57 s to
++0.28 s (95% CI -0.18 to +0.75 s), leaving the remainder inconclusive rather than
+null, while our exploratory 264-voxel model is fragile to scan order, subsetting
+to the 127 overlapping scans, and excluding voxels above 20 s.
 
 ## Main findings
 
-Because all 696 deposited volumes (174 scans x 4 maps: `RRF_H`, `RRF_T`,
-`RRF_O`, `RRF_W`) were resampled into `MNI152` space, every header reports
-0.00 degrees of tilt. Aligning the 127 shared anonymized scan indices (of 134)
-across both companion archives gives 127 of 127 agreement on group, age, and
-native header pitch classification (r = 0.99999 with `yu-2026-mri`). Patients
-occur much earlier in the numeric scan order than controls (mean 191.2 vs
-294.5, Mann-Whitney p = 6.58e-6): in sequence <= 100 (n = 38), 71.1% are
-ME/CFS and 81.8% of overlapping scans are 30-degree tilted, versus 13.7% ME/CFS
-and 0.0% tilted in sequence 301–500 (n = 51).
+All 696 volumes (174 scans x 4 maps: `RRF_H`, `RRF_T`, `RRF_O`, `RRF_W`) have 0
+NaNs, 0 duplicate `RRF_H` maps, and 0.00-degree `MNI152` affines. Across the 127
+overlapping indices in `Zenodo 16916830`, group and age agree on 127 of 127 scans,
+two angle formulas on the same diffusion header agree 127 of 127 (r = 0.99999),
+and diffusion tilt tracks scan order (r = -0.60). Patients appear much earlier in
+numeric scan order (mean 191.2 vs 294.5, p = 6.58e-6): sequence <= 100 is 71.1%
+ME/CFS and 81.8% high-tilt diffusion versus 13.7% ME/CFS and 0.0% high-tilt in
+sequence 301–500.
 
-Two map-level artifacts dominate the deposit. Whole-brain timing splits into
-two regimes (n = 97 vs 77) where `RRF_T` doubles from 3.003 to 6.350 s (2.11x),
-shifting 100.0% of smoothed brain voxels at FDR < 0.05 (max |t| = 17.59) and
-matching 36 of 37 (97.3%) high-pitch scans (OR = 54.00, p = 1.78e-10).
-Meanwhile, 169 of 174 amplitude maps (`RRF_H`, 97.1%) contain numerical
-blow-ups up to 1.00e10; 6 mm smoothing expands voxels > 10,000 from 3.88% to
-40.47% of the brain, yielding zero case-control voxels at p < 0.001.
+A two-component mixture separates a high-mean timing group (Regime 1, n = 97: 36
+high-tilt, 36 low-tilt, and 25 without diffusion headers) from Regime 0 (n = 77).
+Regime is unrelated to diagnosis (p = 0.88), and 81.8% of its mean `RRF_T` rise
+(3.003 to 6.350 s; median 1.89 to 3.43 s) comes from voxels above 20 s (7.3% vs
+0.2% of voxels), pointing to a possible fitting effect; even inside low-tilt
+scans, Regime 1 is commoner in early scans (53.3% vs 26.7%). In `RRF_H`, 169 of
+174 scans have maxima above 100 (ten reach 1e9, one reaches 1e10); 6 mm smoothing
+expands voxels > 10,000 from 3.88% to 40.47%, while logs, ranks, or a cap avoid
+the blow-up and still give 0 significant voxels.
 
-Tilting scan slices by 30 degrees reverses the front-to-back timing slope
-(`grad_y`) from +0.278 to -0.359 s per 100 mm (rho = -0.433, p = 3.81e-7),
-replicating inside healthy controls alone (p = 0.0258) while left-right and
-dorsal controls stay flat. The apparent `Cerebellum - OFC` timing difference
-(unadjusted d = +0.538, p = 5.16e-4) disappears within high-pitch (p = 0.950),
-within low-pitch (p = 0.210), and in adjusted regression (p = 0.132). Across
-240,700 consensus voxels, the dataset's sole FDR < 0.05 signal (264 voxels)
-drops to 0 under every protocol or tilt control (239 voxels at p < 0.001 vs
-240.7 null expectation).
+Diffusion tilt is associated with the front-to-back timing slope (`grad_y`:
++0.278 vs -0.359 s per 100 mm, rho = -0.433, p = 3.81e-7; controls p = 0.0258),
+though the sign change depends on extreme timing values: excluding voxels > 20 s
+gives +0.386 vs +0.195 with no reversal. For `Cerebellum - OFC` (`RRF_T`),
+adjusting for diffusion tilt in the 127 overlapping scans halves the gap from
++0.57 s (+0.02 to +1.12) to +0.28 s (-0.18 to +0.75, p = 0.233; high-tilt
+d = +0.02 [-0.64, +0.68], low-tilt d = +0.27 [-0.15, +0.69]); timing regime does
+not explain this ROI gap (+0.83 s adjusted vs +0.81 s unadjusted).
 
-### Whole-brain `RRF_T_smooth6mm` sensitivity across 240,700 consensus voxels
+Our exploratory smoothed `RRF_T` model (240,700 voxels; age, sex, global mean)
+yields 264 FDR < 0.05 voxels, but is fragile: it is already 0 in the 127 scans
+with diffusion headers before adding tilt (~66% of random 127-scan draws give 0),
+0 after adjusting for scan order alone, and 0 (min q = 1.0) when excluding voxels
+above 20 s with no tilt control (excluding only the 43.2 s ceiling leaves 54),
+whereas regime alone leaves 111 voxels (min q = 0.029). Because neighbouring
+voxels are correlated, both 434 (before tilt) and 239 (after tilt) voxels at
+p < 0.001 fall within the shuffled chance range (54–547), though tilt cuts
+p < 0.001 counts more than random covariates with the same group table (236 vs
+median 421).
 
-| Whole-brain model (`RRF_T_smooth6mm`) | N | FDR < 0.05 voxels | p < 0.001 (null = 240.7) | max \|t\| | min q |
+| Exploratory `RRF_T_smooth6mm` model (240,700 voxels) | N | FDR < 0.05 | p < 0.001 | max \|t\| | min q |
 |---|---:|---:|---:|---:|---:|
-| `Age + Sex + GlobalMean` | 174 | 264 | 1,942 | 5.280 | 0.0236 |
-| `+ Regime + ID` | 174 | 0 | 780 | 4.688 | 0.2080 |
-| `+ LinearTilt(grad_y, grad_z)` | 174 | 0 | 723 | 4.623 | 0.2810 |
-| `+ Regime + ID + LinearTilt` | 174 | 0 | 412 | 4.852 | 0.4649 |
-| Overlap: `Age + Sex + GlobalMean` | 127 | 0 | 434 | 5.108 | 0.2260 |
-| Overlap: `+ 16916830 Pitch` | 127 | 0 | 239 | 4.749 | 0.8182 |
-| Overlap: `+ Pitch + Regime + ID` | 127 | 0 | 196 | 4.800 | 0.6222 |
+| `Age + Sex + GlobalMean` (exploratory base) | 174 | 264 | 1,942 | 5.280 | 0.0236 |
+| `+ Regime only` / `+ Scan order (ID) only` | 174 | 111 / 0 | 1,786 / 711 | 5.239 / 4.572 | 0.0287 / 0.2586 |
+| `Excl. 43.2 s ceiling` / `Excl. > 20 s` (no tilt) | 174 | 54 / 0 | 1,639 / 97 | 5.516 / 4.142 | 0.0201 / 1.0000 |
+| Overlap: base (before tilt) / `+ Diffusion Pitch` | 127 | 0 / 0 | 434 / 239 | 5.108 / 4.749 | 0.2260 / 0.8182 |
 
 ## What holds up and limits
 
-Sharing preprocessed whole-brain RRF maps publicly ahead of publication is
-valuable, and all 696 volumes are clean of NaNs and duplicate `RRF_H` maps.
-Because `Zenodo 19078496` omits raw 4D breath-holding fMRI time series and
-respiration-belt traces and no companion manuscript was published at deposit
-time, this audit cannot re-estimate RRF fits from raw series. Only aggregate
-alignment counts are reported, with zero subject IDs.
+Sharing preprocessed whole-brain maps ahead of publication is valuable; this
+audit shows neither the absence of a group difference nor a depositor error.
+Diffusion tilt is a credible confounder worth checking, but fMRI tilt is
+unobserved, the tilt-adjusted ROI remainder (+0.28 s) is inconclusive rather than
+null, and raw 4D fMRI and respiration traces are not deposited.
 
 ## Questions for the authors
 
-1. Did a scanner or processing change partway through recruitment create the
-   30-degree tilt switch and twofold bimodal RRF timing regime?
-2. Could raw 4D breath-holding time series and regularized deconvolution fits
-   (removing 10^10 `RRF_H` singularities) be shared or analyzed within one
-   acquisition pitch?
-3. When adjusting for acquisition pitch and scan order in the forthcoming
+1. Did the breath-holding fMRI scans share the ~30-degree tilt switch seen in the
+   companion diffusion headers (`Zenodo 16916830`)?
+2. What caused the late tail (> 20 s) in `RRF_T` and `RRF_H` maxima up to 1e10,
+   and do capped or regularized fits alter group comparisons?
+3. When adjusting for acquisition tilt and scan order in the forthcoming
    manuscript, do any whole-brain or ROI differences remain?
 
 ## Reproduce
 
-Fetches `Zenodo 19078496` maps and 5 batched HTTP Multi-Range header reads
-(~467 KB) from `Zenodo 16916830`:
+Fetches `Zenodo 19078496` and 5 batched HTTP Multi-Range diffusion-header reads
+(~467 KB, kept strictly in RAM with zero per-scan disk cache):
 
 ```bash
 python yu-2026-fmri-rrf/reproduce.py
-# Optional: --cache-dir /path/to/cache --rrf-zip /path/to/RRF.zip --nii-zip /path/to/NII.zip
 ```
 
-See [DETAILS.md](DETAILS.md) for the spatial gradient table, negative-control
-checks, stratified `Cerebellum - OFC` models, and regime-shift statistics.
+See [DETAILS.md](DETAILS.md) for spatial gradients, stratified ROI intervals, and
+all sensitivity models.

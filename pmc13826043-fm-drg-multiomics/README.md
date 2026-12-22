@@ -1,92 +1,96 @@
-# Hall et al. (2026) — Fibromyalgia DRG RNA-Seq & Metabolomics Audit (`PMC13826043`)
+# Hall et al. (2026) — Fibromyalgia DRG RNA-Seq and Metabolomics Audit (`PMC13826043`)
 
 Hall et al. (NIH/NIDCR & UT Dallas). *Neurobiology of Pain* 20, 100243 (2026), PMID
 43129711, [`PMC13826043`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13826043/), DOI
-[`10.1016/j.ynpai.2026.100243`](https://doi.org/10.1016/j.ynpai.2026.100243). Public
-data: open-access supplementary workbook `mmc1.xlsx` from NCBI PMC (`Table 1`, `S1`–`S5`).
+[`10.1016/j.ynpai.2026.100243`](https://doi.org/10.1016/j.ynpai.2026.100243) (raw
+sequencing listed under dbGaP `phs004768`). Public data checked here: open-access
+workbook `mmc1.xlsx` from NCBI PMC (`Table 1`, `S1`–`S5`).
 
 ## Summary
 
 Hall et al. profiled post-mortem L5 sensory nerve ganglia (dorsal root ganglia) from
 fibromyalgia donors and controls (5 vs 7 women for RNA sequencing; 4 women vs 6
-controls for metabolomics), highlighting lower `SIGLEC10` expression alongside higher
-bacterial-breakdown and medium-chain fatty acid metabolites. Inspecting the live Excel
-formulas in `mmc1.xlsx` shows that the metabolomics sheet uses undeclared one-tailed
-t-tests without multiple-testing correction; under standard two-tailed tests and
-per-donor intensity normalization, 0 of 335 testable metabolites pass a 5% or 10%
-false-discovery rate. In the RNA-seq arm, donors differ sharply in body-mass index,
-storage buffer, and collection year, and `SIGLEC10` correlates closely with tissue fat
-and collection year, attenuating to non-significance in joint covariate models (though
-12 samples leave few degrees of freedom).
+controls for metabolomics), highlighting lower `SIGLEC10` expression and presenting
+tentative metabolite findings (outside the title and abstract). The supplementary
+metabolomics sheet's `TT` column uses one-tailed equal-variance tests (footnote says
+Welch's t-test), whereas the published Figure 5 marks are consistent with two-tailed
+tests (13 of 14 plotted metabolites). Across 335 testable metabolites, 0 pass a 5%
+false-discovery rate under any test we tried (0 or 1 at 10%), and a group-wide
+scaling step still leaves detected patient metabolites about 1.55 times higher. In
+RNA-seq, `SIGLEC10` passes both adjusted columns in the workbook and survives every
+single-covariate check, though 12 samples cannot separate diagnosis cleanly from
+combined body-mass index, tissue-composition, and donor-code-year differences.
 
 ## Main findings
 
-In `S5 Metabolites`, Column `I` holds an undeclared one-tailed equal-variance formula
-(`=TTEST(..., 1, 2)`), and unlabeled Column `J` runs a second one-tailed test after
-dropping three donors. Raw signal intensity varies 3.92-fold across the 10 donors
-(0.505 to 1.978). Under two-tailed Welch tests or per-donor intensity normalization
-(`PQN`) with false-discovery control, 0 of 335 testable metabolites pass q < 0.10
-(minimum q = 0.541 Welch; 0.283 `PQN`), and female-only comparisons (4 vs 4) yield 15
-hits at p < 0.05 versus 16.7 expected by chance. Every highlighted medium-chain fatty
-acid becomes non-significant (p = 0.062–0.518, q = 0.407–0.841), and headline
-`Imidazole-4-acetic acid` was not nominally significant even on the paper's one-tailed
-formula (p = 0.111).
+In `S5 Metabolites`, Column `I` (`TT`) uses one-tailed equal-variance tests
+(`=TTEST(..., 1, 2)` in 472 rows, plus a subset-dropped one-tailed formula in
+Column `J` for 169 rows), while the footnote names Welch's t-test and methods name
+no test. The published Figure 5 significance marks match two-tailed tests (13 of 14
+plotted metabolites); the one-tailed column appears only in the supplementary sheet.
+Across 335 testable metabolites, 0 pass q < 0.05 under every test we tried, and 0
+or 1 passes q < 0.10 (one hits q = 0.066 under two-tailed equal-variance tests with
+undetected values dropped). Nominal p < 0.05 counts span 18 (raw Welch) to 62–75
+(equal-variance or log2). Part of that excess may reflect the paper's scaling step:
+all patient values were multiplied by 5.36 to set the median ratio to 1, yet
+detected metabolites still have a 1.55x median ratio in patients, making moderate
+increases hard to interpret.
 
-Baseline imbalances and workbook discrepancies also affect the RNA-seq and RT-PCR
-arms. Bulk RNA-seq donors (analyzed via unadjusted `DESeq2`) show a +10.3 kg/m² BMI
-gap (39.5 vs 29.2), an `RNAlater` storage mismatch (0/5 vs 3/7), and a collection-year
-gap (median 2021 vs 2017, p = 0.026; p = 0.0036 in RT-PCR). `S4 NormalizedExpression`
-contains an unlisted 18th male sample absent from `Table 1` and `S1`, and an included
-male fibromyalgia donor (in RT-PCR, histology, and `S4`) is recorded in `S1` with an
-autoimmune gastrointestinal disease on biologic and steroid therapy despite the
-paper's stated exclusion of autoimmune diseases.
+Per-donor intensity normalization (`PQN`) on the 235 metabolites detected in all 10
+donors shows a 3.95-fold spread (0.550 to 2.170), leaving 31 of 335 nominal hits
+and 0 passing q < 0.10 (min q = 0.349; female-only 4v4: 14 of 333 nominal, min
+q = 0.778). Plotted medium-chain fatty acids are non-significant after `PQN`
+(octanoic p = 0.94, decanoic 0.34, undecanoic 0.23, tridecanoic 0.22, lauric 0.076).
 
-Across the 12 female RNA-seq samples, `SIGLEC10` remains significant after adjusting
-individually for BMI (p = 0.0037), storage (p = 0.0017), or snap-frozen tissue alone
-(p = 0.0044), but correlates strongly with adipocyte-fat transcripts (r = -0.799,
-p = 0.0018), collection year (r = -0.750, p = 0.0050), and macrophage transcripts
-(r = +0.701, p = 0.0111), attenuating 35%–55% to non-significance under joint models
-(p = 0.080–0.136). In `S2`, the workbook's `ManAdjP` column puts 4 of 7 protein-coding
-genes above 0.05, and 0 of 9 sensory pain ion channels differ (p = 0.094–0.972).
+In RNA-seq (5 vs 7 women), `SIGLEC10` passes both adjusted columns in `S2`:
+`padj = 0.0050` (standard independent filtering, ~21,600 genes) and
+`ManAdjP = 0.0103` (same correction without independent filtering, ~44,500 genes,
+where 4 of 7 coding DEGs sit above 0.05), and RT-PCR confirms lower expression
+(p < 0.0005, largely in the same donors). Groups differ in BMI (39.5 vs 29.2),
+`RNAlater` storage (0/5 vs 3/7), and a year inferred from the donor code (not a
+field in `S1`; median 2021 vs 2017, p = 0.026). `SIGLEC10` survives every single
+adjustment tried — BMI (p = 0.0037), storage (0.0017), snap-frozen only (0.0044),
+inferred year alone (0.045), fat module (0.008), and macrophage module (0.014). Its
+correlation with inferred year is -0.75 overall and -0.43 within groups (p = 0.16).
+Adding two or three covariates in 12 donors shifts the estimate from -2.03 (-3.06
+to -1.01) to between -0.92 and -1.31 with intervals crossing zero. No difference
+was detected across 9 sensory ion channels (p = 0.094–0.972), though 95% CIs span
+0.59–1.39 log2 units either side so moderate shifts cannot be excluded.
 
 | Audit check (`mmc1.xlsx`) | Recomputed result |
 |---|---|
-| `S5` native Excel formulas | Col `I`: 1-tailed `=TTEST(..., 1, 2)`; Col `J`: subset-dropped 1-tailed |
-| `S5` BH-FDR (335 testable) | 0 of 335 q < 0.10 across `TT` (0.100), Welch (0.541), `PQN` (0.283), F 4v4 (0.290) |
-| Bulk RNA-seq baseline balance | BMI 39.5 vs 29.2 (+10.3); `RNAlater` 0/5 vs 3/7; year 2021 vs 2017 (p = 0.026) |
-| Exclusion & table checks | Autoimmune donor retained; 1 unlisted male sample in `S4`; 4/7 coding DEGs fail `ManAdjP` |
-| `SIGLEC10` sensitivity (12 F DRGs) | Unadj p = 0.0013 -> `+BMI` 0.0037 -> joint models p = 0.080–0.136 (R² = 0.898) |
-| Sensory ion channels (9) | 0 of 9 p < 0.05 (OLS p = 0.094–0.972) |
+| `S5` formulas vs Figure 5 | Col `I` is 1-tailed (472 rows); Fig. 5 marks match 2-tailed (13/14) |
+| `S5` scaling & `PQN` (235 complete) | Remaining median ratio 1.55x after 5.36x scaling; `PQN` spread 3.95x |
+| `S5` BH-FDR (335 testable) | 0/335 q < 0.05 under all tests (0–1 at q < 0.10; 18–75 nominal) |
+| `SIGLEC10` in `S2` & covariate checks | Passes `padj` 0.0050 & `ManAdjP` 0.0103; survives all 1-cov checks (p <= 0.045) |
+| Power (80% MDE, Student t) | 4v6: 2.1 SD nominal / 5.3 SD corrected; 5v7: 1.8 SD / 6.6 SD |
 
 ## What holds up and limits
 
-`SIGLEC10` holds up under every single-variable check (BMI, storage, or snap-frozen
-only). Because 5 vs 7 samples leave few degrees of freedom for multi-variable models,
-joint attenuation shows that fibromyalgia cannot be cleanly separated from collection
-year and adipose/myeloid tissue composition here — it does not exclude a true
-`SIGLEC10` shift in a larger matched DRG cohort. Raw counts and donor PMI/RIN values
-are not in `mmc1.xlsx`.
+The authors present metabolite findings tentatively ("hint at potential bacterial
+imbalances", "may suggest dysbiosis", "while limited in sample size"), disclose the
+BMI gap ("did not use BMI as a covariate since obesity can contribute to FMS pain"),
+and list raw sequencing under dbGaP `phs004768`. With 4 vs 6 and 5 vs 7 donors, 80%
+power needs 2.1 and 1.8 SD nominally (5.3 and 6.6 SD corrected), so failing
+correction does not show metabolites are unchanged, and joint attenuation in 12
+donors does not rule out a true `SIGLEC10` shift in a larger matched cohort.
 
 ## Questions for the authors
 
-1. Why do `S5` columns `I` and `J` use one-tailed equal-variance t-tests (with `J`
-   dropping three donors) without FDR control, and do any fatty-acid or dysbiosis hits
-   survive two-tailed per-donor normalization and FDR?
-2. Why was a donor recorded in `S1` with autoimmune disease on immunosuppressants
-   retained despite stated exclusion criteria, and where did the unlisted 18th `S4`
-   male sample come from?
-3. Does the `SIGLEC10` reduction replicate in a cohort matched for BMI, DRG fat
-   fraction, and collection year?
+1. Why does `S5` Column `I` use one-tailed equal-variance formulas (and `J` drop
+   three donors) when the footnote cites Welch's t-test and Figure 5 aligns with
+   two-tailed tests?
+2. Why does a 1.55-fold median ratio remain across detected metabolites after the
+   5.36-fold scaling step, and do any plotted fatty-acid differences survive
+   per-donor normalization?
+3. Does the `SIGLEC10` reduction replicate in an independent cohort matched for BMI,
+   tissue composition, storage buffer, and collection period?
 
 ## Reproduce
 
-Run [`reproduce.py`](reproduce.py) (~6 s live PMC download, zero donor IDs printed).
-Full metabolite p-values, covariate-ladder fits, and gene lists are in
-[DETAILS.md](DETAILS.md).
+Run [`reproduce.py`](reproduce.py) (~9 s live PMC download; prints zero donor codes
+or individual medical details). Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python pmc13826043-fm-drg-multiomics/reproduce.py
-# Optional flags:
-#   --cache-dir /path/to/cache
-#   --xlsx /path/to/mmc1.xlsx
 ```

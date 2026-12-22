@@ -4,8 +4,9 @@ Standalone public SomaScan aptamer-specificity checks across three open datasets
 (zero controlled-access data, zero hardcoded outputs):
 
   (a) China Kadoorie Biobank paired plasma (Olink + SomaScan, n = 3,976)
-      Figshare DOI: 10.6084/m9.figshare.27931350
-      (olink_overlap.csv, somascan_overlap.csv)
+      Paper: Nat Commun 2025 (DOI: 10.1038/s41467-025-56935-2; Supplementary Data 1
+      already published the +0.170 COL2A1 and +0.025 CD27 matched-pair correlations)
+      Data: Figshare DOI 10.6084/m9.figshare.27931350 (olink_overlap.csv, somascan_overlap.csv)
       - 15569-15 ("COL2A1") vs Olink COL1A1 / COL2A1 (opposite to 18875-125)
       - 5412-53 ("CD27") vs 4996-66 (HRG) and Olink HRG / CD27
         (cross-referencing ../trial-assay-checks/)
@@ -16,8 +17,11 @@ Standalone public SomaScan aptamer-specificity checks across three open datasets
       - Opposing day-9 adverse outcome ORs for 3758-68/2961-1 vs 3758-63/2961-1
 
   (c) Optional: Eldjarn et al. (Nature 2023; DOI: 10.1038/s41586-023-06563-x)
-      Source workbook: 41586_2023_6563_MOESM3_ESM.xlsx (ST31; 144 MB)
-      - COL1A1 rs147266928 (Asn1394Ser) effects on 11140-56, 15569-15, and Olink
+      Source workbook: 41586_2023_6563_MOESM3_ESM.xlsx (ST6, ST19, ST29, ST31; 144 MB)
+      - ST6 correlations for 5412-53 (-0.031 SMP-norm, +0.078 non-SMP) and 15569-15 (+0.159)
+      - ST29 confidence tiers (tier 3 for both) and ST6 share < 0.1 (672/2,023)
+      - ST19 single locus chr3_395 (14 variants) within the 170-aptamer 1.4 Mb cluster
+      - ST31 COL1A1 rs147266928 (Asn1394Ser) effects on 11140-56, 15569-15, and Olink
 
 Note: Automated requests to Figshare may return HTTP 403 depending on network.
 All missing files produce clean download instructions with exact public URLs.
@@ -26,8 +30,13 @@ All missing files produce clean download instructions with exact public URLs.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
 import openpyxl
@@ -112,7 +121,6 @@ def run_ckb_checks(olink_csv: Path, soma_csv: Path) -> None:
     n_olink = olink.shape[1]
     print(f"    Matched participants: n = {n} | Olink assays: {n_olink}")
 
-    # Rank correlations against full Olink panel for focal aptamers
     ro = olink.rank()
     ro_z = (ro - ro.mean()) / ro.std(ddof=1)
     rs = np.log2(soma).rank()
@@ -131,7 +139,6 @@ def run_ckb_checks(olink_csv: Path, soma_csv: Path) -> None:
         r2, k2 = _pair(col, "COL2A1")
         print(f"      {col:<20s} Olink COL1A1 = {r1:+.3f} (rank {k1:4d}) | Olink COL2A1 = {r2:+.3f} (rank {k2:4d})")
 
-    # Bootstrap CI for 15569-15 (COL1A1 - COL2A1) and 18875-125 (COL2A1 - COL1A1)
     rng = np.random.default_rng(202612170151)
     mat = pd.concat([
         np.log2(soma[["COL2A1_15569-15", "COL2A1_18875-125", "COL1A1_C_11140-56", "CD27_5412-53", "HRG_4996-66"]]),
@@ -155,7 +162,6 @@ def run_ckb_checks(olink_csv: Path, soma_csv: Path) -> None:
     print(f"      15569-15 diff (COL1A1 - COL2A1): {r15_c1 - r15_c2:+.3f} (2,000-boot 95% CI {lo15:+.3f} to {hi15:+.3f})")
     print(f"      Within-SomaScan: 15569-15 vs 11140-56 = {r_15_11:+.3f} | vs 18875-125 = {r_15_18:+.3f}")
 
-    # (b) 5412-53 ("CD27") -> HRG confirmation (cross-reference trial-assay-checks/)
     r_sc_sh = float(stats.spearmanr(soma["CD27_5412-53"], soma["HRG_4996-66"]).statistic)
     r_sc_oh, k_sc_oh = _pair("CD27_5412-53", "HRG")
     r_sh_oh, k_sh_oh = _pair("HRG_4996-66", "HRG")
@@ -172,7 +178,6 @@ def run_ckb_checks(olink_csv: Path, soma_csv: Path) -> None:
     print(f"      Partial rho(5412-53, Olink HRG | 4996-66)  = {pr_sc_oh:+.3f}")
     print(f"      Partial rho(5412-53, Olink CD27 | 4996-66) = {pr_sc_oc:+.3f}")
 
-    # (c) Protein C / APC aptamers vs Olink PROC
     print("\n    (c) SomaScan Protein C / APC aptamers vs. Olink PROC:")
     for col in ["APC_3758-68", "APC_3758-63", "PROC_2961-1"]:
         rv, rk = _pair(col, "PROC")
@@ -243,9 +248,52 @@ def run_countercovid_check(xlsx_path: Path) -> None:
         print(f"      Numerators alone (68, 63): OR {np.exp(b_a):.2f} vs {np.exp(b_alt_raw):.2f}")
 
 
-def run_eldjarn_rs147266928(xlsx_path: Path) -> None:
-    print(f"\n[3] Eldjarn et al. (Nature 2023) COL1A1 rs147266928 Check ({xlsx_path.name}, ST31)")
+def run_eldjarn_checks(xlsx_path: Path) -> None:
+    print(f"\n[3] Eldjarn et al. (Nature 2023) Context & Genetic Checks ({xlsx_path.name}, ST6 / ST19 / ST29 / ST31)")
     wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
+
+    # ST6 matched correlations and background share < 0.1
+    st6_hits = {}
+    all_smp = []
+    for r in wb[next(s for s in wb.sheetnames if s.startswith("ST6_"))].iter_rows(values_only=True):
+        if not r:
+            continue
+        if r[0] in ("SeqId.5412-53", "SeqId.15569-15"):
+            st6_hits[str(r[0])] = r
+        if str(r[0]).startswith("SeqId") and isinstance(r[8], (int, float)):
+            all_smp.append(float(r[8]))
+    for sid in ("SeqId.15569-15", "SeqId.5412-53"):
+        r = st6_hits.get(sid)
+        if r:
+            print(
+                f"    ST6  {sid} ({r[5]}): Olink rho = {r[8]:+.3f} (p = {r[9]:.3g}, SMP-norm) | "
+                f"{r[6]:+.3f} (p = {r[7]:.3g}, non-SMP)"
+            )
+    print(f"    ST6  Matched pairs below 0.1: {sum(v < 0.1 for v in all_smp)}/{len(all_smp)}")
+
+    # ST29 confidence tiers
+    tiers = {}
+    for r in wb[next(s for s in wb.sheetnames if s.startswith("ST29_"))].iter_rows(values_only=True):
+        if r and str(r[2]) in ("5412_53", "15569_15"):
+            tiers[str(r[2])] = r[-1]
+    print(f"    ST29 Published confidence tiers: 15569_15 = tier {tiers.get('15569_15')}, 5412_53 = tier {tiers.get('5412_53')}")
+
+    # ST19 single locus chr3_395 & 1.4 Mb pleiotropic cluster
+    st19_5412 = []
+    window_assays = set()
+    for r in wb[next(s for s in wb.sheetnames if s.startswith("ST19_"))].iter_rows(values_only=True):
+        if not r:
+            continue
+        if r[1] and str(r[1]).startswith("5412_53_"):
+            st19_5412.append(r)
+        if r[12] == "chr3" and isinstance(r[13], (int, float)) and 185.9e6 < r[13] < 187.3e6:
+            window_assays.add((str(r[6]), str(r[20])))
+    print(
+        f"    ST19 5412_53 signals: {len(st19_5412)} variants at 1 locus ({sorted({str(r[0]) for r in st19_5412})}, "
+        f"{sorted({str(r[20]) for r in st19_5412})}, 0 near CD27); {len(window_assays)} aptamers share signals in chr3:185.9-187.3 Mb"
+    )
+
+    # ST31 COL1A1 rs147266928 (Asn1394Ser)
     sheet_name = next(s for s in wb.sheetnames if s.startswith("ST31_"))
     rows_iter = wb[sheet_name].iter_rows(values_only=True)
     header = None
@@ -262,12 +310,9 @@ def run_eldjarn_rs147266928(xlsx_path: Path) -> None:
         if r and r[h["rsName"]] == "rs147266928" and str(r[h["SeqId"]]) in ("11140_56", "15569_15")
     ]
     wb.close()
-    if not hits:
-        print("    No matching rows found for rs147266928 (11140_56 / 15569_15) in ST31.")
-        return
     for r in hits:
         print(
-            f"    {str(r[h['gene_prot']]):<6s} SeqId={str(r[h['SeqId']]):<10s} "
+            f"    ST31 {str(r[h['gene_prot']]):<6s} SeqId={str(r[h['SeqId']]):<10s} "
             f"({r[h['cis_trans']]}, {r[h['Amin']]}/{r[h['Amaj']]}) | "
             f"IS beta={float(r[h['effect_Amin_IS']]):+.2f} (p={float(r[h['P_IS']]):.2e}) | "
             f"UK Olink beta={float(r[h['effect_Amin_UK']]):+.2f} (p={float(r[h['P_UK']]):.2e})"
@@ -312,11 +357,11 @@ def main() -> None:
         )
 
     if eld_p:
-        run_eldjarn_rs147266928(eld_p)
+        run_eldjarn_checks(eld_p)
         ran += 1
     else:
         missing.append(
-            f"  - Eldjarn et al. Nature 2023 ST31 (41586_2023_6563_MOESM3_ESM.xlsx, ~144 MB, optional):\n"
+            f"  - Eldjarn et al. Nature 2023 ST6/ST19/ST29/ST31 (41586_2023_6563_MOESM3_ESM.xlsx, ~144 MB, optional):\n"
             f"      {URLS['eldjarn']}\n"
             f"      Pass --eldjarn-xlsx <path> (or --download)"
         )

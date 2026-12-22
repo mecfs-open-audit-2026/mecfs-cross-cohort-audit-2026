@@ -14,88 +14,100 @@ not medical advice.
 
 ## Summary
 
-Six public studies (333 arrays) reported thousands of DNA chemical-mark
-(methylation) differences in blood or saliva from people with ME/CFS, and later
-papers often pooled these deposits as independent cohorts. Genetic
-fingerprinting shows substantial unflagged donor overlap across deposits,
-leaving 275 unique case-control participants (200 blood, 75 saliva). In the two
-largest blood studies that shipped tubes overnight at room temperature,
-healthy-control samples kept far more leftover white blood cells (neutrophils)
-than patient samples, accounting for all 53,242 unadjusted hits in 2017; across
-all unique blood donors, zero DNA sites replicate after cell-mix and
-multiple-testing control, and biological-age clocks show no accelerated aging.
-Smaller aging shifts (under 5 years in saliva) and cell-subset or non-blood
-effects remain open.
+Four of the six public ME/CFS DNA methylation studies (333 deposited arrays)
+reported more than a thousand DNA chemical-mark differences in blood or saliva.
+Aggregate deduplication across deposits leaves 275 unique case-control
+participants (200 blood, 75 saliva), including all 24 people from the 2014 study
+reappearing inside the 2017 deposit. In the 2014 and 2017 blood studies, control
+samples had a higher estimated share of white blood cells called neutrophils, and
+adjusting for cell mix shrinks the 2017 hits' effect sizes by more than 80%
+(while random covariates leave effect sizes unchanged). Pooling all 200 unique
+blood donors after adjustment leaves zero genome-wide hits (80% power down to
+about 1.3–1.7 percentage points at the median probe), and biological-age clocks
+show no accelerated aging; smaller shifts and non-blood tissues remain open.
 
 ## Main findings
 
-Polymorphic genetic probes show that all 24 people in `GSE59489` (2014) reappear
-in `GSE93266` (2017), which also uploads one unflagged duplicate control array
-(75 arrays for 74 people). The case-only 2018 deposit (`GSE102504`, 25
-patients) shares 4 arrays with `GSE93266`, and 5 donor pairs in the purified
-T-cell deposit (`GSE156792`) match `GSE93266` donors (unflagged in GEO). One
-additional cross-series duplicate pair across `GSE93266` and `GSE111183` is
-removed, leaving 275 unique case-control donors (173 ME/CFS, 102 controls;
-sensitivity 278 retaining 3 boundary pairs).
+Polymorphic genetic probes show unflagged overlap across GEO series — including
+all 24 unique arrays of `GSE59489` (2014) reappearing in `GSE93266` (2017) —
+alongside the case-only 2018 deposit (`GSE102504`, 25 cases, 0 controls), leaving
+275 unique case-control arrays (173 ME/CFS, 102 controls; sensitivity 278).
 
-In `GSE59489` and `GSE93266`, overnight ambient shipping left far more
-neutrophils in controls than patients (53.1% vs 18.7%, p = 3.47e-4; 42.7% vs
-21.0%, p = 1.73e-4), explaining over 92% of the leading variation axis. Among
-the 50 non-2014 subjects in `GSE93266`, that gap is 31.8% vs 22.0% (p = 0.192),
-showing one nested shift rather than two independent signals. All 13 headline
-probes (10 from 2017, 3 pyrosequencing from 2014) track neutrophils (|r| =
-0.904–0.989) and attenuate to p = 0.160–0.845 under regression cell control,
-dropping `GSE93266` from 53,242 hits to 0. In `GSE111183` (25 samples), all 6
-cell fractions are balanced; its drop from 89,569 hits to 0 (18,224 to 0
-normalized) occurs when fitting 10 terms in 25 samples.
+In the 2014 and 2017 PBMC studies (`GSE59489` and `GSE93266`), control samples
+had a higher estimated neutrophil share than patient samples (53.1% vs 18.7%,
+p = 3.47e-4; 42.7% vs 21.0%, p = 1.73e-4), explaining over 92% of the leading
+variation axis. Both papers used the same overnight shipping for cases and
+controls, so why estimated cell mix differs (handling or illness) is unknown; in
+the remaining 50 non-2014 participants of `GSE93266`, the gap is smaller and
+inconclusive (31.8% vs 22.0%, p = 0.192 with 13 controls). Effect-size shrinkage
+is stronger evidence than the drop from 53,242 hits to 0: cell-share adjustment
+shrinks the hits' effects by 80%–94% (0.18x neutrophil-only; 0.06x six shares;
+0.14x–0.23x in 16 neutrophil-matched pairs), whereas random covariates leave
+effects at 1.00x. All 12,608 sites in the 2017 Table S1 and all 1,191 parsed
+from the 2014 Table S2 differ in the direction neutrophils predict, and all 13
+published Table 2 / pyrosequencing probes attenuate to at most about 0.03 in
+methylation beta (<= 0.019 under Reinius).
 
-Pooling 439,592 autosomal sites across the 200 unique blood donors yields zero
-fixed-effects, random-effects, or Bonferroni hits (all 275 donors: zero
-random-effects or Bonferroni hits), and NR3C1/FKBP5 panels do not replicate.
-Saliva PTPRN2 (cg19803194) sits near common variants despite SNP filtering,
-sits on 11 of 14 single-group slides (p = 5.55e-7), and is null in blood
-(delta beta = -0.0007, p = 0.835). All four age-adjusted clocks in saliva
-(p = 0.316–0.987) and DunedinPACE across all 275 donors (+0.0025 yr/yr, p =
-0.843) are null.
+In `GSE111183` (Miami, N = 25), no single cell fraction differs clearly alone
+(p = 0.17–0.66), but the six fractions differ jointly (permutation p = 0.008;
+0.001–0.008 across references). Because GEO deposits un-normalized betas, the
+quantile-normalized unadjusted count (18,224 hits) is the proper comparison to
+the published 17,296 sites (not raw 89,569). Our full blood model (`M1`) adjusts
+for six cell shares plus `Zhang2019_EN` (array-estimated age from the same
+arrays) and `AHRR` (`cg05575921`). In Miami, array-estimated age puts patients
+9.1 years younger (35.5 vs 44.5 yr) despite matched Florida ages (46.3 vs 45.6),
+moving inflation (`lambda`) from 2.350 (cell shares only) to 0.857 raw (1.969 to
+0.979 normalized). With 10 terms in 25 samples (80% power ~5.0 SD vs 2.3 SD
+unadjusted), N = 25 is too small to tell whether those hits survive adjustment.
 
-| Audit Check | Sample Set | Unadjusted | Adjusted / Pooled |
-|---|---|---:|---:|
-| Donor deduplication | 6 GEO series | 333 arrays | 275 unique (200 blood, 75 saliva) |
-| Neutrophils (Ctrl vs Case) | `GSE59489` / `GSE93266` | 53.1 vs 18.7% / 42.7 vs 21.0% | Non-2014 subset: 31.8 vs 22.0% (p = 0.192) |
-| Headline probes (2014+2017) | `GSE93266` (N = 74) | 13/13 \|r_Neu\| = 0.904–0.989 | 0/13 survive (p = 0.160–0.845) |
-| Blood meta-EWAS | Blood-3 (N = 200) | 53,242 & 89,569 raw hits | 0 FE / 0 RE / 0 Bonferroni hits |
-| Saliva PTPRN2 (cg19803194) | `GSE327255` vs Blood-3 | 11/14 single-group slides | Blood-3: -0.0007 (p = 0.835) |
-| Aging clock (DunedinPACE) | All-4 unique (N = 275) | `GSE59489` raw: -0.145 yr/yr | Pooled adj: +0.0025 yr/yr (p = 0.843) |
+Pooling 439,592 autosomal sites across 200 unique blood donors yields 93
+fixed-effects hits unadjusted, 8 with cell shares only (lambda = 1.629), and 0
+fixed-effects, 0 random-effects, and 0 Bonferroni hits under full `M1` (lambda =
+1.002; 80% power at p < 1e-7 detects ~1.3–1.7 percentage points at the median
+probe and 3.0–3.9 points at the 90th percentile, or 0.8–0.9 SD). `NR3C1` and
+`FKBP5` do not replicate. Saliva `PTPRN2` (`cg19803194`) sits on 11 of 14
+single-group slides (p = 5.55e-7), has one common variant 9 bp away (`rs4909073`,
+6.0%; closer 1–2 bp variants are very rare at 0.02%–0.16%), and is null in blood
+(-0.0007, p = 0.835). All four saliva clocks (p = 0.316–0.987) and `DunedinPACE`
+across 275 donors (+0.0025 yr/yr, p = 0.843) show no accelerated aging.
+
+| Audit Check | Scope | Unadjusted / Baseline | Adjusted / Pooled |
+|---|---|---|---|
+| Deduplication | 6 GEO series | 333 arrays | 275 unique (200 blood, 75 saliva) |
+| 2014 & 2017 PBMC hits | `GSE59489` / `GSE93266` | Neutrophils 53.1 vs 18.7% / 42.7 vs 21.0% | Effects shrink >80% (0.18x / 0.06x; matched 0.14x–0.23x) |
+| Miami PBMC (`N = 25`) | `GSE111183` (QN vs 17,296) | 18,224 QN hits (joint cell perm p = 0.008) | Cell-only lam 1.97 (0); +Zhang/AHRR 0.98 (5.0 SD MDE) |
+| Pooled blood meta-EWAS | Blood-3 unique (N = 200) | Pooled M0: 93 FE / 2 RE | Cell-only: 8 FE (1.63); M1: 0 FE / 0 RE (MDE ~1.3–1.7 pp) |
+| Saliva `PTPRN2` & clocks | `GSE327255` & All-4 (275) | 11/14 single-group slides; raw PACE -0.145 | Blood `PTPRN2` p = 0.835; PACE +0.0025 (p = 0.843) |
 
 ## What holds up and limits
 
-Authors already disclosed overnight shipping (de Vega 2014, 2017), null FKBP5
-(de Vega 2017), case-only design (de Vega 2018), null global ELISA methylation
-(Trivedi 2018), 27 males, 0 FDR hits, and 10 QC exclusions (Herrera 2018
-preprint), and pilot limits (Chalder 2026). The 75 saliva samples have 80%
-power only for clock shifts >= 5.2–7.9 years, and DunedinPACE was trained on
-whole blood rather than saliva or Ficoll PBMCs. Subtle locus, cell-subset, or
-brain/muscle effects remain open.
+Authors already disclosed overnight shipping (de Vega 2014, 2017), null `FKBP5`
+(2017), case-only design (2018), age/ethnicity/BMI matching, null ELISA, and
+two-promoter pyrosequencing in 33 patients and 31 controls from Florida and Spain
+(Trivedi 2018), 27 males, 0 FDR hits (plus 133 permutation-p sites and 17 regions;
+final abstract notes "significant associations"), and 10 exclusions (Herrera 2018
+preprint; full journal text not read), and pilot limits (Chalder 2026). Saliva
+clocks have 80% power only for >= 5.2–7.9 yr shifts, and `DunedinPACE` was
+trained on whole blood.
 
 ## Questions for the authors
 
-1. In `GSE93266` (de Vega 2017), how were cell fractions removed before the
-   Wilcoxon test when all 10 Table 2 probes match raw means and drop to null
-   under regression cell control?
-2. Could GEO records document aggregate cross-series overlaps (plus sex, age,
-   and the 10 exclusions in `GSE156792`) to prevent silent double-counting?
-3. In `GSE111183` (Trivedi 2018), do any sites survive covariate adjustment on
-   the original normalized IDATs?
-4. In `GSE327255` (Chalder 2026), why did cg19803194 survive SNP filtering
-   despite rs4909073 (9 bp, MAF 6.0%), and does it replicate on mixed slides?
+1. In `GSE93266` (de Vega 2017), Results state sites were found "after correcting
+   for age, BMI, and differences in cell proportions," yet published differences
+   match the uncorrected matrix (r = 0.998, slope 0.98; uncorrected Wilcoxon
+   recovers 92%) — which matrix was tested?
+2. Could GEO records note aggregate cross-series overlaps (plus sex, age, and the
+   10 exclusions in `GSE156792`)?
+3. In `GSE111183`, what results hold in a larger cohort adjusting for observed
+   age and joint cell fractions on normalized IDATs?
+4. In `GSE327255`, does `cg19803194` replicate on mixed slides given `rs4909073`
+   (9 bp, MAF 6.0%)?
 
 ## Reproduce
 
-Runs live in ~105–110 s cold (~90 s cached), printing zero raw sample IDs. Full
-disclosure matrices, per-probe tables, and clocks are in [DETAILS.md](DETAILS.md).
+Runs live in ~135 s cold (~95 s cached), printing zero raw IDs or small-cell pair
+breakdowns. Full disclosures and tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python mecfs-methylation-ewas-6cohort-audit/reproduce.py
-# Optional: reuse downloaded GEO & reference files across runs:
-python mecfs-methylation-ewas-6cohort-audit/reproduce.py --cache-dir /path/to/cache
 ```
