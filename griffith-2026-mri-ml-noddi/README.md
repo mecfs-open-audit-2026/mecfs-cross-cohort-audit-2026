@@ -1,49 +1,89 @@
-# Griffith University / NCNED (Dec 2026) — Structural MRI ML (`PMC13873781`) & NODDI MRI Audit
+# Griffith University / NCNED (Dec 2026) — Structural MRI ML (`PMC13873781`) and NODDI Audits
 
-- **Publications:**
-  - **Part A (Dec 2, 2026):** Huynh et al., *Frontiers in Neurology* 2026, DOI [`10.3389/fneur.2026.1906190`](https://doi.org/10.3389/fneur.2026.1906190) ([`PMC13873781`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13873781/)) — *"Assessment of supervised machine learning approaches for distinguishing ME/CFS from healthy controls using MRI-derived brain features"* (`AUC = 0.86`).
-  - **Part B (Dec 18, 2026):** Singh et al., *Frontiers in Neuroscience* 2026, DOI [`10.3389/fnins.2026.1986467`](https://doi.org/10.3389/fnins.2026.1986467) — *"Neurite orientation dispersion and density imaging reveals brain microstructural alterations in ME/CFS and long COVID"*.
-- **Public Upstream Data (Live-Downloaded by `reproduce.py`):** Full-text JATS XML + `Data_Sheet_1.docx` of `PMC13873781` (NCBI PMC OA S3 / E-utilities) and Frontiers NLM XML of Singh et al. (`10.3389/fnins.2026.1986467/xml/nlm`). Neither study deposited raw MRI features or analysis code.
+Audits of Huynh et al., *Frontiers in Neurology* (Dec 2, 2026,
+[`PMC13873781`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13873781/),
+[DOI 10.3389/fneur.2026.1906190](https://doi.org/10.3389/fneur.2026.1906190))
+and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
+[DOI 10.3389/fnins.2026.1986467](https://doi.org/10.3389/fnins.2026.1986467)),
+parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
+features or code. Research use only; not clinical advice.
 
-**Bottom line:**
-- **Part A (`Huynh`, `PMC13873781`):** Severe baseline Sex (`71.7%` vs `34.3%` F, **`OR = 4.85, p = 1.74 × 10⁻⁶`**) and Age (`45.12` vs `39.85 y`, **`p = 0.0065`**) imbalance alone yields **Zero-Biology `Sex + Age AUC = 0.738 [0.665–0.811]`** (`Sex` alone `0.687`, `Age` alone `0.620`; Scanner `p = 0.533` is minor) — and passing `age` and `sex` as biological covariates (`mod`) to **CovBat *preserves* rather than removes** demographic morphology! Compounding this, running 3-stage supervised feature selection (`279 → 26`) across all 10 outer folds leaks 100% of labels: simulating their exact pipeline (`N = 173, p = 279`) on **pure white noise** yields **`Leaked LR AUC = 0.867` / `SVM = 0.857`** vs leak-free **`0.489` / `0.492`** (**`+0.37` pure leakage inflation, matching their published `0.86` with zero biological signal!**), and adding CovBat-preserved Table 1 Sex+Age morphology hits **`0.898` / `0.892`**. `Data_Sheet_1.docx` also discloses post-hoc hyperparameter search-space narrowing (`SVM C ∈ [10⁻¹·⁸, 10⁻¹·⁷]`, a `0.10` log₁₀-decade sliver), while Table 5 exhibits a `Testing > Validation` AUC paradox across 4/5 models.
-- **Part B (`Singh`, `10.3389/fnins.2026.1986467`):** Exact 4-decimal recomputation confirms they applied Benjamini–Hochberg FDR **only to the `m = 11` pre-filtered `p < 0.05` clusters** — an adjustment applied solely to rows already filtered at `p < 0.05` cannot reject any. The two ME/CFS vs HC clusters are **fragile under broader family-size correction across maps**: BH over the `18` directional maps named in the paper keeps both (`q = 0.013` and `0.036`), the first drops at `m = 25` (`q = 0.050`), and both drop at `m = 70` (`q = 0.050` / `0.140`), `m = 100` (`q = 0.071` / `0.200`), or Bonferroni over `18` maps (`0.090` / `0.288`). Unsmoothed (`FWHM = 0 mm`) `2 mm³ → 1 mm³` trilinear resampling violates SPM12 RFT smoothness assumptions and inflates voxel counts **`8×`** (`69–99` `1 mm³` voxels = **`8.6–12.4` native acquisition voxels** on the cortical CSF boundary where HC `FWF` reaches `0.51`). Tables contain **impossible 95% CIs** (`Right amygdala` mean `0.54 ± 0.04` sitting on its own upper CI bound `[0.50, 0.54]`, `Left pons` `0.70` on `[0.67, 0.70]`), **`0` mentions of BMI or head motion**, `+9.42 y` older LC (`p = 0.0136`), and `0` FDR-surviving clinical correlations.
+## Summary
 
----
+Two December 2026 MRI papers from Griffith University / NCNED reported strong
+machine-learning classification for ME/CFS (AUC = 0.86, Huynh et al.) and
+white-matter microstructural differences in ME/CFS and Long COVID (Singh et
+al.), without releasing feature tables or code. In Huynh et al., patients and
+controls differed sharply in sex (71.7% vs 34.3% female) and age (45.1 vs 39.9
+years) — demographics that alone reach AUC = 0.738 and were preserved by
+`CovBat` — while selecting 26 features across all participants before
+cross-validation leaks test labels and inflates pure white noise from
+AUC = 0.49 to 0.867. In Singh et al., false-discovery adjustment ran only on
+the 11 clusters already filtered below p = 0.05; three Long COVID brainstem
+clusters hold up across wider corrections, whereas both ME/CFS clusters drop
+out under broader family sizes, span only 8.6–12.4 native voxels after 8x
+upsampling, and accompany tables with impossible 95% confidence intervals.
 
-## Live-Reproduced Findings (`python griffith-2026-mri-ml-noddi/reproduce.py`)
+## Main findings
 
-### Part A — Huynh et al. (`PMC13873781`): Confounding, CovBat Reversal & `+0.37` Selection Leakage
+In Huynh et al. (`PMC13873781`, N = 173: 106 ME/CFS vs 67 controls), sex
+(OR = 4.85, p = 1.74e-6) gives zero-biology AUC = 0.687, age (p = 0.0065) gives
+0.620, and both combined reach AUC = 0.738 (scanner p = 0.533 is minor).
+Passing `age` and `sex` as `mod` into `CovBat` preserves rather than removes
+demographic morphology. Running three-stage supervised selection (279 -> 26
+features) across all 10 outer folds leaks 100% of labels: simulating the exact
+pipeline on pure white noise yields leaked LR AUC = 0.867 and SVM = 0.857 vs
+leak-free 0.489 and 0.492 (+0.37 bias, matching published 0.86 with zero
+signal), and adding `CovBat`-preserved demographic morphology hits 0.898 and
+0.892. `Data_Sheet_1.docx` also notes post-hoc hyperparameter narrowing (`SVM`
+`C` in a 0.10 log10-decade range), and Table 5 shows `Testing > Validation` AUC
+in 4 of 5 models.
 
-| Zero-Biology / Simulation Scenario (`N = 173`: `106` ME/CFS vs `67` HC) | Key Live-Computed Metric |
-|---|---|
-| **Table 1 Sex alone** (`76/106` vs `23/67` F; `OR = 4.85, p = 1.74e-6`) | Zero-biology `AUC = 0.6868 [0.6084–0.7653]` |
-| **Table 1 Age alone** (`45.12 ± 12.39` vs `39.85 ± 12.11 y`; `p = 0.0065`) | Zero-biology `AUC = 0.6195 [0.5356–0.7034]` |
-| **Table 1 `Sex + Age` combined** (preserved by CovBat `mod`!) | Zero-biology **`AUC = 0.7381 [0.6652–0.8110]`** |
-| **Pure White Noise (`p = 279`, 10 MC reps, exact 3-stage leakage)** | **Leaked `LR = 0.8674 ± 0.0237`, `SVM = 0.8572`** vs Leak-free `0.4889` / `0.4920` (**`+0.3785` / `+0.3652` bias**) |
-| **Zero ME/CFS + CovBat-Preserved Sex & Age MRI Proxy (`p = 279`)** | **Leaked `LR = 0.8978 ± 0.0156`, `SVM = 0.8922`** vs Leak-free `0.5983` / `0.6021` (**`+0.2994` / `+0.2900` bias**) |
-| **Data_Sheet_1.docx hyperparameter narrowing** | Verbatim `"narrower, feature-specific search ranges"` + SVM `C ∈ [10⁻¹·⁸, 10⁻¹·⁷]` (`0.10` log₁₀-decade) |
+In Singh et al. (`10.3389/fnins.2026.1986467`), 4-decimal recomputation
+confirms BH-FDR ran only on the 11 pre-filtered p < 0.05 clusters. Correcting
+across 18 named directional maps keeps 8 of 11 clusters (both ME/CFS clusters
+stay at q = 0.013 and 0.036); one drops at m = 25 (q = 0.050), and both drop at
+m = 70 (0.050 and 0.140), m = 100, or Bonferroni over 18 maps (0.090 and
+0.288). Unsmoothed (`FWHM = 0 mm`) 2 mm³ -> 1 mm³ resampling violates SPM12
+RFT smoothness assumptions and inflates voxel counts 8x (69–99 reported voxels
+= 8.6–12.4 native voxels on the cortical CSF boundary where control `FWF` hits
+0.51). Two Table 95% CIs are impossible: right amygdala ME/CFS (0.54 ± 0.04)
+reports [0.50, 0.54] (exact [0.527, 0.553]), and left pons (0.70 ± 0.03)
+reports [0.67, 0.70] (exact [0.690, 0.710]). BMI and head motion are omitted,
+Long COVID is 9.42 years older (p = 0.0136), and 0 clinical correlations pass
+FDR.
 
-### Part B — Singh et al. (`10.3389/fnins.2026.1986467`): Pre-Filtered BH-FDR, `8×` Voxel Inflation & Impossible CIs
+### Core simulation and multiplicity checks
 
-| Family Size / Correction Applied to All `11` Reported Clusters | Total Survivors (`< 0.05`) | `ME/CFS vs HC` Survivors |
-|---|---:|---:|
-| **Published Pre-Filtered BH (`m = 11` only)** — *exact 4-decimal reproduction* | `11 / 11` *(cannot remove `p < 0.05` rows)* | `2 / 2` (`q = 0.008, 0.022`) |
-| **BH across `m = 18` directional maps** (`3` NODDI metrics × `6` contrasts) | `8 / 11` | `2 / 2` (`q = 0.013, 0.036`) |
-| **BH across `m = 25` (first breakpoint)** / `m = 36` (`2` clusters/map) | `7 / 11` (`R Precentral q = 0.050 / 0.072`) | `1 / 2` |
-| **BH across `m = 70` (second breakpoint)** / `m = 100` / Bonferroni (`m = 18`) | **`4 / 11`** | **`0 / 2`** (`L SMA q = 0.050 / 0.071 / 0.090`; `R Precentral q = 0.140 / 0.200 / 0.288`) |
+| Audit check | Live-computed result | Comparison |
+|---|---|---|
+| Huynh Table 1 `Sex + Age` alone (N = 173) | Zero-biology AUC = 0.7381 | Preserved by `CovBat` `mod` |
+| Huynh 3-stage selection on white noise | Leaked LR = 0.8674, SVM = 0.8572 | Leak-free 0.4889 / 0.4920 (+0.37) |
+| Huynh noise + `Sex + Age` proxy | Leaked LR = 0.8978, SVM = 0.8922 | Leak-free 0.5983 / 0.6021 (+0.30) |
+| Singh BH on pre-filtered m = 11 | 11/11 pass (2/2 ME/CFS) | Exact 4-decimal match |
+| Singh BH m = 18 / m = 70 / Bonf 18 | 8/11 -> 4/11 (2/2 -> 0/2 ME/CFS) | 3/3 LC brainstem NDI survive all |
+| Singh unsmoothed 2 mm³ -> 1 mm³ | 69–99 voxels = 8.6–12.4 native | `FWHM = 0 mm`; 2 impossible CIs |
 
-*(Note: The three Long COVID brainstem NDI clusters survive all family sizes tested above; the two ME/CFS vs HC clusters are fragile under broader family-size correction across maps rather than universally eliminated at `m = 18`.)*
+## What holds up and limits
 
-- **Voxel inflation & unsmoothed RFT:** `69–99` reported `1 mm³` voxels correspond to **`8.6–12.4` native `2 mm³` acquisition voxels** with `"No additional spatial smoothing"` (`FWHM = 0 mm`).
-- **Impossible 95% CIs:** `Right amygdala` ME/CFS (`0.54 ± 0.04`) reports CI `[0.50, 0.54]` (exact parametric 95% CI `[0.527, 0.553]`); `Left pons` ME/CFS (`0.70 ± 0.03`) reports `[0.67, 0.70]` (exact `[0.690, 0.710]`).
-- **Winner's-curse simulation (`n = 19 vs 32`, `M = 2,000` independent loci, `p < 0.001`):** pure null (`true d = 0.0`) yields `mean selected d = 1.04` (`95th pct peak = 1.27`), and modest `true d = 0.4–0.6` yields `median peak d = 1.53–1.77` (`95th pct = 1.79–1.98`).
+In Singh et al., the three Long COVID brainstem `NDI` clusters survive every
+family size tested, and scanner balance in Huynh et al. is minor (p = 0.533).
+Because neither study released feature tables or scripts, these checks use
+published tables, supplements, and matched-dimension simulations.
 
----
+## Questions for the authors
 
-## Run
+1. For Huynh et al., what AUC results when feature selection and tuning run
+   entirely inside each training fold on sex- and age-matched controls?
+2. For Singh et al., can the two impossible 95% CIs be corrected and native
+   cluster sizes reported with age, head-motion covariates, and map-level FDR?
+
+## Reproduce
 
 ```bash
 python griffith-2026-mri-ml-noddi/reproduce.py
 # Optional: --n-rep 25  (default 10 runs in ~45 seconds)
 ```
+
+See [DETAILS.md](DETAILS.md) for the full zero-biology breakdown, all family
+sizes (m = 11 to 100), and the winner's-curse simulation.

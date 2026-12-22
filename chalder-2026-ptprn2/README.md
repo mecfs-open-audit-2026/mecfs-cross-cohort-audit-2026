@@ -1,59 +1,77 @@
-# Chalder et al. (2026) — Saliva `PTPRN2 (cg19803194)` Raw IDATs vs. Released Matrix
+# Chalder et al. (2026): Saliva PTPRN2 DNA Methylation
 
-- **Publication:** Chalder et al., *Journal of Translational Medicine* (2026), DOI [`10.1186/s12967-026-08162-6`](https://doi.org/10.1186/s12967-026-08162-6) (`PMC13251012`)
-- **Public Upstream Data (Streamed Live; `~1.3 GB` tar, no disk save required):** [`GEO GSE327255`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327255) (`54` ME/CFS, `21` sedentary controls; `GPL21145` MethylationEPIC manifest) and open-access supplement Table S3 (`12967_2026_8162_MOESM1_ESM.docx`)
+Paper: Chalder et al., *Journal of Translational Medicine* (2026), [DOI
+10.1186/s12967-026-08162-6](https://doi.org/10.1186/s12967-026-08162-6)
+(`PMC13251012`).
+Public data:
+[`GSE327255`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327255) on NCBI
+GEO (54 ME/CFS patients, 21 sedentary controls; `GPL21145` manifest) and open-access
+supplement Table S3.
 
----
+## Summary
 
-## Plain-English Summary
+Chalder et al. reported a large 22.0 percentage-point drop in saliva DNA methylation
+at the gene PTPRN2 (`cg19803194`) in ME/CFS patients compared with sedentary
+controls. When we read the raw Illumina microarray scanner files directly from NCBI
+GEO, before any downstream data-processing software is run, that difference is
+absent: patients average 74.97% methylation and controls average 75.07% (-0.10
+percentage points). Comparing each person's published value against their own raw
+scanner reading shows that data preprocessing shifted patients downward relative to
+controls by 21.52 percentage points, on arrays where 11 of 14 laboratory slides held
+only one group. This check isolates the group gap to a processing step rather than
+raw scanner signal, though it does not identify which code step caused the shift or
+test whether within-patient rankings relate to symptoms.
 
-Chalder et al. (*Journal of Translational Medicine*, 2026) reported a large **`-22.0` percentage-point (`pp`)** difference in saliva DNA methylation between ME/CFS patients and sedentary controls at `PTPRN2 (cg19803194)`. However, when we read the raw Illumina scanner files (`.idat.gz`) directly from NCBI GEO — before any downstream software preprocessing — that gap completely vanishes (**`-0.10 pp`**, `74.97%` vs `75.07%`). Comparing each person's released value against their own raw scanner value shows that preprocessing itself shifted patients relative to controls by **`-21.52 pp`** (`95% CI [-27.61, -15.43]` after cell-type adjustment), while only `3` of `14` microarray slides even mixed cases and controls and `4/8` cross-group pairs reversed order on one mixed slide. This matters because the headline case–control difference reflects a processing step rather than raw scanner signal, though continuous within-case ranking remains strongly correlated (`r = 0.977`) and cannot be tested against clinical severity without linked outcomes.
+## Main findings
 
-## What Is Verified vs. What Remains Open
+We reproduced the paper's published cell-adjusted estimate (-2.468 on the log2-odds
+scale in Table S4) from the released GEO matrix, then computed the exact same probe
+(`cg19803194`, a Type I Green probe) directly from the 75 raw green-channel
+`.idat.gz` scanner files. Across unadjusted, cell-adjusted, and full covariate
+models, the 22-point gap appears only after processing.
 
-- **Verified directly from public files:**
-  - In the raw green-channel scanner files (`cg19803194` is a Type I Green probe), unadjusted methylation is `74.97%` in ME/CFS vs `75.07%` in controls (`-0.10 pp`; `+0.06 pp` at `offset = 0`), compared with `63.6%` vs `85.6%` (`-22.0 pp`) in the released GEO beta matrix.
-  - Regressing the within-sample paired difference (`released_beta - raw_scanner_beta`) on diagnosis plus published Table S3 cell fractions yields **`-21.52 pp [-27.61, -15.43]`** (`+` age/sex/BMI/slide: **`-9.64 pp [-19.25, -0.02]`**, fragile because only `3/14` BeadChip slides mix groups).
-  - On the `n_ME = 2, n_HC = 4` mixed slide, raw difference is `+1.47 pp` (`+1.98 pp` at `offset = 0`) vs **`-25.0 pp`** released, reversing `4/8` cross-group pairs and ruling out any shared strictly increasing transformation on that slide.
-- **Remains open (not established by this check):**
-  - The raw IDATs and released matrix do **not** identify *which* specific normalization, batch-correction, or code step created the `-21.52 pp` shift or imply intent.
-  - Within ME/CFS cases alone, raw and released values still correlate strongly (`r = 0.977` after cells, demographics, illness duration, and slide), leaving open whether continuous within-case variation tracks clinical severity (untestable from GEO without linked symptom scores).
+| Comparison at `cg19803194` (ME/CFS minus controls) | Released GEO matrix | Raw scanner IDAT (`offset = 100`) | Within-sample shift (`released - raw`) |
+|---|---|---|---|
+| Unadjusted mean difference | -22.0 pp (63.6% vs 85.6%) | -0.10 pp (74.97% vs 75.07%) | -21.89 pp [-28.11, -15.67] |
+| Adjusted for Table S3 cell fractions | -21.85 pp [-27.76, -15.94] | -0.33 pp [-2.81, +2.16] | -21.52 pp [-27.61, -15.43] |
+| Adjusted for cells, age, sex, BMI, and slide | -11.99 pp [-25.33, +1.35] | -2.36 pp [-9.42, +4.71] | -9.64 pp [-19.25, -0.02] |
 
-## Specific Questions for Authors / Reviewers
+Slide layout compounds the problem: only 3 of the 14 BeadChip slides mixed patients
+and controls. On the mixed slide with 2 patients and 4 controls, patients actually
+read slightly higher than controls in the raw scanner files (+1.47 percentage
+points), yet appear 25.0 percentage points lower in the released matrix. Four of the
+eight patient-versus-control pairs on that single slide reverse order between the
+raw files and the released table, which rules out any shared monotone rescaling of
+the slide.
 
-1. **Preprocessing code & exact step:** Which exact normalization or batch-correction pipeline (including package versions and design-matrix arguments) transformed `GSE327255_RAW.tar` into `GSE327255_MatrixProcessedGEO_beta.csv.gz`, and which step introduced the `-21.52 pp` shift at `cg19803194`?
-2. **Slide confounding & mixed-slide reversals:** Given that `11` of `14` BeadChip slides contain only one diagnostic group and `4/8` cross-group pairs reverse direction on the `n_ME = 2, n_HC = 4` mixed slide, was group-specific processing or slide-level batch adjustment (`ComBat` or similar) applied across confounded slides?
-3. **Raw-IDAT robustness across top hits:** Which reported differentially methylated probes remain significant when re-analyzed from standard raw IDAT preprocessing (e.g., `minfi` `preprocessNoob` without case–control-confounded batch adjustments) while adjusting for slide?
+## What holds up and limits
 
----
+The authors deserve credit for depositing both the raw scanner `.idat.gz` archives
+and the processed matrix openly, which makes this verification straightforward. Our
+script does not identify which specific normalization, batch-correction, or
+filtering step produced the 21.52-point shift, and nothing here implies intent. In
+addition, within the 54 ME/CFS cases alone, raw and released methylation values
+still correlate closely (r = 0.977 after covariate and slide adjustment), so
+continuous variation among patients remains open and cannot be evaluated without
+linked clinical outcomes.
 
-## Exact Numbers & Reproduction
+## Questions for the authors
 
-`reproduce.py` downloads the public GEO series matrix, released beta matrix, EPIC probe manifest, and Table S3 cell fractions, then streams the `150`-file `GSE327255_RAW.tar` archive (`~1.3 GB`) and parses the `75` green-channel `.idat.gz` files (`cg19803194` is a Type I Green probe) without saving the archive to disk:
+1. Which exact preprocessing pipeline, package versions, and design-matrix arguments
+   converted `GSE327255_RAW.tar` into `GSE327255_MatrixProcessedGEO_beta.csv.gz`,
+   and which step introduced the 21.52 percentage-point group shift at `cg19803194`?
+2. Because 11 of 14 slides held only one diagnostic group and 4 of 8 cross-group
+   pairs reversed order on one mixed slide, was group-specific processing or a
+   slide-level batch adjustment such as `ComBat` applied across confounded slides?
+3. Which reported differentially methylated sites survive standard raw-IDAT
+   preprocessing (for example, `minfi` `preprocessNoob` without diagnosis-confounded
+   batch adjustment) while accounting for slide?
 
-### 1. Released GEO Matrix vs. Direct Raw IDATs
+## Reproduce
 
-| ME/CFS minus controls at `cg19803194` | Released GEO matrix | Direct raw IDAT (`offset = 100`) |
-|---|---|---|
-| Unadjusted means | `63.6%` vs `85.6%` (**`-22.0 pp`**) | `74.97%` vs `75.07%` (**`-0.10 pp`**; `+0.06 pp` at `offset = 0`) |
-| Cell-adjusted (Table S4 `log2`-odds match = `-2.468`) | **`-21.85 pp`** `[-27.76, -15.94]` (`log2 odds -2.468`) | **`-0.33 pp`** `[-2.81, +2.16]` (`log2 odds -0.020`) |
-| Cells + age + sex + BMI + slide | `-11.99 pp` `[-25.33, +1.35]` (`log2 odds -1.418`) | `-2.36 pp` `[-9.42, +4.71]` (`log2 odds -0.189`) |
-
-*Note:* The match to the paper's Table S4 is on the `log2`-odds coefficient (`-2.468`); the percentage-point HC3 95% intervals are ours.
-
-### 2. Within-Sample Paired Difference (`released_beta - raw_scanner_beta`)
-
-| Model (percentage points, HC3 95% CI) | Paired shift (`offset = 100`) | Leave-one-slide-out range (`14` slides) | Paired shift (`offset = 0`) |
-|---|---:|---:|---:|
-| Diagnosis only | `-21.89 [-28.11, -15.67]` | `-26.69` to `-16.87` | `-22.06 [-28.49, -15.63]` |
-| Diagnosis + published Table S3 cell fractions | **`-21.52 [-27.61, -15.43]`** | **`-26.60` to `-16.86`** | **`-21.66 [-27.91, -15.40]`** |
-| `+` age, sex, BMI, and slide indicators | **`-9.64 [-19.25, -0.02]`** | **`-14.51` to `-2.40`** | `-10.24 [-19.93, -0.56]` |
-
-- **Slide confounding & fragility:** Only `3` of `14` BeadChip slides contain both ME/CFS and control samples, so the full slide-adjusted model (`-9.64 pp`, LOO `-14.51` to `-2.40`) is fragile. HC3 intervals assume independent participants conditional on the design and omit shared processing error.
-- **Within-slide reversals:** On the `n_ME = 2, n_HC = 4` mixed slide, the raw mean difference is `+1.47 pp` (`+1.98 pp` at `offset = 0`) vs **`-25.0 pp`** in the released matrix, reversing `4/8` cross-group pairs. Those reversals exclude any common strictly increasing transformation of the values on that slide, though they do not by themselves identify which preprocessing step created the shift.
-- **Scope note (continuous variation vs. group threshold):** Within cases, continuous raw and released values still correlate strongly (`r = 0.977` after cells, demographics, illness duration, and slide), leaving room for a real within-case correlation that cannot be tested from GEO alone without linked clinical outcomes. Keep continuous within-case variation separate from the case–control threshold.
-
-### Run
+Runtime is about 1–3 minutes; `reproduce.py` streams the 1.3 GB raw GEO tar archive
+directly without saving it to disk. Full sensitivity tables (including `offset = 0`
+and leave-one-slide-out ranges) are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python chalder-2026-ptprn2/reproduce.py

@@ -1,70 +1,97 @@
-# Qiang Yu (2026) — Breath-Holding fMRI Respiration Response Function (`zenodo:19078496`) Audit
+# Qiang Yu (2026) — Breath-Holding fMRI Respiration Response Function Audit
 
-> **Research use only — not clinical advice.** This audit evaluates technical, statistical, and reproducibility properties of public neuroimaging deposits; it does not diagnose, treat, or provide medical guidance for any individual.
+Technical audit of the public breath-holding fMRI deposit at
+[`Zenodo 19078496`](https://doi.org/10.5281/zenodo.19078496) (N = 174 scans:
+80 ME/CFS, 94 sedentary controls; March 18, 2026), cross-checked against native
+acquisition headers from the companion deposit
+[`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830) (see
+[`../yu-2026-mri/`](../yu-2026-mri/)). Research use only; not clinical advice.
 
-- **Dataset:** [`Zenodo 19078496`](https://doi.org/10.5281/zenodo.19078496) (`RRF_Data_sharing_MECFS.zip`, `395.6 MB`, deposited March 18, 2026; `N = 174` scans: `80` ME/CFS, `94` sedentary healthy controls; `4` MNI152 RRF parameter maps per scan: `RRF_H`, `RRF_T`, `RRF_O`, `RRF_W` + `Demographics.xlsx`). Companion modality deposited by the same author under the same study and grants as Yu et al. (2026) *Human Brain Mapping* ([`../yu-2026-mri/`](../yu-2026-mri/), [`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830)).
-- **Shared Study Scan-Header Alignment:** `reproduce.py` aligns the `127/134` shared anonymized study scan indices deposited across both companion Zenodo archives (`19078496` and `16916830`) to inspect native NIfTI-1 acquisition-geometry headers via 5 batched HTTP Multi-Range requests (`~467 KB` total, avoiding a `1.05 GB` download; optional `--nii-zip` local override; zero personal identifiers emitted).
+## Summary
 
-**Bottom line:** Although MNI152 resampling erases native slice obliquity from every NIfTI header (`696/696` volumes at `0.00°`), inspecting the companion native NIfTI-1 headers across the `127/134` shared anonymized scan indices in `zenodo:16916830` exposes **the exact same `30°` acquisition-pitch protocol switch** (`127/127` agreement with [`yu-2026-mri/`](../yu-2026-mri/)'s `15.59°` 2nd-axis header split, `r = 0.99999`), compounded by a `p = 6.58e-6` recruitment-order imbalance, a **`2×` bimodal whole-brain RRF timing regime (`OR = 54.00, p = 1.78e-10`; `36/37 = 97.3%` of high-pitch scans)** that shifts `100.0%` of smoothed timing voxels (`max |t| = 17.59`), and **`10¹⁰` unregularized `RRF_H` deconvolution singularities** (`3.88% → 40.47%` of brain `>10,000` after `6 mm` smoothing). The `30°` pitch physically reverses the sagittal anterior–posterior `RRF_T` gradient (`+0.278 → -0.359 s/100mm`, `rho = -0.433, p = 3.81e-7`, replicating inside HCs alone at `p = 0.0258`) and **attenuates to zero the only whole-brain `FDR < 0.05` ME/CFS signal (`264 → 0` voxels, `min q = 0.8182`, `239` `p < 0.001` voxels vs `240.7` exact null expectation)**.
+This Zenodo archive shares brain-wide breathing-response maps from 80 ME/CFS
+patients and 94 sedentary healthy controls aligned to standard `MNI152` space,
+which removes how each scan was originally angled in the scanner. Checking
+aggregate native scan headers across the 127 shared anonymized scan indices in
+the companion deposit shows the same 30-degree slice-tilt protocol switch found
+in the paired structural MRI release, with patients scanned much earlier in the
+sequence than controls (p = 6.58e-6). That protocol switch coincides with a
+twofold shift in whole-brain response timing across 97.3% of tilted scans and
+numerical blow-ups up to 10^10 in 97.1% of amplitude maps. After adjusting for
+scan tilt or protocol regime, the only whole-brain case-control signal
+surviving multiple-testing adjustment drops from 264 voxels to zero
+(min q = 0.8182).
 
----
+## Main findings
 
-## Live-Reproduced Findings (Computed Directly From Zenodo `19078496` & `16916830` Headers)
+Because all 696 deposited volumes (174 scans x 4 maps: `RRF_H`, `RRF_T`,
+`RRF_O`, `RRF_W`) were resampled into `MNI152` space, every header reports
+0.00 degrees of tilt. Aligning the 127 shared anonymized scan indices (of 134)
+across both companion archives gives 127 of 127 agreement on group, age, and
+native header pitch classification (r = 0.99999 with `yu-2026-mri`). Patients
+occur much earlier in the numeric scan order than controls (mean 191.2 vs
+294.5, Mann-Whitney p = 6.58e-6): in sequence <= 100 (n = 38), 71.1% are
+ME/CFS and 81.8% of overlapping scans are 30-degree tilted, versus 13.7% ME/CFS
+and 0.0% tilted in sequence 301–500 (n = 51).
 
-### 1. MNI152 Header Masking, `127/134` Shared Study Scan Indices & Recruitment-Order Imbalance
-- **Header masking:** All `696/696` volumes (`174 × 4`) share shape `(91, 109, 91)`, `2 mm` isotropic voxels, `0` NaN volumes, `0` duplicate `RRF_H` maps, and identical orthogonal MNI152 affines (`obliquity = 0.00°`), masking native acquisition geometry.
-- **Shared scan-header alignment (`N = 127` shared anonymized scan indices):** Matching the study's own anonymized numeric scan indices across the two companion Zenodo archives shows `127/127` concordance on deposited group and age metadata; native header pitch classifications (`>16.0°` polar rotvec vs [`yu-2026-mri/`](../yu-2026-mri/) `>15.59°` 2nd-axis angle) agree on **`127/127` scans (`r = 0.99999`)**.
-- **Recruitment-order imbalance:** ME/CFS participants appear significantly earlier in the non-PII numeric sequence (`mean 191.2, median 160.5`) than sedentary HCs (`mean 294.5, median 311.5`; Cohen's `d = -0.684`, Mann-Whitney `p = 6.58e-6`). In the earliest tranche (`sequence <= 100`, `n = 38`), **`71.1%`** are ME/CFS and **`81.8%`** of overlapping scans are `30°` high-pitch; in `sequence 301–500` (`n = 51`), **`13.7%`** are ME/CFS and **`0.0%`** are high-pitch.
+Two map-level artifacts dominate the deposit. Whole-brain timing splits into
+two regimes (n = 97 vs 77) where `RRF_T` doubles from 3.003 to 6.350 s (2.11x),
+shifting 100.0% of smoothed brain voxels at FDR < 0.05 (max |t| = 17.59) and
+matching 36 of 37 (97.3%) high-pitch scans (OR = 54.00, p = 1.78e-10).
+Meanwhile, 169 of 174 amplitude maps (`RRF_H`, 97.1%) contain numerical
+blow-ups up to 1.00e10; 6 mm smoothing expands voxels > 10,000 from 3.88% to
+40.47% of the brain, yielding zero case-control voxels at p < 0.001.
 
-### 2. `2×` Bimodal Whole-Brain RRF Regime & `10¹⁰` `RRF_H` Deconvolution Singularities
-- **Timing quantization & `2×` bimodal regime:** Timing maps sit on a `999`-level grid spanning `[0.0432, 43.2000]` s (`Δt = 0.043243 s`, mean `12.6%` floor pile-up in `RRF_O`). An unsupervised 2-component GMM separates **`Regime 1` (`n = 97`)** vs **`Regime 0` (`n = 77`)** (`158/174` concordance with a simple single-variable `RRF_T mean > 4.6 s` valley cutoff) and cross-links to `16916830`'s `30°` high-pitch scans at **`36/37 (97.3%)`, `OR = 54.00, Fisher p = 1.78e-10`** (`T_mean > 4.6 s` alone: `OR = 5.92, p = 2.96e-5`):
-  - Whole-brain `RRF_T` doubles (`3.003 → 6.350 s`, **`2.11×`**), `RRF_O` (`0.900 → 2.126 s`, `2.36×`), `RRF_W` (`3.146 → 6.349 s`, `2.02×`), and lag-1 spatial autocorrelation of `RRF_W` drops `3.8×` (`0.349 → 0.092, MWU p = 4.43e-14`).
-  - Across the `240,700`-voxel `≥90%` consensus brain mask (`6 mm` FWHM smoothed), `Regime 1 vs 0` shifts **`100.0%` of voxels at `FDR < 0.05`** for `RRF_T` (`max |t| = 17.59`), `RRF_O` (`max |t| = 11.69`), and `RRF_W` (`max |t| = 16.93`), plus `93.1%` for `log10(RRF_H)` (`max |t| = 8.45`).
-- **`10¹⁰` `RRF_H` blow-ups & smoothing halo explosion:** Only `5/174` scans have bounded canonical fits (`H_max < 100`); the remaining **`169/174 (97.1%)`** contain numerical blow-ups up to **`1.00 × 10¹⁰`** (mean 99th percentile `6.14 × 10⁶` vs median `3.47`). Standard `6 mm` FWHM smoothing bleeds these singularities so voxels `> 10,000` **explode from `3.88%` (raw) to `40.47%` of the core brain**, yielding `0` voxels at `p < 0.001` for `ME vs HC`.
+Tilting scan slices by 30 degrees reverses the front-to-back timing slope
+(`grad_y`) from +0.278 to -0.359 s per 100 mm (rho = -0.433, p = 3.81e-7),
+replicating inside healthy controls alone (p = 0.0258) while left-right and
+dorsal controls stay flat. The apparent `Cerebellum - OFC` timing difference
+(unadjusted d = +0.538, p = 5.16e-4) disappears within high-pitch (p = 0.950),
+within low-pitch (p = 0.210), and in adjusted regression (p = 0.132). Across
+240,700 consensus voxels, the dataset's sole FDR < 0.05 signal (264 voxels)
+drops to 0 under every protocol or tilt control (239 voxels at p < 0.001 vs
+240.7 null expectation).
 
-### 3. Physical `30°` Pitch Reversal of the Sagittal `RRF_T` Gradient & `Cerebellum − OFC` Collapse
-Fitting a 3D linear spatial plane `(grad_x, grad_y, grad_z)` to each scan's clean interior non-boundary `RRF_T` (`0.05 < T < 43.1 s`) and testing a priori anatomical ROIs (`Cerebellum`, `OFC`, and dorsal negative control `z = 30..60 mm`) proves the spatial pattern is physically driven by `30°` acquisition pitch:
+### Whole-brain `RRF_T_smooth6mm` sensitivity across 240,700 consensus voxels
 
-| Spatial Gradient / A Priori ROI (`N = 127` Overlap) | Low-Pitch (`n = 90`) | High-Pitch (`n = 37`) | Spearman `rho(pitch)` (`p`) | **HC-Only (`n = 65`) `rho` (`p`)** |
-|---|---:|---:|---:|---:|
-| Left–Right `grad_x` *(negative control)* | `+0.009` | `+0.052` | `-0.012` (`p = 0.894`) | `+0.041` (`p = 0.745`) |
-| **Anterior–Posterior `grad_y` (`s / 100 mm`)** | **`+0.278`** | **`-0.359`** *(sign flips!)* | **`-0.433` (`p = 3.81e-7`)** | **`-0.276` (`p = 0.0258`)** |
-| **A priori `Cerebellum − OFC` (`RRF_T`, s)** | `-1.188` | `+0.736` | **`+0.526` (`p = 2.05e-10`)** | **`+0.337` (`p = 0.0060`)** |
-| A priori `Cerebellum − OFC` (`log10 RRF_H` / `RRF_O` / `RRF_W`) | `-0.250 / -0.077 / -2.190` | `-0.049 / +0.423 / -0.377` | `+0.271`–`+0.372` (`p = 1.67e-5`–`2.05e-3`) | `p = 0.026 / 0.021 / 0.175` |
-| Dorsal cortex `z = 30..60` *(negative control)* | `-0.047` | `+0.008` | `+0.116` (`p = 0.193`) | `+0.150` (`p = 0.234`) |
-
-- **Stratified & OLS Simpson's collapse on `Cerebellum − OFC` (`RRF_T`):**
-  - Unadjusted `N = 174`: HC `-1.083 s` vs ME `-0.268 s` (**Cohen's `d = +0.538`, Welch `p = 5.16e-4`**)
-  - **Stratified High-Pitch (`n = 37`):** HC `+0.724 s` vs ME `+0.743 s` (**`d = +0.020, p = 0.950` — ZERO**)
-  - **Stratified Low-Pitch (`n = 90`):** HC `-1.354 s` vs ME `-0.970 s` (**`d = +0.266, p = 0.210` — NULL**)
-  - **Full OLS `N = 127` (`Age + Sex + Regime + ID + Pitch + HighPitch`):** `CB − OFC` `beta = +0.240 SD (p = 0.132)`, `CB_rel` `+0.241 (p = 0.170)`, `OFC_rel` `-0.186 (p = 0.259)` — **all NULL**.
-  - Within-ME/CFS (`N = 80`) clinical correlations with `CB − OFC` are zero (`Bell r = -0.012, p = 0.919`; `PCS r = -0.006, p = 0.955`).
-
-### 4. Whole-Brain `240,700`-Voxel `RRF_T_smooth6mm` Collapse (`264 → 0` FDR Voxels)
-Without global-mean normalization (`Age + Sex`), **zero voxels** survive whole-brain `FDR < 0.05` across any of the 4 smoothed RRF maps (`min q = 0.629–0.914`). Adding `GlobalMean` removes the `2×` whole-brain shift and yields the dataset's sole `FDR < 0.05` signal (`264` voxels in posterior cerebellum vs anterior OFC), which attenuates to null (`0` voxels) under every protocol/tilt control:
-
-| Whole-Brain `RRF_T_smooth6mm` Model (`240,700` Consensus Voxels) | `N` | `FDR < 0.05` Voxels | `p < 0.001` Voxels *(exact null = `240.7`)* | `max \|t\|` | `min q` |
+| Whole-brain model (`RRF_T_smooth6mm`) | N | FDR < 0.05 voxels | p < 0.001 (null = 240.7) | max \|t\| | min q |
 |---|---:|---:|---:|---:|---:|
-| `Age + Sex + GlobalMean` | `174` | **`264`** | `1,942` | `5.280` | `0.0236` |
-| `+ Regime + ID` | `174` | **`0`** | `780` | `4.688` | `0.2080` |
-| `+ LinearTilt(grad_y, grad_z)` | `174` | **`0`** | `723` | `4.623` | `0.2810` |
-| `+ Regime + ID + LinearTilt` | `174` | **`0`** | `412` | `4.852` | `0.4649` |
-| `Overlap: Age + Sex + GlobalMean` | `127` | `0` | `434` | `5.108` | `0.2260` |
-| **`Overlap: Age + Sex + GlobalMean + 16916830 Pitch`** | **`127`** | **`0`** | **`239`** *(vs `240.7` null!)* | **`4.749`** | **`0.8182`** |
-| `Overlap: Age + Sex + GlobalMean + Pitch + Regime + ID` | `127` | **`0`** | `196` | `4.800` | `0.6222` |
+| `Age + Sex + GlobalMean` | 174 | 264 | 1,942 | 5.280 | 0.0236 |
+| `+ Regime + ID` | 174 | 0 | 780 | 4.688 | 0.2080 |
+| `+ LinearTilt(grad_y, grad_z)` | 174 | 0 | 723 | 4.623 | 0.2810 |
+| `+ Regime + ID + LinearTilt` | 174 | 0 | 412 | 4.852 | 0.4649 |
+| Overlap: `Age + Sex + GlobalMean` | 127 | 0 | 434 | 5.108 | 0.2260 |
+| Overlap: `+ 16916830 Pitch` | 127 | 0 | 239 | 4.749 | 0.8182 |
+| Overlap: `+ Pitch + Regime + ID` | 127 | 0 | 196 | 4.800 | 0.6222 |
 
----
+## What holds up and limits
 
-## Scope Note
+Sharing preprocessed whole-brain RRF maps publicly ahead of publication is
+valuable, and all 696 volumes are clean of NaNs and duplicate `RRF_H` maps.
+Because `Zenodo 19078496` omits raw 4D breath-holding fMRI time series and
+respiration-belt traces and no companion manuscript was published at deposit
+time, this audit cannot re-estimate RRF fits from raw series. Only aggregate
+alignment counts are reported, with zero subject IDs.
 
-`Zenodo 19078496` deposits preprocessed MNI152 RRF maps (not raw 4D breath-holding fMRI time series or respiration-belt traces), and its companion manuscript was unpublished at the time of deposit. This audit establishes directly from the deposited RRF maps and linked `zenodo:16916830` native headers that acquisition-pitch tilt, the `2×` bimodal timing regime, and `10¹⁰` deconvolution singularities dominate the dataset and completely account for the only whole-brain `FDR < 0.05` case–control difference.
+## Questions for the authors
 
-## Run
+1. Did a scanner or processing change partway through recruitment create the
+   30-degree tilt switch and twofold bimodal RRF timing regime?
+2. Could raw 4D breath-holding time series and regularized deconvolution fits
+   (removing 10^10 `RRF_H` singularities) be shared or analyzed within one
+   acquisition pitch?
+3. When adjusting for acquisition pitch and scan order in the forthcoming
+   manuscript, do any whole-brain or ROI differences remain?
+
+## Reproduce
+
+Fetches `Zenodo 19078496` maps and 5 batched HTTP Multi-Range header reads
+(~467 KB) from `Zenodo 16916830`:
 
 ```bash
 python yu-2026-fmri-rrf/reproduce.py
-# Optional flags:
-#   --cache-dir /path/to/cache
-#   --rrf-zip /path/to/RRF_Data_sharing_MECFS.zip
-#   --nii-zip /path/to/NII_Data_sharing_MECFS.zip
+# Optional: --cache-dir /path/to/cache --rrf-zip /path/to/RRF.zip --nii-zip /path/to/NII.zip
 ```
+
+See [DETAILS.md](DETAILS.md) for the spatial gradient table, negative-control
+checks, stratified `Cerebellum - OFC` models, and regime-shift statistics.

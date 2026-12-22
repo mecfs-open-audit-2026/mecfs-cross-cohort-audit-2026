@@ -1,135 +1,128 @@
-# 2025–2026 Blinded ME/CFS & Long COVID Interventional RCT Benchmark (`18` CT.gov v2 + `6` Benchmarks = `24` Blinded RCTs, `N = 3,402`: `23 / 24` Statistically Null; `24 / 24` Did Not Demonstrate `≥ MCID` or Durable Off-Drug Efficacy)
+# 2025–2026 Blinded ME/CFS and Long COVID Clinical Trials Benchmark
 
-- **Inclusion & Selection Rule:** Interventional, randomized, double-, triple-, or quadruple-masked clinical efficacy trials targeting ME/CFS, Long COVID, or PASC whose primary results were first posted to ClinicalTrials.gov from January 1, 2025 onward (`18` trials, `N = 2,731` enrolled; excludes feasibility-only `NCT05946551`, platform master records `NCT05595369` and `NCT06305780`, non-target POTS trials, non-randomized/single-arm studies, and unblinded/single-blind/active-dose RCTs audited separately below), plus `6` major 2025–2026 blinded/sham-controlled benchmark RCTs whose primary results were published in journals or preprints rather than posted to CT.gov (`Naik/Nacul` LDN, `Stortz` IAMPOCO immunoadsorption, `HOT-LoCO` HBOT, `España-Cueto` sham-controlled plasma exchange `PLEX`, `Bihariesingh-Sanchit` sham-controlled crossflow TPE, and **`Gágyor` `PreVitaCOV` Phase 3 Prednisolone + Vitamin B1/B6/B12**; `N = 671` enrolled). *(Zero double-counting: `NCT05877508` [`AER002`, `N = 36`, `masking = DOUBLE`] is already Trial `#14` of the `18` CT.gov v2 posted RCTs and is linked directly to its companion audit module below.)*
-- **Companion Deep-Audit Modules:**
-  - [`aer002-2026-natcommun-rct/`](../aer002-2026-natcommun-rct/) — full open-IPD audit of Trial `#14` (`NCT05877508`, *Nature Communications* Sep 30, 2026, `PMC13720204`, `N = 36`; reproduces Table 2 via random-intercept LMM alongside large Placebo gains, proves Fig. 5 Olink `6,204`-term Storey pooling [`0/1,034` per contrast], pairs flat PET spinal-cord `DiD` [`±35%` CIs] with baseline-adjusted ANCOVA [`p = 0.03–0.11`, `0/4` corrected], and audits Fig. 8b `AUCinf` [`OR 2.08 vs 2.33`, `p = 0.085–0.310` within AER002] + `8/9/6` Placebo responder-count discrepancy).
-  - [`zenodo21570751-tpe-longcovid-rct/`](../zenodo21570751-tpe-longcovid-rct/) — open-IPD verification of Benchmark `#5` / Trial `#23` (`ISRCTN13629437`, *F1000Research* Aug 5, 2026, `N = 18`; `0/24` PRO DiD favor TPE with `80% MDE = 1.44 SD` / `~11` Chalder pts, `min q = 0.826`, large sham gains, disclosed `7/11 vs 0/7` male imbalance `p = 0.0128`, acute `d28` Hb DiD `-0.57 mmol/L, p = 0.044`).
-  - [`efgartigimod-2025-pcpots-rct/`](../efgartigimod-2025-pcpots-rct/) — deep audit of `NCT05633407` (`-75.21 pp` IgG drop, `0/7` significant clinical endpoints [`4/7` numerically favored drug, `3/7` placebo; `COMPASS-31 -14.37 vs -15.96, p = 0.776`], `3.3×` Week-24 missingness), terminated open-label extension `NCT05918978` (wide-CI non-significant symptom scores alongside `5/5` improved `PGI-C`, too few data to interpret), and companion IgG-supplementation trials (`NCT03919773` 2018 POTS IVIG, `NCT06524739` SubQ `IgPro20`).
-  - [`niagen-2025-nr-rct/`](../niagen-2025-nr-rct/) — visit-level dropout (`3.12×`) and open-label crossover arithmetic on `NCT04809974`.
-- **Upstream Public Sources (Auto-Downloaded Live, `~12–25 s` cold):**
-  - ClinicalTrials.gov v2 REST API (`18` blinded posted RCTs + `NCT05430152`, `NCT05841498`, `NCT04842448`, `NCT05445674`, `NCT05638633`, plus separate unblinded/single-blind/active-dose comparators `NCT06404073`, `NCT06268288`, `NCT06133075`, `NCT06136871`, `NCT06476496`, `NCT06124625`, and `NCT06214455`).
-  - **Benchmark #1:** Naik, Nacul et al. (*medRxiv*, Oct 26, 2026, DOI [`10.64898/2026.10.22.26363582v1`](https://doi.org/10.64898/2026.10.22.26363582v1), `NCT05430152`, `N = 160`) — live-parsed from `full.pdf` and `media-2.docx`.
-  - **Benchmark #2:** Stortz et al. (`IAMPOCO`, *Lancet Reg Health Eur*, Jun 11, 2026, [`PMC13272180`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13272180/), `NCT05841498`, `N = 40`) — live-parsed from JATS XML.
-  - **Benchmark #3:** Kjellberg et al. (`HOT-LoCO`, *BMJ Open*, Apr 2025, [`PMC11997836`](https://pmc.ncbi.nlm.nih.gov/articles/PMC11997836/), `NCT04842448`, `N = 80`) — live-parsed from JATS XML.
-  - **Benchmark #4:** España-Cueto et al. (`PLEX` Sham-Controlled RCT, *Nat Commun*, Feb 24, 2025, [`PMC11850642`](https://pmc.ncbi.nlm.nih.gov/articles/PMC11850642/), `NCT05445674`, `N = 50`) — live-parsed from JATS XML.
-  - **Benchmark #5:** Bihariesingh-Sanchit et al. (`Sur-Long-Covid` Sham-Controlled Crossflow TPE Pilot RCT, *F1000Research*, Aug 5, 2026, `15:1301`, DOI [`10.12688/f1000research.186744.1`](https://doi.org/10.12688/f1000research.186744.1), `ISRCTN13629437`, `N = 18`) — live-parsed from CC0 IPD workbook at Zenodo [`21570751`](https://doi.org/10.5281/zenodo.21570751).
-  - **Benchmark #6 (`Trial #24`):** Gágyor et al. (`PreVitaCOV`, *eClinicalMedicine*, Oct 24, 2026, [`PMC13720163`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13720163/), DOI [`10.1016/j.eclinm.2026.104264`](https://doi.org/10.1016/j.eclinm.2026.104264), `NCT05638633`, `N = 323` randomized / `315` ITT / `310` evaluated) — live-parsed from JATS XML and official `mmc1.docx` supplement.
-  - **Published Open-Label / Single-Blind Comparator XMLs:** Jarosch et al. (`RELOAD 2.0`, *BMJ Open Respir Res* Dec 4, 2026, [`PMC13872037`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13872037/), `NCT06124625`, `N = 90`) and Rometsch et al. (`PsyLoCo`, *BMC Psychology* Jul 23, 2026, [`PMC13393770`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13393770/), `DRKS00040598`, `N = 48`).
+Live audit of 18 double-, triple-, or quadruple-blind randomized efficacy trials
+with results posted to ClinicalTrials.gov since January 1, 2025 (N = 2,731),
+plus 6 blinded benchmark trials in journals or preprints (N = 671; total 24
+trials, N = 3,402). Deep audits:
+[`aer002-2026-natcommun-rct`](../aer002-2026-natcommun-rct/),
+[`zenodo21570751-tpe-longcovid-rct`](../zenodo21570751-tpe-longcovid-rct/),
+[`efgartigimod-2025-pcpots-rct`](../efgartigimod-2025-pcpots-rct/), and
+[`niagen-2025-nr-rct`](../niagen-2025-nr-rct/). Research use only; not clinical
+advice.
 
-**Bottom line:** Across **`24` double-, triple-, or quadruple-blind randomized efficacy trials (`N = 3,402` enrolled: `18` ClinicalTrials.gov v2 posted trials [`N = 2,731`] + `6` published/preprint benchmark RCTs [`N = 671`])**, **`23 / 24` show no statistically significant between-arm benefit on their primary endpoint, and `24 / 24` did not demonstrate clinically meaningful (`≥ MCID`) or durable off-drug efficacy** — including **no between-arm difference in any of the `4` blinded 2025–2026 human IgG-clearance / plasma-removal RCTs (`N = 161`: Efgartigimod `53`, PLEX `50`, IAMPOCO `40`, Bihariesingh-Sanchit TPE `18`; distinct from early-terminated SubQ IgG supplementation `IgPro20` [`NCT06524739`, `N = 16`] and pre-COVID 2018 POTS IVIG [`NCT03919773`, `N = 30`])**. The sole trial achieving primary statistical significance — **`#24 PreVitaCOV` (`PMC13720163 / NCT05638633`, `N = 323`, quadruple-blind 2×2 factorial Phase 3 RCT)** — showed completely null Vitamin B1/B6/B12 (`MD = -0.1, p = 0.85, 0/8` endpoints) and a real, well-blinded (`Bang BI = +0.059/+0.156`) short-term on-drug Prednisolone effect on Day-28 `PROMIS` Total (`MD = -1.4 [-2.5, -0.4], p = 0.008`) and objective 1-min Sit-to-Stand (`+1.8 reps, p = 0.005`), **yet strictly missed its prespecified `≥ 3.0`-point MCID** (even the `-2.5` CI bound), **was not statistically significant off-drug at days 60 and 180 (`eFigure 1`: `d60 p = 0.35`, `d180 p = 0.38`)**, moved only `1 / 5` PROMIS domains (`Fatigue`), and recorded more total AE events (**`456/162` vs `364/161`**; per-patient study-drug-related AEs **`77/162 [47.5%]` vs `61/161 [37.9%]`, Fisher `p = 0.0918`**). Live re-analysis also exposes concrete registry/reporting traps (`RECOVER-AUTONOMIC` Ivabradine's crossover cell anomaly; `LAU-7b` Outcome #15's denominator mismatch; `Fluvoxamine` `NCT05874037`'s `2.1×` AE excess) and contrasts the `24` blinded RCTs against **`8` separate unblinded / single-blind / active-dose comparators (`N = 733`, strictly excluded from the `24`-trial blinded tally)**. *(Research use only — methodological review, not clinical or medical advice.)*
+## Summary
 
-*Scope & precision caveat:* Several included trials are small (`N = 16–53`), so null primary endpoints and wide confidence intervals do **not** rule out modest or subgroup clinical effects; conversely, trials reported solely in journals outside these `24` records are not exhaustively indexed.
+Across 24 blinded, randomized clinical trials in ME/CFS and Long COVID enrolling
+3,402 people in 2025–2026, 23 of 24 found no statistically significant advantage
+over placebo or sham treatment on their main outcome. The one trial that reached
+statistical significance (`PreVitaCOV`, 323 people taking low-dose oral
+prednisolone and B vitamins) showed no effect from B vitamins and a short-term
+prednisolone improvement at Day 28 that stayed below its own 3-point threshold
+for a clinically meaningful benefit and faded once treatment stopped. None of
+the four blinded trials testing antibody removal or plasma exchange (161 people
+combined) beat placebo or sham. Because several trials are small (16 to 53
+people), neutral findings cannot rule out modest or subgroup-specific benefits.
 
----
+## Main findings
 
-## Live-Reproduced Findings
+All 18 blinded trials posted on ClinicalTrials.gov since January 1, 2025 missed
+their primary endpoint, as did 5 of 6 published or preprint benchmark trials.
+The sole statistically significant primary outcome occurred in `PreVitaCOV`
+(`NCT05638633`, `PMC13720163`, N = 323 randomized / 310 evaluated). Vitamin
+B1/B6/B12 had no effect (Day-28 PROMIS total -0.1, p = 0.85; 0 of 8 endpoints).
+Low-dose prednisolone improved Day-28 PROMIS total by 1.4 points (95% CI -2.5
+to -0.4, p = 0.008) and 1-minute Sit-to-Stand by 1.8 repetitions (p = 0.005)
+with intact blinding, yet even the -2.5 CI bound missed the prespecified
+3.0-point clinical threshold, only 1 of 5 domains (fatigue) drove the gain,
+off-drug differences were not significant at Day 60 (p = 0.35) or Day 180
+(p = 0.38), and total adverse events were higher (456 in 162 vs 364 in 161).
 
-### 1. NIH `RECOVER-AUTONOMIC` Ivabradine Exact 2×2 Factorial (`NCT06305806`, `N = 181`)
+Four blinded antibody-removal or plasma-exchange trials (`Efgartigimod` N = 53,
+`PLEX` N = 50, `IAMPOCO` N = 40, and `Sur-Long-Covid` N = 18; combined N = 161)
+showed no clinical advantage over placebo or sham despite verified antibody
+drops (`Efgartigimod` -75.21 pp total IgG; `IAMPOCO` 56.4% vs 8.2% GPCR
+autoantibodies). The 160-person Canadian low-dose naltrexone trial
+(`NCT05430152`) passed formal equivalence testing ruling out clinically
+meaningful overall benefit across all 5 primary and secondary outcomes plus
+post-exertional malaise (p = 0.00001 to 0.0147).
 
-| Endpoint (`NCT06305806`) | `Iva + CoordCare` | `Pla + CoordCare` | `Iva + UsualCare` | **`Pla + UsualCare`** | Ivabradine Main (`p`) | Interaction (`p`) |
-|---|---:|---:|---:|---:|---:|---:|
-| **OHQ Composite (Primary)** | `-1.60` | `-0.50` | `-1.20` | **`-1.80`** | `-0.250` (`0.3852`) **NULL** | `0.0032` |
-| **COMPASS-31** | `-11.69` | `-4.72` | `-6.41` | **`-11.69`** | `-0.845` (`0.7040`) **NULL** | `0.0059` |
-| **Malmö POTS Score** | `-18.18` | `-5.92` | `-10.75` | **`-17.00`** | `-3.005` (`0.3220`) **NULL** | `0.0023` |
-| **PROMIS-29 + 2** | `+0.09` | `+0.03` | `+0.03` | **`+0.08`** | `+0.005` (`0.8095`) **NULL** | `0.0080` |
-| **Standing Heart Rate (bpm)** | `-11.46` | `-11.30` | `-15.76` | `-10.74` | `-2.590` (`0.1119`) **NULL** | `0.1358` |
-| **6-Minute Walk Test (m)** | `+1.16` | `+15.24` | `+22.73` | `-1.59` | `+5.120` (`0.6734`) **NULL** | `0.1140` |
+Live registry verification also identified concrete reporting pitfalls. In NIH
+`RECOVER-AUTONOMIC` (`NCT06305806`, N = 181), ivabradine had no main effect on
+any of 6 endpoints (p = 0.1119 to 0.8095); apparent interactions occurred
+because `Placebo + Coordinated Care` fared poorly while `Placebo + Usual Care`
+matched or beat active drug on every symptom scale. `LAU-7b` Outcome #15 has a
+denominator mismatch (apparent p = 1.04e-5 vs true 0.191), and `Fluvoxamine`
+(`NCT05874037`) stayed null across every intention-to-treat bound while
+non-serious adverse events more than doubled (37.9% vs 18.3%, p = 0.0131). Eight
+separate unblinded, single-blind, or active-dose trials (N = 733) are detailed
+outside this blinded ledger in [DETAILS.md](DETAILS.md).
 
-**Key catch:** Ivabradine's main effect is null on **`0 / 6` endpoints** (`p = 0.1119–0.8095`). The apparent `p = 0.0023–0.0080` interactions arise solely because `Placebo + Coordinated Care` performed poorly, while **`Placebo + Usual Care` matched or outperformed `Ivabradine + Coordinated Care` on every symptom and QoL scale**.
+### Complete 24-trial blinded efficacy ledger (N = 3,402)
 
-### 2. Deep Registry Checks on `Fluvoxamine` (`NCT05874037`) & Separate Unblinded / Single-Blind / Active-Dose Comparators (`8` Trials, `N = 733`)
-
-#### A. Blinded CT.gov Deep Check (`NCT05874037`, Included in the `24` Blinded RCTs)
-
-1. **`NCT05874037` (`Fluvoxamine` Long COVID Blinded RCT, `N = 191` enrolled / `149` randomized `74 vs 75` / `137` analyzed `66 vs 71`):**
-   - **Null primary across completers and EVERY randomized ITT bound (`74 vs 75`):** Completers `-16.20 [-37.38, +4.98]` (`Welch p = 0.1326`); `BOCF` `-12.75 (p = 0.223)`; `Copy-Reference` `-14.45 (p = 0.161)`; `Jump-to-Reference / AE-Dropout` `-11.09 (p = 0.287)`; even extreme `Best-Case` (`Fluv=-47.3, Pbo=0`) remains null (`-17.86, p = 0.084`).
-   - **Baseline imbalance & `2.1×` AE excess:** Baseline `"feeling sad or depressed"` was `+9.90 pts` higher in Fluvoxamine (`39.8 ± 25.8` vs `29.9 ± 26.1`, `Welch p = 0.0273`, with a registry Total typo `39.8` vs true `34.7`); post-randomization dropout was `2.03×` higher (`8/74 [10.8%]` vs `4/75 [5.3%]`), and **non-serious adverse events more than doubled (`25/66 [37.9%]` vs `13/71 [18.3%]`, `OR = 2.72, Fisher p = 0.0131`)** alongside `5/66` vs `2/71` SAEs (`p = 0.262`).
-
-#### B. Separate Unblinded / Single-Blind / Active-Dose Comparators (`8` Trials, `N = 733`; Strictly Excluded From the `24` Blinded RCTs)
-
-1. **`NCT06404073` (`RECOVER-ENERGIZE` Appendix B — Structured Pacing, `N = 300`, OPEN-LABEL `masking = NONE`):**
-   - Unblinded subjective Week-12 `mDSQ-PEM Frequency` (posted net `-0.46 [-0.65, -0.27]`) and `Severity` (`-0.47 [-0.65, -0.30]`) improved, **but Primary #3 `mDSQ-PEM Duration` was NULL (`posted OR = 0.66 [0.42, 1.03]`, CI crosses `1.0`; `>= 24h` crashes `75/141 [53.2%]` vs `80/140 [57.1%], Fisher p = 0.549`)**.
-   - **Objective Fitbit Actigraphy Step Count was NULL at `3 / 3` timepoints with `27%–47%` missingness:** Week 6 `+18.8 steps/day (p = 0.934)`, Week 12 `+229.8 (p = 0.447, 36.2% missing)`, Month 6 `+317.0 (p = 0.323, 46.6% missing)`.
-2. **`NCT06268288` (Mayo Clinic Adolescent POTS `gammaCore` nVNS + STEPS vs. STEPS, `N = 40`, `SINGLE [Outcomes Assessor]`, `0 / 6` sponsor analyses posted):**
-   - **All `3 / 3` primary endpoints NULL even without participant blinding or a sham device:** `COMPASS-31` change (`n = 15 vs 13`): `-5.94 ± 10.89` vs `-5.40 ± 6.82` (`diff = -0.54 [-7.54, +6.46], Welch p = 0.8747, g = -0.057`); `Child FDI` change (`n = 15 vs 13`): `-3.40 ± 11.76` vs `-2.92 ± 8.60` (`diff = -0.48 [-8.43, +7.47], p = 0.9020, g = -0.045`); `HUTT ΔHR` at 8 weeks (`n = 7 vs 4`, `72.5%` missingness): `+40.14 ± 14.35` vs `+42.50 ± 7.00 bpm` (`diff = -2.36 [-16.98, +12.26], p = 0.7232, g = -0.174`). Secondary unblinded `PHQ-9` (`n = 13 vs 13`) reached nominal `p = 0.0336` (`-3.62 [-6.93, -0.31]`), while median exercise duration moved opposite (`21.4 → 17.9` vs `25.0 → 32.5 min`), with `9/20 (45.0%)` vs `4/20 (20.0%)` non-serious AEs (`Fisher p = 0.176`). *Precision caveat:* Small `n` (`13–15` PRO; `4–7` HUTT) cannot exclude moderate effects.
-3. **`NCT06133075` (Cedars-Sinai POTS `Mirabegron 50 mg` vs. `25 mg`, `N = 20`, OPEN-LABEL `masking = NONE`, active-dose comparison without placebo, `0 / 7` sponsor analyses posted):**
-   - **Primary blood pressure flat (`n = 7 vs 8`) with zero dose-dependent pressor rise:** `50 mg` `101 ± 7 / 64 ± 4` → `101 ± 10 / 66 ± 7 mmHg` vs `25 mg` `107 ± 7 / 68 ± 7` → `108 ± 6 / 68 ± 6 mmHg` (Week-8 Welch `SBP diff = -7.00 [-16.72, +2.72], p = 0.1388`; `DBP diff = -2.00 [-9.39, +5.39], p = 0.5663`).
-   - **Methodological warning — severe `1.6–1.9 SD` pre-dosing Week-0 EQ-5D/SAQ randomization imbalance (`n = 8 vs 8`):** Naive Week-8 cross-sectional tests appear to favor `50 mg` on `DASI` (`p = 0.0086, g = +1.49`), `EQ-5D Index` (`p = 0.0083, g = +1.46`), `SAQ Summary` (`p = 0.0185, g = +1.26`), and `SAQ QOL` (`p = 0.0234, g = +1.20`), **but Week-0 baselines already differed massively in the same direction** (`EQ-5D Index g = +1.90, p = 0.0016`; `SAQ Summary g = +1.64, p = 0.0049`; `SAQ QOL g = +1.63, p = 0.0051`). Comparing Week-8 minus Week-0 mean changes, the `25 mg` arm improved numerically more than `50 mg` on `5 / 6` patient-reported scales.
-4. **`NCT06136871` (`CO-OP` Cognitive Rehabilitation vs. Inactive Control in Post-COVID, `N = 65` / `48` analyzed, `SINGLE [Outcomes Assessor]`):**
-   - **Textbook subjective-vs-objective dissociation:** Unblinded self-rated Trained Goal `COPM` scores rose strongly (`Performance d = +0.98 [+0.37, +1.58]`, `Satisfaction d = +1.16 [+0.54, +1.77]`), **yet `0 / 7` blinded objective `D-KEFS` / `CANTAB` neuropsychological tests benefited** (`6 / 7` null `d = -0.14` to `+0.15`; **`CANTAB PAL` significantly WORSE `d = -0.75 [-1.35, -0.15]`**), alongside null `PROMIS Cognition` (`d = -0.05`), `CFQ` (`d = -0.16`), and `WHOQOL-Physical` (`d = +0.11`), with `10/31 (32.3%)` vs `6/33 (18.2%)` attrition (`Fisher p = 0.252`).
-5. **`NCT06476496` (`PRIMe` Acupuncture vs. Usual Care for Long COVID Pain, `N = 93`, OPEN-LABEL `masking = NONE`, no sham):**
-   - Unblinded `PEG` pain score was lower at Week 8 (`4.95 ± 2.14` vs `6.03 ± 2.11`, `diff = -1.08 [-1.96, -0.20], p = 0.0162`) and Week 20 (`4.77` vs `5.89`, `diff = -1.12, p = 0.0118`), **amid `11.2×` differential dropout (`11/46 [23.9%]` vs `1/47 [2.1%]`, `Fisher p = 0.00172`)**, significantly more non-serious AEs (**`9/46 [19.6%]` vs `0/47 [0.0%]`, `Fisher p = 0.00115`**; SAEs `10/46` vs `11/47`), and **two concrete CT.gov registry QA errors**: (i) Outcome #3 Week-20 `PROMIS Physical Function` (`59.06 ± 8.20` vs `57.27 ± 7.05`) is an **exact copy-paste duplicate** of Week-20 `Sleep Disturbance`, and (ii) posted denominators (`46` vs `47`) do not match actual Week-20 survey responses (`31` vs `35`).
-6. **`PMC13872037` / `NCT06124625` (`RELOAD 2.0` Inpatient + Virtual Maintenance Rehab, *BMJ Open Respir Res* Dec 4, 2026, `N = 90`, `SINGLE [Outcomes Assessor]`):**
-   - **Cleanly reported PRIMARY NULL:** `SF-12 PCS` (`Δ = -0.4 [-3.8, +3.1], p = 0.839`; complete-case `p = 0.890`), objective `1-min Sit-to-Stand` (`+0.2 [-3.6, +4.1], p = 0.910`), and `9 / 10` secondary endpoints null (`p = 0.232–0.910`). Sole nominal `p < 0.05` (`WAI +2.4, p = 0.031`) fails `BH-FDR` across the `10` secondary endpoints (`q = 0.310`) amid author-disclosed baseline imbalances; authors transparently report the null primary result and frame `WAI` as hypothesis-generating.
-7. **`PMC13393770` / `DRKS00040598` (`PsyLoCo` Group Psychotherapy Waitlist Crossover RCT, *BMC Psychology* Jul 23, 2026, `N = 48` randomized, OPEN-LABEL `masking = NONE`):**
-   - **Cleanly reported `3 / 3` NULL:** `SSS-8` (`β = -2.20, p = 0.091`, with waitlist control numerically beating psychotherapy `14.21` vs `15.63`), `PHQ-9` (`p = 0.251`), and `GAD-7` (`p = 0.588`), with `39.6%` complete-case attrition (`29 / 48` across all 3 scales). Authors transparently disclose the null results, attrition, and retrospective registration.
-8. **`NCT06214455` (Intermittent Fasting vs. Time-Restricted Eating + No-Sugar Diet Crossover, `N = 77` / `58` completers, `SINGLE [Outcomes Assessor]`):**
-   - Unblinded subjective `LC-Score` (`-10.2 ± 13.6` vs `-2.8 ± 11.6`, conservative unpaired Welch `-7.40 [-12.05, -2.75], p = 0.0021`) and `#Symptoms` (`-5.0 ± 5.6` vs `-1.4 ± 4.8`, `p = 0.0003`), with `19 / 77 (24.7%)` attrition across periods, `1` SAE per arm (`1/70` TRE, `1/66` Fasting), **`0` objective endpoints**, and **`0` period/sequence/carryover breakdown** posted.
-
-### 3. Well-Controlled Published / Preprint Blinded Benchmark RCTs (`6` Trials, `N = 671`: `5 / 6` Statistically Null; `6 / 6` Did Not Demonstrate `≥ MCID` or Durable Off-Drug Efficacy)
-
-1. **Naik / Nacul et al. (Oct 2026, `NCT05430152`, `N = 160` Canadian Double-Blind LDN RCT):**
-   - **Formal TOST equivalence rules out clinically meaningful overall LDN benefit on `5 / 5` primary + secondary outcomes and `PEM`:** `FSS` (`AMD = -0.76 [-4.18, +2.67]`, `TOST p = 0.01208`), `Pain VAS` (`+0.03`, `p = 0.00001`), `PQSymp-12` (`-0.70`, `p = 0.00796`), `Daily steps` (`+5.00`, `p = 0.00355`), `EQ-5D-5L` (`+0.02`, `p = 0.00934`), and `PEM subscore` (`+0.10`, favors placebo, `p = 0.01471`).
-   - **Subgroup multiplicity & tolerability:** The nominal sex LRT interaction (`p = 0.006`) fails BH-FDR across the `24` Table S3 subgroup tests (**`q = 0.1440`**; Week-16 Wald `p = 0.0740`). Fewer LDN participants reached `4.5 mg` (**`56/73 [76.7%]` vs `69/76 [90.8%]`, Fisher `p = 0.0254`**) with higher total AEs (**`405` vs `300`, `IRR = 1.317, p = 0.00030`**).
-2. **Stortz et al. (`IAMPOCO`, Jun 2026, `PMC13272180`, `NCT05841498`, `N = 40` Sham-Controlled Crossover Immunoadsorption RCT):**
-   - Verified **`56.4%` vs `8.2%`** GPCR-autoantibody clearance across all 9 targets (**`8 / 9` targets `p < 0.001`** vs sham), yet **`0 / 6` clinical endpoints improve** (`MFI-20` sham beat IA `-5.6 vs -3.1`, `futility p = 0.0002`; `Bell` sham beat IA `+2.6 vs 0.0`, `futility p < 0.0001`).
-3. **Kjellberg et al. (`HOT-LoCO`, Apr 2025, `PMC11997836`, `NCT04842448`, `N = 80` Sham-Controlled HBOT RCT):**
-   - Null on `RAND-36 PF` (`LSD = 0.63, p = 0.87`) and `RP` (`LSD = 2.35, p = 0.57`).
-4. **España-Cueto et al. (`PLEX`, Feb 2025, `PMC11850642`, `NCT05445674`, `N = 50` Double-Blind Sham-Controlled Plasma Exchange RCT):**
-   - **Zero clinical efficacy across all functional, symptom, QoL, and neurocognitive outcomes** (6 TPE vs 6 sham sessions, 90-day follow-up), with **`236` vs `189` total AEs** and significantly more study-related AEs (**`24/25 [96%]` vs `16/25 [64%]`, exact Fisher `p = 0.0106`**; likely plasmapheresis-related `14/25 [56%]` vs `6/25 [24%]`).
-5. **Bihariesingh-Sanchit et al. (`Sur-Long-Covid`, Aug 5, 2026, `ISRCTN13629437`, *F1000Research* `15:1301`, `Zenodo 21570751`, `N = 18` Double-Blind Sham-Controlled Crossflow TPE Pilot RCT):**
-   - **Null between-group efficacy across all `24` PRO DiD contrasts (`min BH q = 0.826`; `80% MDE = 1.44 SD`, `~11` Chalder points — authors state the pilot was not powered for hypothesis testing):** Both arms improved substantially (`d90` Chalder Likert TPE `-10.64` vs Sham `-9.43`, exact DiD `-1.21 [-8.95, +6.53], p = 0.745`, baseline+sex ANCOVA `p = 0.573`; `FAS` DiD `-0.14 [-7.29, +7.01], p = 0.967`; `SF-36 Mean8` DiD `+4.41 [-15.85, +24.67], p = 0.651`). Disclosed randomization sex imbalance (`7/11` vs `0/7` male, `Fisher p = 0.0128`) and acute `d28` hemoglobin drop (`DiD = -0.57 [-1.12, -0.02] mmol/L, p = 0.044`, baseline ANCOVA `p = 0.203`); wide `N = 18` intervals cannot exclude even large benefit or harm (see [`zenodo21570751-tpe-longcovid-rct/`](../zenodo21570751-tpe-longcovid-rct/)).
-6. **Gágyor et al. (`PreVitaCOV`, Oct 24, 2026, `PMC13720163` / `NCT05638633`, *eClinicalMedicine*, `N = 323` randomized / `315` ITT / `310` evaluated, Quadruple-Blind 2×2 Factorial Phase 3 RCT of Low-Dose Oral Prednisolone + Vitamin B1/B6/B12):**
-   - **Vitamin B1/B6/B12 (`100 mg / 50 mg / 500 µg × 28d`):** Completely **NULL** (`PROMIS Total MD = -0.1 [-1.2, +1.0], p = 0.85`; **`0 / 8` endpoints** significant; interaction `p = 0.93`).
-   - **Low-Dose Oral Prednisolone (`20 mg × 5d → 5 mg × 23d`):** Achieved statistical significance on the primary Day-28 `PROMIS` 5-domain Total T-score (**`MD = -1.4 [-2.5, -0.4], p = 0.008`**; `eTable 1` `≥ 5`-pt responders `65/157 [41.4%]` vs `44/153 [28.8%]`, `RD = +12.6 pp`, `NNT = 7.9`, `Fisher p = 0.0238`) and all `8 / 8` Day-28 secondary endpoints — including **objective 1-min Sit-to-Stand (`+1.8 reps [+0.6, +3.1], p = 0.005`)** — with **solid 2-arm marginal blinding** (`eTable 4` patients `Bang BI = +0.059 [-0.081, +0.200]` Pred / `+0.156 [+0.020, +0.293]` No-Pred; study team `+0.072 / +0.176`), indicating a genuine short-term on-drug glucocorticoid effect rather than unblinding.
-   - **Why it still did not demonstrate clinically meaningful (`≥ MCID`) or durable off-drug efficacy (explicitly crediting transparent author disclosures):**
-     * **Strictly sub-MCID (disclosed):** Even the `-2.5` 95% CI upper magnitude misses the trial's own prespecified `≥ 3.0`-point clinically meaningful threshold;
-     * **Not statistically significant off-drug (disclosed in `eFigure 1`):** Between-arm differences were not statistically significant at days 60 and 180 (`PROMIS Total` `d60 p = 0.35`, `d180 p = 0.38`; `PROMIS Fatigue` `d60 p = 0.14`, `d180 p = 0.22`);
-     * **Single-domain driver & Abstract slip:** Only `1 / 5` PROMIS domains (`Fatigue`, `d28 p < 0.001`) drove Day-28 significance (`Dyspnoea p = 0.33`, `Cognition p = 0.28`, `Anxiety p = 0.21`, `Depression p = 0.05`); the Abstract's `"-6.4 points, p < 0.001"` is the **within-arm** Prednisolone Fatigue change (`eFigure 1`), whereas No-Prednisolone improved `≈ -3.0` (net between-arm `≈ -3.4`);
-     * **Safety & deferred endpoints:** While `% ≥ 1 AE` was similar (`84.6% vs 82.0%`), total AE counts were higher with Prednisolone (**`456/162` vs `364/161`**, `+24.5%` crude event rate; not tested as independent events because participants can experience multiple AEs), and per-patient study-drug-related AEs were **`77/162 (47.5%)` vs `61/161 (37.9%)` (`Fisher p = 0.0918`)**; objective `TAP` cognitive testing was transparently deferred to a separate publication, and Amendment-I baseline serum cortisol was not reported.
-
-### 4. Complete 2025–2026 Blinded Interventional RCT Ledger (`24` Blinded RCTs, `N = 3,402`: `23 / 24` Statistically Null; `24 / 24` Did Not Demonstrate `≥ MCID` or Durable Off-Drug Efficacy)
-
-#### A. All `18` Blinded Efficacy RCTs With CT.gov v2 Results Posted Since Jan 1, 2025 (`18 / 18` NULL, `N = 2,731`)
-
-| # | Trial (`NCT`, Enrolled `N`) | Intervention | Live Primary Result |
+| # | Trial (ID, N) | Intervention | Live primary result |
 |---:|---|---|---|
-| 1 | **RECOVER-VITAL** (`NCT05965726`, `N = 964`) | Paxlovid 25d / 15d vs Ritonavir+PBO | **NULL** (`3/3` clusters; 25d `RD = -4.28 pp, p = 0.244`; 15d `-0.38 pp, p = 0.919`) |
-| 2 | **RECOVER-NEURO** (`NCT05965739` / `5752`, `N = 328`) | BrainHQ ± CoRE / tDCS vs Active Ctrl | **NULL** (`ECog2`: BrainHQ `g = 0.000`, CoRE `+0.323 p = 0.073`, tDCS `0.000`) |
-| 3 | **LAU-7b ESSOR** (`NCT05999435`, `N = 272`) | Fenretinide vs Placebo | **NULL** (`SF-36 PCS g = -0.102, p = 0.501`); `0/268` Wk-12 recoveries; Out #15 denom mismatch (`p = 1.04e-5` vs true `0.191`) |
-| 4 | **Fluvoxamine** (`NCT05874037`, `N = 191`) | Fluvoxamine vs Placebo | **NULL** (`Δ -47.3 ± 8.1` vs `-31.1 ± 7.0 SE, p = 0.1326`; all ITT bounds null `p = 0.084–0.287`; `2.1×` AEs `p = 0.0131`) |
-| 5 | **Deupirfenidone (LYT-100)** (`NCT04652518`, `N = 185`) | LYT-100 vs Placebo (Post-COVID resp.) | **NULL** (`6MWT Day 91 LS mean 44.28` vs `48.77 m`, posted `MMRM p = 0.698`) |
-| 6 | **RECOVER-AUTONOMIC** (`NCT06305806`, `N = 181`) | Ivabradine 2×2 vs Placebo | **NULL** (`0/6` main effects, `OHQ p = 0.3852`; `Pla+UC` matched/beat `Iva+CC`) |
-| 7 | **Vortioxetine** (`NCT05047952`, `N = 149`) | Vortioxetine vs Placebo | **NULL** (`Cog Z-score 0.332` vs `0.184`, `p = 0.2171`) |
-| 8 | **Rintatolimod / Ampligen** (`NCT05592418`, `N = 80`) | Ampligen vs Saline (Post-COVID fatigue) | **NULL** (`PROMIS Fatigue Wk 13 LS diff +0.03 [-3.04, +3.10]`, posted `ANCOVA p = 0.9851`) |
-| 9 | **Niagen / NR** (`NCT04809974`, `N = 72` / `58` rand) | NR 2,000 mg/d vs Placebo | **NULL** (`14/14` cog null, `ECog g = +0.292 p = 0.342`; see [`niagen-2025-nr-rct/`](../niagen-2025-nr-rct/)) |
-| 10 | **Efgartigimod** (`NCT05633407`, `N = 53`) | Efgartigimod vs Placebo (Post-COVID POTS) | **NULL** (`-75.21 pp` IgG drop, `0/7` significant [`4/7` num. favor drug, `3/7` placebo], `COMPASS-31 -14.37` vs `-15.96`, `p = 0.776`; see [`efgartigimod-2025-pcpots-rct/`](../efgartigimod-2025-pcpots-rct/)) |
-| 11 | **Lithium** (`NCT05618587`, `N = 52`) | Lithium vs Placebo (Long COVID) | **NULL** (Day 21 posted 2-sided t-test: `FSS p = 0.46`, `Brain Fog p = 0.79`) |
-| 12 | **Stellate Ganglion Block** (`NCT06253806`, `N = 48`) | SGB vs Sham Injection (Parosmia) | **NULL** (ODOR scale, no reg test: `1-mo med 9` vs `9`, `3-mo med 14` vs `11`) |
-| 13 | **Ensitrelvir PREVAIL-LC** (`NCT06161688`, `N = 40`) | Ensitrelvir 5d vs Placebo | **NULL** (`PROMIS-29 Phys Day 10 g = +0.496, p = 0.118`) |
-| 14 | **AER002** (`NCT05877508`, `PMC13720204`, `N = 36`) | Anti-SARS-CoV-2 mAb vs Placebo | **NULL** (`PROMIS-29 Phys 40.9` vs `45.0`, `p = 0.0729`, favors placebo; see [`aer002-2026-natcommun-rct/`](../aer002-2026-natcommun-rct/)) |
-| 15 | **Home tDCS** (`NCT05092516`, `N = 31`) | Active vs Sham Home tDCS | **NULL** (`Inhibitory Control Post g = +0.201, p = 0.635`) |
-| 16 | **Beet-It Nitrite** (`NCT05618574`, `N = 17`) | Nitrate-rich juice vs Placebo | **NULL** (posted ANCOVA: `Fatigability p = 0.9461`, `Walking Efficiency p = 0.4566`) |
-| 17 | **IgPro20** (`NCT06524739`, `N = 16`) | SubQ IgG vs Placebo | **NULL (Terminated early)** (`3/11` IgPro20 vs `0/5` Placebo Period-1 completers) |
-| 18 | **Topical Beclomethasone** (`NCT05970731`, `N = 16`) | Topical steroid vs Placebo (Hyposmia) | **NULL** (`SIT MCID 1-mo 66.7% [4/6]` vs `28.6% [2/7]`, Fisher `p = 0.286`; posted est `2.14 [0.73, 7.29]`) |
+| 1 | RECOVER-VITAL (`NCT05965726`, 964) | Paxlovid 25d/15d vs Ritonavir+PBO | Null (3/3 clusters; 25d RD -4.28 pp, p = 0.244) |
+| 2 | RECOVER-NEURO (`NCT05965739`, 328) | BrainHQ +/- CoRE / tDCS vs Ctrl | Null (ECog2: BrainHQ g = 0.000; CoRE p = 0.073) |
+| 3 | LAU-7b ESSOR (`NCT05999435`, 272) | Fenretinide vs Placebo | Null (SF-36 PCS p = 0.501); Out #15 denom bug |
+| 4 | Fluvoxamine (`NCT05874037`, 191) | Fluvoxamine vs Placebo | Null (p = 0.1326; all ITT null; 2.1x AEs) |
+| 5 | Deupirfenidone (`NCT04652518`, 185) | LYT-100 vs Placebo | Null (6MWT Day 91: 44.28 vs 48.77 m, p = 0.698) |
+| 6 | RECOVER-AUTONOMIC (`NCT06305806`, 181) | Ivabradine 2x2 vs Placebo | Null (0/6 main effects; OHQ p = 0.3852) |
+| 7 | Vortioxetine (`NCT05047952`, 149) | Vortioxetine vs Placebo | Null (Cog Z-score 0.332 vs 0.184, p = 0.2171) |
+| 8 | Rintatolimod (`NCT05592418`, 80) | Ampligen vs Saline | Null (PROMIS Fatigue Wk 13 diff +0.03, p = 0.9851) |
+| 9 | Niagen / NR (`NCT04809974`, 72) | NR 2,000 mg/d vs Placebo | Null (14/14 cog null; ECog g = +0.292, p = 0.342) |
+| 10 | Efgartigimod (`NCT05633407`, 53) | Efgartigimod vs Placebo | Null (-75.21 pp IgG; 0/7 sig; COMPASS-31 p = 0.776) |
+| 11 | Lithium (`NCT05618587`, 52) | Lithium vs Placebo | Null (Day 21: FSS p = 0.46; Brain Fog p = 0.79) |
+| 12 | Stellate Ganglion Block (`NCT06253806`, 48) | SGB vs Sham (Parosmia) | Null (ODOR 1-mo med 9 vs 9; 3-mo 14 vs 11) |
+| 13 | Ensitrelvir (`NCT06161688`, 40) | Ensitrelvir 5d vs Placebo | Null (PROMIS-29 Phys Day 10 g = +0.496, p = 0.118) |
+| 14 | AER002 (`NCT05877508`, 36) | Anti-SARS-CoV-2 mAb vs Placebo | Null (PROMIS-29 Phys 40.9 vs 45.0, p = 0.0729) |
+| 15 | Home tDCS (`NCT05092516`, 31) | Active vs Sham Home tDCS | Null (Inhibitory Control g = +0.201, p = 0.635) |
+| 16 | Beet-It Nitrite (`NCT05618574`, 17) | Nitrate juice vs Placebo | Null (Fatigability p = 0.9461; Walking p = 0.4566) |
+| 17 | IgPro20 (`NCT06524739`, 16) | SubQ IgG vs Placebo | Null, terminated early (3/11 vs 0/5 Period-1) |
+| 18 | Beclomethasone (`NCT05970731`, 16) | Topical steroid vs Placebo | Null (SIT MCID 4/6 vs 2/7, Fisher p = 0.286) |
+| 19 | Naik / Nacul LDN (`NCT05430152`, 160) | Low-Dose Naltrexone vs Placebo | Null (5/5 + PEM pass TOST equivalence) |
+| 20 | HOT-LoCO (`NCT04842448`, 80) | Hyperbaric Oxygen vs Sham | Null (RAND-36 PF p = 0.87; RP p = 0.57) |
+| 21 | Espana-Cueto PLEX (`NCT05445674`, 50) | Plasma Exchange vs Sham | Null (all outcomes; related AEs 96% vs 64%) |
+| 22 | Stortz IAMPOCO (`NCT05841498`, 40) | Immunoadsorption vs Sham | Null (56.4% vs 8.2% GPCR-Ab; 0/6 clinical) |
+| 23 | Sur-Long-Covid TPE (`ISRCTN13629437`, 18) | Crossflow TPE vs Sham | Null pilot (0/24 PRO DiD; d90 Chalder p = 0.745) |
+| 24 | PreVitaCOV (`NCT05638633`, 323) | Prednisolone + Vit B (2x2) | Vit B null (p = 0.85); Pred d28 -1.4 (p = 0.008), <3.0 MCID, off-drug NS (d60 p = 0.35, d180 p = 0.38) |
 
-#### B. Published / Preprint Blinded Benchmark RCTs (`6` Trials, `N = 671`: `5 / 6` Statistically Null; `6 / 6` Did Not Demonstrate `≥ MCID` or Durable Off-Drug Efficacy)
+*Trials 1–18 are posted on ClinicalTrials.gov v2 (N = 2,731); trials 19–24 are
+published or preprint benchmarks (N = 671). Separate IgG supplementation trials
+(`NCT06524739` and 2018 POTS IVIG `NCT03919773`, N = 30) are distinct from the
+4 IgG-clearance trials.*
 
-| # | Trial (`ID`, Enrolled `N`) | Intervention | Live Primary Result |
-|---:|---|---|---|
-| 19 | **Naik / Nacul LDN** (`NCT05430152`, `N = 160`) | Low-Dose Naltrexone vs Placebo | **NULL — Benchmark** (`5/5` primary+sec + PEM pass TOST `p = 0.00001–0.0147`; sex `q = 0.1440`) |
-| 20 | **`HOT-LoCO` HBOT** (`NCT04842448`, `PMC11997836`, `N = 80`) | Hyperbaric Oxygen vs Sham (10 sessions) | **NULL (Sham-Controlled)** (`RAND-36 PF LSD = 0.63, p = 0.87`; `RP LSD = 2.35, p = 0.57`) |
-| 21 | **España-Cueto `PLEX`** (`NCT05445674`, `PMC11850642`, `N = 50`) | Plasma Exchange vs Sham (6 sessions) | **NULL (Sham-Controlled)** (null on all efficacy outcomes; study-related AEs `96% vs 64%, Fisher p = 0.0106`) |
-| 22 | **Stortz `IAMPOCO`** (`NCT05841498`, `PMC13272180`, `N = 40`) | Immunoadsorption vs Sham Crossover | **NULL — Benchmark** (`56.4% vs 8.2%` GPCR-Ab drop, `0/6` clinical gains, sham beat IA) |
-| 23 | **Bihariesingh-Sanchit TPE** (`ISRCTN13629437`, `Zenodo 21570751`, `N = 18`) | Crossflow TPE vs Sham (5 sessions) | **NULL (Sham-Controlled Pilot)** (`0/24` PRO DiD favor TPE; `d90` Chalder DiD `-1.21 [-8.95, +6.53]`, `p = 0.745`; `d28` Hb `-0.57, p = 0.044`; see [`zenodo21570751-tpe-longcovid-rct/`](../zenodo21570751-tpe-longcovid-rct/)) |
-| 24 | **Gágyor `PreVitaCOV`** (`NCT05638633`, `PMC13720163`, `N = 323` rand / `315` ITT / `310` eval) | Prednisolone (`20→5 mg`) + Vit B1/B6/B12 (`2×2` Phase 3) | **SUB-MCID ON-DRUG; NOT SIG OFF-DRUG** (Vit B **NULL** `-0.1, p = 0.85, 0/8`; Pred d28 PROMIS `-1.4 [-2.5, -0.4], p = 0.008` & 1-min STS `+1.8, p = 0.005`, `Bang BI +0.059/+0.156`, **yet strictly `< 3.0` MCID**, **not sig off-drug `d60 p = 0.35`, `d180 p = 0.38`**, `1/5` domain driver, total AEs `456/162` vs `364/161`, per-patient drug-related AEs `47.5% vs 37.9%, p = 0.092`) |
-| — | **Combined 24-Trial Blinded Ledger** | **`18` CT.gov v2 + `6` Published/Preprint** | **`23 / 24` statistically null on primary endpoint; `24 / 24` did not demonstrate clinically meaningful (`≥ MCID`) or durable off-drug efficacy (`N = 3,402` enrolled)** *(includes **`4 / 4` blinded IgG-clearance / plasma-removal RCTs, `N = 161`**)* |
+## What holds up and limits
 
----
+Most benchmark authors reported neutral results transparently: `PreVitaCOV`
+openly disclosed its below-MCID effect size, off-drug fading, and blinding
+checks, and the LDN, `IAMPOCO`, `HOT-LoCO`, `PLEX`, and `Sur-Long-Covid` teams
+clearly stated null between-arm outcomes. Two limits apply: small trials (16 to
+53 participants) leave wide intervals that cannot exclude modest or subgroup
+effects, and journal-only trials outside these 24 records are not exhaustively
+indexed.
 
-## Run
+## Questions for the authors
+
+1. For `RECOVER-AUTONOMIC` (`NCT06305806`), what baseline or site factors
+   explain why `Placebo + Coordinated Care` lagged behind `Placebo + Usual Care`
+   on every symptom scale?
+2. For `PreVitaCOV` (`NCT05638633`), can the abstract clarify that -6.4 fatigue
+   points is the within-arm prednisolone change (vs ~-3.0 without prednisolone),
+   and when will deferred `TAP` cognitive results and baseline cortisol appear?
+3. For `LAU-7b` (`NCT05999435`) and `PRIMe` (`NCT06476496`), will the sponsors
+   fix the Outcome #15 denominator mismatch and duplicated Week-20 registry
+   rows?
+
+## Reproduce
+
+Runs in ~12–25 seconds on a cold download from ClinicalTrials.gov v2, PMC,
+medRxiv, and Zenodo:
 
 ```bash
 python clinical-trials-2025-2026-benchmark/reproduce.py
 # Optional: --cache-dir /path/to/cache
 ```
+
+See [DETAILS.md](DETAILS.md) for full upstream links, the `RECOVER-AUTONOMIC`
+2x2 table, `Fluvoxamine` ITT bounds, benchmark details, and 8 separate
+unblinded or single-blind comparator trials.

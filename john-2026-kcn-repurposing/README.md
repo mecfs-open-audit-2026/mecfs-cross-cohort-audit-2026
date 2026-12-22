@@ -1,56 +1,88 @@
-# John et al. (2026) — Long COVID Potassium-Channel Drug Repurposing (`PMC13790015` / `js-iob/John_CovRec_longCovid`)
+# John et al. (2026) — Long COVID Potassium-Channel Drug Repurposing Audit
 
-- **Publication:** John et al., *Frontiers in Bioinformatics* (Nov 2026), [`PMC13790015`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13790015/), BioProject `PRJNA1184005` (merged with two public cohorts, total `N = 132`: `62` recovered vs `70` Long COVID).
-- **Author Code Repository:** [`github.com/js-iob/John_CovRec_longCovid`](https://github.com/js-iob/John_CovRec_longCovid) (`CocRec_vs_LC_processing_and_analysis_032626.R`, `Functional_enrichment_analysis_041026.R`, `WGCNA_to_network.R`).
-- **Public Upstream Data (Auto-Downloaded Live, `~5 s`):** `PMC13790015` open-access JATS XML, all three GitHub R scripts, and the independent ME/CFS whole-blood RNA-seq cohort from [`uab-cgds-worthey/mecfs-cohort-analysis`](https://github.com/uab-cgds-worthey/mecfs-cohort-analysis) (`N = 29`, Zenodo `17612946`).
+Paper: John et al., *Frontiers in Bioinformatics* (Nov 2026),
+[`PMC13790015`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13790015/), `PRJNA1184005`
+(merged with two public cohorts; N = 132: 62 recovered vs 70 Long COVID). Code:
+[`github.com/js-iob/John_CovRec_longCovid`](https://github.com/js-iob/John_CovRec_longCovid).
+Blood check:
+[`uab-cgds-worthey/mecfs-cohort-analysis`](https://github.com/uab-cgds-worthey/mecfs-cohort-analysis)
+(N = 29, Zenodo 17612946). Methodological audit only; not medical advice.
 
----
+## Summary
 
-## Plain-English Summary
+John et al. merged three blood RNA studies (132 people), reported seven altered
+potassium-channel genes, and nominated the multiple-sclerosis drug dalfampridine
+(4-aminopyridine) for Long COVID. Reading the authors' public GitHub R scripts
+and tables reveals four analytical issues: batch removal was given the disease
+label before testing without a batch covariate; gene and pathway lists filtered
+on raw unadjusted p-values with false-discovery control omitted or turned off;
+the headline drug dalfampridine has a printed Table 2 score equal to an 80.3%
+false-discovery rate (q = 0.8026); and five of the seven potassium channels are
+essentially unexpressed in independent human whole-blood RNA-seq. Re-analyzing
+the raw counts with batch and false-discovery control would be needed to test
+whether any non-channel genes survive.
 
-John et al. (*Frontiers in Bioinformatics*, Nov 2026) merged three blood RNA-sequencing cohorts (`N = 132`) and reported seven dysregulated potassium-channel genes (`KCNH4`, `KCNJ12`, `KCNG3`, `KCNN3`, `KCNA6`, `KCNJ10`, `KCTD4`), nominating the potassium-channel blocker **dalfampridine (4-aminopyridine)** as a repurposed therapy for Long COVID. Direct inspection of the authors' own public GitHub R scripts and published tables reveals four stacked analytical defects: (1) the pipeline passes the disease label into `ComBat_seq(..., group=group, full_mod=TRUE)` across three imbalanced studies and then fits `DESeq2(~condition)` without a batch term—a known double-dipping error that inflates false positives; (2) differential expression filters strictly on **raw unadjusted `pvalue <= 0.05`** (the adjusted column `padj` never appears in the script) and pathway enrichment (`gseGO` and `gseKEGG`) explicitly sets **`pAdjustMethod = "none"`**; (3) the headline drug hit **dalfampridine** in Table 2 has a reported `FDR_q_nlog10 = 0.0955`, which corresponds to a true false discovery rate of **`q = 10^(-0.0955) = 0.8026` (`80.3%` FDR — completely non-significant)**, while lenalidomide is misannotated with mode of action `"Carcinogen"`; and (4) five of the seven claimed potassium channels are essentially unexpressed in independent human whole-blood RNA-seq (`0%` of samples `>= 1 CPM`, median `<= 0.13 CPM`). *(Methodological audit only — not clinical or medical advice.)*
+## Main findings
 
-## What Is Verified vs. What Remains Open
+In `CocRec_vs_LC_processing_and_analysis_032626.R`, the pipeline passes the
+disease label into `ComBat_seq(countdata, batch=batch, group=group,
+full_mod=TRUE)` across three imbalanced studies (5 vs 11, 6 vs 7, 51 vs 52) and
+then fits `DESeq2(design = ~condition)` without a batch term, a known source of
+inflated false positives. The script selects genes via raw `res_x$pvalue <=
+0.05`, never referencing `padj`. Downstream,
+`Functional_enrichment_analysis_041026.R` sets `pAdjustMethod = "none"` in both
+`gseGO` and `gseKEGG`, and `WGCNA_to_network.R` fits WGCNA and a second
+`DESeq2` model on the pre-filtered unadjusted-p table.
 
-- **Verified directly from public files:**
-  - `CocRec_vs_LC_processing_and_analysis_032626.R` runs `ComBat_seq(countdata, batch=batch, group=group, full_mod=TRUE)` followed by `DESeq2(design = ~condition)` omitting batch, and selects DEGs via `res_x$pvalue <= 0.05` with zero reference to `padj`.
-  - `Functional_enrichment_analysis_041026.R` hardcodes `pAdjustMethod = "none"` in both `gseGO` and `gseKEGG`, and `WGCNA_to_network.R` runs WGCNA and a second `DESeq2` fit exclusively on the pre-filtered unadjusted-p DEG count table.
-  - Table 2 of `PMC13790015` prints `Dalfampridine` with `FDR_q_nlog10 = 0.0955` (`q = 0.8026`) and `Lenalidomide` with `Mode of action = "Carcinogen"`.
-  - In independent whole-blood RNA-seq (`Worthey`, `N = 29`), `5 / 7` claimed `KCN*` channels (`KCNH4`, `KCNJ12`, `KCNG3`, `KCNJ10`, `KCTD4`) have `0.0%` of samples at `>= 1 CPM` (median `0.00–0.13 CPM`), while the only two channels with `>= 1 CPM` in any samples (`KCNN3` `13.8%`, `KCNA6` `93.1%`) are null and opposite in sign (`-0.442, p = 0.118`; `-0.183, p = 0.509`).
-- **Remains open (not established by this check):**
-  - This audit inspects the authors' published R scripts, tables, and an independent ME/CFS whole-blood dataset rather than re-quantifying the raw `PRJNA1184005` FASTQs from scratch; re-running `DESeq2(~batch + condition)` with Benjamini–Hochberg `padj < 0.05` and leukocyte-composition adjustment on the original counts would establish whether any non-`KCN` transcripts survive proper batch control.
-  - Absence of a credible blood-transcriptomic signal for `KCN*` channels does not independently test whether central nervous system potassium-channel modulation could affect a specific neurological symptom in a randomized trial.
+In Table 2 of `PMC13790015`, the headline drug dalfampridine (`BRD-K22482860`)
+is listed with `FDR_q_nlog10 = 0.0955` (negative log10 of the false-discovery
+rate). Converting back gives q = 10^(-0.0955) = 0.8026 (80.3% false-discovery
+rate, non-significant). The same table mislabels lenalidomide (`BRD-A17883755`)
+with mode of action `"Carcinogen"`.
 
-## Specific Questions for Authors / Reviewers
+Checking all seven reported potassium-channel genes (`KCNH4`, `KCNJ12`,
+`KCNG3`, `KCNN3`, `KCNA6`, `KCNJ10`, `KCTD4`) in an independent human
+whole-blood cohort (Worthey, N = 29) shows that five of the seven are
+essentially absent from blood (0.0% of samples >= 1 CPM; median 0.00–0.13 CPM).
+The only two detected at >= 1 CPM (`KCNN3` 13.8%, `KCNA6` 93.1%) are null and
+opposite in direction (p = 0.118 and p = 0.509).
 
-1. **Batch modeling and FDR control:** How many genes—and how many of the seven `KCN*` channels—survive `DESeq2(design = ~batch + condition)` on raw unadjusted counts (without passing `group` into `ComBat_seq`) under Benjamini–Hochberg `padj < 0.05`, and how many `gseGO`/`gseKEGG` pathways survive with `pAdjustMethod = "BH"`?
-2. **Dalfampridine cMAP significance (`q = 0.803`):** Because `FDR_q_nlog10 = 0.0955` equals `FDR q = 0.8026`, why was dalfampridine highlighted as a top Connectivity Map repurposing candidate, and why is lenalidomide annotated with `Mode of action = "Carcinogen"` in Table 2?
-3. **Blood expression floor:** What are the raw (pre-ComBat) read counts and CPM distributions of `KCNH4`, `KCNJ12`, `KCNG3`, `KCNJ10`, and `KCTD4` across the three merged cohorts, and do the apparent differences originate from one cohort or from low-count variance distortion?
-4. **Cell-type composition:** Were whole-blood versus PBMC leukocyte proportions checked across the three merged cohorts (`5 vs 11`, `6 vs 7`, `51 vs 52`), given that `design = ~condition` omits age, sex, and cell-type covariates?
+| Audit Check (`PMC13790015` + GitHub R Scripts) | Observed Result |
+|---|---|
+| Batch modeling (`CocRec_vs_LC...R`) | `ComBat_seq(..., group=group, full_mod=TRUE)` then `DESeq2(~condition)` |
+| Differential expression & pathway FDR | Raw `pvalue <= 0.05` (`padj` absent); `pAdjustMethod = "none"` |
+| Table 2 headline drug: dalfampridine | `FDR_q_nlog10 = 0.0955` -> actual FDR q = 0.8026 (80.3%) |
+| Table 2 annotation check: lenalidomide | Listed as `Mode of action = "Carcinogen"` |
+| Independent blood (Worthey, N = 29) | 5/7 `KCN*` at 0.0% >= 1 CPM; `KCNN3`/`KCNA6` null, opposite sign |
 
----
+## What holds up and limits
 
-## Exact Numbers & Reproduction
+Credit is due to the authors for publishing their R scripts on GitHub and
+open-access tables in PubMed Central. This audit inspects the published code,
+tables, and an independent blood cohort rather than re-quantifying raw
+`PRJNA1184005` FASTQ files; re-running `DESeq2(~batch + condition)` with
+`padj < 0.05` and cell-type adjustment on the raw counts would clarify whether
+any other transcripts survive. Likewise, lack of blood-transcriptomic support
+for potassium channels does not test central nervous system channel modulation
+in a clinical trial.
 
-### 1. Live-Parsed Table 1 (`KCN*` Channels) & Independent Whole-Blood Check (`Worthey`, `N = 29`)
+## Questions for the authors
 
-| Gene | `PMC13790015` `log2FC` | `PMC13790015` Raw `p` (No FDR) | Worthey Blood Median CPM | Worthey `% >= 1 CPM` | Worthey Batch-Adj `log2FC` (`p`) |
-|---|---:|---:|---:|---:|---:|
-| `KCNH4` | `+1.292` | `3.59e-6` | `0.134` | **`0.0%`** | `+0.184` (`0.0026`)* |
-| `KCNJ12` | `+1.677` | `0.00191` | `0.067` | **`0.0%`** | `-0.037` (`0.7792`) |
-| `KCNG3` | `+1.787` | `0.03089` | `0.038` | **`0.0%`** | `+0.082` (`0.0133`)* |
-| `KCNN3` | `+0.651` | `0.03441` | `0.479` | `13.8%` | `-0.442` (`0.1176`) *(opposite sign)* |
-| `KCNA6` | `+0.814` | `0.04806` | `2.164` | `93.1%` | `-0.183` (`0.5087`) *(opposite sign)* |
-| `KCNJ10` | `-1.270` | `0.00116` | `0.087` | **`0.0%`** | `+0.072` (`0.5428`) |
-| `KCTD4` | `-1.051` | `0.03132` | `0.000` | **`0.0%`** | `-0.028` (`0.4816`) |
+1. How many genes — and how many of the seven `KCN*` channels — survive
+   `DESeq2(~batch + condition)` on raw counts (without passing `group` into
+   `ComBat_seq`) at `padj < 0.05`, and how many pathways survive `pAdjustMethod
+   = "BH"`?
+2. Given `FDR_q_nlog10 = 0.0955` equals q = 0.8026, why was dalfampridine
+   highlighted as a top candidate, and why is lenalidomide labeled `"Carcinogen"`?
+3. What are the raw pre-ComBat counts for the five near-zero `KCN*` genes
+   across the three merged cohorts, and were whole-blood vs PBMC cell fractions
+   checked?
 
-*\*Nominal fluctuations near the zero-expression floor (`0.04–0.13 CPM`, `0.0%` of samples `>= 1 CPM`).*
+## Reproduce
 
-### 2. Table 2 cMAP Audit (`PMC13790015`)
-- **`Dalfampridine` (`BRD-K22482860`):** Listed `FDR_q_nlog10 = 0.0955` → **`FDR q = 10^(-0.0955) = 0.8026` (`80.3%` false discovery rate; `NCS = -0.9713`)**.
-- **`Lenalidomide` (`BRD-A17883755`):** Listed `Mode of action = "Carcinogen"`.
-
-### Run
+Downloads the `PMC13790015` XML, all three GitHub R scripts, and the Worthey
+blood table live in ~5 s. Gene-by-gene Table 1 numbers and script details are
+in [DETAILS.md](DETAILS.md).
 
 ```bash
 python john-2026-kcn-repurposing/reproduce.py

@@ -1,64 +1,85 @@
-# Hoheisel, Sotzny, Scheibenbogen et al. (2025) — EBV Poly-R & Alpha-Adrenergic GPCR Autoantibody Audit (`PMC12491002`)
+# Hoheisel, Sotzny, Scheibenbogen et al. (2025) — EBV & GPCR Autoantibody Audit (`PMC12491002`)
 
-- **Publication:** Hoheisel, Fleischer, Rubarth, Sepúlveda, Sotzny, Scheibenbogen et al., *Frontiers in Immunology* (Sep 19, 2025), DOI [`10.3389/fimmu.2025.1650948`](https://doi.org/10.3389/fimmu.2025.1650948) ([`PMC12491002`](https://pmc.ncbi.nlm.nih.gov/articles/PMC12491002/)).
-- **Companion Code Repository:** [`github.com/KerstinRubarth/IMMME_SP4`](https://github.com/KerstinRubarth/IMMME_SP4).
-- **Public Upstream Data (Auto-Downloaded Live, `~5 s`):** `DataSheet1.xlsx` (`88 KB`, open-access PMC S3 supplement containing individual-level `peptide-IgG` [`N = 106`] and `protein-IgG` [`N = 95`] sheets). Zero sample IDs or personal dates are printed.
+Hoheisel, Fleischer, Rubarth, Sepúlveda, Sotzny, Scheibenbogen et al. *Frontiers in
+Immunology* (Sep 19, 2025), DOI
+[`10.3389/fimmu.2025.1650948`](https://doi.org/10.3389/fimmu.2025.1650948),
+[`PMC12491002`](https://pmc.ncbi.nlm.nih.gov/articles/PMC12491002/). Code:
+[`github.com/KerstinRubarth/IMMME_SP4`](https://github.com/KerstinRubarth/IMMME_SP4).
+Public data: `DataSheet1.xlsx` (`peptide-IgG`, N = 106; `protein-IgG`, N = 95).
 
----
+## Summary
 
-## Plain-English Summary
+Hoheisel, Sotzny, Scheibenbogen et al. ran an exploratory study of autoantibodies
+against Epstein–Barr virus peptides and matching human proteins — including three
+alpha-adrenergic receptors (`ADRA1B`, `ADRA1D`, `ADRA2C`) — in women with post-COVID
+syndrome, post-COVID ME/CFS, non-COVID ME/CFS, and healthy controls. Checking the
+assay dates recorded in `DataSheet1.xlsx` shows that in the protein-antibody assay
+(95 women), 24 of 25 healthy controls were measured on four days before any patient
+sample was run, leaving only one mixed day (1 control and 3 patients; Fisher
+p = 1.28e-21). Day-to-day drift inside controls alone and inside patients alone is as
+large as the reported patient–control gap, so the true group difference can be neither
+confirmed nor ruled out without re-testing samples randomized on shared plates.
 
-Hoheisel, Sotzny, Scheibenbogen et al. (*Frontiers in Immunology*, Sep 2025) conducted an exploratory, hypothesis-generating study measuring IgG autoantibodies against arginine-rich EBV peptides and homologous human proteins — including three alpha-adrenergic GPCRs (`ADRA1B`, `ADRA1D`, `ADRA2C`) — in women with post-COVID syndrome (`PCS`), post-COVID ME/CFS (`pcCFS`), non-COVID post-infectious ME/CFS (`piCFS`), and healthy controls (`HC`). As the paper itself states, no correction for multiple testing was applied.
+## Main findings
 
-Inspecting `DataSheet1.xlsx` shows that **`protein-IgG` (`N = 95`) is confounded with assay run day, day-to-day variation inside a single group is as large as the reported patient–control gap, and the patient–control difference can be neither confirmed nor excluded without re-assay on shared plates** (accordingly, this audit is not evidence against autoantibody removal or any clinical hypothesis):
+In `protein-IgG`, 24 of 25 healthy controls (96.0%) were run across four days
+(7–13 June 2024), while all 70 patients were run across nine later days (14–28 June;
+r = 0.973 with the 13-June split). Only 28 June includes both groups (1 control, 3
+patients). Testing assay-day drift inside a single clinical group shows marked
+variation: 5 to 6 of 14 antibodies vary across the four control days (including
+`ADRA1D`, p = 0.0011), and 7 of 14 vary across the nine patient days (`BLRF2`
+p = 0.0006; `ADRA1B` p = 0.0369). Across patient run days, daily-mean standard
+deviations (0.25–0.44 log2) match or exceed the unadjusted patient–control gap
+(0.15–0.25 log2). Treating each run day as one independent unit (9 patient-day medians
+vs 4 control-day medians) is non-significant for all three receptors (p = 0.20–0.60),
+and regression adjustment cannot separate group from day.
 
-- **Run-day separation:** **`24 of 25` (`96.0%`) controls were run on four days (`7, 11, 12, 13 June 2024`: `3, 9, 6, 6`) before any patient was run (`0 / 70` patients on `7–13 June`; all `70` patients were run across nine days `14–28 June`; exact Fisher `p = 1.28e-21`; correlation with the `13-June` cut `r = 0.973`, `R² = 0.946`)**. Only **one run day (`28 June`)** contains both groups (`1` control, `3` patients).
-- **Run-day variation inside single groups:** Run day explains substantial variance **within controls alone** across the four control run days (`7, 11, 12, 13 June` Kruskal–Wallis: **`6 / 14`** antibodies at `p < 0.05` when the 10 asterisked text cells are dropped, including `ADRA1D p = 0.0011` and `ADRA2C p = 0.0256`; **`5 / 14`** at `p < 0.05` when those 10 cells are parsed, `ADRA1D p = 0.0011`, `ADRA2C p = 0.0518`) AND **within patients alone** across the nine patient run days (diagnosis-adjusted F-test: **`7 / 14`** at `p < 0.05` under both parsed and dropped codings; patient run-day mean SD is `0.335 / 0.441 / 0.251 log2` parsed [`0.335 / 0.362 / 0.230` dropped] against unadjusted patient–control gaps of `+0.245 / +0.147 / +0.248` [`+0.245 / +0.055 / +0.210` dropped]). Treating the **run day as the unit** (`9` patient run-day medians vs `4` control run-day medians) is non-significant (`ADRA1B p = 0.20`, `ADRA1D p = 0.41` [`0.60` dropped], `ADRA2C p = 0.41` [`0.60` dropped]).
-- **Adjustment is impossible:** Because only one run day contains both groups, regression adjustment cannot estimate the patient–control difference in either direction. Ordinary OLS 95% intervals (not HC3, which is unreliable when a coefficient rests on one control and seven `14-June` patients) are wide and include both zero and the unadjusted estimate.
-- **Asterisked decimal-comma cells & positivity counts:** Ten high-AFU cells in `protein-IgG` are stored as text with a decimal comma and trailing asterisk (`ADRA2C` 5, `ADRA1D` 2, `PLD6`/`SLC24A3`/`TSPYL5` 1 each; `8` patients, `1` control; the workbook gives no legend for `*`). Naive `pd.to_numeric(..., errors="coerce")` silently drops them; `reproduce.py` parses them cleanly (strip `*`, convert `,` → `.`) and reports both parsed and dropped results. Because `60%–83%` of control values are exact zeros, positivity counts (`AFU > 0`) are reported alongside continuous tests and reproduce the paper's unadjusted differences (`ADRA1B 9/25 vs 47/69, p = 0.0083`; `ADRA2C 5/25 vs 38/70, p = 0.0045` parsed [`4/24 vs 34/66, p = 0.0036` dropped]).
-- **Collection year & unadjusted FDR context:** Collection year (`2023`) also separates groups (`protein-IgG`: `22/25` HC vs `4/70` patients; `peptide-IgG`: `26/30` HC vs `3/76` patients, `Fisher p = 2.17e-17`), but there is **no within-group sign of a storage/collection-year effect** (within-patient collection-date `rho` `p >= 0.08` for all 3 `ADRA` proteins; `0 / 12` peptides have a significant `2023` term, `min p = 0.092`; `TSPYL5` peptide is unshrunk `+3.89 → +4.26 log2`). As the paper itself states, no multiple-testing correction was applied; unadjusted panel-wide BH-FDR yields `0 / 42` `protein-IgG` (`10/42` nominal parsed [`min q = 0.190`]; `11/42` dropped [`min q = 0.172`]) and `0 / 36` `peptide-IgG` (`6/36` nominal, `min q = 0.057`).
+Two supplement quirks also matter. Ten high-signal cells in `protein-IgG` are stored
+as European decimal-comma text with an unexplained trailing asterisk (`ADRA2C` 5,
+`ADRA1D` 2, and 1 each in `PLD6`, `SLC24A3`, `TSPYL5`); standard numeric parsers drop
+them silently, so our script reports both parsed and dropped codings. In addition,
+60%–83% of control values are exact zeros. Simple presence/absence counts (`AFU > 0`)
+reproduce unadjusted elevations in `ADRA1B` (p = 0.0083) and `ADRA2C` (p = 0.0045
+parsed), while none of the three receptors correlates with Bell disability (p >= 0.075)
+or fatigue (p >= 0.414) within patients.
 
-## What Is Verified vs. What Remains Open
+Sample collection year (2023 vs earlier) also separates controls from patients in both
+sheets (Fisher p = 2.17e-17), but within-group checks show no sign of a storage-time
+effect, leaving the `TSPYL5` peptide elevation intact after year adjustment.
 
-- **Verified directly from public files:**
-  - **Parsing the 10 asterisked high-AFU cells:** `DataSheet1.xlsx` (`protein-IgG`) contains `10` decimal-comma strings with trailing `*` (`ADRA2C`: 5, `ADRA1D`: 2, `PLD6`: 1, `SLC24A3`: 1, `TSPYL5`: 1; spanning `8` unique patients and `1` control; workbook has no legend for `*`; genuine `'nd'` remains missing). Stripping `*` and converting `,` → `.` changes all-patients-vs-HC MWU `p` from `0.0089 → 0.0115` (`ADRA2C`) and `0.2876 → 0.2093` (`ADRA1D`), leaving panel-wide BH-FDR at `0 / 42` in both codings.
-  - **Positivity (`AFU > 0`) & zero inflation:** `60%–83%` of control values are exact zeros (`ADRA1B 64.0%`, `ADRA1D 60.0%`, `ADRA2C 80.0%` parsed [`83.3%` dropped]), so `log2(AFU + 1)` linear regression is a poor model. Unadjusted positivity reproduces the paper's direction: `ADRA1B 9/25 HC vs 47/69 patients (Fisher p = 0.0083)`, `ADRA1D 10/25 vs 42/70 (p = 0.1040)` [`40/68, p = 0.1587` dropped], `ADRA2C 5/25 vs 38/70 (p = 0.0045)` [`4/24 vs 34/66, p = 0.0036` dropped].
-  - **Run-day separation (`protein-IgG`, `N = 95`):** `24 / 25` (`96.0%`) controls were run on four days (`2024-06-07` [`n = 3`], `06-11` [`n = 9`], `06-12` [`n = 6`], `06-13` [`n = 6`]) before any patient was run (`0 / 70` patients on `7–13 June`; all `70` patients across `9` run days `14–28 June`; `Fisher p = 1.28e-21`; correlation with the `13-June` cut `r = 0.973`, `R² = 0.946`). Only **one run day (`2024-06-28`)** contains both groups (`1` control, `3` patients).
-  - **Within-group run-day tests & run-day-as-unit test:**
-    - *Within controls alone (`4` run days `7, 11, 12, 13 June`, Kruskal–Wallis):* **`6 / 14`** antibodies at `p < 0.05` dropped (`ADRA1D p = 0.0011`, `ADRA2C p = 0.0256`, `SLC24A3 p = 0.0239`, `SRRM3 p = 0.0196`, `EBNA3C p = 0.0198`, `EBNA3B p = 0.0340`); **`5 / 14`** parsed (`ADRA1D p = 0.0011`, `ADRA2C p = 0.0518`).
-    - *Within patients alone (`9` run days, diagnosis-adjusted F-test):* **`7 / 14`** at `p < 0.05` (`4/14` `q < 0.05` parsed; `5/14` dropped; `BLRF2 p = 0.0006`, `ADRA1B p = 0.0369`). Patient day-mean SD (`ADRA1B 0.335`, `ADRA1D 0.441 [0.362]`, `ADRA2C 0.251 [0.230] log2`) equals or exceeds the unadjusted patient–control gap (`+0.245`, `+0.147 [+0.055]`, `+0.248 [+0.210]`).
-    - *Run day as the unit (`9` patient-day medians vs `4` control-day medians, exact MWU):* `ADRA1B p = 0.20`, `ADRA1D p = 0.41` (`0.60` dropped), `ADRA2C p = 0.41` (`0.60` dropped).
-  - **Impossibility of regression adjustment:** Ordinary OLS 95% CIs (avoiding HC3 on a 1-control / 7-patient boundary cell) under `<= 14 June` are `ADRA1B [-1.07, +0.34]`, `ADRA1D [-1.39, +0.54]` (`[-1.25, +0.44]` dropped), `ADRA2C [-0.68, +0.53]` (`[-0.61, +0.30]` dropped); under `<= 13 June` they widen to `[-2.32, +0.58]`, `[-2.29, +1.68]` (`[-2.17, +1.31]`), and `[-1.71, +0.78]` (`[-1.15, +0.63]`). Each interval spans both zero and the unadjusted gap; adjusted FDR counts are omitted because the contrast is not estimable.
-  - **Collection year & storage check (no within-group sign of a storage effect):** Although `2023` collection separates groups (`protein-IgG`: `22/25` HC vs `4/70` patients; `peptide-IgG`: `26/30` HC vs `3/76` patients, `p = 2.17e-17`), within patients `ADRA` levels are unrelated to collection date (pooled `p = 0.082–0.871`; by-group `rho -0.11 to +0.22`), and in `peptide-IgG` the `2023` year term is non-significant for all `12` peptides (`0 / 12`, `min p = 0.092`), leaving `TSPYL5` unshrunk (`+3.89 → +4.26 log2`, ordinary OLS 95% CI `[+1.00, +7.51]`).
-  - **Unadjusted BH-FDR, clinical correlations & patient-subgroup check:** As the paper states, no multiple-testing correction was applied; unadjusted panel-wide BH-FDR gives `0 / 42` `protein-IgG` (`10/42` nominal parsed [`min q = 0.190`]; `11/42` dropped [`min q = 0.172`]) and `0 / 36` `peptide-IgG` (`6/36` nominal, `min q = 0.057`, `3/36` within-contrast). Within patients, none of the 3 GPCRs correlate significantly with Bell disability (`|r| <= 0.214, p >= 0.075`) or fatigue (`|r| <= 0.102, p >= 0.414`). For `pcCFS vs PCS` (`22 vs 16`, a subgroup comparison the paper does **not** claim for these proteins), plain Mann–Whitney / ROC AUCs with 95% bootstrap CIs are `ADRA1B 0.54 [0.36, 0.73]`, `ADRA1D 0.41 [0.23, 0.59]` (`0.43 [0.25, 0.62]` dropped), `ADRA2C 0.47 [0.30, 0.66]` (`0.51 [0.33, 0.70]` dropped), with null within-shared-run-day stratified permutation tests (`p = 0.34–1.00` parsed; `0.48–0.57` dropped).
-- **Remains open (not established by this check):**
-  - Because `24/25` controls were run on four days before any patient and only one run day (`28 June`) contains both groups, **the patient–control difference in `protein-IgG` can be neither confirmed nor excluded without re-assay on shared, randomized plates** with bridging controls.
-  - The `peptide-IgG` sheet has no assay run-date column, so plate/day randomization cannot be checked from `DataSheet1.xlsx` alone.
-
-## Specific Questions for Authors / Reviewers
-
-1. **Assay run-day confounding (`p = 1.28e-21`) and within-group day variation:** Why were `24 of 25` controls run on four days (`7, 11, 12, 13 June 2024`) before any patient was run (`14–28 June`), leaving only one mixed run day (`28 June`: `1` control, `3` patients), and were inter-day bridging controls used given significant day-to-day variation inside controls alone (`5–6/14` proteins, `ADRA1D p = 0.0011`) and patients alone (`7/14` proteins, `BLRF2 p = 0.0006`)?
-2. **Meaning of `*` on ten high-AFU cells:** What does the trailing asterisk on the `10` decimal-comma `protein-IgG` cells (`ADRA2C` 5, `ADRA1D` 2, `PLD6`/`SLC24A3`/`TSPYL5` 1 each) denote, as no legend appears in `DataSheet1.xlsx`?
-3. **Lack of GPCR correlation with symptom severity & peptide plate randomization:** Given that none of `ADRA1B`, `ADRA1D`, or `ADRA2C` correlate with Bell disability (`p >= 0.075`) or fatigue (`p >= 0.414`), and that `peptide-IgG` lacks an assay run-date column alongside a `2023` collection-year split (`p = 2.17e-17`), do the `protein-IgG` and `TSPYL5` `peptide-IgG` differences replicate on randomized shared plates?
-
----
-
-## Exact Numbers & Reproduction
-
-| Audit Check (`PMC12491002` `DataSheet1.xlsx`) | Observed Result (`Parsed *` / `Dropped *`) |
+| Audit check (`DataSheet1.xlsx`) | Observed result (parsed `*` / dropped `*`) |
 |---|---|
-| Ten asterisked decimal-comma AFU cells (`*`, no legend) | `10` cells (`ADRA2C` 5, `ADRA1D` 2, `PLD6`/`SLC24A3`/`TSPYL5` 1 each; `8` patients, `1` control) |
-| Run-day split (`7–13 June` vs `14–28 June, 2024`) | **`24/25` (`96.0%`) HC on 4 days before any patient (`0/70`); `1` mixed day (`28 June`: `1` HC, `3` patients); `r = 0.973`, `R² = 0.946`, `Fisher p = 1.28e-21`** |
-| Within-control 4-day Kruskal–Wallis (`7, 11, 12, 13 June`) | **`5/14` (`p < 0.05`) parsed (`ADRA1D p = 0.0011`, `ADRA2C 0.0518`) / `6/14` dropped (`ADRA1D 0.0011`, `ADRA2C 0.0256`)** |
-| Within-patient 9-day diagnosis-adjusted F-test | **`7/14` (`p < 0.05`) both (`4/14` `q < 0.05` parsed / `5/14` dropped; `BLRF2 p = 0.0006`); day-mean SD `0.25–0.44` ≥ group gap `0.15–0.25`** |
-| Run day as unit (`9` patient-day vs `4` control-day medians) | `ADRA1B p = 0.20`, `ADRA1D p = 0.41` (`0.60`), `ADRA2C p = 0.41` (`0.60`) |
-| Positivity (`AFU > 0`; `60–83%` HC are exact zeros) | `ADRA1B 9/25 vs 47/69 (p = 0.0083)`; `ADRA1D 10/25 vs 42/70 (p = 0.104)` [`40/68, 0.159`]; `ADRA2C 5/25 vs 38/70 (p = 0.0045)` [`4/24 vs 34/66, 0.0036`] |
-| Ordinary OLS adjusted 95% CIs (`<= 14 Jun` / `<= 13 Jun`) | Unestimable (all span 0 and unadjusted gap): `ADRA1B [-1.07, +0.34]` / `[-2.32, +0.58]`, `ADRA1D [-1.39, +0.54]` / `[-2.29, +1.68]`, `ADRA2C [-0.68, +0.53]` / `[-1.71, +0.78]` |
-| Collection year `2023` & within-group storage check | `22/25 vs 4/70` protein, `26/30 vs 3/76` peptide (`p = 2.17e-17`); **no within-group sign of a storage effect** (within-patient `p >= 0.08`; peptide `2023` term `0/12`, `min p = 0.092`; `TSPYL5 +3.89 → +4.26`) |
-| Unadjusted BH-FDR (paper states no correction applied) | `protein-IgG`: **`0/42`** (`10/42` nominal parsed [`min q = 0.190`] / `11/42` dropped [`0.172`]); `peptide-IgG`: **`0/36`** panel-wide (`6/36` nominal, `min q = 0.057`) |
-| Plain `pcCFS vs PCS` ROC AUC `[95% CI]` *(not a paper claim)* | `ADRA1B 0.54 [0.36, 0.73]`, `ADRA1D 0.41 [0.23, 0.59]` (`0.43 [0.25, 0.62]`), `ADRA2C 0.47 [0.30, 0.66]` (`0.51 [0.33, 0.70]`); shared-day `p = 0.34–1.00` |
+| Run-day split (`protein-IgG`, N = 95) | 24/25 HC on 7–13 June vs 70/70 patients on 14–28 June (p = 1.28e-21; 1 mixed day) |
+| Within-control 4-day drift (KW) | 5/14 p < 0.05 parsed (`ADRA1D` p = 0.0011) / 6/14 dropped (`ADRA2C` 0.0256) |
+| Within-patient 9-day drift (diag-adj F) | 7/14 p < 0.05 both (`BLRF2` p = 0.0006); day-mean SD 0.25–0.44 >= group gap |
+| Run day as unit (9 vs 4 day medians) | `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60), `ADRA2C` p = 0.41 (0.60) |
+| Unadjusted positivity (`AFU > 0`) | `ADRA1B` 9/25 vs 47/69 (p = 0.0083); `ADRA2C` 5/25 vs 38/70 (p = 0.0045) |
+| Unadjusted panel-wide BH-FDR | `protein-IgG` 0/42 (min q = 0.190 / 0.172); `peptide-IgG` 0/36 (min q = 0.057) |
+| Collection year (2023) storage check | No within-group sign (within-patient p >= 0.08; peptide 2023 term 0/12, min p = 0.092) |
 
-### Run
+## What holds up and limits
+
+The authors transparently described the work as exploratory with no multiple-testing
+correction. Unadjusted positivity differences reproduce directly, and collection-year
+gaps show no storage artifact. Because controls and patients were assayed on almost
+separate days in `protein-IgG`, this audit can neither confirm nor exclude a true
+autoantibody difference, and it is not evidence against autoantibody removal or any
+clinical hypothesis. The `peptide-IgG` sheet omits assay run dates, so plate
+randomization cannot be checked there.
+
+## Questions for the authors
+
+1. Why were 24 of 25 controls run across four days before any patient sample, and were
+   inter-day bridging controls used to control day-to-day drift?
+2. What does the trailing asterisk on the 10 decimal-comma `protein-IgG` cells mean?
+3. Do the `protein-IgG` and `TSPYL5` `peptide-IgG` differences replicate on shared,
+   randomized plates?
+
+## Reproduce
+
+Run [`reproduce.py`](reproduce.py) (~5 s live PMC download, zero sample IDs printed).
+Full parsed vs dropped statistics, OLS confidence intervals, and subgroup ROC checks
+are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python scheibenbogen-2025-ebv-gpcr-autoantibodies/reproduce.py

@@ -1,78 +1,89 @@
-# Oda et al. (*Cells* Oct 2026, `PXD081034` / `PMC13761425`) — CHARM Longitudinal PBMC-EV Proteomics Contamination & Within-Batch Paired `DiD` Audit
+# Oda et al. (2026) — Longitudinal PBMC-EV Proteomics Audit (`PXD081034`)
 
-> **Research use only — not clinical advice.** This methodological audit inspects public PRIDE `.mzTab` files, Thermo `.raw` creation headers, and published tables for scientific verification only.
+Oda K, Belmonte A, Boulifard D, et al. *Cells* (Oct 29, 2026), 15(21):1969, PMID
+43027326, [`PMC13761425`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13761425/), DOI
+[`10.3390/cells15211969`](https://doi.org/10.3390/cells15211969). Public data: all 34
+`.mzTab` files and Thermo `.raw` timestamps on EBI PRIDE
+[`PXD081034`](https://www.ebi.ac.uk/pride/archive/projects/PXD081034), plus bovine
+reference sequences (`UniProt UP000009136`).
 
-- **Publication:** Oda K, Belmonte A, Boulifard D, Jakubski S, White L, Beckett C, Letizia A, Porter C, Villasante E, Johnson YS, & Wijayalath W, *"Extracellular Vesicle Protein Cargo Reveals Potential Long-Term Biological Impact of Long COVID"*, *Cells* (Oct 29, 2026), `15(21):1969` | PMID: `43027326` | [`PMC13761425`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13761425/) | DOI: [`10.3390/cells15211969`](https://doi.org/10.3390/cells15211969).
-- **Public Upstream Data (Auto-Downloaded Live):** All **`34 / 34`** `.mzTab` files and `2 KB` Thermo `.raw` creation-timestamp headers deposited on EBI PRIDE [`PXD081034`](https://www.ebi.ac.uk/pride/archive/projects/PXD081034), plus PRIDE project metadata and bovine reference sequences (`UniProt UP000009136`). Zero participant labels or individual run identifiers are printed. *(Mirror note: on an earlier check, one follow-up `.mzTab` entry returned an `819 B` HTML index page on one EBI PRIDE mirror, giving `33 / 34` files; on 22 Dec 2026 all `34 / 34` files downloaded intact, so all `34`-file results lead below alongside the paper's own `16`-pair analysis set.)*
-- **Reproduction Script:** [`reproduce.py`](reproduce.py) (standalone live download, `0 B` stderr, zero hardcoded numbers).
+## Summary
 
----
+Oda et al. profiled proteins inside tiny extracellular vesicles released in the lab by
+thawed immune cells from 17 US Marine recruits (8 with Long COVID, 9 recovered) before
+infection and 6–8 months later. Auditing all 34 public mass-spectrometry files shows
+that skin, hair, and serum-list contaminants make up 97% of the matched protein signal
+(96.95% of summed MS1 intensity), 92.5% of identified spectra, and 38% (37.79%) of
+protein entries. Comparing each person's change from baseline to follow-up within the
+same instrument batch finds 0 of 37 testable proteins significant after adjusting for
+multiple testing (0 of 35 on the paper's 16-pair subset), and no SARS-CoV-2 protein
+appears in any run. Because the two cohorts were run 11 days apart, baseline always
+preceded follow-up on the instrument, and power is low, smaller true protein changes
+cannot be excluded.
 
-## Plain-English Summary
+## Main findings
 
-Oda et al. (*Cells*, Oct 29, 2026) performed longitudinal label-free nano-LC-MS/MS proteomics on extracellular vesicles released **ex vivo by cultured freeze-thawed PBMCs** (`PBMC-EVs`, not direct circulating plasma EVs) from `17` CHARM US Marine recruits (`9` `NON_PASC`, `8` `PASC`) sampled pre-infection (`T0`) and `6–8` months post-infection (`T1`/`C2`), using `10%` exosome-depleted FBS culture media and ExoQuick-TC ULTRA polymer precipitation with `10 µg` BCA protein loading.
+The paper notes that skin and culture-serum contaminants were filtered out during
+analysis, but it does not report how large they were. Across all 34 runs, skin and
+hair keratins alone take a median of 93.27% of the matched human-database signal;
+adding other epidermal and serum-list proteins brings the three lists to 96.95% of
+summed MS1 signal, 92.50% of spectra, and 37.79% of protein entries. Only 3.05% of the
+signal falls outside those lists, and 75% of those entries rely on a single peptide
+(entries with two or more peptides carry 0.58%). Checking peptides against cow
+sequences shows `AHSG` is entirely bovine-compatible, whereas albumin (`ALB`) is
+largely human-only (17 of 23 distinct peptides are human-only, present in all 34 runs)
+and should not be labeled as cow-serum carry-over.
 
-**What the manuscript already discloses (confirmed directly in all `34` PRIDE files):**
-- Section 2.6 discloses that *"paired T0 and T1 samples from each individual were analyzed within the same instrument run, with PASC and non-PASC cohorts run in separate, sequential batches"*.
-- Sections 2.7 and 3.3 state that skin/keratinocyte proteins and potential FBS contaminants were removed downstream during analysis (without quantifying their size, listing the removed proteins, or reporting a procedural blank).
-- Section 2.1 discloses excluding one participant for lacking follow-up EV markers; Section 3.2 reports that canonical tetraspanins **`CD63` and `CD81` were not detected (`0 / 34`)**, **`CD9` appeared once (`1 / 34`)**, and core marker counts fell significantly from baseline to follow-up in the comparison group (Figure 2B); Section 3.3 reports the single-person case hit counts (`169` at baseline and `> 500` at follow-up) and frames it as an `n = 1` case observation alongside a pooled five-participant group and a hypothesis-generating framing; and Section 3.4.4 / Limitations report **no SARS-CoV-2 protein in any run (`0 / 34`)**. *(The Highlights and Limitations section go further in stating that the comparison group "demonstrates … bona fide, phenotype-specific cellular memory".)*
+Raw instrument timestamps confirm that all 18 recovered-group runs occurred on
+15–17 May 2025 and all 16 Long COVID runs on 29–31 May 2025 (11.4 days apart). In all
+17 recruits, baseline was injected right before follow-up, and spectra dropped from
+baseline to follow-up in 15 of 17 pairs, confounding time point with injection order.
+Within-batch paired change comparisons across all 17 pairs yield 0 of 37 testable
+proteins passing a 5% false-discovery rate (minimum q = 0.136 normalized; 0.372 raw),
+and 0 of 35 on the paper's 16-pair subset (minimum q = 0.288 normalized; 0.409 raw).
 
-Auditing all `34` deposited PRIDE `.mzTab` files and `.raw` headers reveals **four findings that the manuscript does not quantify or does not test**:
+The manuscript's pathway networks used unthresholded per-person follow-up-to-baseline
+ratios without across-subject testing. In the deposited files, skin-contaminant ratios
+alone span 0.07- to 6.80-fold (central 95%), enclosing 89% of the paper's Table S3
+ratios. In the deepest follow-up run (514 proteins, behind the single-person case),
+complement and lipoprotein peptides (`C3`, `C4A`, `APOB`, `A2M`) are 88%–100%
+bovine-compatible, matching culture-serum carry-over. Confirming the manuscript,
+vesicle markers `CD63` and `CD81` are absent in all 34 runs, `CD9` appears once, and
+no SARS-CoV-2 protein appears in any run (0 of 34).
 
-1. **Contamination size across three measures — `97%` of summed MS1 signal, `92.5%` of spectra, and `38%` of protein entries (denominator: proteins matched to the human search database):** The paper reports removing skin and serum contaminants but not how large they were. Across all `34` runs, **keratins (skin and hair)** alone take **`93.27%` median (`79.53%–96.45%`)** of the summed MS1 abundance matched to the human search database (`82.58%` from just four keratins: `KRT1, KRT9, KRT10, KRT2`; `77.14%` of identified spectra; `17.69%` of protein entries). Adding non-keratin epidermal desmosome/envelope proteins (`47.82%` median of non-keratin MS1) and soluble serum-list proteins (`4.67%` median of non-keratin MS1) brings the three lists together to **`96.95%` median (`84.71%–99.00%`) of summed MS1 signal**, **`92.50%` (`58.89%–95.52%`) of identified spectra**, and **`37.79%` (`12.06%–48.68%`) of protein entries**. Only **`3.05%` (`1.00%–15.29%`)** of summed MS1 signal falls on proteins outside these lists, and **`75%`** of those protein entries rest on a single peptide (`53%` on a single spectrum); entries with two or more peptides carry just **`0.58%`** of the summed MS1 signal (median `17` proteins/run). The low run depth (median `138` proteins, `2,816` spectra in a 110-minute run) suggests that little identifiable human protein reached the column; what the `10 µg` BCA assay measured cannot be told from the deposit. *(Benchmark context: in one comparable monocyte-line EV deposit using the same precipitation reagent at `200 µg` input, `PXD004062`, keratins take `8–19%` of spectra [median `10%`] and `3%` of protein entries vs `77%` and `18%` here; typical values for low-input primary-cell preparations are not known.)*
-   - **Peptide species origin (`UniProt UP000009136`):** Because the search database was human-only, bovine culture-serum proteins appear only via peptides identical in both species. **`AHSG`** is seen exclusively through bovine-compatible peptides (`5 / 5` distinct peptides identical in cattle), whereas **albumin (`ALB`) is largely human** (`17 / 23` distinct peptides are human-only, with human-only peptides present in **`34 / 34` runs**, source unknown) — albumin should **not** be labeled as FBS carry-over.
-2. **Raw-file timestamps (`15–17 May` vs `29–31 May 2025`), fixed injection order, and within-batch paired `DiD` (`0 / 37` all `17` pairs; `0 / 35` paper's own `16`-pair set):** Reading the Thermo `.raw` creation stamps confirms `100%` cohort-batch separation across two multi-day runs (`NON_PASC`, batch `P1817`, `18` runs: **`15–17 May 2025`**; `PASC`, batch `P1832`, `16` runs: **`29–31 May 2025`**, `11.4` days apart, `188` min median spacing; the `2025-05-15` / `2025-05-28` strings in `.mzTab` paths are folder names). Crucially, in **all `17 / 17` participants (`9/9` and `8/8`), the baseline (`T0`) run was acquired directly before the follow-up (`C2`) run**: time point is confounded with injection order (spectra fall from baseline to follow-up in `15 / 17` pairs, and `76%` of skin-protein ratios are below `1`), so a baseline-to-follow-up decline common to both groups cannot be read as biology. Baseline shifts reflect the batch split (`DSG1 -1.12 log2, p = 5.86e-4, q = 0.0404`; `ALB +1.55, p = 0.0066`; keratin share `T0 p = 0.0037`, `C2 p = 0.0274`). Across all `17` pairs (`8 vs 9`), **within-batch paired longitudinal `DiD`** yields **`0 / 37` proteins passing `BH-FDR < 0.05`** (`min q = 0.1358` normalized; `0 / 37`, `min q = 0.3717` raw `log2`); on the **paper's own analysis set** (leaving out the participant the paper excluded, `7 vs 9` pairs), `DiD` yields **`0 / 35`** (`min q = 0.2882` normalized; `0 / 35`, `min q = 0.4085` raw). Three caveats qualify that null: (a) **`21 / 37`** tested proteins (`19` epidermal + `2` serum) are on our own contaminant lists, leaving only `16` outside (`9` with all `17` pairs); (b) the contrast has **`80%` power only for roughly `10-fold` differences** at full pairs (`2.38 SD`, `3.38 log2` at median `SD = 1.42`, and `~20-fold` for the median tested protein); and (c) albumin (a carry-over protein) comes close and passes `q < 0.05` in **`2 / 17` leave-one-pair-out states** (`q = 0.0394` and `0.0409` normalized; raw `p = 0.0637`). The top non-contaminant protein (`SLK`, `DiD = -1.37, p = 0.0599, q = 0.5193`) rests on a **single-peptide identification** (median `1` peptide/run, `2` distinct sequences across `29` runs).
-3. **Untested per-person ratios lie inside the skin-contaminant noise floor (`0.07–6.80-fold`):** As Methods 2.7 describes, the manuscript's STRING/Reactome networks took unthresholded per-person follow-up/baseline ratios (`T1/T0 ≠ 1`) without across-subject differential testing (`277` listed ratios across `89` proteins in Table S3, `39` in a single person). In the deposited files, **skin proteins alone (`616` person-protein ratios)** — which cannot carry participant biology — span a central `95%` follow-up/baseline range of **`0.07` to `6.80-fold`** (`53%` beyond `2-fold`, `76%` below `1`), and **`89%` of the paper's listed Table S3 ratios fall inside that skin-protein noise band**.
-4. **The deepest run (the run behind the paper's single-person case) carries serum-type proteins whose complement and lipoprotein peptides are largely bovine:** One follow-up run (`514` total / `486` non-keratin / `384` quantified proteins — `3.06×` its own baseline, `3.7×` the `34`-run median, `ALB = 17.9×` median; keratin `1.20×` its own baseline vs non-keratin `3.76×`) belongs to the participant behind the paper's single-person case. Across a reference 18-protein plasma panel, `11 / 18` are completely absent in all `34` runs (`NOTCH3` has one unquantified entry), while `8 / 8` rare targets (`F13A1, MMP9, VWF, C3, C4A, MPO, APOB, CD9`) appear exclusively in that deepest run (context: `269` genes in that run appear nowhere else, and `829 / 1,364` dataset genes occur in a single run). Checking peptides against bovine `UP000009136` shows that **`C3` (`9 / 10`), `C4A` (`7 / 8`), `APOB` (`7 / 8`), and `A2M` (`5 / 5`) peptides are mostly bovine-compatible** — consistent with **culture-serum carry-over** rather than human plasma-only signal. Meanwhile, canonical markers confirm the paper's Section 3.2: `CD63/CD81 = 0 / 34`, `CD9 = 1 / 34`, ESCRT/flotillins/syntenin/`CD45` (`TSG101, PDCD6IP, FLOT1, FLOT2, SDCBP, PTPRC`) are all `0 / 34`; core cytosolic ExoCarta markers (`0–7`) track run depth (`Spearman rho = 0.74`) and fall in both groups, significantly in the comparison group (`NON_PASC`: `7 → 4`, `Δ = -2.33, p = 0.0037`; `PASC` all `8` pairs: `4 → 2`, `Δ = -1.62, p = 0.0887`; paper's own `7`-pair set: `4 → 3`, `Δ = -1.29, p = 0.1878`, matching Figure 2B); two runs have `0 / 7` core markers quantified (one is the follow-up run of the participant the paper excluded, the other has one marker identified but unquantified); and **no SARS-CoV-2 protein is detected in any run (`0 / 34`)**.
-
----
-
-## What Is Verified vs. What Remains Open
-
-| Aspect | Verified Directly from Public EBI PRIDE Files (`PXD081034`, All `34` Runs) | What Remains Open |
+| Check (`PXD081034`, all 34 runs) | Recomputed result | Context |
 |---|---|---|
-| **Sequential cohort batches & injection order (Sec. 2.6)** | **Confirmed from `.raw` creation stamps:** `18/18` `NON_PASC` (`P1817`) run `15–17 May 2025` vs `16/16` `PASC` (`P1832`) run `29–31 May 2025` (`11.4` days apart). Baseline directly precedes follow-up in **`17 / 17`** participants; spectra decline in `15 / 17`. | Within-batch `Δ(C2 − T0)` cancels additive batch offsets, but time point remains confounded with injection order (and sample age), so common baseline-to-follow-up declines cannot be interpreted as biology. |
-| **Quantitative contamination load (Sec. 2.7/3.3)** | **Three measures (human-DB matches):** `96.95%` summed MS1 (`93.27%` keratins, `82.58%` top-4 keratins), `92.50%` spectra, `37.79%` protein entries. `3.05%` outside lists (`75%` single-peptide; `0.58%` with `>= 2` peptides). `AHSG` `5/5` bovine-compatible; `ALB` `17/23` human-only (`34/34` runs). | Unidentified signal, cattle-only peptides, trypsin, and where skin keratins entered cannot be resolved from `.mzTab` files without procedural blanks or searching the raw files against a combined human+bovine+contaminant database. |
-| **Within-batch paired `DiD` (`933` non-keratin proteins)** | **`0 / 37` (`min q = 0.1358` norm, `0.3717` raw) on all `17` pairs; `0 / 35` (`0.2882` / `0.4085`) on paper's `16`-pair set.** `21 / 37` tested proteins are on contaminant lists; `ALB` passes in `2 / 17` LOO states (`q = 0.0394 / 0.0409`). | Low statistical power (`~10-fold` MDE at `80%` power for full pairs, `~20-fold` median tested protein) and `21 / 37` contaminant composition mean this null cannot exclude modest EV differences in cleaner, larger cohorts. |
-| **Untested per-person ratios & deepest run** | Skin-protein `C2/T0` ratios span `0.07–6.80-fold` (central `95%`, enclosing `89%` of Table S3 ratios). Deepest run (`514` proteins, `17.9×` `ALB`) belongs to the paper's single-person case; its `C3/C4A/APOB/A2M` peptides are `88–100%` bovine-compatible. | Re-searching raw files with cattle sequences included and injecting medium+ExoQuick blanks would directly separate culture-serum carry-over from PBMC-EV cargo. |
+| Three contaminant lists combined | 96.95% MS1, 92.50% spectra, 37.79% entries | Keratins alone 93.27% MS1; outside lists 3.05% (0.58% >= 2 peptides) |
+| Peptide species (`UP000009136`) | `ALB` 17/23 human-only (34/34 runs); `AHSG` 5/5 bovine | Deepest-run `C3`/`C4A`/`APOB`/`A2M` 88%–100% bovine-compatible |
+| Batch timing & injection order | 15–17 May vs 29–31 May 2025 (11.4 days apart) | Baseline right before follow-up in 17/17; spectra fall in 15/17 |
+| Within-batch paired `DiD` | 0 of 37 (all 17 pairs, min q = 0.136 / 0.372) | Paper's 16-pair set: 0 of 35 (min q = 0.288 / 0.409); 80% MDE ~10x |
+| Skin-protein noise & viral check | Skin ratios 0.07–6.80-fold (encloses 89% of Table S3) | No SARS-CoV-2 protein in any run (0/34); `CD63`/`CD81` 0/34 |
 
----
+## What holds up and limits
 
-## Specific Questions for Authors / Reviewers
+The authors transparently disclosed the sequential cohort batches, downstream
+contaminant filtering, exclusion of one participant lacking follow-up markers, absence
+of `CD63`/`CD81`, comparison-group marker decline, single-person case framing, and
+absence of SARS-CoV-2 proteins. Two limits remain: the paired test has 80% power only
+for ~10-fold shifts (~20-fold for the median tested protein), and human-only `.mzTab`
+searches cannot resolve cow-only peptides or contamination sources without blank
+controls and a combined human-plus-bovine database search.
 
-1. **Quantifying removed contaminants & procedural blanks (`97%` MS1 / `92.5%` spectra / `38%` entries):** Given that skin/hair keratins and epidermal proteins account for `93–97%` of summed human-DB MS1 signal (with only `0.58%` on non-list proteins supported by `>= 2` peptides), were procedural blank controls (culture medium + ExoQuick-TC without cells) injected, and which exact protein list was removed under Section 2.7?
-2. **Fixed injection order (`T0` directly before `C2` in `17 / 17` pairs) & skin-protein noise band (`0.07–6.80-fold`):** Because baseline always directly preceded follow-up (spectra drop in `15 / 17` pairs, `76%` of skin-protein ratios fall below `1`), and `89%` of the unthresholded ratios in Table S3 lie within the central `95%` spread of skin contaminants alone, should the network profiles and baseline-to-follow-up marker drops be treated strictly as exploratory rather than statistically established group signatures?
-3. **Bovine-compatible complement & lipoprotein peptides in the deepest run:** In the follow-up run behind the single-person case (`514` proteins, `3.76×` its own baseline non-keratin signal), `9/10` `C3`, `7/8` `C4A`, `7/8` `APOB`, and `5/5` `A2M` peptides are identical in cattle (`Bos taurus`). Could re-searching against a combined human+bovine database clarify whether those detections reflect culture-serum carry-over rather than human PBMC-EV biology?
+## Questions for the authors
 
----
+1. Were procedural blanks (medium plus ExoQuick-TC without cells) run, and which exact
+   proteins were removed under Section 2.7?
+2. Given the fixed baseline-before-follow-up injection order and skin-protein ratio
+   spread (0.07–6.80-fold), should the network profiles and marker declines be treated
+   as exploratory?
+3. Would re-searching the raw files against a combined human-plus-bovine database
+   clarify whether deepest-run `C3`, `C4A`, `APOB`, and `A2M` reflect cow-serum
+   carry-over?
 
-## Exact Numbers & Reproduction
+## Reproduce
 
-### Archive, Batch Timestamps, & Contamination QC (All `34 / 34` Valid `.mzTab` Files; Reproduced Live by [`reproduce.py`](reproduce.py))
-
-| Metric | Observed Result (`34 / 34` Runs) | Context / Note |
-|---|---|---|
-| **PRIDE archive & raw timestamps** | `34 / 34` valid `.mzTab` (`17` pairs); `NON_PASC` (`P1817`): **`15–17 May 2025`** (`18` runs); `PASC` (`P1832`): **`29–31 May 2025`** (`16` runs) | `11.4` days apart; median `188` min spacing; `T0` directly precedes `C2` in **`17 / 17`** participants (spectra fall in `15 / 17`) |
-| **Skin/hair keratins (`KRT*`)** | **`93.27%`** med MS1 (`79.53%–96.45%`); `82.58%` top-4 (`1,9,10,2`); **`77.14%`** spectra; **`17.69%`** entries | `NON_PASC` med `94.2%` vs `PASC` `90.9%` (`T0 p = 0.0037`, `C2 p = 0.0274`) |
-| **Three contaminant lists combined** | **`96.95%`** med MS1 (`84.71%–99.00%`); **`92.50%`** spectra (`58.89%–95.52%`); **`37.79%`** entries (`12.06%–48.68%`) | Denominator = proteins matched to the human search database; epidermal non-KRT = `47.82%` of non-KRT MS1; serum-list = `4.67%` |
-| **Outside the three lists** | **`3.05%`** med MS1 (`1.00%–15.29%`); **`0.58%`** MS1 for `>= 2`-peptide entries (`17` med proteins/run) | **`75%`** of outside-list protein entries rest on `1` peptide (`53%` on `1` PSM) |
-| **Peptide species (`UP000009136`)** | `ALB`: **`17/23` human-only** (`34/34` runs); `AHSG`: **`5/5` bovine-compatible**; deepest run `C3 9/10`, `C4A 7/8`, `APOB 7/8`, `A2M 5/5` bovine-compatible | Albumin is largely human (not FBS); `AHSG` & deepest-run complement/lipoprotein peptides match culture-serum carry-over |
-| **Core ExoCarta (`0–7`) paired `T0 → C2`** | `NON_PASC` (`n=9`): `7 → 4` (`-2.33, p = 0.0037`); `PASC` all `8`: `4 → 2` (`-1.62, p = 0.0887`); paper's `7`-pair set: `4 → 3` (`-1.29, p = 0.1878`) | Matches Fig. 2B (significant in comparison group only); tracks depth (`rho = 0.74`); `2/34` have `0/7` quantified (`1/34` identified); `CD63/CD81/ESCRT/FLOT/SDCBP/CD45 = 0/34`, `CD9 = 1/34` |
-| **Deepest run (single-person case)** | `514` total (`486` non-KRT, `384` quant; `3.06×` own `T0`; `3.7×` median; `ALB 17.9×` median; non-KRT `3.76×` vs KRT `1.20×` own `T0`) | `11/18` reference panel absent (`+NOTCH3` unquant); `269` unique genes (`829/1,364` single-run overall); `8/8` rare targets solely here |
-| **SARS-CoV-2 proteins** | **`0 / 34` runs** | No SARS-CoV-2 protein in any run (confirming Sec. 3.4.4 / Limitations) |
-
-### Within-Batch Paired `DiD` Scan (`933` Unique Quantified Non-Keratin Proteins)
-
-| Contrast | Normalization / Subset | Tested (`≥ 3`/arm) | Nominal `p < 0.05` | **`BH-FDR < 0.05`** | Minimum `q` | Context / Note |
-|---|---|---:|---:|---:|---:|---|
-| `T0` `PASC vs NON_PASC` *(batch-confounded)* | `nonkrt_norm` | `69` | `9` | `1` | `0.0404` | `DSG1` (`-1.12, p = 5.86e-4, q = 0.0404`), `ALB` (`+1.55, p = 0.0066`) |
-| `C2` `PASC vs NON_PASC` *(batch-confounded)* | `nonkrt_norm` | `59` | `5` | `0` | `0.3479` | — |
-| **PRIMARY Within-Batch `DiD` (all `17` pairs: `8 vs 9`)** | **`nonkrt_norm`** | **`37`** | **`1`** | **`0`** | **`0.1358`** | `21/37` on contaminant lists; `80%` MDE `~10-fold` (`~20-fold` med protein); `ALB` passes in `2/17` LOO states (`q = 0.0394, 0.0409`) |
-| Within-Batch `DiD` (all `17` pairs: `8 vs 9`) | `raw_log2` | `37` | `0` | **`0`** | `0.3717` | `ALB` raw `p = 0.0637`; `SLK` single-peptide (`p = 0.0599, q = 0.5193`) |
-| **Paper's Own Set `DiD` (`7 vs 9`, excl. excluded participant)** | **`nonkrt_norm` / `raw_log2`** | **`35`** | `2` / `0` | **`0`** | **`0.2882` / `0.4085`** | Matches paper's Section 2.1 exclusion |
-| Skin-protein raw `C2/T0` noise band (`616` ratios) | Raw MS1 ratios | — | — | — | — | Central `95%` = **`0.07–6.80-fold`** (`53% > 2-fold`, `76% < 1`; encloses `89%` of Table S3 ratios) |
-
-### Run
+Run [`reproduce.py`](reproduce.py) (live PRIDE download, zero participant or run IDs
+printed). Full breakdown tables and leave-one-out checks are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python pxd081034-charm-pbmc-ev-proteomics/reproduce.py

@@ -1,68 +1,90 @@
-# Michigan 24-Hour HPA-Axis Series (2004–2020) — Alternating Two-Hour Boundary Audit
+# Michigan 24-Hour HPA-Axis Series (2004–2020) — Two-Hour Boundary Audit
 
-> **Research use only — not clinical advice.** This methodological audit inspects public figures and open comparator data for scientific verification only.
+Audit of the shared Michigan inpatient 10-minute hormone cohort (serum cortisol
+and plasma ACTH, 09:00–09:00) across Crofford et al. (2004, `PMID 15157948`),
+Liu et al. (2014, *JASA*, [`PMC3979568`](https://pmc.ncbi.nlm.nih.gov/articles/PMC3979568/)),
+a 2015 ACTH plot (*Stat Med*, [`PMC4592415`](https://pmc.ncbi.nlm.nih.gov/articles/PMC4592415/)),
+and Pednekar et al. (2020, *IEEE TBME* 67(11):3163–3172,
+[DOI 10.1109/TBME.2020.2978801](https://doi.org/10.1109/TBME.2020.2978801);
+preprint [`NSF PAR 10141525`](https://par.nsf.gov/servlets/purl/10141525);
+Supp. Fig. 5), benchmarked against ULTRADIAN cortisol (n = 212,
+[DOI 10.18710/5TW8YF](https://doi.org/10.18710/5TW8YF)). Research use only; not
+clinical advice.
 
-- **Primary publications (same inpatient blood-sampling study — serum cortisol, plasma ACTH, 10-minute sampling 09:00–09:00):**
-  - Crofford et al. (2004), `PMID 15157948` (original cohort; CFS, FM, or CFS+FM vs matched controls)
-  - Liu et al. (2014), *JASA*, [`PMC3979568`](https://pmc.ncbi.nlm.nih.gov/articles/PMC3979568/), DOI `10.1080/01621459.2013.830071` *(Section 5 noted synchronized pulses, suggested the data-collection environment as a cause, and modeled them with a group-level AR(1) term; they did not describe the two-hour alternation.)*
-  - 2015 ACTH-only visualization, *Stat Med*, [`PMC4592415`](https://pmc.ncbi.nlm.nih.gov/articles/PMC4592415/), DOI `10.1002/sim.6579`
-  - Pednekar et al. (2020), *IEEE Transactions on Biomedical Engineering* `67(11):3163–3172`, DOI [`10.1109/TBME.2020.2978801`](https://doi.org/10.1109/TBME.2020.2978801), `PMID 32149617`; accepted preprint [`NSF PAR 10141525`](https://par.nsf.gov/servlets/purl/10141525); vector Supplemental Fig. 5 ([Google Drive PDF](https://drive.google.com/uc?export=download&id=1FtbImnF5Tb2MXz6KzXEJKSWLy25U07TW))
-- **Independent comparator:** ULTRADIAN ambulatory 20-minute interstitial fluid cortisol (`n = 212`), DataverseNO DOI [`10.18710/5TW8YF`](https://doi.org/10.18710/5TW8YF) (`md_data_controls.csv`, file ID `185909`)
+## Summary
 
-## Reproduced Findings
+One inpatient blood-sampling study collecting serum cortisol and plasma ACTH
+every 10 minutes over 24 hours underpins four hormone-modeling papers from 2004
+to 2020. Extracting 8,979 cortisol points from vector Supplemental Fig. 5 of
+Pednekar et al. (2020) shows a clock-locked sawtooth: across all 62 traces,
+cortisol jumps up on all 12 even hours and drops on all 12 odd hours, tracking
+closely within matched patient-control pairs (r = 0.905) and absent from 212
+ambulatory adults. That step concentrates Pednekar et al.'s estimated pulses
+into the 20 minutes before even hours (36.6% vs 5.6% before odd hours), though
+the step is equal in patients and controls (p = 0.856). Removing it in Liu et
+al. (2014) still leaves a positive ACTH lead over cortisol in both groups, so
+its cause stays open without original lab records.
 
-### 1. Default live-HTTP audit (Pednekar et al. 2020 vector PDF + ULTRADIAN)
+## Main findings
 
-Extracted directly from `michigan2020_supp.pdf` with `pdfplumber` (`8,979 / 8,990` observed cortisol diamond markers and `1,051` model-estimated pulse stems across `31` matched pairs; SHA-256 verified):
+Across 740 complete person-hours outside scheduled events in Pednekar et al.
+(2020), mean `|Δlog cortisol|` is 0.411 on the hour versus 0.194 inside the
+same hours (excess 0.217, 95% CI 0.155–0.278). Across all 62 traces, cortisol
+rises at all 12 even hours and drops at all 12 odd hours (24 of 24 boundaries;
+84.3% of 1,485 individual boundaries; signed mean +0.311 log units). Shifting
+the grid by 10–50 minutes cuts the signed mean to <= +0.027, and 5,000 random
+pair shifts never exceed 0.110. ULTRADIAN (212 adults, 20-min cadence) shows no
+alternation (10 of 24; mean -0.0010 vs +0.317 in a 20-min Pednekar subsample).
 
-- **Held-12-hour boundary excess** (`740` complete person-hours outside event windows): mean `|Δlog cortisol|` is **`0.411`** ending on the hour vs **`0.194`** inside the same hours (excess **`0.217 [0.155, 0.278]`**).
-- **Alternating even (+up) vs odd (−down) hour boundaries (supported by step size and phase, not the count alone):**
-  - On average across `62` traces, cortisol steps up at all `12` even hours and down at all `12` odd hours: `10`-min cadence gives **`24/24`** boundaries agreeing across mean log, median log, and raw concentration changes; **`84.3%`** of `1,485` individual boundaries agree (`13/62` individual traces show every observed boundary in the alternating direction); signed mean **`+0.311 [+0.242, +0.380]`** log units (`28/31` pairs positive).
-  - **Phase-shift nulls (keeping each series intact):** shifting the hour grid by `10–50` minutes gives `10–17/24` and a maximum signed mean step of **`+0.027`** (vs observed `+0.311`); shifting each pair's clock at random (`5,000` runs) yields `24/24` in **`1.4%`** of runs but never a mean step above **`0.110`** (`0/5,000 >= 0.311`).
-  - `20`-min subsample: **`24/24`**, signed mean **`+0.317`**. Whole-hour mean contrast: **`+0.308 [+0.237, +0.378]`** log units.
-- **Matched-pair correlation & equality across groups:**
-  - Alternating log-cortisol jump correlates **`r = 0.905`** (`p = 2.923e-12`, `n = 31` pairs) between each patient and their paired control.
-  - **The step is the same size in patients and controls** (patient minus control difference **`-0.003 [-0.037, +0.031]`** log units, `p = 0.856`). Whether Pednekar et al.'s reported clearance and amplitude differences survive removing the step needs the authors' own code; an approximate refit suggests they may be sensitive to it.
-- **Cross-member block-withheld shift MAE (`µg/dL`):** linear `1.699`, log `1.468`, `log(x + 1)` `1.361`, competitive-RIA example curve `1.360`, `log(x + 3)` `1.349`. **Several compressive transforms fit about equally well; this does not identify an assay mechanism.** Block-orientation check: **`7/7`** alternative 6-sample orientations produce larger mean `|Δlog|` jumps than observed (`0.368`).
-- **Model-estimated pulse concentration (20 min before even vs odd hours, `31` pairs):**
-  - The step concentrates inferred pulses before even hours: **`36.56%`** of pulse **amplitude** falls in the 20-minute windows before even hours and **`5.62%`** before odd hours (`+30.95 pp [+22.83, +39.06]`), against **`16.7%` expected in each** window.
-  - By pulse **count**, **`35.92%`** falls before even hours and **`5.91%`** before odd hours (`+30.01 pp [+23.25, +36.77]`), again against `16.7%` expected in each.
-  - Cross-partner gain-scale shift → pulse excess: control→patient **`r = 0.797`**, patient→control **`r = 0.697`**. Disjoint-clock (excluding 21:00 boundary) control(day)→patient(night): **`r = 0.673`**; mean of 4 opposite-half pairings **`r = 0.607`**.
-- **13 CFS-only pairs (04:00–09:00 displayed pulse sums & energy):**
-  - Pulse amplitude sums: patient mean **`38.43`** vs control mean **`30.64`** (`11/13` patients higher, median diff **`+5.04`**, Wilcoxon `W = 17`, asymptotic **`p = 0.04639946`**, exact `p = 0.047852`), resolving the sign contradiction in the preprint and the published abstract.
-  - Displayed pulse energy (`L2` norm) gives asymptotic `p = 0.0392` vs printed `p = 0.0277` (unexplained minor discrepancy).
-- **Preprint Fig. 6 box-plot duplication:** In the accepted preprint, both panels of Fig. 6 (`x = 341.54` and `x = 463.44`) show the same box plot, both labelled `Energy of Hormone Secretion Events` (`17` matching line segments after horizontal translation — `12` frame/tick marks and `5` box-plot data segments, `max abs diff = 0.005003 pt`); the `absolute value` panel described in the caption is missing. The journal version was not checked.
-- **Drawn pulse count question:** The drawn Supplemental Fig. 5 shows fewer than `15` pulses in **`11 / 62`** people (`0 / 62` above `22`), whereas the paper describes `15–22` as its range; faint or overlapping stems may have been lost in rendering, so this is flagged as a question for the authors.
-- **Independent ULTRADIAN comparator (`212` adults, `4,847` boundaries, 20-min cadence):** **`10/24`** boundaries match the alternating sign; signed mean **`-0.0010`**.
+The step correlates r = 0.905 (p = 2.92e-12, 31 pairs) between matched patients
+and controls and is identical in size across groups (-0.003 log units,
+p = 0.856). In Pednekar et al.'s deconvolution, 36.56% of pulse amplitude and
+35.92% of count land in the 20 minutes before even hours versus 5.62% and 5.91%
+before odd hours (16.7% expected in each). Optional 2014 and 2015 figures show
+the same 24-of-24 cortisol step and an opposite-sign hourly step in plasma ACTH
+(24 of 24 combined in 2015, paired r = 0.524).
 
-### 2. Optional cross-publication figure checks (`--liu2014-pdf`, `--acth2015-pdf`)
+Three vector-PDF details also emerge. In the 13 CFS-only pairs (04:00–09:00),
+pulse amplitude sums are higher in patients (38.43 vs 30.64, 11 of 13, Wilcoxon
+p = 0.0464, exact 0.0479), resolving a preprint/abstract sign contradiction. In
+accepted preprint Fig. 6, both panels show the same duplicated `Energy` box
+plot (`Energy of Hormone Secretion Events`, matching to 0.005 pt), omitting the
+`absolute value` panel (journal PDF unchecked). Supplemental Fig. 5 also draws
+fewer than 15 pulses in 11 of 62 traces despite a stated 15–22 range.
 
-Because PMC and EuropePMC return HTTP `403` to automated HTTP clients, `reproduce.py` accepts the open-access PDFs downloaded in a browser and pairs them with pure pixel-axis calibration tables in `calibration/` (`ticks_patients.tsv`, `ticks_controls.tsv`, `axis_2015.tsv`):
+### Core boundary, pulse-timing, and comparator metrics
 
-- **Liu et al. (2014) `PMC3979568` Figs. 1–2 (`n = 71`: `36` patients, `35` controls):**
-  - Liu et al. (Section 5) noted synchronized pulses, suggested the data-collection environment as a cause, and modeled them with a group-level AR(1) term; they did not describe the two-hour alternation.
-  - On-the-hour alternating means: cortisol **`24/24`** positive, ACTH **`19/24`** opposite-sign.
-  - Mean cosine of the ACTH–cortisol phase gap at `11 / 12 / 13` cycles per day:
-    - Patients: `+0.439 / -0.379 / +0.306`
-    - Controls: `+0.343 / -0.280 / +0.375`
-    - Combined: `+0.392 / -0.330 / +0.340`
-- **2015 ACTH-only plot `PMC4592415` Fig. 1 (`36` paired panels):**
-  - Opposite-sign hourly boundaries: light (patients) **`22/24`** (`-0.058 [-0.085, -0.032]`), dark (controls) **`22/24`** (`-0.066 [-0.086, -0.045]`), combined (`72` curves) **`24/24`** (`-0.062 [-0.078, -0.046]`); paired light-vs-dark **`r = 0.524`** (`p = 1.038e-03`).
+| Metric (source) | Observed | Null / comparator |
+|---|---|---|
+| Alternating hourly step (`Pednekar 2020`, 62 traces) | 24/24 hrs, mean +0.311 | Shift <= +0.027; ULTRADIAN -0.0010 |
+| Patient vs control step diff (31 pairs) | -0.003 [-0.037, +0.031] | p = 0.856 (pair r = 0.905) |
+| Pulse amplitude / count 20 min before even vs odd | 36.56% / 35.92% vs 5.62% / 5.91% | 16.7% expected in each |
+| 13 CFS-only pairs 04:00–09:00 amplitude sum | 38.43 vs 30.64 (11/13) | Wilcoxon p = 0.0464 (exact 0.0479) |
+| Directed ACTH lead after dephasing (`Liu 2014`) | Patients 0.185 vs Ctrl 0.248 | Diff -0.063 [-0.160, +0.036] |
 
-## Important Caveat: Directed ACTH Lead Survives Dephasing
+## What holds up and limits
 
-Removing each participant's repeating 2-hour profile and slow drift in Liu et al. (2014) leaves a **positive ACTH lead over cortisol** in both groups (`10–30 min` lag asymmetry, `10,000` whole-panel bootstrap resamples):
-- Before removing the 2-hour profile: patients **`0.156`**, controls **`0.179`**, diff `-0.023 [-0.113, +0.068]`, ratio **`0.87 [0.45, 1.49]`**.
-- After removing the 2-hour profile: patients **`0.185`**, controls **`0.248`**, diff `-0.063 [-0.160, +0.036]`, ratio **`0.75 [0.44, 1.18]`**.
+Credit belongs to Liu et al. (2014, Section 5), who noted synchronized pulses,
+suggested the data-collection environment as a cause, and added a group-level
+AR(1) term, though they did not describe the two-hour alternation. Removing the
+two-hour pattern in Liu et al. leaves a positive ACTH lead in both groups
+(ratio 0.75 [0.44, 1.18]). Figure traces cannot pinpoint the mechanism without
+instrument logs, and testing Pednekar et al.'s clearance findings after
+dephasing requires their code.
 
-There is no clear evidence that the alternating 2-hour clock pattern produces the reported patient–control ACTH–cortisol coupling gap, and the estimates remain compatible with equal coupling. All figures come from the same historical study (CFS, FM, or both) and cannot identify the source of the boundary step (assay run order, calibration, shared processing, or transformation) without original instrument records. Raster separation introduces gaps and damping; treat figure-derived estimates as approximate.
+## Questions for the authors
 
-## Dependencies & Run
+1. Do 2004 assay logs explain the paired even-up / odd-down serum cortisol step
+   and opposite-sign plasma ACTH step?
+2. Do Pednekar et al.'s clearance and amplitude differences persist after
+   removing the two-hour offset before deconvolution?
+3. Was the duplicated `Energy` box plot in preprint Fig. 6 corrected in *IEEE
+   TBME*, and were any stems lost visually in Supplemental Fig. 5?
 
-Requires `numpy`, `pandas`, `scipy`, `requests`, `pdfplumber`, and `Pillow` (plus `poppler-utils` `pdfimages` or `pypdf` for the optional PMC PDF flags).
+## Reproduce
 
 ```bash
-# Default (100% live HTTP downloads, no manual files):
+# Default (live HTTP downloads, no manual files):
 python michigan-hpa-2004-2020/reproduce.py
 
 # Optional browser-downloaded PMC PDFs:
@@ -70,3 +92,6 @@ python michigan-hpa-2004-2020/reproduce.py \
   --liu2014-pdf /path/to/PMC3979568.pdf \
   --acth2015-pdf /path/to/PMC4592415.pdf
 ```
+
+See [DETAILS.md](DETAILS.md) for cross-partner correlations, compressive
+transforms, 2014/2015 raster calibration, and bootstrap intervals.

@@ -1,30 +1,75 @@
-# Walitt et al. (2024) Skeletal Muscle RNA-seq (`GSE245661` / `PRJNA954397`) Forensic Audit
+# Walitt et al. (2024) — Skeletal Muscle RNA-Seq (`GSE245661` / `PRJNA954397`) Audit
 
-> **Research use only — not clinical advice.** This audit evaluates technical, statistical, and reproducibility properties of published human datasets; it does not diagnose, treat, or provide medical guidance for any individual.
+Paper: Walitt et al., *Nature Communications* (2024), DOI
+[`10.1038/s41467-024-45107-3`](https://doi.org/10.1038/s41467-024-45107-3) (NIH
+Deep Phenotyping of Post-Infectious ME/CFS). Deposits: NCBI GEO
+[`GSE245661`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245661) and
+ENA [`PRJNA954397`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA954397) (25
+thigh-muscle biopsies: 13 post-infectious ME/CFS, 12 healthy volunteers).
+Research use only; not medical advice.
 
-Standalone public forensic audit of the NIH Deep Phenotyping of Post-Infectious ME/CFS vastus lateralis skeletal muscle RNA-seq cohort (Walitt et al., *Nature Communications* 2024, DOI [`10.1038/s41467-024-45107-3`](https://doi.org/10.1038/s41467-024-45107-3); NCBI GEO [`GSE245661`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245661); BioProject / ENA [`PRJNA954397`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA954397), `25` libraries: `13` PI-ME/CFS and `12` healthy volunteers).
+## Summary
 
-> **Honest Scope Note:** Neither finding establishes intent or pinpoints the wet-lab vs. metadata origin of the discrepancy. Why one library's recorded GEO sex disagrees with its RNA cannot be determined from public expression files alone (and was not pursued for identity inference). Cross-library mitochondrial RNA admixture is balanced across diagnostic groups (`median 2.84%` vs `2.75%`, Mann-Whitney `p = 0.707`), and at `n = 13 vs 12`, genome-wide differential expression only has 80% power to detect medium-to-large effects (`~1.6–1.9`-fold for the median expressed gene depending on the count pipeline and variance model), so `0` genes at `FDR < 0.10` does **not** rule out subtler transcriptional differences.
+Walitt et al. profiled gene expression in thigh-muscle biopsies from 13 people
+with post-infectious ME/CFS and 12 healthy volunteers. Checking the public
+count matrix and raw sequencing streams using aggregate summaries only shows
+three technical points: 1 of 25 libraries has a recorded GEO sex disagreeing
+with its X- and Y-chromosome RNA; 3 of 25 libraries carry over 3% opposite-sex
+RNA (and 3 carry 14%–53% foreign mitochondrial reads, with low-level
+mitochondrial admixture balanced across groups); and genome-wide testing finds
+0 genes passing a 10% false-discovery rate across every adjustment and
+exclusion model. Because 13 versus 12 biopsies only have 80% power for
+medium-to-large shifts (~1.6–1.9-fold), null counts do not rule out subtler
+muscle differences.
 
-## Key Reproduced Findings (Aggregate Counts Only)
+## Main findings
 
-1. **Sex-marker concordance in public GEO counts (`24/25` match; `1/25` mismatch):**
-   - Directly from the public NCBI GEO series matrix (`GSE245661_series_matrix.txt.gz`) and NCBI-generated GRCh38.p13 raw counts (`GSE245661_raw_counts_GRCh38.p13_NCBI.tsv.gz`), **`24/25`** libraries match their recorded GEO sex (`12/12` healthy volunteers, `12/13` PI-ME/CFS) on `XIST` (GeneID `7503`) versus five Y-chromosome markers (`RPS4Y1`, `DDX3Y`, `KDM5D`, `USP9Y`, `UTY`).
-   - **One further library's recorded sex disagrees with its RNA** (no run accession, sample identifier, direction, or individual expression values are printed).
+Comparing `XIST` against five Y-chromosome markers (`RPS4Y1`, `DDX3Y`, `KDM5D`,
+`USP9Y`, `UTY`) in the GRCh38.p13 count matrix shows 24 of 25 libraries match
+recorded GEO sex (12/12 healthy volunteers, 12/13 ME/CFS), while 1 library's
+recorded sex disagrees with its RNA (aggregate count only; no sample ID,
+direction, or individual values are printed).
 
-2. **Cross-library RNA admixture directly visible in GEO counts & live ENA FASTQ chrM mixtures:**
-   - Across all `25` libraries in the public GEO count matrix, **`3/25`** libraries exceed `3%` opposite-sex RNA signal (`range 3.8%–27.9%`, versus cohort median `1.25%`).
-   - Across full-depth `PRJNA954397` skeletal-muscle chrM summaries (`--results-dir`), **three libraries carry `14–53%` foreign mitochondrial reads** (`20–23` intermediate `15%–85%` chrM sites per library); even a fast untargeted live ENA stream (`--ena-check`, `200,000` R1 reads/run against RefSeq rCRS `NC_012920.1`, zero run IDs, zero haplogroups, and zero per-site allele lists emitted) immediately flags `2/25` libraries at `>= 5` non-systematic `15%–50%` chrM sites (`7–10` sites, median minor-allele share `20.0%–30.1%`).
-   - Across all `25` libraries (`--results-dir`), rare-homoplasmic chrM admixture has **`median 2.84%`** (range `0.98%–13.83%` across `24` estimable libraries; `23/24 > 1%`, `5/24 > 5%`), balanced across groups (`median 2.84%` vs `2.75%`, Mann-Whitney `p = 0.707`).
+Cross-library RNA admixture appears in both GEO counts and ENA sequencing
+streams. Three of 25 libraries exceed 3% opposite-sex RNA in GEO counts (range
+3.8%–27.9%, cohort median 1.25%). Across full-depth mitochondrial summaries
+(`--results-dir`), 3 libraries carry 14%–53% foreign mitochondrial reads, and
+rare-homoplasmic admixture has median 2.84% (balanced across groups: 2.84% vs
+2.75%, p = 0.707). A fast untargeted live ENA stream (`--ena-check`) likewise
+flags 2 of 25 libraries with >= 5 intermediate mitochondrial sites (median
+20.0%–30.1%).
 
-3. **Genome-wide case-vs-control DE (`0` genes at `FDR < 0.10`):**
-   - TMM-normalized `log2(CPM + 0.5)` empirical-Bayes moderated linear models (`~ sex + group`, BH-FDR) across `~16k` expressed genes in the public GEO count matrix yield **`0` genes at `FDR < 0.05`** and **`0` genes at `FDR < 0.10`** across every specification:
-     - All `25` libraries (RNA-sex adjusted): `16,107` genes, **`0` at `FDR < 0.10`** (`min FDR = 0.266`).
-     - All `25` libraries (GEO-sex adjusted): `16,107` genes, **`0` at `FDR < 0.10`** (`min FDR = 0.315`).
-     - Excluding the `1` sex-mismatched library (`n = 24`): `16,024` genes, **`0` at `FDR < 0.10`** (`min FDR = 0.264`).
-     - Excluding the top `3` opposite-sex mixed libraries (`n = 22`): `16,069` genes, **`0` at `FDR < 0.10`** (`min FDR = 0.296`).
+Empirical-Bayes moderated linear models (`~ sex + group`, TMM `log2(CPM + 0.5)`)
+across ~16,000 expressed genes yield 0 genes at FDR < 0.05 and 0 at FDR < 0.10
+across all four checks: all 25 libraries (RNA sex or GEO sex), 24 excluding the
+sex mismatch, and 22 excluding the top 3 opposite-sex mixed libraries.
 
-## Usage
+| Audit Check (`GSE245661` / `PRJNA954397`, Aggregate Only) | Observed Result |
+|---|---|
+| Sex-marker concordance (`XIST` vs 5 Y genes) | 24/25 match (12/12 HV, 12/13 ME/CFS); 1 mismatch |
+| Opposite-sex RNA signal in GEO counts | 3/25 > 3% (range 3.8%–27.9%; median 1.25%) |
+| Mitochondrial admixture (`--results-dir`) | 3 libs 14%–53%; balanced 2.84% vs 2.75% (p = 0.707) |
+| Genome-wide DE across 4 specs (n = 25, 24, 22) | 0 at FDR < 0.10 (min FDR 0.264–0.315) |
+
+## What holds up and limits
+
+Mitochondrial admixture is balanced across groups (p = 0.707), adding noise
+rather than bias. Public files alone cannot show whether the sex mismatch arose
+in the wet lab or metadata entry (identity inference was not pursued), and 13
+vs 12 biopsies only give 80% power for ~1.6–1.9-fold shifts.
+
+## Questions for the authors
+
+1. Can GEO metadata for `GSE245661` be checked for the single library whose
+   recorded sex disagrees with its X- and Y-chromosome RNA?
+2. Were the 3 muscle libraries showing opposite-sex and mitochondrial admixture
+   sequenced on shared lanes or plates?
+
+## Reproduce
+
+Default mode runs live in ~5 s from GEO, printing aggregate counts only (zero
+sample, run, lineage, or per-site details). Full DE specs and admixture ranges
+are in [DETAILS.md](DETAILS.md).
 
 ```bash
 # Default live GEO check (~5 s; aggregate sex-marker concordance + opposite-sex counts + DE):
@@ -36,5 +81,3 @@ OMP_NUM_THREADS=1 python reproduce.py --ena-check
 # Optional: summarize full 25-library per-run chrM mixture tables (aggregate counts only):
 OMP_NUM_THREADS=1 python reproduce.py --results-dir /path/to/chrm_tables
 ```
-
-All outputs are computed live from public NCBI GEO, RefSeq, and ENA files (or supplied per-run chrM tables) with zero hardcoded fallback results and zero participant, GEO sample, sequencing-run, haplogroup, or per-site allele details printed.

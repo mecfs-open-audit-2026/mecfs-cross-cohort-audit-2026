@@ -1,47 +1,93 @@
 # DTI-ALPS Methodological Critique (Public GWAS Reanalysis)
 
-> **Research use only — not clinical advice.** This module is a **methodological critique** adding a genetic line of evidence to published imaging critiques of the diffusion-tensor imaging analysis along the perivascular space (`DTI-ALPS`) index as applied to ME/CFS (DOI [`10.3389/fnins.2026.1875420`](https://doi.org/10.3389/fnins.2026.1875420)). It is **NOT positive evidence of glymphatic impairment** and does not measure fluid clearance.
+Summary-level GWAS critique adding genetic evidence to imaging critiques of
+`DTI-ALPS` applied to ME/CFS
+([DOI 10.3389/fnins.2026.1875420](https://doi.org/10.3389/fnins.2026.1875420)),
+using public UK Biobank (`GCST90454295`, `GCST90244151`, Oxford BIG40) and
+DecodeME GWAS-1 ([`OSF:rgqs3`](https://osf.io/rgqs3/)) summary data. Research
+use only; does not measure fluid clearance or provide clinical advice.
 
-## Context: The Paper Evaluated & Prior Imaging Critiques
+## Summary
 
-- **Evaluated ME/CFS paper:** DOI [`10.3389/fnins.2026.1875420`](https://doi.org/10.3389/fnins.2026.1875420) compared `31` ME/CFS patients with `27` controls using `3 T` MRI and hand-placed `3 mm` regions in adults aged `18–65` (global ALPS index `1.44` vs `1.51`, `p = 0.014`, FDR `0.028`; lower on the right side, not on the left) and concluded that glymphatic function was impaired. Its stated limitations cover small cross-sectional sample size, handedness, sleeping position, manual region placement, algorithm, and sex, but do not mention crossing fibers or white-matter tissue geometry.
-- **Prior imaging critiques:** Direct imaging studies have already shown crossing-fiber and tissue-geometry confounding of ALPS: DOI [`10.1093/braincomms/fcae421`](https://doi.org/10.1093/braincomms/fcae421) (2024), Schilling et al. (2025, DOI [`10.1002/hbm.70282`](https://doi.org/10.1002/hbm.70282)), and a 2026 review led by the index's originator (DOI [`10.1007/s11604-026-02035-0`](https://doi.org/10.1007/s11604-026-02035-0); published after the ME/CFS paper was accepted, so the authors are not faulted for omitting it).
-- **Source ALPS GWAS credit:** Huang et al. (*Nature Communications* 2025, DOI [`10.1038/s41467-024-55706-9`](https://doi.org/10.1038/s41467-024-55706-9)) already reported genetic correlations between ALPS and lateral ventricular volume (`-0.47` to `-0.42`), and also reported on the other side that `85.7%` of lead ALPS variants survive adjustment for whole-brain `FA` and `MD`.
+A 2026 MRI study of 31 ME/CFS patients and 27 controls found a lower `DTI-ALPS`
+index (1.44 vs 1.51, p = 0.014) and interpreted it as impaired brain waste
+clearance via the glymphatic system. Using public genetic summaries from over
+31,000 UK Biobank brain scans, we checked how much common genetic variation in
+`DTI-ALPS` is shared with white-matter fiber geometry and ventricular size
+versus free water and visible perivascular spaces. Tensor mode (`MO`, 44.6%)
+and ventricular CSF volume (`VM`, 30.8%) each explain large shares of
+`DTI-ALPS` common-variant variance, whereas free water (`ISOVF`, 0.6%) and
+perivascular spaces (`PVS`, 0.7%) each explain under 1%. `DTI-ALPS` also shows
+no detectable genetic correlation with ME/CFS in DecodeME (`r_g` = +0.027,
+p = 0.571), though GWAS summaries cannot measure clearance rates or test
+non-inherited brain changes in patients.
 
-## Public Upstream Datasets
+## Main findings
 
-All upstream datasets are 100% public summary-level GWAS releases (no controlled-access data, no participant-level records):
+Direct imaging studies already show crossing-fiber and geometry confounding of
+`DTI-ALPS`. In UK Biobank GWAS summaries, higher `DTI-ALPS` covaries with a
+wider `λ2 - λ3` diffusion gap (`r_g` = +0.827 in `SCR`, +0.419 in `SLF`) and
+lower overall diffusivity (`λ1` -0.1057, `λ3` -0.1173, `λ2` +0.0476). High
+correlation with `λ2 - λ3` is expected because `DTI-ALPS` approximates
+`λ2 / λ3` on overlapping scans; Wald tests reject both an isolated middle-axis
+shift (p = 1.02e-8) and a fixed-trace perpendicular swap (p = 5.31e-16).
 
-- **UK Biobank ALPS index GWAS** (`n = 31,021`): [`GCST90454295`](https://www.ebi.ac.uk/gwas/studies/GCST90454295) (bilateral mean), `GCST90454294` (right), `GCST90454293` (left).
-- **Extensive white-matter perivascular spaces** (`n = 38,598`, binary yes/no reading from a partly overlapping sample): [`GCST90244151`](https://www.ebi.ac.uk/gwas/studies/GCST90244151).
-- **Oxford BIG40 dMRI eigenvalues, MO, ISOVF, and CSF** (`n = 31,356`–`33,224`): `https://open.oxcin.ox.ac.uk/ukbiobank/big40/release2/stats33k/` (IDPs `0003`, `1551–1552`, `1567–1568`, `2076–2077`, `2092–2093`, and `MD/L1/L2/L3` `1626–1787`).
-- **DecodeME GWAS-1** (`15,579` cases, `259,909` controls): [OSF `rgqs3`](https://osf.io/rgqs3/) (DOI [`10.1101/2025.08.06.25333109`](https://doi.org/10.1101/2025.08.06.25333109)).
-- **EUR HapMap3 LD scores:** GenomicSEM primary reference (`987,858` aligned SNPs for eigenvalue fits; `917,486` for DecodeME) and [Zenodo `10515792`](https://zenodo.org/records/10515792) phase-3 sensitivity reference.
+Single-predictor variance shares separate geometry from fluid markers: tensor
+mode (`MO`) alone accounts for 44.6% (95% CI 35.9%–53.4%) and ventricular CSF
+(`VM`) alone for 30.8% (22.3%–39.2%), whereas free water (`ISOVF`) accounts for
+0.6% and perivascular spaces (`PVS`) for 0.7% (despite detectable `PVS`
+heritability, z = 5.9). In an exploratory two-predictor model, `MO + VM`
+reaches 53.1% (`MO` adds ~22 points over `VM`), while `ISOVF + VM` stays at
+30.8% and `ISOVF + PVS` at 0.9%. However, a prespecified same-side minus
+opposite-side hemispheric test (`ALPS x -MO`, threshold +0.015) missed its
+threshold (+0.0033, p = 0.146). Against DecodeME GWAS-1 (15,579 cases, 259,909
+controls), `DTI-ALPS` gives `r_g` = +0.027 (-0.065 to +0.118, p = 0.571;
+phase-3 +0.011; 2-trait check +0.024, p = 0.614).
 
-## Key Findings
+### `DTI-ALPS` common-variant variance shares and genetic tests
 
-1. **Shared genetic signal with the `λ2 − λ3` eigenvalue gap (primary LD panel; phase-3 in parentheses):** In units of the within-tract SD of mean diffusivity (estimated from GWAS z-scores), higher ALPS covaries with *lower* diffusion along both the largest (`λ1`: **`-0.1057`** `[-0.1476, -0.0637]`, `p = 8.02e-07`) and smallest (`λ3`: **`-0.1173`** `[-0.1561, -0.0785]`, `p = 3.06e-09`) principal axes and *higher* diffusion along the middle axis (`λ2`: **`+0.0476`** `[+0.0127, +0.0825]`, `p = 7.53e-03`), with the `λ2` result coming mainly from superior corona radiata (`SCR`: **`+0.0804`** `[+0.0426, +0.1181]`, `p = 3.06e-05`) and absent in superior longitudinal fasciculus alone (`SLF`: **`+0.0149`** `[-0.0226, +0.0524]`, `p = 0.437`). Joint Wald tests reject both an isolated middle-axis shift (`χ²(2) = 36.81`, `p = 1.02e-08`) and a fixed-trace perpendicular swap (`χ²(2) = 70.34`, `p = 5.31e-16`) — note that rejecting the fixed-trace swap also rejects the simplest crossing-fiber model (a pure exchange between two perpendicular fiber populations at fixed total diffusivity); the observed pattern is a wider `λ2 − λ3` gap together with lower overall diffusivity.
-   - **Genetic correlation with `λ2 − λ3`:** **`r_g = +0.827`** `[+0.782, +0.871]` (**`+0.849`** phase-3) in `SCR` and **`+0.419`** `[+0.324, +0.515]` (**`+0.376`** phase-3) in `SLF`. **A high correlation is expected by construction**, because ALPS is approximately `λ2/λ3` computed from the same diffusion tensors in overlapping UK Biobank participants (cross-trait LDSC intercept correlations **`+0.655`** in `SCR` and **`+0.422`** in `SLF`). These summary statistics show that ALPS is not specific to fluid movement, but cannot determine how much of its signal reflects directional water movement versus fiber geometry.
-   - **Single-predictor and exploratory `R²` in ALPS common-variant variance (statistical variance shares, not shares of physiology):**
-     - Single predictors: 4-region mean tensor mode (`MO`) alone **`44.6%`** `[35.9%, 53.4%]` (`45.2%` phase-3); ventricular CSF volume (`VM`) alone **`30.8%`** `[22.3%, 39.2%]` (`33.2%` phase-3); 4-region mean free water (`ISOVF`) alone **`0.6%`** (`0.0%` phase-3); perivascular spaces (`PVS`) alone **`0.7%`** (`0.9%` phase-3; PVS heritability is detectable, `z = 5.9` primary / `4.1` phase-3).
-     - Exploratory 2-predictor sets: in an exploratory analysis (one of five predictor sets checked after inspecting the data), `MO + VM` accounts for **`53.1%`** `[45.5%, 60.6%]` (`55.9%` phase-3) — tensor mode adds **`~22` percentage points** on top of ventricular volume (whereas mean diffusivity, orientation dispersion, or mode in an unrelated tract add at most `~1.5` points). By contrast, **`ISOVF + VM` accounts for `30.8%` (`33.7%` phase-3)**, identical to ventricular volume alone, and **`ISOVF + PVS` shows no detectable share** (point estimate `0.9%`, indistinguishable from noise; plausible upper end roughly `6–8%`).
-   - **Prespecified same-side test (did not reach threshold):** A prespecified same-side minus opposite-side test intended to separate local crossing-fiber geometry from a global fluid effect (`ALPS × −MO`, prespecified threshold `+0.015`) gave **`+0.0033`** `[-0.0012, +0.0078]` (`p = 0.146`; phase-3 `+0.0040` `[-0.0001, +0.0080]`) and missed its threshold; an anterior-posterior check also missed.
-2. **Null ME/CFS genetic correlation:** Against DecodeME GWAS-1 (`917,486` SNPs), ALPS yields genetic covariance **`+0.0069`** `[-0.0170, +0.0308]` (`p = 0.570`), **`r_g = +0.027`** `[-0.065, +0.118]` (`p = 0.571`; phase-3: **`r_g = +0.011`** `[-0.093, +0.115]`). A direct 2-trait per-SNP LDSC cross-check (`987,905` SNPs) gives **`r_g = +0.024`** `[-0.068, +0.115]` (`p = 0.614`). **Genetic correlations beyond roughly `±0.12` are unlikely; this does not test whether ME/CFS patients differ in ALPS for non-inherited (acquired) reasons.**
+| Predictor or genetic test | Primary LD [95% CI] | Phase-3 | Note |
+|---|---|---|---|
+| Tensor mode (`MO`) R² | 44.6% [35.9%, 53.4%] | 45.2% | 4-region diffusion shape |
+| Ventricular CSF (`VM`) R² | 30.8% [22.3%, 39.2%] | 33.2% | Structural volume |
+| Free water (`ISOVF`) R² | 0.6% | 0.0% | 4-region free water |
+| Perivascular spaces (`PVS`) R² | 0.7% | 0.9% | Heritable (z = 5.9 / 4.1) |
+| Exploratory `MO + VM` R² | 53.1% [45.5%, 60.6%] | 55.9% | `ISOVF + VM` = 30.8% |
+| Prespecified same-side `ALPS x -MO` | +0.0033 [-0.0012, +0.0078] | +0.0040 | p = 0.146 (threshold +0.015) |
+| DecodeME genetic corr (`r_g`) | +0.027 [-0.065, +0.118] | +0.011 | p = 0.571 (2-trait 0.614) |
 
-## Population & Reproducibility Notes
+## What holds up and limits
 
-- **Population & ROI difference:** UK Biobank imaging consists of older community adults measured with automated TBSS regions, whereas the ME/CFS paper used hand-placed `3 mm` regions in adults aged `18–65`.
-- **Intermediate matrices:** [`reproduce.py`](reproduce.py) prints results from pre-computed LDSC jackknife covariance matrices (`axes_primary.npz`, `initial_primary.npz`, `calibration.csv`, plus optional `*_phase3.npz`) that are **not bundled in this repository**; `--download` fetches the 29 public EBI/BIG40 GWAS files (`~7 GB`), and DecodeME GWAS-1 must be downloaded separately from OSF [`rgqs3`](https://osf.io/rgqs3/).
+Huang et al. (*Nat Commun* 2025) already noted ventricular volume genetic
+correlations (-0.47 to -0.42) while also reporting that 85.7% of lead ALPS
+variants survive whole-brain `FA`/`MD` adjustment, and the evaluated ME/CFS
+paper disclosed small sample size and manual placement (accepted before the
+originator's 2026 review). Summary GWAS data cannot measure fluid clearance
+rates, cannot partition water movement from fiber geometry, and cannot test
+acquired ALPS differences in ME/CFS; UK Biobank also uses automated TBSS in
+older adults rather than manual 3 mm ROIs in ages 18–65.
 
-## Usage
+## Questions for the authors
+
+1. Does the right-sided `DTI-ALPS` difference in the 31 vs 27 ME/CFS cohort
+   persist after adjusting for local tensor mode (`MO`), ventricular volume,
+   and crossing-fiber geometry?
+2. Can direct CSF-flow or contrast-clearance measures be paired with diffusion
+   MRI rather than inferring clearance from `DTI-ALPS` alone?
+
+## Reproduce
+
+Reads pre-computed LDSC jackknife matrices (not bundled); `--download` fetches
+29 public EBI/BIG40 files (~7 GB), and DecodeME comes from
+[`OSF:rgqs3`](https://osf.io/rgqs3/):
 
 ```bash
-# Run from pre-computed LDSC jackknife covariance matrices:
 python dti-alps-2026/reproduce.py --data-dir /path/to/ldsc_outputs
 # Optional direct per-SNP LDSC cross-check (O vs AM):
 python dti-alps-2026/reproduce.py --data-dir /path/to/ldsc_outputs --snp-dir /path/to/aligned_snps
-# Optional: stream the 29 public EBI/BIG40 summary statistics (~7 GB):
+# Optional download of 29 public EBI/BIG40 GWAS files (~7 GB):
 python dti-alps-2026/reproduce.py --data-dir /path/to/download_dir --download
 ```
 
-This audit tests whether the ALPS index isolates directional fluid transport or shares substantial common-variant variance with diffusion-tensor geometry; it does not evaluate clinical clearance rates or prove any disease mechanism.
+See [DETAILS.md](DETAILS.md) for all upstream accessions, `SCR`/`SLF`
+eigenvalues, Wald tests, and prior imaging literature.

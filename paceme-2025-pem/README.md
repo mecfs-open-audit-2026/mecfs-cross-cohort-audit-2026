@@ -1,19 +1,70 @@
-# UK Pace Me (2025) DSQ-PEM Transition & Monthly-Swing Audit
+# UK Pace Me (2025) — DSQ-PEM Transition and Monthly-Swing Audit
 
-Standalone secondary reanalysis of the public UK Pace Me long COVID trial workbook (Sanal-Hayes et al., *Nature Communications* 2025, DOI [`10.1038/s41467-025-64831-y`](https://doi.org/10.1038/s41467-025-64831-y); Figshare DOI [`10.6084/m9.figshare.30053614`](https://doi.org/10.6084/m9.figshare.30053614)).
+Paper: Sanal-Hayes et al., *Nature Communications* (2025), DOI
+[`10.1038/s41467-025-64831-y`](https://doi.org/10.1038/s41467-025-64831-y).
+Public workbook: Figshare DOI
+[`10.6084/m9.figshare.30053614`](https://doi.org/10.6084/m9.figshare.30053614)
+(`PEM_stacked_FOR_SHARING.xlsx`). Research use only; not medical advice.
 
-1. **Discordant "PEM-recovered" transitions:** Both arms pooled, a DSQ-PEM screen is positive when ≥1 of 5 symptoms has both frequency ≥ 2 and severity ≥ 2 (`0` = absent).
-   - **Baseline → Month 6** (`n = 161` complete pairs; `31` positive→negative, `12` negative→positive): **`13/31`** (**`41.9%`**, 95% Wilson CI `26.4–59.2%`) had all 5 severity ratings recorded as `0` while at least one symptom had frequency ≥ 2 ("about half the time" or more). Eleven of 13 had nonzero frequency on all 5 items; `9/13` reported usual worsening duration ≥ 14 h (vs. `6/18` in the other negative screens). Marginal negative screens rose from `19` (`13` discordant, `6` other) to `38` (`16` discordant, `22` other). Baseline entry prevalence of this pattern was `14/193` (`7.3%`; **`14/24` all-row baseline negative screens**, vs. **`13/19` complete-pair baseline negative screens**), and it remained balanced between arms at Month 6 (`7` vs. `9`), reading as an item-recording issue across surveys rather than an effect of either arm.
-   - **Consecutive-survey first positive→negative switches:** Across all consecutive pairs (entry through M6), **`30/54`** (**`55.6%`**, 95% Wilson CI `42.4–68.0%`) showed the same mismatch (`20/30` also reported both duration ≥ 14 h and exercise restriction). Restricting to follow-up pairs only (M1 through M6) gave **`16/34`** (`47.1%`, CI `31.5–63.3%`).
-   - This audit does not attribute fault, reclassify participants, or infer trial efficacy from pooled transitions.
-2. **Monthly-swing asymmetry (follow-up window M1→M6 only — baseline-to-M1 excluded):** On the reconstructed 0–80 scale with equal person weight across **`432` post-baseline follow-up pairs** (Month 1 through Month 6; `91` app vs. `77` control participants; `12` completed all 7 surveys):
-   - Mean absolute change: **`13.51` vs. `15.66`** (`-2.15`, 95% bootstrap CI `-5.61` to `+1.26`).
-   - Worsening component (improvements set to 0): **`7.53` vs. `7.15`** (`+0.38`, `-2.54` to `+3.16`).
-   - Improvement component (worsening set to 0): **`5.98` vs. `8.51`** (`-2.53`, `-4.82` to `-0.23`).
-   - Reversals across `221` consecutive triples (`n = 131`): **`6.47` vs. `6.49`** (`-0.02`, Welch CI `-3.43` to `+3.39`).
-   - **Window sensitivity (important caveat):** The `-2.53` improvement asymmetry depends on excluding the baseline-to-Month-1 transition. Across **all `598` consecutive pairs (baseline through Month 6)**, the improvement difference is **`-0.95` (`-3.09` to `+1.17`)**, because Month 1 contains a dip in the app arm (`47.4 → 40.7` vs. `47.4 → 46.3` in controls) that drifts back toward baseline by Month 6 (`46.1` vs. `44.1`). Thus the M1→M6 asymmetry reflects that return rather than a uniform suppression of monthly recovery.
+## Summary
 
-## Usage
+Sanal-Hayes et al. published monthly post-exertional malaise (PEM) survey
+scores from the UK Pace Me pacing-app trial in Long COVID. Re-analyzing the
+workbook shows two measurement nuances: 41.9% of baseline-to-Month-6
+"PEM-recovered" transitions (13 of 31) come from surveys where all five symptom
+severities were entered as 0 despite frequent symptoms (half the time or more);
+and a smaller monthly improvement score in the app arm across Months 1 to 6
+(-2.53 points) shrinks to -0.95 (95% CI -3.09 to +1.17) when baseline-to-Month-1
+is included, reflecting a drift back toward baseline after a Month 1 dip.
+Neither finding attributes fault or infers efficacy from pooled transitions.
+
+## Main findings
+
+On the DSQ-PEM screen, a survey counts as positive when at least one of five
+symptoms has frequency >= 2 ("about half the time" or more) and severity >= 2
+(0 = absent). Across 161 complete baseline-to-Month-6 pairs (both arms pooled;
+31 positive-to-negative, 12 negative-to-positive), 13 of 31 (41.9%, 95% Wilson
+CI 26.4%–59.2%) positive-to-negative switches had all five severity boxes set
+to 0 alongside frequency >= 2 (11 of 13 had nonzero frequency on all five
+items; 9 of 13 reported worsening >= 14 hours). Across all consecutive pairs,
+30 of 54 (55.6%) first positive-to-negative switches showed this mismatch (16
+of 34, or 47.1%, in Months 1–6). Because counts were balanced by arm at Month 6
+(7 vs 9), this reads as a survey-recording issue rather than a trial-arm
+effect.
+
+On the reconstructed 0–80 scale across 432 post-baseline pairs (Months 1–6; 91
+app vs 77 control), mean absolute monthly change (-2.15), worsening (+0.38),
+and reversals (-0.02) are similar between arms. Monthly improvement looks lower
+in the app arm during Months 1–6 (5.98 vs 8.51; diff -2.53, CI -4.82 to -0.23),
+but including baseline-to-Month-1 (all 598 pairs) shrinks that difference to
+-0.95 (-3.09 to +1.17): the app arm dipped at Month 1 (47.4 to 40.7 vs 47.4 to
+46.3 in controls) and returned toward baseline by Month 6 (46.1 vs 44.1).
+
+| Audit Check (UK Pace Me Workbook) | Observed Result |
+|---|---|
+| Baseline to M6 pos-to-neg with all-zero severity | 13/31 (41.9%, CI 26.4%–59.2%); arm balance 7 vs 9 |
+| Consecutive pos-to-neg mismatch (all / M1–M6) | 30/54 (55.6%) overall / 16/34 (47.1%) in M1–M6 |
+| M1–M6 monthly improvement (432 pairs) | 5.98 vs 8.51 (diff -2.53, CI -4.82 to -0.23) |
+| Full baseline–M6 improvement (598 pairs) | Diff -0.95 (CI -3.09 to +1.17; M1 dip 47.4 -> 40.7) |
+
+## What holds up and limits
+
+Credit is due to the authors for publishing the trial workbook openly. The
+discordant zero-severity pattern is balanced across arms, and this check does
+not reclassify participants or infer efficacy. The external Canadian comparison
+is omitted from this script.
+
+## Questions for the authors
+
+1. Did skipped severity fields export as 0 beside nonzero frequency ratings,
+   and how do recovery rates shift if those surveys are treated as missing?
+2. What explains the Month 1 app-arm dip (47.4 to 40.7) that drifted back to
+   baseline by Month 6 (46.1)?
+
+## Reproduce
+
+Runs live from Figshare (or a local copy if Figshare returns HTTP 403). Full
+baseline counts, reversal metrics, and CIs are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python reproduce.py
@@ -21,5 +72,3 @@ python reproduce.py
 # PEM_stacked_FOR_SHARING.xlsx from https://doi.org/10.6084/m9.figshare.30053614:
 python reproduce.py --xlsx /path/to/PEM_stacked_FOR_SHARING.xlsx
 ```
-
-No controlled-access data or hardcoded outputs are included. The external Canadian cohort comparison referenced in the parent analysis is omitted from this single-file script.

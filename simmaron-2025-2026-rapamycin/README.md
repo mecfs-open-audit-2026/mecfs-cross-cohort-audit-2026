@@ -1,47 +1,97 @@
-# Simmaron Research (2025 & 2026) — Low-Dose Rapamycin Phase I & Phase II ME/CFS Trials Audit
+# Simmaron Research (2025 & 2026) — Low-Dose Rapamycin Phase I and II ME/CFS Audits
 
-- **Publications:**
-  - **Phase I (Oct 2025):** Ruan et al., *Journal of Translational Medicine* 2025;23:1066, DOI [`10.1186/s12967-025-07213-8`](https://doi.org/10.1186/s12967-025-07213-8) ([`PMC12538759`](https://pmc.ncbi.nlm.nih.gov/articles/PMC12538759/))
-  - **Phase II (Jul 10, 2026):** Gile, Kaufman, Gottschalk & Roy, *Journal of Translational Medicine* 2026, DOI [`10.1186/s12967-026-08575-3`](https://doi.org/10.1186/s12967-026-08575-3) ([`PMC13374298`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374298/), `NCT06257420`)
-- **Public Upstream Raw Data (Live-Downloaded by `reproduce.py`):**
-  - Mendeley Data [`10.17632/k78d4cgcyx.1`](https://doi.org/10.17632/k78d4cgcyx.1) (`data_availability_ready.prism`, Phase I raw GraphPad Prism 10 IPD & JSON analyses).
-  - Mendeley Data [`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3) (`Revised and Updated Raw Data_06032026.zip`, Phase II raw GraphPad Prism 11 files, `Purine Metabolites Analysis.pdf`, and `JTM Review Response_Final_6.2.26.docx`).
-  - Full-text JATS XMLs of `PMC12538759` & `PMC13374298` (NCBI PMC OA S3 / E-utilities).
+Audit of Ruan et al. (Phase I, *J Transl Med* 2025;23:1066,
+[`PMC12538759`](https://pmc.ncbi.nlm.nih.gov/articles/PMC12538759/), Mendeley
+[`10.17632/k78d4cgcyx.1`](https://doi.org/10.17632/k78d4cgcyx.1)) and Gile et
+al. (Phase II, *J Transl Med* 2026,
+[`PMC13374298`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374298/),
+`NCT06257420`, Mendeley
+[`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3)). Research use
+only; not clinical advice.
 
-**Bottom line:** Both trials are **uncontrolled single-arm open-label studies** (in Phase I, `21 / 23` self-reported scales reach `p < 0.05` unadjusted or under Benjamini–Hochberg, and `13 / 23` pass under Holm correction, because there is no placebo comparator), and both suffer serious reporting, bioanalytical, and statistical issues documented directly in the authors' own public Mendeley raw files — **yet both also contain genuine surviving biological signals that motivate (rather than substitute for) a blinded placebo-controlled RCT**:
-- **Phase I (2025):** First, the **absence of a control arm** drives broad open-label questionnaire improvement (`21 / 23` scales `< 0.05` unadjusted or under Benjamini–Hochberg; `13 / 23` under Holm correction). Second, the declared two-stage Benjamini–Krieger–Yekutieli (BKY) procedure was applied as designed (not an arithmetic mistake), estimating `m₀_hat = 2` true nulls under an independence assumption (`P-threshold = 0.5238`), so its `q = 0.0101` describes the 22-test discovery set rather than `SF-36 Bodily Pain` (`raw p = 0.1054`) individually — under plain Benjamini–Hochberg, **`0 / 8`** of the `p > 0.05` items pass (`SF-36 BP` + `7` Dunnett `p = 0.0509–0.0944`). Third, `5/5` T3 dropouts had T2 `PCS`/`MCS` silently copy-pasted as LOCF (`40 → 45`), `4` mutually inconsistent responder counts appear for the same `40` completers, and `pSer258-ATG13` correlates with **`0/21`** clinical scales after BH-FDR (`min q = 0.695`) and shows **zero correlation with `ΔBECLIN-1` (`rho = +0.168, p = 0.358`)**. **Genuine surviving lead:** `pSer258-ATG13` dropped in `28/32 (87.5%, p = 2.86 × 10⁻⁶)` (confirming target engagement), and **`Δlog2(BECLIN-1)` survives strict BH-FDR (`q < 0.05`) AND leave-one-out robustness (`LOO max p ≤ 0.0315`) across `6 / 21` clinical scales** (`sss_oi rho = -0.590, q = 0.0127`).
-- **Phase II (Jul 2026):** Although Phase II enrolled a **genuinely de novo cohort (`0` baseline PCS overlap)** without Phase I's silent PCS LOCF issue and showed an open-label subject-level PBMC Reserve Capacity increase (`p = 0.0006`), the public Mendeley archive reveals: (1) **omission from the published paper of daily step-count data showing no significant change in a subset of unknown size**, quoted verbatim in `JTM Review Response_Final_6.2.26.docx` (note that mixed wearable devices do not explain *within-person* change, and raw step data are absent from the deposit so effect size cannot be bounded); (2) **6 raw `p = 0.069–0.160` PRO endpoints** marked `*q < 0.05` under two-stage BKY (`0 / 6` pass plain BH-FDR, `q = 0.088–0.177`); (3) **severe plasma purine LC-MS analytical failure (`0/6` spike recoveries within FDA `85–115%`, `-257.5%` to `+2,641.7%` individual, exact `+500 ppb` IMP arithmetic error turning `249.7%` into `49.7%`, validation PDF stating `"Recovery is not reliable"` vs Table 3 `"reliable (> 100%)"`, raw Prism `HPX N = 7` [`LOO max p = 0.112`] & `IMP/XMP N = 8` rather than `N = 9`, from unspun `K2EDTA` tubes shipped overnight via FedEx)**; and (4) **multi-assay pseudoreplication** (`269–270` Seahorse technical wells entered into ANOVA; `38` longitudinal points across `25` subjects where timepoint-demeaning attenuates `4/5` clinical correlations to null, `PEM p = 0.661`; and IMPDH `N = 3/group` rather than `N = 6` × `8` kinetic reads where true `n = 3` ANOVA is **`F = 2.87, p = 0.133` NS** vs pseudoreplicated `p = 2.87 × 10⁻⁹`).
+## Summary
 
----
+Simmaron Research ran two uncontrolled, open-label studies of low-dose
+rapamycin in ME/CFS (neither included a placebo arm) and posted raw Prism
+files, validation reports, and reviewer responses on Mendeley Data. Without a
+placebo group, nearly all questionnaires improved in Phase I (21 of 23 scales
+at p < 0.05), while the public files show serious analytical issues — including
+Phase II daily step counts with no significant change omitted from the paper,
+failed plasma purine mass-spectrometry validation (0 of 6 spike recoveries in
+FDA 85–115%), and assays where technical wells or kinetic reads were counted as
+independent people. Still, genuine biological leads survive (`pSer258-ATG13`
+suppression and `BECLIN-1` symptom links in Phase I; subject-level PBMC reserve
+capacity gains in Phase II) and support testing rapamycin in a blinded trial.
 
-## Live-Reproduced Findings (`python simmaron-2025-2026-rapamycin/reproduce.py`)
+## Main findings
 
-### Part 1 — Phase I Pilot (`PMC12538759`, Mendeley `k78d4cgcyx.1`)
-1. **Uncontrolled Design & Declared Two-Stage BKY FDR (`results.json`):** Without a control arm, `21 / 23` open-label scales fall below `p < 0.05` unadjusted or under Benjamini–Hochberg (`13 / 23` under Holm correction). The authors declared and applied two-stage BKY as designed (`m = 23, m₀_hat = 2` assuming independence, `P-threshold = 0.5238`), yielding `q = 0.0101` for `SF-36 Bodily Pain` (`raw p = 0.1054`) and `q < 0.05` for `7` Dunnett `p = 0.0509–0.0944` endpoints — that `q`-value applies to the discovery set under independence rather than to each individual `p > 0.05` scale (under plain BH, **`0 / 8`** of these `p > 0.05` items pass).
-2. **Silent LOCF Copy-Paste (`PCS` / `MCS`):** `5` T3 dropouts with `NaN` on `PF` have exact T2 values duplicated into T3 (`PCS = 5/5`, `MCS = 5/5`), inflating T3 `N` from `40 → 45`.
-3. **Four Incompatible Responder Breakdowns (`n = 40` completers):** `38/40` (Intro), `10/24/6` (Results), `17/18/5` (Discussion), `"Twenty (17)/Nine (18)/eleven (5)"` (Supp Fig 3) — vs recomputed MCID counts (`18` `≥2R`, `11` undefined `1R` gap, `8` partial, `3` non-responder).
-4. **Biomarker Split (`pSer258-ATG13` Null vs Genuine `BECLIN-1` Survivor):**
-   - `pSer258-ATG13`: target engagement confirmed (`28/32 = 87.5%` dropped, `Δlog2 = -2.58, p = 2.86 × 10⁻⁶`), **but `0 / 21` clinical scales survive BH-FDR (`min q = 0.6955`, `sss_pem LOO max p = 0.0920`)**, and `ΔBECLIN-1` vs `ΔpSer258-ATG13` is null (`rho = +0.168, p = 0.3584`).
-   - **Genuine `Δlog2(BECLIN-1)` signal (`6 / 21` BH-FDR `q < 0.05` AND `LOO max p ≤ 0.0315`):** `sss_oi` (`rho = -0.590, q = 0.0127, LOO = 0.0020`), `mdf_pf` (`-0.484, q = 0.0402`), `sss_sleep` (`-0.484, q = 0.0402`), `mh` (`+0.467, q = 0.0402`), `mdf_ra` (`-0.465, q = 0.0402`), and `bas_result` (`+0.444, q = 0.0431, LOO = 0.0315`).
+In Phase I (`PMC12538759`), open-label scores rose broadly without a control
+arm (21 of 23 scales p < 0.05 unadjusted or plain BH-FDR; 13 of 23 under Holm).
+Two-stage BKY marked 8 items with raw p > 0.05 as q < 0.05 (0 of 8 pass plain
+BH-FDR). Five T3 dropouts had T2 `PCS`/`MCS` silently copied forward (40 -> 45),
+and four conflicting responder breakdowns appear for the same 40 completers.
+While `pSer258-ATG13` dropped in 28 of 32 patients (87.5%, p = 2.86e-6), it
+tracked 0 of 21 clinical scales after FDR (min q = 0.6955) and did not track
+`BECLIN-1` (p = 0.358). By contrast, `Δlog2(BECLIN-1)` passed BH-FDR and
+leave-one-out checks across 6 of 21 scales (led by orthostatic intolerance,
+rho = -0.590, q = 0.0127).
 
-### Part 2 — Phase II Purine Study (`PMC13374298`, Mendeley `tkgms4pmdz.3`)
-1. **Honest Clearances vs Phase I:** `0` exact 4-decimal baseline `PCS` matches (`70` vs `76` unique → de novo cohort); `0` silent PCS-only T3 LOCF rows.
-2. **Omitted Daily Step-Count Subset (`JTM Review Response_Final_6.2.26.docx`):** Verbatim author quote extracted live: *"Average daily step counts were submitted by some participants; however, there were no significant changes in participants daily step counts."* Completely omitted from the published paper. *(Precision note: the authors' stated mixed-device caveat does not account for within-person change, while raw step counts are absent from the deposit, so this establishes "no significant change in a subset of unknown size" rather than bounding the exact effect size.)*
-3. **Two-Stage BKY FDR on `p ≥ 0.05` Endpoints (`PMC13374298` Tables 5 & 6, `32` endpoints):** **`6` raw `p ≥ 0.05` endpoints** receive `*q < 0.05` under two-stage BKY (`MFI Reduced Motivation p = 0.160 → q = 0.0441`, `FUNCAP Home 0.112 → 0.0441`, `Personal Hygiene 0.1019 → 0.0428`, `SF-36 MCS 0.084 → 0.0360`, `RP 0.069 → 0.0290`, `Emotional Well-being 0.069 → 0.0376`; all `plain BH q = 0.088–0.177` NS). Plus responder sum `26 + 31 + 5 = 62 ≠ 65` claimed completers (raw Prism T3 `n = 59` BAS, `60` SF-36, `63` FACIT).
-4. **Severe LC-MS Analytical Failure + `+500 ppb` Arithmetic Error (`Purine Metabolites Analysis.pdf` & `Purine LCMS data.prism`):**
-   - **`0 / 6` spike recoveries (`250 ppb`) pass FDA `85–115%`** (individual range **`-257.5%` to `+2,641.7%`**; true means: `IMP BSL = 249.7%`, `IMP T3 = 83.9%`, `XMP BSL = 157.2%`, `XMP T3 = 185.4%`, `HPX BSL = 471.0%`, `HPX T3 = 1,576.4%`).
-   - **Exact `+500 ppb` arithmetic error:** `(804.092 + 266.237) / 2 = 535.1645` was written in the PDF as `1035.1645`, converting `249.7%` into published `49.7%`.
-   - **Direct contradiction of own validation PDF:** PDF concludes *"Recovery is not reliable"*, yet published Table 3 labels `>100%` recoveries `"reliable (> 100%)"`.
-   - **Raw Prism IPD & pre-analytical artifact:** Raw `HXMP+bar` has **`N = 7`** (NOT `9`; `paired p = 0.047015`, **`LOO max p = 0.1116`**, `unpaired p = 0.2593`, `4/14` values `> 1,000 ppb` ceiling) and `IMP`/`XMP` have **`N = 8`** (NOT `9`); Methods confirms unspun `K2EDTA` whole-blood tubes were shipped overnight via FedEx (`12–24 h`), causing pronounced ex-vivo RBC hypoxanthine/IMP leakage (documented by their own Ref [45]).
-5. **Multi-Assay Pseudoreplication (`Fig 3` Seahorse & `Fig 4N` IMPDH):**
-   - **Seahorse `Fig 3B–C`:** Enters **`269–270` technical plate wells** (`HC = 90, BSL = 108–109, T1 = 32, T3 = 39`) directly into ANOVA instead of `48` subject-timepoints. *(Honest nuance: at the true subject level in `Fig 3F–K` [`20` BSL, `10` T1, `8` T3 across `25` unique subjects], open-label Reserve Capacity still rose `BSL -2.25 → T1 +2.83 → T3 +16.20`, subject ANOVA `F = 9.12, p = 0.0006`.)*
-   - **Seahorse `Fig 3F–K` longitudinal pooling:** Timepoint-demeaning collapses **`4 / 5`** testable clinical correlations to null (`SSS PEM p = 0.0019 → 0.661`, `Fatigue p = 0.291`, `Sleep p = 0.340`, `OI p = 0.153`; `MFI p = 0.0433`).
-   - **IMPDH `Fig 4N`:** Contains **`N = 3/group`** (NOT `N = 6`) × `8` kinetic reads (`60–81 min`). True `n = 3/group` ANOVA is **NON-SIGNIFICANT (`F = 2.87, p = 0.1333`; `BSL vs HC p = 0.2639`)** vs pseudoreplicated `24`/group ANOVA **`F = 26.51, p = 2.87 × 10⁻⁹`**!
+In Phase II (`PMC13374298`), baseline `PCS` values verify a de novo cohort with
+no silent T3 carry-forward. However, `JTM Review Response_Final_6.2.26.docx`
+notes that daily step counts submitted by a subset of participants showed no
+significant change — omitted from the paper and absent from the deposit. Six
+scales with p = 0.069–0.160 were marked q < 0.05 under BKY (0 of 6 pass plain
+BH-FDR), and responder counts sum to 62 rather than 65.
 
----
+Phase II lab files show two technical failures. In `Purine Metabolites
+Analysis.pdf`, 0 of 6 spike recoveries fell within FDA 85–115% (-257.5% to
++2,641.7%), a +500 ppb error turned baseline `IMP` recovery from 249.7% into
+49.7%, and the validation PDF stated "Recovery is not reliable" while Table 3
+labeled >100% "reliable (> 100%)". Overnight FedEx shipping of unspun `K2EDTA`
+blood causes red-cell hypoxanthine leakage, and raw Prism holds N = 7 for
+hypoxanthine (LOO max p = 0.1116) and N = 8 for `IMP`/`XMP` rather than N = 9.
+Separately, Seahorse `Fig 3B-C` entered 269–270 wells instead of 48
+subject-timepoints (subject Reserve Capacity still rose, p = 0.0006, while
+timepoint-demeaning made 4 of 5 clinical links null), and `IMPDH` `Fig 4N`
+entered 3 subjects x 8 kinetic reads as 24 observations (true subject ANOVA
+F = 2.87, p = 0.1333 vs pseudoreplicated p = 2.87e-9).
 
-## Run
+### Key raw-file checks across Phase I and Phase II
+
+| Trial & check | Published claim | Direct raw-file finding |
+|---|---|---|
+| Phase I BKY (23 scales) | q < 0.05 on `SF-36 BP` (p = 0.105) + 7 Dunnett | 0/8 p > 0.05 items pass plain BH-FDR |
+| Phase I T3 `PCS`/`MCS` | T3 n = 45; 4 differing responder splits | 5/5 T3 dropouts copied from T2 (40 -> 45) |
+| Phase I biomarkers | Autophagy markers track symptoms | `ATG13` 0/21 FDR; `BECLIN-1` 6/21 FDR + LOO <= 0.032 |
+| Phase II daily steps | Omitted from published paper | Reviewer reply: no sig change (subset unknown) |
+| Phase II BKY (32 scales) | 6 scales (p = 0.069–0.160) q < 0.05 | 0/6 pass plain BH-FDR (q = 0.088–0.177) |
+| Phase II purine LC-MS | Table 3: >100% "reliable (> 100%)" | 0/6 in 85–115%; PDF "not reliable"; +500 ppb bug |
+| Phase II Seahorse | Well-level ANOVA & pooled correlations | Subject Reserve p = 0.0006; demeaned 4/5 null |
+| Phase II `IMPDH` (`Fig 4N`) | N = 6/group, p = 2.87e-9 | N = 3/group x 8 reads; subject ANOVA p = 0.1333 |
+
+## What holds up and limits
+
+Open sharing of Prism files, validation PDFs, and reviewer replies is valuable,
+and Phase II recruited a fresh cohort without silent carry-forward. Phase I
+`pSer258-ATG13` suppression, Phase I `BECLIN-1` links (6 of 21 scales), and
+Phase II subject-level PBMC Reserve Capacity gains (p = 0.0006) hold up.
+Without a placebo group or raw step data, clinical efficacy and objective
+activity effects remain unestablished.
+
+## Questions for the authors
+
+1. Will the authors deposit the omitted Phase II daily step-count data so
+   within-person change can be bounded?
+2. Will they correct Phase II purine validation errors (0 of 6 in 85–115%,
+   +500 ppb error, N = 7/8 vs 9) and re-report `IMPDH` at N = 3/group?
+3. Can Phase I reconcile its four responder counts and report T3 `PCS`/`MCS`
+   without carried-forward dropouts?
+
+## Reproduce
 
 ```bash
 python simmaron-2025-2026-rapamycin/reproduce.py
 ```
+
+See [DETAILS.md](DETAILS.md) for full biomarker tables, exact BKY conversions,
+LC-MS recoveries, and pseudoreplication breakdowns.

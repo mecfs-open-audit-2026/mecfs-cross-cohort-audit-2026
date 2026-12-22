@@ -1,56 +1,97 @@
-# `GSE221921` (`PMC10873305`, *Scientific Reports* 2024) — Whole-Blood RNA-Seq Audit in Fibromyalgia (`N = 189`)
+# Mohapatra et al. (`GSE221921`, *Sci. Rep.* 2024) — Fibromyalgia Whole-Blood RNA-Seq Audit
 
-- **Publication & GEO Deposit:** Mohapatra et al., *"Identification of unique genomic signatures in patients with fibromyalgia and chronic pain"*, *Scientific Reports* (2024), DOI [`10.1038/s41598-024-53874-8`](https://doi.org/10.1038/s41598-024-53874-8), [`PMC10873305`](https://pmc.ncbi.nlm.nih.gov/articles/PMC10873305/), PMID `38366049`; NCBI GEO [`GSE221921`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE221921) (`N = 189`: `96` Fibromyalgia vs `93` Controls; `21,375` unique Hugo gene symbols in FPKM).
-- **Public Upstream Data (Auto-Downloaded Live, `~20 s`, `58 MB`):** `GSE221921_FM_ProcessedData.xlsx` directly from NCBI GEO HTTPS FTP. Zero raw sample or GSM identifiers are embedded or printed.
+Paper: Mohapatra et al., *Scientific Reports* (2024), DOI
+[`10.1038/s41598-024-53874-8`](https://doi.org/10.1038/s41598-024-53874-8),
+[`PMC10873305`](https://pmc.ncbi.nlm.nih.gov/articles/PMC10873305/). Public
+deposit: NCBI GEO
+[`GSE221921`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE221921)
+(N = 189 whole-blood libraries: 96 fibromyalgia, 93 controls; 21,375 genes).
+Research use only; not medical advice.
 
----
+## Summary
 
-## Plain-English Summary
+Mohapatra et al. profiled whole-blood gene activity in 96 people with
+fibromyalgia and 93 controls and reported distinct patient gene signatures and
+three subgroups. Auditing the public GEO spreadsheet reveals a 50.7
+percentage-point sex imbalance (94.8% vs 44.1% female), 9 of 189 libraries
+whose sex-chromosome expression disagrees with recorded sex, and systematically
+higher sample-name numbers in patients than controls (median 597.0 vs 439.0).
+Adjusting for sequencing scale or sample order alone leaves thousands of genes
+significant, whereas adjusting for seven blood-cell-mix scores estimated from
+the RNA table cuts sex-concordant female hits from 5,177 to 348 (and to 1 gene,
+ZNF827, under full adjustment). Because cell scores come from the same RNA
+matrix and clinical blood counts and subgroup labels were not deposited,
+disease-driven immune shifts cannot be separated from sample handling here, and
+modest residual differences remain.
 
-Mohapatra et al. (*Scientific Reports*, 2024) profiled whole-blood RNA-seq from `96` fibromyalgia and `93` control cases (`"96 fibromyalgia and 93 control cases"` in `PMC10873305`; the **GEO series summary** describes `"93 matched controls"` and `"two major fibromyalgia-associated expression signatures"` [`44` and `31` patients], whereas the paper reports `"three"` subgroups with the first group containing `43` patients, and does not deposit subgroup labels). Auditing the deposited GEO workbook directly highlights four concrete observations: (1) **a `50.7` percentage-point sex imbalance (`91/96 = 94.8%` vs `41/93 = 44.1%` female, `Fisher p = 3.47e-15`)** — which the paper's Methods disclose (though describing no sex covariate or batch adjustment; `0` matches in `PMC10873305` for `"covariate"`, `"adjusted for"`, or `"batch"`) — alongside **sex-marker mismatches in `9 of 189` libraries (`4.8%`)** (`4` annotated control males with `Y`-gene mean `< 0.5` FPKM; `5` annotated females with `Y`-gene mean `> 5.0` FPKM, `3` also with `XIST >= 5` FPKM; note thresholds were chosen after inspecting the distribution, and `54/132` annotated females show low-level `0.5–2.0` FPKM `Y`-gene signal; annotation errors, mapping bleed, or cross-sample signal cannot be distinguished from the deposit); (2) **sample-name numbers differ between groups** (`median 597.0 vs 439.0, 5-fold CV AUC = 0.718, MWU p = 1.87e-7`), suggesting patients and controls may have been collected or processed at different times, though the deposit does not state what the number represents; (3) **the paper's three patient subgroup labels are not deposited in GEO, so its three signatures could not be tested directly**; unsupervised variation (`PC1/PC2`) in both patients and controls tracks total FPKM (`rho = +0.79` in FM, `+0.85` in controls), number of detected genes (`+0.80`, `+0.84`), and platelet-gene expression (`+0.80`, `+0.71`) — the authors could check whether their subgroups do as well; and (4) **covariate decomposition of differential expression (`15,785` expressed genes)**: in concordant females (`N = 122`: `83` FM vs `39` controls, `5,177` unadjusted BH `< 0.05` hits), library metrics alone (`detected genes + total FPKM`) leave `3,446` hits (`75.1%` median effect size), and sample-name number alone leaves `2,339` hits (`79.4%` median effect size; in `N = 189` with sex, `4,188/4,585` hits remain), whereas **the seven expression-derived blood-cell-composition scores account for most of the BH-FDR reduction (`5,177 → 348` alone; `10` with library/globin; `1` [`ZNF827`] after full `F3` adjustment)**. Because blood-cell scores are computed from the same expression matrix, **whether blood-cell-composition differences are disease-related or pre-analytical cannot be separated from the deposit**. After full `F3` adjustment, effects keep the **same direction in `89.7%`** of unadjusted hits at **`33.8%`** of their original size (`r = 0.592` across all `15,785` genes), with **`14.2%` of genes still at `p < 0.05`** (vs `5%` expected; `198` at `p < 0.001`, median SE ratio `0.985`). *(Research use only — not clinical advice.)*
+## Main findings
 
-## What Is Verified vs. What Remains Open
+Ninety-one of 96 fibromyalgia patients (94.8%) are recorded female versus 41 of
+93 controls (44.1%, Fisher p = 3.47e-15). The paper lists these counts in
+Methods without describing sex or batch adjustment, whereas the GEO summary
+describes "93 matched controls" and two major signatures (44 and 31 patients)
+rather than the paper's three subgroups (first group 43). Separately, 9 of 189
+libraries (4.8%) show X- and Y-chromosome gene activity disagreeing with
+recorded sex (4 recorded control males with minimal Y signal and 5 recorded
+females with strong Y signal). Excluding recorded females with elevated Y
+signal leaves 122 sex-concordant females (83 fibromyalgia, 39 controls).
 
-- **Verified directly from public files:**
-  - **Sex imbalance & paper vs GEO attribution:** `91/96 (94.8%)` annotated female in Fibromyalgia vs `41/93 (44.1%)` in Controls (`50.7 pp`, `Fisher p = 3.47e-15`). `"matched"` appears `0` times in `PMC10873305` (which writes `"96 fibromyalgia and 93 control cases"` and discloses the `91F/5M vs 41F/52M` split in Methods, while describing no sex covariate or batch adjustment); `"93 matched controls"` appears in the GEO series summary, which also describes `"two major ... signatures"` (`44` and `31`) versus the paper's `"three"` (first group `43`).
-  - **Sex-marker concordance (`RPS4Y1`, `DDX3Y`, `KDM5D`, `UTY` vs `XIST`):** In `9 of 189` libraries (`4.8%`), sex-marker expression does not fit annotated sex: `4` annotated Control males with `Y_mean < 0.5` FPKM (`median Y = 0.17, XIST = 9.4` FPKM) and `5` annotated females (`4` FM, `1` Ctrl) with `Y_mean > 5.0` FPKM (`median Y = 15.34, XIST = 138.1` FPKM: `2` with `XIST < 5` and `3` with `XIST >= 5`), plus `5` annotated females with `2 < Y_mean <= 5` FPKM. Thresholds were chosen after inspecting the distribution, and `54 of 132` annotated females show low-level `0.5–2.0` FPKM `Y`-gene signal. Excluding annotated females with `Y_mean >= 2.0` leaves `N = 122` concordant females (`83` FM vs `39` Ctrl).
-  - **Sample-name numbers:** Median `597.0` in FM vs `439.0` in Controls (`rho = +0.380, MWU p = 1.87e-7`; `5-fold CV AUC = 0.718` in `N = 189`, `0.759` in concordant females), tracking `n_det_gt1` (`rho = +0.574`), `mt_pct` (`rho = -0.543`), and `erythroid` (`rho = +0.517`). The deposit does not state what the number represents.
-  - **Unsupervised variation (`PCA`):** In all samples (`PC1 = 26.1%`, `PC2 = 9.4%`), inside FM patients (`PC1 = 24.5%`, `PC2 = 10.3%`), and inside controls (`PC1 = 26.8%`, `PC2 = 8.5%`), the leading axes track `tot_fpkm` (`rho = +0.79` FM / `+0.85` Ctrl), `platelet` (`+0.80` / `+0.71`), and `n_det_gt1` (`+0.80` / `+0.84` on `PC2`). The paper's three subgroup labels are not deposited and were not tested directly.
-  - **Covariate-decomposed differential expression (`15,785` expressed genes, mean FPKM `>= 1.0`):**
-    - In concordant females (`N = 122`, `5,177` unadjusted BH `< 0.05` hits): library metrics alone (`n_det_gt1 + tot_fpkm`) leave `3,446` hits (`75.1%` median effect size, `100.0%` same sign); sample-name number alone leaves `2,339` hits (`79.4%` median effect size, `100.0%` same sign); the **seven expression-derived blood-cell-composition scores alone** leave `348` hits (`48.6%` median effect size, `97.4%` same sign); `F2 (+Globin+Lib+Cell7)` leaves `10` hits (`36.4%` median effect size, `93.7%` same sign); and `F3 (+F2+Order+Ribo+MT)` leaves `1` BH hit (`ZNF827`) while retaining **`33.8%` median effect size, `89.7%` same sign, `r = 0.592`, `14.2%` of genes at `p < 0.05` (`198` at `p < 0.001`), and median SE ratio `0.985`**.
-    - In all `N = 189` (`7,806` unadjusted): `+Sex` leaves `4,585` (`80.5%` median effect); `+Sex+Lib` leaves `5,567` (`77.4%`); `+Sex+Order` leaves `4,188` (`75.2%`); `+Sex+Cell7` leaves `731` (`37.7%`); `M2` leaves `109` (`24.0%`, `82.6%` same sign); and `M3` leaves `89` (`21.4%`, `76.3%` same sign, `13.5%` at `p < 0.05`, `197` at `p < 0.001`). Inside-fold residualized 5-fold CV AUC is `0.625` (All) / `0.687` (concordant females) vs `0.882` / `0.818` raw and `0.792` from QC+Cell alone.
-  - **Targeted pathway/gene panel (`N = 189`, HC3 OLS):** `CLEAR_Lysosomal` (`M0 p = 2.59e-4 → M2 p = 0.603, M3 p = 0.483`), `ECM_Collagen` (`M0 p = 1.84e-8 → M3 p = 0.165`), `ARHGDIB` (`M0 p = 7.88e-4 → M3 p = 0.743`), `Neutrophil_Granule` (`M0 p = 5.93e-7 → M3 p = 0.062`), `GC_NR3C1_Stress` (`M3 p = 0.738`), `IFN_I_ISG` (`M3 p = 0.431`), `Nuclear_OXPHOS` (`M3 p = 0.824`), and `PROK2`/`S100A8`/`UGP2`/`NT5C2`/`DDIT4`/`FOXO1`/`SIGLEC10` (`M3 p = 0.073–0.847`) attenuate once cell-composition scores are included; `F13A1` shifts from `-0.424 (p = 0.0032)` to `+0.240 (p = 2.69e-4)`.
-- **Remains open (not established by this check):**
-  - Because the seven blood-cell-composition scores are computed from the same expression matrix (and no CBC counts, age, BMI, medication logs, extraction dates, flow-cell IDs, or subgroup labels are deposited in GEO), **whether blood-cell-composition differences reflect disease biology or pre-analytical handling cannot be separated from the deposit**.
-  - Because `14.2%` of genes in concordant females remain at `p < 0.05` (`198` at `p < 0.001`), effects preserve the same sign in `89.7%` of unadjusted hits at one third their size, and inside-fold residualized CV AUC stays `0.625–0.687`, modest residual differences remain in the data alongside unmeasured age/BMI/medication/batch covariates.
+Numbers embedded in deposited sample names are systematically higher in
+patients than controls (median 597.0 vs 439.0, p = 1.87e-7; 5-fold separation
+AUC = 0.718 overall, 0.759 in concordant females) and track detected gene
+count, mitochondrial share, and red-cell precursor genes (|rho| = 0.52 to
+0.57), suggesting patients and controls may have been collected or processed at
+different times. Because the paper's three subgroup labels are absent from GEO,
+they could not be tested directly; broad unsupervised variation inside both
+patients and controls tracks total normalized signal, detected genes, and
+platelet genes (rho = +0.71 to +0.85).
 
-## Specific Questions for Authors / Reviewers
+Across 15,785 expressed genes in concordant females (5,177 unadjusted hits at
+5% false-discovery rate), library metrics alone leave 3,446 hits (75.1% effect
+kept) and sample numbers alone leave 2,339 (79.4%). Adding the seven
+RNA-derived blood-cell scores drops hits to 348 (48.6% effect kept), and the
+full covariate model (`F3`) leaves 1 hit (`ZNF827`). Yet 89.7% of unadjusted
+female hits still point in the same direction at 33.8% of their original size
+(14.2% at p < 0.05 vs 5% expected), and residualized cross-validated AUC stays
+at 0.687 in females (0.625 overall).
 
-1. **Sex adjustment, sex-marker mismatches & GEO-vs-paper metadata:** Because `PMC10873305` reports the `91F/5M vs 41F/52M` sex split without describing a sex covariate, do the main differential-expression results hold in a sex-adjusted or female-only analysis? Can the authors also clarify the `9` libraries whose `Y`-gene/`XIST` expression does not fit annotated sex, and why the GEO series summary describes `"93 matched controls"` and `"two major ... signatures"` (`44` and `31`) while the paper reports `"three"` (first group `43`)?
-2. **Meaning of sample-name numbers:** What collection-date, enrollment, or laboratory processing variable corresponds to the numeric values in sample names (`median 597.0 vs 439.0`, `AUC = 0.718`, `p = 1.87e-7`)?
-3. **Subgroup labels & blood-cell composition:** Because the paper's three subgroup labels are not in GEO and leading PCs in both patients and controls track total FPKM, detected genes, and platelet-gene expression, could the authors check whether their three reported subgroups track library scaling or blood-cell composition, and whether any differences persist after count-based normalization (`DESeq2`/`edgeR`) and CBC/batch adjustment?
+| Model (15,785 Expressed Genes) | Cohort N | BH-FDR < 0.05 | Effect Kept | Same Sign | % p < 0.05 |
+|---|---:|---:|---:|---:|---:|
+| `M0` All unadjusted | 189 | 7,806 | 100.0% | 100.0% | 55.5% |
+| `M1` All + inferred sex | 189 | 4,585 | 80.5% | 100.0% | 40.7% |
+| `M1+Cell7` All + sex + 7 cell scores | 189 | 731 | 37.7% | 86.5% | 21.4% |
+| `M3` All full covariate model | 189 | 89 | 21.4% | 76.3% | 13.5% |
+| `F0` Concordant females unadjusted | 122 | 5,177 | 100.0% | 100.0% | 44.1% |
+| `F_Cell7` Concordant F + 7 cell scores | 122 | 348 | 48.6% | 97.4% | 18.5% |
+| `F3` Concordant F full model | 122 | 1 (`ZNF827`) | 33.8% | 89.7% | 14.2% |
 
----
+## What holds up and limits
 
-## Exact Numbers & Reproduction
+The paper accurately disclosed the 91F/5M vs 41F/52M split in Methods, and
+modest directional signal persists after full adjustment (89.7% same sign, 198
+genes at p < 0.001, residual AUC 0.625–0.687). Because blood-cell scores come
+from the same expression table and GEO omits complete blood counts, raw counts,
+age, BMI, medications, processing dates, and subgroup labels, disease-related
+immune differences cannot be separated from pre-analytical or demographic
+confounding, nor can labeling errors be separated from cross-sample bleed in
+the 9 sex-discordant libraries.
 
-| Model Specification (`15,785` Expressed Genes, Mean FPKM `>= 1.0`) | Cohort `N` | `BH-FDR < 0.05` | Median Effect Retained | Same Sign (Unadj Hits) | Effect `r` (All Genes) | `% Genes p < 0.05` (`p < 0.001`) | Median SE Ratio |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `M0` All Unadjusted | `189` | `7,806` | `100.0%` | `100.0%` | `1.000` | `55.5%` (`4,492`) | `1.000` |
-| `M1` All `+CleanGenSex (Y < 2)` | `189` | `4,585` | `80.5%` | `100.0%` | `0.973` | `40.7%` (`2,030`) | `1.103` |
-| `M1+Lib` All `+Sex +nDet+totFPKM` | `189` | `5,567` | `77.4%` | `99.0%` | `0.941` | `46.1%` (`2,690`) | `1.046` |
-| `M1+Ord` All `+Sex +sample_num` | `189` | `4,188` | `75.2%` | `99.9%` | `0.941` | `40.2%` (`1,542`) | `1.122` |
-| `M1+Cell7` All `+Sex +7 cell scores` | `189` | `731` | `37.7%` | `86.5%` | `0.709` | `21.4%` (`497`) | `1.055` |
-| `M2` All `+Sex +Globin/Lib/Cell7` | `189` | `109` | `24.0%` | `82.6%` | `0.546` | `13.7%` (`198`) | `1.049` |
-| `M3` All `+M2 +Order +Ribo +MT` | `189` | `89` | `21.4%` | `76.3%` | `0.467` | `13.5%` (`197`) | `1.109` |
-| `F0` Concordant Female Unadjusted | `122` (`83/39`) | `5,177` | `100.0%` | `100.0%` | `1.000` | `44.1%` (`2,074`) | `1.000` |
-| `F_Lib` Concordant F (`nDet+totFPKM` only) | `122` (`83/39`) | `3,446` | `75.1%` | `100.0%` | `0.948` | `35.4%` (`1,366`) | `0.943` |
-| `F_Ord` Concordant F (`sample_num` only) | `122` (`83/39`) | `2,339` | `79.4%` | `100.0%` | `0.944` | `35.8%` (`671`) | `1.053` |
-| **`F_Cell7` Concordant F (`7` cell scores only)** | `122` (`83/39`) | **`348`** | **`48.6%`** | `97.4%` | `0.783` | `18.5%` (`315`) | `0.965` |
-| `F2` Concordant F `+Globin/Lib/Cell7` | `122` (`83/39`) | `10` | `36.4%` | `93.7%` | `0.644` | `14.5%` (`179`) | `0.949` |
-| **`F3` Concordant F `+Cell7 +Ord+Ribo+MT`** | `122` (`83/39`) | **`1`** (`ZNF827`) | **`33.8%`** | **`89.7%`** | `0.592` | **`14.2%`** (`198`) | **`0.985`** |
+## Questions for the authors
 
-### Run
+1. Do the main gene-expression findings hold in a sex-adjusted or female-only
+   model, what explains the 9 sex-discordant libraries, and why does GEO refer
+   to "93 matched controls" and two signatures while the paper reports three?
+2. What collection, enrollment, or laboratory processing order corresponds to
+   the numeric values inside sample names (median 597.0 vs 439.0, p = 1.87e-7)?
+3. Do the three reported patient subgroups track library scaling or blood-cell
+   mix, and what persists after raw-count normalization plus blood-count and
+   batch control?
+
+## Reproduce
+
+Runs live in ~20 s (58 MB GEO workbook), printing zero raw sample IDs. All 13
+covariate models, sex-marker thresholds, and pathway checks are in
+[DETAILS.md](DETAILS.md).
 
 ```bash
 python gse221921-fm-blood-rnaseq/reproduce.py

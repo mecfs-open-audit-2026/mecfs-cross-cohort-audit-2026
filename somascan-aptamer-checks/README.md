@@ -1,19 +1,68 @@
 # SomaScan Aptamer-Specificity Checks
 
-Standalone checks of target-label ambiguity for three SomaScan aptamer families using open public datasets (no controlled-access data, no hardcoded outputs):
+Target-label checks for three SomaScan aptamer families using China Kadoorie Biobank
+paired plasma (n = 3,976; [`10.6084/m9.figshare.27931350`](https://doi.org/10.6084/m9.figshare.27931350)),
+CounterCOVID (*Nat Commun* 2024, [`10.1038/s41467-024-44986-w`](https://doi.org/10.1038/s41467-024-44986-w),
+n = 231), and optionally Eldjarn et al. (*Nature* 2023,
+[`10.1038/s41586-023-06563-x`](https://doi.org/10.1038/s41586-023-06563-x), `ST31`).
 
-1. **Collagen II (`15569-15`) vs. Collagen I (`COL1A1`) in China Kadoorie Biobank (`n = 3,976`):** From Figshare DOI [`10.6084/m9.figshare.27931350`](https://doi.org/10.6084/m9.figshare.27931350) (`olink_overlap.csv`, `somascan_overlap.csv`):
-   - `15569-15` (annotated `COL2A1`): Spearman **`+0.684`** (rank `1/2,168`) with Olink `COL1A1` vs. **`+0.170`** (rank `127`) with Olink `COL2A1` (difference **`+0.514`**, 2,000-bootstrap 95% CI `+0.477` to `+0.548`).
-   - `18875-125` (second `COL2A1`-labeled aptamer): **`+0.005`** (rank `2,037`) with Olink `COL1A1` vs. **`+0.756`** (rank `1`) with Olink `COL2A1`.
-   - Within SomaScan, `15569-15` correlates **`+0.896`** with `11140-56` (`COL1A1` C-propeptide, itself `+0.767` with Olink `COL1A1`) vs. **`+0.171`** with `18875-125`. N-propeptide `13484-69` correlates **`-0.018`** with Olink `COL1A1`.
-   - `COL1A1 rs147266928` (`Asn1394Ser`, optional 144 MB Eldjarn et al. *Nature* 2023 supplement, DOI [`10.1038/s41586-023-06563-x`](https://doi.org/10.1038/s41586-023-06563-x), `ST31`): shifts `11140-56` (`-2.77 SD`) and `15569-15` (`-2.41 SD`) in Iceland vs. divergent Olink effects in UK Biobank (`+1.60` vs. `+0.10`, `p = 0.25`).
-2. **Activated Protein C (`3758-68` vs. `3758-63`) in CounterCOVID (`n = 231`, `98` events):** From *Nature Communications* 2024, DOI [`10.1038/s41467-024-44986-w`](https://doi.org/10.1038/s41467-024-44986-w) (`41467_2024_44986_MOESM6_ESM.xlsx`), day 2/3 log₂ ratios relative to `2961-1` (`PROC`) predict day-9 adverse outcomes in opposite directions (numerator `ρ = -0.086`):
-   - `3758-68 / 2961-1`: **OR `2.30`** (95% CI `1.50–3.53`, `p = 1.42e-04`) vs. `3758-63 / 2961-1`: **OR `0.75`** (`0.57–0.99`, `p = 4.02e-02`); paired log-odds contrast **OR `3.08`** (`1.78–5.33`, `p = 5.92e-05`); direct `3758-68 / 3758-63` **OR `2.26`** (`1.56–3.27`). Numerators alone: `OR 1.62` vs. `0.52`.
-   - Excluding prior intubated/dead (`n = 207`, `74` events): **`1.80`** vs. **`0.84`** (contrast **`2.14`**, `1.27–3.58`).
-   - In CKB, Olink `PROC` correlates **`+0.173`** with `3758-68`, **`+0.758`** (rank `1/2,168`) with `3758-63`, and **`+0.573`** (rank `1/2,168`) with `2961-1` (ratios **`-0.263`** vs. **`+0.528`**).
-3. **`5412-53` ("CD27") → `HRG` confirmation (cross-referencing [`../trial-assay-checks/`](../trial-assay-checks/)):** In CKB paired plasma (`n = 3,976`), `5412-53` correlates **`+0.920`** with `4996-66` (`HRG`), **`+0.412`** (rank `1/2,168`) with Olink `HRG`, and **`+0.025`** (rank `1,472/2,168`) with Olink `CD27` (difference **`+0.387`**, CI `+0.344` to `+0.427`; partial Spearman given `4996-66`: **`-0.051`** vs. Olink `HRG`, **`-0.002`** vs. Olink `CD27`).
+## Summary
 
-## Usage
+Aptamer proteomics platforms assign a gene label to each binding reagent, but some
+aptamers bind a different protein or isoform than their label implies. Checking three
+cited aptamer families in paired SomaScan–Olink plasma data and an acute COVID-19
+cohort shows clear mismatches in all three: `15569-15` (labeled `COL2A1`, cartilage
+collagen II) tracks type I collagen (`COL1A1`); two Activated Protein C aptamers
+(`3758-68` and `3758-63`) predict day-9 COVID-19 outcomes in opposite directions; and
+`5412-53` (labeled `CD27`) tracks histidine-rich glycoprotein (`HRG`) rather than
+`CD27`.
+
+## Main findings
+
+In China Kadoorie Biobank (n = 3,976), SomaScan `15569-15` (labeled `COL2A1`)
+correlates +0.684 (rank 1 of 2,168) with Olink `COL1A1` vs +0.170 (rank 127) with
+Olink `COL2A1` (diff +0.514, 95% CI +0.477 to +0.548), and +0.896 with SomaScan
+`11140-56` (`COL1A1` C-propeptide). A second `COL2A1` aptamer (`18875-125`) behaves as
+labeled (+0.756 with Olink `COL2A1`; +0.005 with `COL1A1`). In Eldjarn et al.,
+`COL1A1` variant `rs147266928` shifts both `11140-56` (-2.77 SD) and `15569-15`
+(-2.41 SD) in Iceland.
+
+In CounterCOVID (n = 231, 98 events), two Activated Protein C aptamers (`3758-68` and
+`3758-63`) are uncorrelated (rho = -0.086) and predict day-9 adverse outcomes in
+opposite directions as log2 ratios to `2961-1` (`PROC`): `3758-68` / `2961-1` gives
+OR = 2.30 (p = 1.42e-4) vs `3758-63` / `2961-1` OR = 0.75 (p = 0.0402; paired contrast
+OR = 3.08, p = 5.92e-5). The split holds excluding prior intubated/dead patients
+(n = 207: OR 1.80 vs 0.84). In CKB, Olink `PROC` tracks `3758-63` (+0.758) far better
+than `3758-68` (+0.173).
+
+Confirming [`../trial-assay-checks/`](../trial-assay-checks/), SomaScan `5412-53`
+(labeled `CD27`) in CKB correlates +0.920 with SomaScan `4996-66` (`HRG`) and +0.412
+(rank 1) with Olink `HRG`, vs +0.025 (rank 1,472) with Olink `CD27` (diff +0.387);
+conditioning on `4996-66` removes both correlations (-0.051 and -0.002).
+
+| SomaScan aptamer (label) | Cohort | Primary finding |
+|---|---|---|
+| `15569-15` (`COL2A1`) | CKB (3,976) & Eldjarn | Tracks Olink `COL1A1` (+0.684) over `COL2A1` (+0.170); `COL1A1` variant -2.41 SD |
+| `3758-68` vs `3758-63` (`PROC`) | CounterCOVID (231) & CKB | Opposite outcome ORs (2.30 vs 0.75; paired 3.08); Olink `PROC` +0.173 vs +0.758 |
+| `5412-53` (`CD27`) | CKB (3,976) | Correlates +0.920 SomaScan `HRG`, +0.412 Olink `HRG`, +0.025 Olink `CD27` |
+
+## What holds up and limits
+
+Paired platform cohorts and genetic pQTLs flag reagent ambiguity without private
+clinical records, though exact epitope confirmation requires mass spectrometry or
+orthogonal immunoassays.
+
+## Questions for the authors
+
+1. Should studies citing `15569-15` (`COL2A1`) or `5412-53` (`CD27`) confirm target
+   identity against orthogonal `COL1A1` and `HRG` assays?
+2. Should SomaScan studies always report exact `SeqId`s rather than grouping reagents
+   by gene symbol?
+
+## Reproduce
+
+Run [`reproduce.py`](reproduce.py). Full ranks, CIs, and sensitivity subsets are in
+[DETAILS.md](DETAILS.md).
 
 ```bash
 python reproduce.py --ckb-dir /path/to/ckb --countercovid-xlsx /path/to/41467_2024_44986_MOESM6_ESM.xlsx

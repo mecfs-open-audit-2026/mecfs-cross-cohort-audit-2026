@@ -1,43 +1,75 @@
-# Baker et al. (2023) — Twitch-interpolation z-score halving and negative-ratio sign audit
+# Baker et al. (2023) — Twitch-Interpolation Z-Score Halving and Negative-Ratio Audit
 
-- **Publications:**
-  - Baker et al., *Brain Communications* (2023), `5(3):fcad122`, DOI [`10.1093/braincomms/fcad122`](https://doi.org/10.1093/braincomms/fcad122), [`PMC10257363`](https://pmc.ncbi.nlm.nih.gov/articles/PMC10257363/)
-  - Public supplement zip (631 KB, PMC Open Access S3): [`fcad122_supplementary_data.zip`](https://pmc-oa-opendata.s3.amazonaws.com/PMC10257363.1/fcad122_supplementary_data.zip)
-  - Companion control workbook (26 KB, Springer Nature): Maffitt et al., *Scientific Reports* (2024), [`PMC11024107`](https://pmc.ncbi.nlm.nih.gov/articles/PMC11024107/), `41598_2024_59232_MOESM3_ESM.xlsx`
+Audit of Baker et al., *Brain Communications* (2023, 5(3):fcad122,
+[DOI 10.1093/braincomms/fcad122](https://doi.org/10.1093/braincomms/fcad122),
+[`PMC10257363`](https://pmc.ncbi.nlm.nih.gov/articles/PMC10257363/)) using
+[`fcad122_supplementary_data.zip`](https://pmc-oa-opendata.s3.amazonaws.com/PMC10257363.1/fcad122_supplementary_data.zip)
+(631 KB) and controls from Maffitt et al., *Sci Rep* (2024,
+[`PMC11024107`](https://pmc.ncbi.nlm.nih.gov/articles/PMC11024107/),
+`41598_2024_59232_MOESM3_ESM.xlsx`, 26 KB). Research use only; not clinical
+advice.
 
-## Reproduced Findings
+## Summary
 
-1. **Table 2 `Z Mean` is exactly half of Table 1's pCF z-score mean across all 31 matched metrics.**
-   - `max |ratio - 0.5| = 1.199e-13`, while Table 2 `Z Stand. Dev` matches Table 1 `SD` (`max diff = 6.661e-16`):
+Baker et al. used electrical nerve stimulation during muscle contraction
+(twitch interpolation) to separate brain-driven from muscle-level fatigue in 34
+people with post-COVID fatigue (pCF) and 50 controls. Auditing the public
+supplementary tables reveals two exact arithmetic properties. First, every
+`Z Mean` in Table 2 across all 31 matched metrics is exactly half of Table 1's
+pCF z-score mean, while standard deviations match identically (no sign flips).
+Second, 4 of 84 participants (3 pCF, 1 control) have negative peripheral
+fatigue values down to -47.28% paired with fatigued central activation below
+100% — which under the supplement's published equations forces both fatigued
+twitch forces to be negative. Without the original MATLAB code or raw force
+traces, the cause of those negative values remains open.
 
-   | Metric | `n` (pCF) | Table 1 `z` mean | Table 2 `Z` mean | Ratio | SD (`T1` = `T2`) |
-   |---|---:|---:|---:|---:|---:|
-   | `TI_PeriphFatigue` | 34 | `-0.736124` | `-0.368062` | `0.500000` | `1.219381` |
-   | `TI_CA_fatigued` | 34 | `-0.330100` | `-0.165050` | `0.500000` | `0.439226` |
-   | `TI_CA_baseline` | 34 | `-0.213527` | `-0.106764` | `0.500000` | `0.787239` |
+## Main findings
 
-   This halving does not reverse the sign of any metric or explain negative `TI_PeriphFatigue` values.
+Across all 31 matched metrics, Table 2 `Z Mean` equals 0.5 times Table 1's pCF
+z-score mean (`max |ratio - 0.5|` = 1.199e-13), while Table 2 `Z Stand. Dev`
+matches Table 1 `SD` (`max diff` = 6.661e-16). This halving scales down Table 2
+means without reversing signs or explaining negative peripheral fatigue values.
 
-2. **Algebraic sign constraint on negative `TI_PeriphFatigue` rows.**
-   - Under the published definitions on page 9 of `Supplementary_material.pdf`:
-     - `P = 100 * (R1 / R0)` (`TI_PeriphFatigue`)
-     - `A1 = 100 * (1 - S1 / R1)` (`TI_CA_fatigued`), so `S1 / R1 = 1 - A1 / 100`
-   - Assuming baseline resting twitch `R0 > 0`: `P < 0` forces `R1 < 0`, and `A1 < 100` forces `S1 / R1 > 0` — hence **simultaneous `R1 < 0` and `S1 < 0`**.
-   - Directly on the reconstructed raw-unit Baker et al. workbook (`n = 84`: `34` pCF, `50` Control):
-     - `TI_PeriphFatigue` ranges from **`-47.28%` to `98.18%`** (`4/84` negative: `3` pCF, `1` Control).
-     - **`4/4`** rows with `P < 0` also have `A1 < 100` (algebraically forcing `R1 < 0` and `S1 < 0`).
-     - `TI_CA_fatigued` reaches **`367.08%`** in controls (`137.67%` in pCF).
-   - Maffitt et al. (2024) ESM3 controls (`n = 50`) match Baker et al. controls: mean `67.09`, SD `25.24`, min `-47.28`, max `98.18`, `1` negative.
+Page 9 of `Supplementary_material.pdf` defines `P = 100 * (R1 / R0)`
+(`TI_PeriphFatigue`) and `A1 = 100 * (1 - S1 / R1)` (`TI_CA_fatigued`), so
+`S1 / R1 = 1 - A1 / 100`. Assuming `R0 > 0`, `P < 0` forces `R1 < 0` and
+`A1 < 100` forces `S1 / R1 > 0` — requiring both `R1 < 0` and `S1 < 0`. In the
+raw-unit Baker workbook (n = 84: 34 pCF, 50 controls), `TI_PeriphFatigue` spans
+-47.28% to 98.18% with 4 negative rows (3 pCF, 1 control), all 4 with
+`A1 < 100`; `TI_CA_fatigued` reaches 367.08% in controls (137.67% in pCF).
+Maffitt et al. (2024) ESM3 controls (n = 50) match Baker controls identically
+(mean 67.09, SD 25.24, min -47.28, max 98.18, 1 negative). An optional Farey
+quantization test (`--check-quantization`, N <= 1e8, tol 2e-14) on `(P/100,
+1 - A0/100)` finds 0 of 84 rows (100 shifts: mean 0.03, max 1; positive control
+100 of 100), giving no evidence for or against either sign convention.
 
-3. **Optional quantization test (`--check-quantization`).**
-   - Searching all shared integer denominators `N <= 1e8` (`tol = 2e-14`) for `(P/100, 1 - A0/100)` finds `0/84` rows (100 nonzero cyclic shifts: mean `0.03`, max `1`; synthetic positive control: `100/100`). This provides no evidence for or against either sign convention.
+### Table 1 vs Table 2 z-score halving on twitch-interpolation metrics
 
-## Scope & Caveats
+| Metric | n (pCF) | Table 1 z mean | Table 2 Z mean | Ratio | SD (T1 = T2) |
+|---|---:|---:|---:|---:|---:|
+| `TI_PeriphFatigue` | 34 | -0.736124 | -0.368062 | 0.500000 | 1.219381 |
+| `TI_CA_fatigued` | 34 | -0.330100 | -0.165050 | 0.500000 | 0.439226 |
+| `TI_CA_baseline` | 34 | -0.213527 | -0.106764 | 0.500000 | 0.787239 |
 
-- **Unresolved sign:** Neither `P < 0` nor `A1 > 100` is a literal physical proportion. Without the original MATLAB extraction script or raw force waveforms paired to released scores, noise, baseline shifts, artifact handling, or a different code convention remain possible. This script preserves the published numbers and does **not** substitute `100 - P`.
-- **Voluntary-strength `Δlog(TA)` MSE check omitted from default download:** Baker et al. (2023)'s public workbook does not contain maximal voluntary contraction (`MVC`) or `TI_TwitchMax` columns. The Germann et al. (2025) / PAuSing-pCF Figshare deposits (`10.6084/m9.figshare.30959933`, `30993514`, `31446116`) return HTTP `403` to automated HTTP clients; download them in a browser and pass `--include-germann --germann-dir PATH` to check negative-`P` pairs on those files.
+## What holds up and limits
 
-## Run
+Credit belongs to the authors for openly releasing participant-level workbooks.
+Neither `P < 0` nor `A1 > 100` is a literal physical proportion, yet without
+MATLAB code or raw force traces, baseline shifts, noise, artifact handling, or
+another formula convention remain possible; this script preserves published
+numbers without substituting `100 - P`. Baker omits `MVC` and `TI_TwitchMax`;
+optional Germann et al. (2025) Figshare checks (DOIs
+10.6084/m9.figshare.30959933, 30993514, 31446116; HTTP 403 to bots) use
+`--include-germann`.
+
+## Questions for the authors
+
+1. Was the exact factor-of-2 reduction in Table 2 z-score means across all 31
+   metrics an unintended summary-table calculation error?
+2. Could the MATLAB script be shared to clarify what produces negative
+   `TI_PeriphFatigue` (-47.28%) and `TI_CA_fatigued` up to 367.08%?
+
+## Reproduce
 
 ```bash
 python baker-2023-twitch/reproduce.py

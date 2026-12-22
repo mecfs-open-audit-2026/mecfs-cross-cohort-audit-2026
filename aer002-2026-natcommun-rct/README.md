@@ -1,94 +1,88 @@
-# Peluso et al. (*Nature Communications* 2026; `PMC13720204` / `NCT05877508`) — `AER002` Anti-Spike mAb Long COVID RCT Open-IPD Audit
+# Peluso et al. (2026): AER002 Anti-Spike Antibody Long COVID Trial
 
-> **Research use only — not clinical advice.** This module checks statistical and reporting properties of a published phase 2a clinical trial deposit; it does not provide medical guidance for any individual.
+Paper: Peluso, Ryder, Henrich, Deeks et al., *Nature Communications* (Sep 30, 2026),
+[DOI 10.1038/s41467-026-77925-y](https://doi.org/10.1038/s41467-026-77925-y)
+(`PMC13720204`, `NCT05877508`; N = 36, 24 AER002 vs 12 placebo).
+Public data: Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 205
+KB) and ClinicalTrials.gov v2 API (`NCT05877508`). Research use only; not clinical
+advice.
 
-- **Publication:** Peluso, Ryder, Dalhuisen, Chu, ..., Deitchman, Henrich, & Deeks, *"SARS-CoV-2-specific monoclonal antibody AER002 in Long COVID: an exploratory randomized phase 2a mechanistic trial"*, *Nature Communications* (Sep 30, 2026), DOI [`10.1038/s41467-026-77925-y`](https://doi.org/10.1038/s41467-026-77925-y) ([`PMC13720204`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13720204/)).
-- **Trial Registration:** [`NCT05877508`](https://clinicaltrials.gov/study/NCT05877508) (`outSMART-LC`; University of California, San Francisco; `N = 36` randomized 2:1, double-blind, placebo-controlled: `24` single IV `1,200 mg` `AER002` vs `12` matching formulation-buffer Placebo; `58%` met 2015 IOM ME/CFS criteria, `86%` reported post-exertional malaise, `100%` completed primary vaccination).
-- **Public Upstream Data (Auto-Downloaded Live, `~4 s` cold):** Official Springer Nature Source Data workbook ([`41467_2026_77925_MOESM4_ESM.xlsx`](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-026-77925-y/MediaObjects/41467_2026_77925_MOESM4_ESM.xlsx), `205 KB`, covering Figs. 2, 3, 4, 5, 7, and 8) plus ClinicalTrials.gov v2 JSON ([`NCT05877508`](https://clinicaltrials.gov/api/v2/studies/NCT05877508)). Zero participant identifiers or individual-level subgroup placements are printed.
+## Summary
 
----
+Peluso et al. ran the first double-blind, placebo-controlled trial of a monoclonal
+anti-SARS-CoV-2 antibody (`AER002`) in 36 Long COVID patients (58% meeting ME/CFS
+criteria) and candidly reported no benefit across symptom, walking, cognitive,
+autonomic, or routine inflammatory outcomes. Using the open Source Data workbook, a
+random-intercept model reproduces Table 2 closely (`WHO-DAS 2.0` +3.99, p = 0.051),
+and permutation testing shows all 11 Day-90 clinical estimates leaning toward
+placebo occurs about 1 in 18 times by chance when outcomes correlate (not evidence
+of harm). Checking the three exploratory biomarker analyses identifies three issues
+not addressed in peer review: Figure 5 proteomics q-values pooled 6,204 p-values
+across six model terms (0 of 1,034 pass per contrast), the 10-person PET sub-study
+has flat spinal-cord change scores alongside nominally lower baseline-adjusted
+uptake (0 of 4 corrected), and Figure 8 codes placebo responders differently from
+Figure 2f and the Results text.
 
-## Plain-English Summary
+## Main findings
 
-Peluso et al. (*Nature Communications*, Sep 30, 2026) conducted the first randomized, double-blind, placebo-controlled clinical trial of a long-acting anti-SARS-CoV-2 monoclonal antibody (`AER002`, `1,200 mg` IV) in Long COVID (`N = 36`: `24` AER002 vs `12` Placebo; `58%` meeting 2015 IOM ME/CFS criteria, `86%` with PEM) and released extensive figure-level Source Data alongside a Transparent Peer Review file. To the authors' credit, they **candidly reported null primary and secondary clinical efficacy** across every patient-reported, objective physical (`6MWT`), neurocognitive (`CNS-VS`), autonomic (`COMPASS-31`), and targeted inflammatory/coagulation (`CRP`, `ESR`, `D-dimer`, `Fibrinogen`, `IL-6`, `TNF-α`, `IL-1β`, `IFN-γ`) outcome, openly disclosed a chance baseline anti-SARS-CoV-2 binding-antibody imbalance favoring Placebo (`anti-S p = 0.026`, `anti-S1 p = 0.032`), noted the substantial Placebo-arm improvement, disclosed baseline pre-infusion Cauda Equina PET differences and null intra-arm PET Wilcoxon tests, and framed their exploratory biomarker and responder findings as underpowered and hypothesis-generating.
+A random-intercept REML model (`arm * visit + base_avg + (1 | PID)`) reproduces
+Table 2 closely (`PROMIS-29 PHSS` -4.06, p = 0.078; `WHO-DAS 2.0` +3.99, p = 0.051;
+6-minute walk -31.28 m, p = 0.158). Although all 11 Day-90 outcomes numerically
+leaned toward placebo, their median pairwise correlation is 0.47; across 200,000
+random allocations, all 11 lean toward placebo in 5.5% (~1 in 18; 10.7% either arm).
 
-A **random-intercept repeated-measures REML model** (`arm * visit + base_avg + (1 | PID)` across post-infusion visits) reproduces Table 2 closely (`PROMIS-29 PHSS -4.06 [-8.60, +0.47], p = 0.078` vs Table 2 `-4.1, p = 0.08`; `WHO-DAS 2.0 +3.99 [-0.01, +7.99], p = 0.051` vs `+4.0, p = 0.053`; `6MWT -31.28 [-75.05, +12.48], p = 0.158` vs `-31.3, p = 0.17`). Our single-visit `Avg(Scr,Base)` regression gives the same point estimates with somewhat different p-values (`WHO-DAS 2.0` favored placebo by about `4` points: paper `p = 0.053`, `0.030–0.051` across reasonable models — `0.031` under unstructured covariance, `0.030` single-visit ANCOVA, `+3.55, p = 0.085` adjusted for baseline anti-spike level — one of `11` outcomes, uncorrected). All `11` clinical and performance estimates at Day 90 leaned toward placebo (alongside sizable within-placebo improvements across `8` scales, e.g. `PROMIS-29 PHSS +6.03, p = 0.030`; `6MWT +49.33 m, p = 0.007`), **but because the outcomes are correlated (`median r = 0.47`), a `200,000`-allocation permutation shows all `11` lean toward placebo by chance in `5.5%` (`~1 in 18`) of random allocations (`10.7%` either arm), so this is not evidence of harm**. Adjusting for log baseline anti-spike level changes continuous outcomes little (`PHSS -4.09 -> -4.13`, antibody slope `p = 0.23–0.97`) and moves global impression somewhat more (`PGIC` proportional-odds `OR 0.26 -> 0.37, p = 0.157`).
+| Analysis in Source Data (`MOESM4`) | Paper highlight | Direct audit from deposited data |
+|---|---|---|
+| Table 2 clinical outcomes (N = 36) | Null primary and secondary endpoints | REML reproduces Table 2 (`WHO-DAS` +3.99, p = 0.051); 11 of 11 placebo lean occurs ~1 in 18 by chance |
+| Fig. 5 Olink proteomics (1,034 proteins) | 3 proteins flagged at q < 0.05 (`RET`, `PTPN14`, `GBP2`) | Exact Storey fit over 6,204 pooled p-values (6 terms x 1,034); 0 of 1,034 pass per contrast (min q = 0.559–0.998) |
+| Fig. 7 `[18F]F-AraG` PET (6 vs 4) | Possible blunting in submandibular gland | Spinal-cord change scores flat (+/-35% CIs); baseline-adjusted ANCOVA lower in all 4 regions (p = 0.028–0.114, 0 of 4 corrected; 37%–57% MDE80) |
+| Fig. 8b low-Ab drug exposure (`AUCinf`) | Exposure linked to response in low-Ab group | Active-only p = 0.085–0.310 (n = 13–15); deposited `AUCinf` gives Hi-v-Lo OR 40.8 vs printed 116.14; placebo coded 6 of 12 vs 8 of 12 / 9 of 12 |
 
-Auditing the three exploratory biological analyses highlighted in the Abstract, Results, and Figures identifies **three issues the paper and peer-review file do not address**:
+In Figure 5, recomputing integer ranks from the deposited `p` and `q` columns
+reconstructs one Storey calculation over 6,204 p-values (`pi0 = 0.7614`, matching
+723 ranks within 1.8e-12), placing `PTPN14` at pooled rank #534 and `RET` at #567;
+testing each contrast alone gives 0 of 1,034 hits. In Figure 7 (6 active vs 4
+placebo), change comparisons need 37%–57% baseline shifts for 80% power: paired
+`Post - Pre` change scores are flat in both spinal regions where pre-infusion gaps
+already existed (-33.5% and -38.3%; p = 0.815 and 0.999), while baseline-adjusted
+ANCOVA points downward in all four regions (p = 0.028–0.114, 0 of 4 after 4-region
+BH correction), with submandibular uptake falling in 3 of 6 active patients and
+rising in 3 of 4 placebo patients.
 
-1. **Figure 5 Olink Reveal `1,034`-protein pooled `qvalue()` calculation:** The volcano plots highlight three proteins at Storey `q < 0.05` (`RET` at Day 14, `p = 0.00406, q = 0.0338`; `PTPN14`, `p = 0.00314, q = 0.0277`, and `GBP2`, `p = 0.00604, q = 0.0478` at Day 90; note no sentence in the paper's text rests on these three proteins — only the figure highlight does). The Methods state *"P values from the models were corrected for multiple testing using Storey's q-value method"*, which does not specify which p-values entered the correction. Recomputing ranks directly from the deposited `p` and `q` columns proves the deposited q-values are **reproduced exactly by one Storey call over `6,204` p-values (`6` model terms × `1,034` proteins, `pi0 = 0.7614`; `723` rows match integer pooled ranks within `1.8e-12`)**, where the two smallest interaction p-values sit at pooled ranks **`534th`** (`PTPN14`) and **`567th`** (`RET`). Among the `1,034` interaction tests per contrast alone, **`0 / 1,034` pass** (`Day 14 min q = 0.9981`; `Day 90 min BH q = 0.7272`, Storey `0.5586–0.6133`; pooling `D14 + D90` alone gives `0 / 2,068`, `min Storey q = 0.8997`).
-2. **Figure 7 `[18F]F-AraG` PET neuroimaging (`n = 6` AER002 vs `n = 4` Placebo) — balanced change vs. baseline-adjusted analysis:** Calling the analysis *"underpowered"* and *"not definitive"*, the paper reads the within-person submandibular pattern as *"suggesting antibody-mediated blunting of immune activation"*. **With `6` against `4` people, neither analysis is decisive:** change comparisons have `80%` power only for `2.07 SD` of change (`37%`, `48%`, `52%`, and `57%` of baseline across the four regions), the smallest attainable exact 6-vs-4 rank `p` is `0.0095`, and an `n = 4` signed-rank test cannot go below `0.125`. **Paired `Post − Pre` change scores** show no divergence in the two spinal regions — where post-infusion differences were already present before infusion (`-33.5%` Thoracic, `-38.3%` Cauda Equina) — with wide intervals spanning roughly **`±35%` of baseline** (`Thoracic DiD = +0.0123 [-31.1%, +38.4%], t p = 0.815, exact MWU p = 1.000`; `Cauda Equina DiD = +0.0001 [-37.1%, +37.1%], t p = 0.999, exact MWU p = 0.476`; `Temporal Lobe DiD = -0.0110, t p = 0.077, exact tie-handled MWU p = 0.167`; `Submandibular DiD = -2.4655, t p = 0.044, exact MWU p = 0.067, q_4 = 0.153`, where uptake fell in **`3 / 6`** active participants — rather than *"most"* — and rose in **`3 / 4`** placebo participants). **By contrast, baseline-adjusted ANCOVA (`Post ~ Arm + Pre`) shows lower post-infusion uptake in all four regions** (`Temporal -0.013, p = 0.061`; `Thoracic -0.062, p = 0.114`; `Cauda Equina -0.124, p = 0.029`; `Submandibular -2.590, p = 0.028`), with **`0 / 4` below `0.05` after 4-region BH correction (`q = 0.059–0.114`)** (and the figure displays *"selected"* regions, so correcting over four may understate the number examined).
-3. **Figure 8b post-hoc low-antibody `AUCinf` responder analysis & responder-count discrepancy:** In the Transparent Peer Review file (`MOESM3`), Reviewer #2 recommended removing the `AUC` responder analysis; the authors retained it to examine exposure *"within the AER002 arm"*. **Within the active arm (`N = 24`),** overall `AUCinf` gives exact MWU `p = 0.4366`, and in the low-antibody strata the association is the same size (`Low anti-S OR = 2.08` per `10,000` units vs `2.33` pooled) but cannot be distinguished from zero in `13–15` people (`exact MWU p = 0.199–0.310`, `Wald p = 0.136–0.254`, `LRT p = 0.085–0.223`). **In the deposited data, the association passes `0.05` only by likelihood-ratio test (`p = 0.028–0.044`; Wald `0.071–0.094`) and only with placebo included at zero exposure**, as Figure 8b plots them; moreover, **we could not reproduce the published Figure 8b / Supplementary Table 8 p-values (`0.010–0.019`) or odds ratios (e.g., High-vs-Low `OR = 40.8` vs printed `116.14`) from the deposited `AUCinf` column**. Finally, responder counts differ between the text/Figure 2f and Figure 8 without explanation: **Active** has `8/24` at Day 90 and `10/24` in the text and Figure 8 (`"either time point"`), whereas **Placebo** has `8/12` at Day 90 (`Figure 2f`), `9/12` in the Results text (`"D90 and/or D180"`), and **`6/12`** in Figure 8 and Supplementary Figure 5 (`"both time points"`). Figure 8a still holds near `p = 0.05–0.06` under Day-90 recoding, while restoring the Day-90 `PGIC >= 5` Placebo participants to `Responder` in Figure 8b gives pooled `LRT p = 0.143–0.912`.
+## What holds up and limits
 
----
+The authors deserve real credit for transparent null clinical reporting, open Source
+Data, a Transparent Peer Review file, disclosure of baseline antibody and Cauda
+Equina PET imbalances, and explicit underpowered framing. At N = 36 (and 6 vs 4 in
+PET), the primary `PROMIS-29 PHSS` 95% interval spans -8.6 to +0.5 points (80% power
+needs 6.36 points), leaving modest or subgroup effects, repeated dosing, and
+next-generation antibodies open. Because Day-180 `PGIC` scores are absent from
+`MOESM4`, the reason for 6 of 12 vs 9 of 12 placebo responders in Figure 8 remains
+open.
 
-## What Is Verified vs. What Remains Open
+## Questions for the authors
 
-- **Verified directly from Springer Nature Source Data (`MOESM4`), `PMC13720204` XML, `MOESM1`/`MOESM3`, and CT.gov v2 `NCT05877508`:**
-  - **Clinical & objective outcomes (`N = 36`):** Random-intercept repeated-measures REML reproduces Table 2 closely (`PHSS -4.06, p = 0.078`; `WHO-DAS +3.99, p = 0.051`; `6MWT -31.28, p = 0.158`). Single-visit `Avg(Scr,Base)` ANCOVA gives `PHSS -4.09 (p = 0.081)`, `WHO-DAS +4.16 (p = 0.030)`, `6MWT -31.32 (p = 0.111)`; unstructured MMRM gives `WHO-DAS +4.06 (p = 0.031)`. `PGIC` Day 90 `>= 5`: `8/24 (33.3%)` vs `8/12 (66.7%)`, Fisher `p = 0.0815`, ordinal MWU `p = 0.0485` (exact tie-handled permutation `p = 0.0466`). All `11/11` Day-90 clinical/performance estimates leaned toward placebo (`P = 0.0548`, `~1 in 18`, under `200,000` correlated-outcome permutations; `0.1065` either arm). Baseline `log(anti-S)` adjustment leaves continuous endpoints largely unchanged (`slope p = 0.23–0.97`; `WHO-DAS +3.55, p = 0.085`; `PGIC OR 0.37, p = 0.157`). Among the `8` Figure 4 inflammatory/coagulation biomarkers at Day 90, **no biomarker difference survives multiple-testing correction** (`0/8` BH-FDR; averaged pre-infusion `Baseline + Intervention` `min p = 0.0463, min q = 0.370`; `Baseline`-only `min p = 0.0905, min q = 0.475`).
-  - **Olink Reveal `1,034`-protein exact `M = 6,204` pooling proof (Finding 1):** Deposited q-values match one Storey call over `6,204 = 6 × 1,034` p-values (`K = 4,723.64`, `pi0 = 0.7614`, `723` integer ranks within `1.8e-12`, pooled ranks `#534` and `#567`). Per contrast alone, `0 / 1,034` pass at Day 14 (`min q = 0.9981`) and `0 / 1,034` pass at Day 90 (`min BH q = 0.7272`, Storey `0.5586–0.6133`); pooling D14+D90 alone gives `0 / 2,068` (`min Storey q = 0.8997`).
-  - **PET `[18F]F-AraG` (Finding 2, `n = 6` vs `4`):** Change-score `80%` MDE is `2.07 SD` (`37%–57%` of baseline). Paired `DiD` shows flat spinal-cord trajectories (`±35%` CIs, `p = 0.815, 0.999`) alongside pre-infusion gaps (`-33.5%`, `-38.3%`), Temporal Lobe `DiD p = 0.077` (`exact tie-handled MWU p = 0.167`), and Submandibular `DiD p = 0.044` (`exact MWU p = 0.067`, `q_4 = 0.153`; `3/6` active fell, `3/4` placebo rose). Baseline-adjusted ANCOVA yields lower uptake in all four regions (`p = 0.028–0.114`; `0/4` `< 0.05` after 4-ROI BH correction, `q = 0.059–0.114`).
-  - **Responder & `AUCinf` analysis (Finding 3):** Pooled baseline `anti-S`/`S1`/`RBD` differences reproduce (`p = 0.034–0.037`, sensitive to single participants as expected at `N = 36`; `p = 0.048–0.060` under Day-90 Placebo recoding). Within AER002-only, `AUCinf` has `OR = 2.08` (Low anti-S, vs `2.33` pooled) and `p = 0.085–0.310` (`n = 13–15`); pooled deposited models pass `0.05` only by LRT (`0.028–0.044`, Wald `0.071–0.094`), do not reproduce published `Fig. 8b` ORs/p-values (`High-vs-Low OR = 40.8` vs `116.14`), and attenuate (`LRT p = 0.143–0.912`) when Day-90 `PGIC >= 5` Placebo participants (`8/12`) are coded as responders.
-- **Remains open (not established by this audit):**
-  - **Statistical precision (`N = 36`):** On the primary outcome (`PROMIS-29 PHSS`), the `95%` interval runs from **`-8.6` to `+0.5` points** (`MDE80 = 6.36` points; `53.5 m` on `6MWT`, `11.0` points on `COMPASS-31`); other outcomes, subgroups, higher/repeated dosing, and next-generation antibodies are less constrained.
-  - **PET & proteomic biological hypotheses:** With `n = 6 vs 4` PET scans and `N = 36` plasma samples, neither analysis settles whether `AER002` alters tissue T-cell tracer uptake or subtle plasma protein levels.
-  - **Unexplained responder coding & `Supplementary Table 8` `AUCinf` model:** Because Day-180 `PGIC` scores are not deposited in `MOESM4`, the reason for `6/12` vs `9/12` Placebo responders and the exact scaling/model behind `Supplementary Table 8` remain open.
+1. Because Figure 5 q-values match one Storey call over 6,204 p-values while 0 of
+   1,034 interaction tests pass per contrast, which p-values entered `qvalue()`, and
+   should the Figure 5 highlights be updated?
+2. Why does Placebo have 8 of 12 responders at Day 90 (Fig. 2f) and 9 of 12 in the
+   text (`"D90 and/or D180"`), yet 6 of 12 in Fig. 8 (`"both time points"`), while
+   Active remains 10 of 24?
+3. Why does fitting on the deposited Fig. 8b `AUCinf` column yield different odds
+   ratios and p-values than Supplementary Table 8 (High-vs-Low OR 40.8 vs printed
+   116.14)?
+4. Given pre-infusion PET differences in thoracic spinal cord (-33.5%) and cauda
+   equina (-38.3%), how should readers weigh flat paired change scores (+/-35% CIs)
+   alongside baseline-adjusted estimates (0 of 4 corrected)?
+5. Table 2 prints constant interval widths across days 30, 90, and 180 (matching
+   random-intercept REML) while Methods state unstructured covariance; which
+   structure generated Table 2?
 
-## Specific Questions for Authors / Reviewers
+## Reproduce
 
-1. **Olink Reveal `qvalue()` scope (Figure 5):** Because the deposited q-values match one Storey call over `6,204 = 6 × 1,034` model p-values while `0 / 1,034` interaction tests pass per contrast, could the authors clarify which p-values entered `qvalue()` and whether the Figure 5 highlights for `RET`, `PTPN14`, and `GBP2` should be updated?
-2. **Placebo responder counts (`9/12` vs `6/12`):** Results state `9/12` Placebo (`8/12` at Day 90 in `Figure 2f`) and `10/24` AER002 met the responder definition, whereas Figure 8 and Supplementary Figure 5 code `10/24` AER002 and `6/12` Placebo. Why do the counts differ, and how does Figure 8b behave under a uniform responder definition across both arms?
-3. **`Supplementary Table 8` `AUCinf` scaling & High-Ab intervals:** Why does fitting on the deposited `Figure 8b` `AUCinf` column yield different odds ratios and p-values than printed (`High-vs-Low OR = 40.8` vs `116.14`, `LRT p = 0.030` vs `0.011`), and how should readers interpret the High-Ab `95%` intervals strictly below `1.0` (`[0.005, 0.76]` for anti-S; `[0.004, 0.65]` for anti-RBD)?
-4. **PET baseline differences (`Figure 7`):** Because the post-infusion differences in thoracic spinal cord and cauda equina were already present before infusion (`-33.5%`, `-38.3%`), could the authors clarify how readers should weigh the flat paired change scores (`±35%` CIs) against the baseline-adjusted estimates (`p = 0.03–0.11`, `0/4` after correction)?
-5. **Table 2 covariance structure:** Table 2's printed `95%` intervals have the same width at days 30, 90, and 180 — matching a participant random-intercept model (inferred from the printed numbers) — whereas Methods state unstructured covariance; could the authors confirm the exact covariance structure used for Table 2?
-
----
-
-## Exact Numbers & Reproduction
-
-### 1. Day-90 Clinical, Objective Functional & Autonomic Endpoints (`N = 36`: `24` AER002 vs `12` Placebo)
-
-| Endpoint (Day 90) | `Δ` AER002 (`p_in`) | `Δ` Placebo (`p_in`) | **LMM-RI `[95% CI]`** (`p_LMM`) | Paper Table 2 (`p`) | 1-Visit ANCOVA (`p`) | `+log(anti-S)` (`p`) | `MDE80` |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **PROMIS-29 PHSS** *(Primary, ↑)* | `+1.58` (`0.108`) | **`+6.03` (`0.030`)** | `-4.06 [-8.60, +0.47]` (`0.078`) | `-4.1` (`0.08`) | `-4.09` (`0.081`) | `-4.13` (`0.107`) | `6.36` |
-| **PROMIS-29 MHSS** *(↑)* | `+3.09` (`0.004`) | **`+8.14` (`0.006`)** | `-4.67 [-9.60, +0.27]` (`0.063`) | `-4.7` (`0.06`) | `-4.68` (`0.056`) | `-3.51` (`0.175`) | `6.61` |
-| **EQ-5D-5L Index** *(↑)* | `+0.04` (`0.496`) | `+0.12` (`0.107`) | `-0.15 [-0.31, +0.01]` (`0.069`) | `-0.15` (`0.07`) | `-0.15` (`0.110`) | `-0.16` (`0.119`) | `0.26` |
-| **QoL 100-pt VAS** *(↑)* | `+7.29` (`0.103`) | **`+13.50` (`0.008`)** | `-9.34 [-19.66, +0.98]` (`0.075`) | `-9.4` (`0.07`) | `-9.18` (`0.113`) | `-8.50` (`0.179`) | `15.76` |
-| **WHO-DAS 2.0** *(↓ better)* | `-0.96` (`0.382`) | **`-5.00` (`0.004`)** | `+3.99 [-0.01, +7.99]` (`0.051`) | `+4.0` (`0.053`) | `+4.16` (`0.030`) | `+3.55` (`0.085`) | `5.15` |
-| **DASI** *(↑)* | `+0.94` (`0.604`) | `+7.91` (`0.115`) | `-4.65 [-12.05, +2.75]` (`0.212`) | `-4.6` (`0.21`) | `-5.04` (`0.235`) | `-3.90` (`0.397`) | `11.66` |
-| **6MWT (meters)** *(Objective, ↑)* | `+18.33` (`0.110`) | **`+49.33` (`0.007`)** | `-31.28 [-75.05, +12.48]` (`0.158`) | `-31.3` (`0.17`) | `-31.32` (`0.111`) | `-29.84` (`0.165`) | `53.50` |
-| **ECog-39** *(↓ better)* | `-0.26` (`0.009`) | **`-0.46` (`0.005`)** | `+0.16 [-0.18, +0.50]` (`0.346`) | `+0.16` (`0.35`) | `+0.15` (`0.323`) | `+0.13` (`0.429`) | `0.43` |
-| **CNS-VS NCI** *(Objective, ↑)* | `+3.92` (`0.017`) | **`+6.58` (`0.001`)** | `-1.64 [-6.07, +2.78]` (`0.460`) | `-1.4` (`0.51`) | `-1.70` (`0.393`) | `-1.73` (`0.431`) | `5.50` |
-| **COMPASS-31** *(Autonomic, ↓)* | `-3.96` (`0.058`) | **`-10.81` (`0.024`)** | `+4.73 [-3.79, +13.25]` (`0.271`) | `+4.7` (`0.27`) | `+4.65` (`0.246`) | `+4.51` (`0.300`) | `11.03` |
-| **PGIC Day 90** *(`>= 5` Resp.)* | `8/24 (33.3%)` | `8/12 (66.7%)` | `PO OR 0.26` (`Fisher 0.0815`) | `OR 0.26 (0.07)` | `MWU 0.0485` *(exact `0.0466`)* | `OR 0.37` (`0.157`) | — |
-
-### 2. Finding 1 — Olink Reveal `1,034`-Protein Exact `M = 6,204` Storey Pooling (Figure 5)
-
-| Contrast (`m = 1,034`) | `λ_GC` | `p < 0.05` (`%`) | Paper `q < 0.05` (`max q`) | Per-Contrast `BH-FDR` (`min q`) | Per-Contrast Storey `λ=0.5` (`π0`, `min q`) | Per-Contrast Storey Boot (`π0`, `min q`) | Pooled Rank in `6,204` (`π0 = 0.7614`) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Day 14 (`AER002 vs Pbo`)** | `0.775` | `37` (`3.58%`) | `1` (`RET`, `0.7609`) | **`0` (`0.9981`)** | **`0`** (`1.000`, `0.9981`) | **`0`** (`1.000`, `0.9981`) | `#567` (`RET`, `p = 0.00406`) |
-| **Day 90 (`AER002 vs Pbo`)** | `1.468` | `51` (`4.93%`) | `2` (`PTPN14`, `GBP2`, `0.7609`) | **`0` (`0.7272`)** | **`0`** (`0.843`, `0.6133`) | **`0`** (`0.768`, `0.5586`) | `#534` (`PTPN14`, `p = 0.00314`) |
-| **Combined `D14 + D90` (`2,068`)** | — | `88` (`4.26%`) | `0` monotonicity violations | **`0` (`0.9275`)** | **`0`** (`0.970`, `0.8997`) | — | `723` integer ranks (`err ≤ 1.8e-12`) |
-
-### 3. Finding 2 — `[18F]F-AraG` PET T-Cell Imaging: Paired `DiD` vs. Baseline-Adjusted ANCOVA (Figure 7, `n = 6` vs `4`)
-
-| Brain / Tissue ROI | Pre `% diff` (`exact p_U`) | Post `exact p_U` | Paired `DiD` `[95% CI]` (`% base CI`) | `DiD p_t` / `exact p_U` (`MDE80%`) | **Baseline-Adj ANCOVA** (`p_ANC`, `q_4`) | Within-Arm Counts (`AER fell / Pbo rose`) |
-|---|---:|---:|---:|---:|---:|---:|
-| **Temporal Lobe** | `-16.7%` (`0.257`) | `0.0381` | `-0.0110 [-0.023, +0.001]` (`[-49.8%, +3.1%]`) | `0.077` / `0.167` (`37%`) | `-0.013` (`0.061`, `q = 0.082`) | `4/6` fell / `3/4` rose |
-| **Thoracic Spinal Cord** | **`-33.5%`** (`0.067`) | `0.0095` | **`+0.0123 [-0.105, +0.130]`** (`[-31.1%, +38.4%]`) | `0.815` / `1.000` (`48%`) | `-0.062` (`0.114`, `q = 0.114`) | `3/6` fell / `2/4` rose |
-| **Cauda Equina** | **`-38.3%`** (`0.038`) | `0.0095` | **`+0.0001 [-0.119, +0.119]`** (`[-37.1%, +37.1%]`) | `0.999` / `0.476` (`52%`) | `-0.124` (`0.029`, `q = 0.059`) | `4/6` fell / `1/4` rose |
-| **Submandibular Gland** | `-3.6%` (`0.914`) | `0.0381` | `-2.4655 [-4.845, -0.086]` (`[-82.9%, -1.5%]`) | `0.044` / `0.067` (`57%`) | `-2.590` (`0.028`, `q = 0.059`) | `3/6` fell / `3/4` rose |
-
-### 4. Finding 3 — Post-Hoc Low-Antibody `AUCinf` Responder Analysis (Figure 8b)
-
-| Low-Ab Stratum (`< median`) | `AER002`-Only (`R / NR`) | `AER002`-Only `exact MWU p` | `AER002`-Only `OR / 10k` (`Wald / LRT`) | Pooled `N = 36` `OR / 10k` (`Wald / LRT`) | Deposited `Hi-v-Lo OR` *(paper)* | Recoded D90 Placebo (`LRT p`) |
-|---|---:|---:|---:|---:|---:|---:|
-| **Low `anti-S`** | `5 / 10` (`n = 15`) | `0.206` | `2.08` (`0.136 / 0.085`) | `2.33` (`0.073 / 0.030`) | `40.8` *(116.14)* | **`0.1568`** |
-| **Low `anti-S1`** | `5 / 10` (`n = 15`) | `0.310` | `1.97` (`0.181 / 0.130`) | `2.23` (`0.094 / 0.044`) | `29.9` *(74.41)* | **`0.2303`** |
-| **Low `anti-RBD`** | `5 / 9` (`n = 14`) | `0.298` | `1.96` (`0.173 / 0.121`) | `2.31` (`0.071 / 0.028`) | `46.0` *(130.93)* | **`0.1433`** |
-| **Low `anti-N`** | `4 / 9` (`n = 13`) | `0.199` | `1.90` (`0.254 / 0.223`) | `1.61` (`0.234 / 0.221`) | `11.2` *(13.33)* | **`0.9119`** |
-
-### Run
+Runtime is about 4 seconds (downloads `MOESM4` and ClinicalTrials.gov v2 JSON live).
+Full 11-endpoint Table 2 comparisons, Olink Storey tables, PET region tables, and
+Figure 8 sensitivity checks are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python aer002-2026-natcommun-rct/reproduce.py
