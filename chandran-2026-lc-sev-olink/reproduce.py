@@ -189,8 +189,8 @@ def main() -> None:
     df_limma = float(np.median(inferred_dfs_arr[(inferred_dfs_arr >= 22.5) & (inferred_dfs_arr <= 23.5)]))
     print(
         f"  Implied limma total df (across {len(inferred_dfs_arr)} proteins with |t|>0.05): "
-        f"{n_df23} ({100.0 * n_df23 / len(inferred_dfs_arr):.1f}%) at df~23.05 (n=23, resid df=21) | "
-        f"{n_df21} ({100.0 * n_df21 / len(inferred_dfs_arr):.1f}%) at df~21.05 (n=21, two fewer participants)"
+        f"{n_df23} ({100.0 * n_df23 / len(inferred_dfs_arr):.1f}%) at full-screen df | "
+        f"{n_df21} ({100.0 * n_df21 / len(inferred_dfs_arr):.1f}%) at lower df (fewer participants)"
     )
 
     # 2. Overall upward lean across mean-NPX quartiles & arithmetic median centering

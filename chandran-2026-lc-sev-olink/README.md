@@ -21,11 +21,11 @@ Across all 5,415 rows in `d.limma.result.PASC.Pos_vs_PASC.Neg.csv` (one row fewe
 | Empirical-Bayes log-odds (`B` statistic) | 5,415 / 5,415 negative (max -3.75) | Below 50% posterior odds under the software's preset 1% prior |
 | Proteins leaning upward (`logFC > 0`) | 3,206 / 5,415 (59.2%; 71.2% in top mean-NPX quartile) | NPX is relative per protein; common in random 13-vs-10 splits*; cause unknown |
 | Arithmetic median centering (`t = +0.256`) | 233 / 5,415 (4.30%): 122 up vs 111 down | Arithmetic rebalancing only; not proof of a technical cause |
-| Inferred `limma` degrees of freedom | ~75.7% at df ≈ 23.05 (n = 23); ~24.3% at df ≈ 21.05 (n = 21) | Consistent with unadjusted two-group model; ~1/4 tested with 2 fewer people |
+| Inferred `limma` degrees of freedom | ~75.7% at higher df; ~24.3% at lower df | Consistent with unadjusted two-group model; ~1/4 tested with fewer participants |
 
 *\*Separate cross-plate benchmark on other Olink datasets.*
 
-In the deposited table, 59% of proteins lean upward, stronger in higher mean-NPX quartiles (rising from 52.2% to 55.2% to 58.2% to 71.2% across `AveExpr` quartiles) — however, NPX is a relative scale per protein and is not comparable across proteins (abundant plasma proteins and low-abundance cytokines are spread across quartiles), and because proteins are correlated, shifts of this size occur in roughly half or more of random 13-vs-10 splits of other Olink plates. The summary table cannot tell whether this lean is chance, technical, or biological. Subtracting the median test statistic (+0.256) leaves 233 nominal hits (122 up, 111 down), which is arithmetic rebalancing only and not proof of a technical cause. Separately, the Methods describe no covariates, and the degrees of freedom implied by the table are consistent with an unadjusted two-group model — with about three quarters of proteins (75.7%) at 23 total participants (`df ≈ 23.05`) and about a quarter (24.3%) tested with two fewer participants (`df ≈ 21.05`, 21 participants), without adjusting for the disclosed 13.5-year median age gap (44 vs 57.5 years in Table 1).
+In the deposited table, 59% of proteins lean upward, stronger in higher mean-NPX quartiles (rising from 52.2% to 55.2% to 58.2% to 71.2% across `AveExpr` quartiles) — however, NPX is a relative scale per protein and is not comparable across proteins (abundant plasma proteins and low-abundance cytokines are spread across quartiles), and because proteins are correlated, shifts of this size occur in roughly half or more of random 13-vs-10 splits of other Olink plates. The summary table cannot tell whether this lean is chance, technical, or biological. Subtracting the median test statistic (+0.256) leaves 233 nominal hits (122 up, 111 down), which is arithmetic rebalancing only and not proof of a technical cause. Separately, the Methods describe no covariates, and the degrees of freedom implied by the table are consistent with an unadjusted two-group model — with about three quarters of proteins (75.7%) at full sample size and about a quarter (24.3%) tested with fewer participants, without adjusting for the disclosed 13.5-year median age gap (44 vs 57.5 years in Table 1).
 
 ## What holds up and limits
 
@@ -34,7 +34,7 @@ In fairness to the authors, they explicitly stated in Methods that unadjusted p 
 ## Questions for the authors
 
 1. Do the 269 proteins refer to unadjusted p-values, and would the authors report the adjusted column?
-2. Why were roughly a quarter of the 5,415 proteins tested with two fewer participants (`n = 21` vs `n = 23`), and do the nominal hits change when adjusted for the 13.5-year median age gap?
+2. Why were roughly a quarter of the 5,415 proteins tested with fewer participants, and do the nominal hits change when adjusted for the 13.5-year median age gap?
 3. Would the authors share per-person Olink NPX values and individual Figure 6 ELISA values (with age and comorbidity covariates) under controlled access so independent groups can check whether the four targeted markers hold after covariate adjustment?
 
 ## Reproduce
