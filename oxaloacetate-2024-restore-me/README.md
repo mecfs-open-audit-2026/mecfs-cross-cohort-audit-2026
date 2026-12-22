@@ -23,7 +23,7 @@ one-sided tests, which cut p-values in half; standard two-sided testing gives p 
 0.114 in completers, p = 0.269 in intention-to-treat, and p = 0.788 among
 participants actually fatigued at baseline. The "intergroup p = 0.0039" was a
 within-arm McNemar test; between arms on that shift table, there was no
-difference (34.3% vs 27.5% ending at normal fatigue, p = 0.618). Mean fatigue
+difference (34% vs 28% ending at normal fatigue, p = 0.62). Mean fatigue
 improvement favored oxaloacetate numerically across analyses without reaching
 two-sided significance (p = 0.11 to 0.79, ITT difference -0.85 to +3.00 points
 of 11). Taken together, the deposited files do not establish benefit over
@@ -44,8 +44,8 @@ fatigued at entry removes most of the numerical gap.
 | Completers mean change (0–11 scale, 37 vs 29) | +2.95 pts | +1.14 pts | 0.057 (one-tailed) | 0.1138 (ANCOVA 0.2497) |
 | All patients ITT/LOCF (42 vs 40) | +2.48 pts | +1.40 pts | Not reported | 0.2690 (ANCOVA 0.4172) |
 | Baseline-fatigued ITT (`Base >= 4`, fatigued subset) | +2.58 pts | +2.32 pts | Not reported | 0.7877 (ANCOVA 0.6756) |
-| Normal fatigue at Day 90 (`Final <= 3`, SAS Full Set) | 11 / 40 (27.5%) | 12 / 35 (34.3%) | 0.0039 (within-arm McNemar) | 0.6184 (no between-arm difference) |
-| Day-90 responder (>= 25% drop, SAS) | 17 / 42 (40.5%) | 8 / 40 (20.0%) | 0.0441 (1 of 4 rows) | 0.0564 Fisher (0.2500 raw LOCF) |
+| Normal fatigue at Day 90 (`Final <= 3`, SAS Full Set) | 11 / 40 (28%) | 12 / 35 (34%) | 0.0039 (within-arm McNemar) | 0.62 (no between-arm difference) |
+| Day-90 responder (>= 25% drop, SAS) | 17 / 42 (40%) | 8 / 40 (20%) | 0.0441 (1 of 4 rows) | 0.056 Fisher (p ≈ 0.25 raw LOCF) |
 
 Footnote `[1]` of the deposited CRO SAS shift printout explicitly labels p = 0.0039
 as a within-group McNemar test rather than a comparison between arms. On the

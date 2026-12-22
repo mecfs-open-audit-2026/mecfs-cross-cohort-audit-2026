@@ -30,8 +30,8 @@ What each step tests:
   STEP 3 — Recompute proper two-tailed Student, Welch, Mann-Whitney, and
            baseline-adjusted ANCOVA tests on both Completers and ITT/LOCF sheets,
            plus the baseline-fatigued subset (Base >= 4) to test the floor effect.
-  STEP 4 — Reconcile dropouts between All Patient vs Completers sheets (finding
-           3 recovered Control dropouts with Final = 0) and verify exact within-arm
+  STEP 4 — Reconcile dropouts between All Patient vs Completers sheets (checking
+           recovered Control dropouts with Final = 0) and verify exact within-arm
            McNemar vs between-arm Fisher tests on the deposited CRO SAS printouts.
   STEP 5 — Verify wording and published primary-outcome rows directly from the
            open-access XMLs of RESTORE ME and its sister Long COVID RCT REGAIN.

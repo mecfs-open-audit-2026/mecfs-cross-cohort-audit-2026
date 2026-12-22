@@ -25,12 +25,11 @@ IDs or personal dates are emitted.
 
 ## 2. Run-Day Separation, Within-Group Drift, and Unestimable Adjustment
 
-- **Run-day schedule (`protein-IgG`, N = 95):** 24 of 25 controls (96.0%) were assayed
-  across four control-only run days (7–13 June; 0 of 70 patients on 7–13 June). All 70 patients were assayed across
-  nine run days from 14 to 28 June (exact Fisher p = 1.28e-21; correlation with the
-  13-June cut r = 0.973, R² = 0.946). Only one day (28 June 2024) contains both
-  groups, with few samples (<5 total).
-- **Within controls alone (4 run days `7, 11, 12, 13 June`, Kruskal–Wallis):** 6 of 14
+- **Run-day schedule (`protein-IgG`, N = 95):** 24 of 25 controls (96%) were assayed
+  across four control-only run days (7–13 June 2024; 0 of 70 patients in that window). All 70 patients were assayed across
+  nine run days in the 14–28 June window (exact Fisher p = 1.28e-21; correlation with the
+  13-June cut r = 0.973, R² = 0.946). One later day holds both groups (few samples).
+- **Within controls alone (4 control-only run days, 7–13 June, Kruskal–Wallis):** 6 of 14
   antibodies reach p < 0.05 when asterisked cells are dropped (`ADRA1D` p = 0.0011,
   `ADRA2C` p = 0.0256, `SLC24A3` p = 0.0239, `SRRM3` p = 0.0196, `EBNA3C` p = 0.0198,
   `EBNA3B` p = 0.0340); 5 of 14 reach p < 0.05 when parsed (`ADRA1D` p = 0.0011,
@@ -56,7 +55,7 @@ IDs or personal dates are emitted.
 | Audit check | Observed result (parsed `*` / dropped `*`) |
 |---|---|
 | Ten asterisked decimal-comma AFU cells | 10 cells (`ADRA2C` 5; <5 each in `ADRA1D`/`PLD6`/`SLC24A3`/`TSPYL5`; mostly patients, <5 controls) |
-| Run-day split (7–13 June vs 14–28 June 2024) | 24/25 (96.0%) HC before any patient (0/70); 1 mixed day with few samples (<5); r = 0.973, R² = 0.946, Fisher p = 1.28e-21 |
+| Run-day split (7–13 June vs 14–28 June 2024) | 24/25 (96%) HC on 7–13 June before any patient (0/70); one later day holds both groups (few samples); r = 0.973, R² = 0.946, Fisher p = 1.28e-21 |
 | Within-control 4-day Kruskal–Wallis | 5/14 p < 0.05 parsed (`ADRA1D` p = 0.0011, `ADRA2C` 0.0518) / 6/14 dropped (`ADRA1D` 0.0011, `ADRA2C` 0.0256) |
 | Within-patient 9-day diagnosis-adjusted F | 7/14 p < 0.05 both (4/14 q < 0.05 parsed / 5/14 dropped; `BLRF2` p = 0.0006) |
 | Run day as unit (9 vs 4 medians) | `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60), `ADRA2C` p = 0.41 (0.60) |

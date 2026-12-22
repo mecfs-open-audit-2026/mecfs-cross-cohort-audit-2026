@@ -17,17 +17,16 @@ alpha-adrenergic receptors (`ADRA1B`, `ADRA1D`, `ADRA2C`) — in women with post
 syndrome, post-COVID ME/CFS, non-COVID ME/CFS, and healthy controls. Checking the
 assay dates recorded in `DataSheet1.xlsx` shows that in the protein-antibody assay
 (95 women), 24 of 25 healthy controls were measured on four days before any patient
-sample was run, leaving only one mixed day with few samples (<5 total; Fisher
+sample was run, leaving one later day holding both groups (few samples; Fisher
 p = 1.28e-21). Day-to-day drift inside controls alone and inside patients alone is as
 large as the reported patient–control gap, so the true group difference can be neither
 confirmed nor ruled out without re-testing samples randomized on shared plates.
 
 ## Main findings
 
-In `protein-IgG`, 24 of 25 healthy controls (96.0%) were run across four days
+In `protein-IgG`, 24 of 25 healthy controls (96%) were run across four days
 (7–13 June 2024), while all 70 patients were run across nine later days (14–28 June;
-r = 0.973 with the 13-June split). Only one day (28 June) includes both groups,
-with few samples (<5 total). Testing assay-day drift inside a single clinical group shows marked
+r = 0.973 with the 13-June split). One later day holds both groups (few samples). Testing assay-day drift inside a single clinical group shows marked
 variation: 5 to 6 of 14 antibodies vary across the four control days (including
 `ADRA1D`, p = 0.0011), and 7 of 14 vary across the nine patient days (`BLRF2`
 p = 0.0006; `ADRA1B` p = 0.0369). Across patient run days, daily-mean standard
@@ -51,7 +50,7 @@ effect, leaving the `TSPYL5` peptide elevation intact after year adjustment.
 
 | Audit check (`DataSheet1.xlsx`) | Observed result (parsed `*` / dropped `*`) |
 |---|---|
-| Run-day split (`protein-IgG`, N = 95) | 24/25 HC on 7–13 June vs 70/70 patients on 14–28 June (p = 1.28e-21; 1 mixed day) |
+| Run-day split (`protein-IgG`, N = 95) | 24/25 HC on 7–13 June vs 70/70 patients on 14–28 June (p = 1.28e-21; one later day holds both groups) |
 | Within-control 4-day drift (KW) | 5/14 p < 0.05 parsed (`ADRA1D` p = 0.0011) / 6/14 dropped (`ADRA2C` 0.0256) |
 | Within-patient 9-day drift (diag-adj F) | 7/14 p < 0.05 both (`BLRF2` p = 0.0006); day-mean SD 0.25–0.44 >= group gap |
 | Run day as unit (9 vs 4 day medians) | `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60), `ADRA2C` p = 0.41 (0.60) |

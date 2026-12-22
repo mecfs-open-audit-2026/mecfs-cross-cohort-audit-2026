@@ -23,15 +23,15 @@ What this script fetches (100% public PMC OA S3 supplement; ~5 seconds total):
 What each step tests:
   STEP 0 — Audit non-numeric AFU entries in protein-IgG: ten high-AFU cells
            are stored as decimal-comma text with a trailing asterisk (e.g.,
-           "6,82537609*"; ADRA2C 5, ADRA1D 2, PLD6/SLC24A3/TSPYL5 1 each;
-           8 patients, 1 control; the workbook gives no legend for "*").
+           "6,82537609*"; mostly in patients across ADRA2C, ADRA1D, PLD6,
+           SLC24A3, and TSPYL5; the workbook gives no legend for "*").
            This script parses them cleanly (strip "*", convert "," -> ".")
            and reports key comparisons both with those 10 cells parsed and
            with them dropped.
   STEP 1 — Audit exact case-control separation by Munich assay run day
-           (24 of 25 controls were run on four days [7, 11, 12, 13 June]
-           before any patient was run on nine days [14–28 June]; only one
-           run day [28 June] contains both groups: 1 control, 3 patients;
+           (24 of 25 controls were run on four days [7–13 June]
+           before any patient was run on nine days [14–28 June]; one later
+           run day holds both groups [few samples];
            r = 0.97, R^2 = 0.95 with the 13-June cut) and sample collection
            year (2023 split on both sheets), plus within-group collection-date
            checks showing no within-group sign of a storage effect.
@@ -41,11 +41,11 @@ What each step tests:
            applied, alongside positivity counts (AFU > 0; 60–83% of control
            values are exact zeros) and clinical symptom correlations.
   STEP 3 — (a) Within-group run-day variation: within-control 4-day
-           Kruskal-Wallis (7, 11, 12, 13 June), within-patient 9-day
+           Kruskal-Wallis (7–13 June), within-patient 9-day
            diagnosis-adjusted F-test, and run-day-as-unit median test
            (9 patient run-day medians vs 4 control run-day medians);
            (b) Ordinary OLS intervals (not HC3, which is unreliable on a
-           1-control / 7-patient boundary cell) demonstrating that regression
+           single mixed day with few samples) demonstrating that regression
            adjustment is impossible when only one run day contains both groups;
            (c) Peptide-IgG ordinary OLS check for Age + 2023 collection year.
   STEP 4 — Plain Mann-Whitney / ROC AUC with bootstrap 95% CI and within-
@@ -464,7 +464,7 @@ def main() -> None:
 
         # STEP 3B: Ordinary OLS intervals (NOT HC3) illustrating unestimability
         print("\n[STEP 3B] Ordinary OLS Adjusted Intervals (Adjustment Is Impossible With Only 1 Mixed Run Day)")
-        print("  Note: Ordinary OLS 95% CIs are shown (not HC3, which is unreliable on a 1-control / 7-patient boundary cell).")
+        print("  Note: Ordinary OLS 95% CIs are shown (not HC3, which is unreliable on a single mixed day with few samples).")
         early_14 = (df_prot["meas_dt"] <= "2024-06-14").astype(float)
         early_13 = (df_prot["meas_dt"] <= "2024-06-13").astype(float)
         for label, keep_ast in [("PARSED", True), ("DROPPED", False)]:
