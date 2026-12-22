@@ -68,7 +68,8 @@ Montreal-type samples).
 The four scripts use different split seeds (31, 16, 42, 3) and choose Youden
 cut-points and recalibration on `y_test`. In `ME+POTS vs ME`, seed 31 ranks at
 the 94.0th percentile of 100 seeds (0.967 vs mean 0.850; the other three rank
-75.0th, 42.0th, and 85.0th; at least one of four arbitrary seeds reaches the 94th
+79th, 41st, and 78th with per-seed re-tuning, or 75.0th, 42.0th, and 85.0th with
+fixed hyperparameters; at least one of four arbitrary seeds reaches the 94th
 percentile 22% of the time). Cut-point selection on `y_test` does not affect any
 AUC, but adds +5.1 to +9.7 percentage points to accuracy averaged over 100 paired
 splits (and +10.5 and +15.0 points on the author splits for `ME+POTS vs POTS` and

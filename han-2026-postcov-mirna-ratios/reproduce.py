@@ -16,14 +16,15 @@ Independently recomputes from scratch:
      log2(miR-451a/miR-23a-3p), TMM-normalized log2CPM differential expression,
      and library-size-invariant log2 miRNA ratios.
   2. Directionality comparison between Discovery RNA-seq (MOESM4) and RT-qPCR
-     Training Batch 1 (MOESM5 Fig 3A) across all four validated single miRNAs
-     (miR-484, miR-345-5p, miR-210-3p, miR-9-5p), verifying the 180-degree sign
-     reversal.
+     Training Batch 1 (MOESM5 Fig 3A) across the four single miRNAs reported in
+     the training cohort (miR-484, miR-345-5p, miR-210-3p, miR-9-5p), with 95%
+     Welch confidence intervals and both mean and median differences.
   3. Headline ratio comparisons across all three cohorts (Discovery RNA-seq,
-     RT-qPCR Batch 1, RT-qPCR External Test Batch 2) with AUROC in both
-     directions (higher-in-LC vs lower-in-LC).
-  4. Inter-batch Ct drift (Batch 2 minus Batch 1 in controls and in LC)
-     relative to the case-control disease gap.
+     RT-qPCR Batch 1, RT-qPCR External Test Batch 2) with 95% intervals, Welch
+     t-tests, Mann-Whitney rank tests, AUROC in both directions, and the locked
+     two-ratio logistic regression rebuilt from MOESM5.
+  4. Inter-cohort RT-qPCR shift (Batch 2 minus Batch 1 in controls and in LC)
+     relative to the within-cohort case-control gap.
 
 Zero hardcoded results; zero participant or sample identifiers printed.
 
@@ -50,6 +51,7 @@ import pandas as pd
 import requests
 from scipy import stats
 from sklearn.metrics import roc_auc_score
+import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
 
 warnings.filterwarnings("ignore")
@@ -93,6 +95,18 @@ def fetch_file(url: str, dest: Path, override: Path | None, min_bytes: int = 500
             if attempt < 3:
                 time.sleep(2.0 * (attempt + 1))
     raise RuntimeError(f"Failed to download {url}: {last_err}")
+
+
+def welch_diff_ci(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float, float]:
+    """Welch mean difference (a - b), 95% CI, and two-sided p-value."""
+    diff = float(np.mean(a) - np.mean(b))
+    s1 = float(np.var(a, ddof=1)) / len(a)
+    s0 = float(np.var(b, ddof=1)) / len(b)
+    se = float(np.sqrt(s1 + s0))
+    dfw = (s1 + s0) ** 2 / (s1**2 / (len(a) - 1) + s0**2 / (len(b) - 1))
+    tc = float(stats.t.ppf(0.975, dfw))
+    _, pw = stats.ttest_ind(a, b, equal_var=False)
+    return diff, diff - tc * se, diff + tc * se, float(pw)
 
 
 def tmm_norm_factors(counts_mat: np.ndarray) -> np.ndarray:
@@ -191,9 +205,8 @@ def audit_discovery_rnaseq(moesm4_path: Path) -> tuple[pd.DataFrame, list[dict]]
         i = list(df.index).index(m)
         v_tmm = log2cpm_tmm[i]
         v_raw = np.log2(cpm_raw[i] + 1.0)
-        lfc_tmm = float(v_tmm[y == 1].mean() - v_tmm[y == 0].mean())
+        lfc_tmm, ci_lo, ci_hi, pw = welch_diff_ci(v_tmm[y == 1], v_tmm[y == 0])
         lfc_raw = float(v_raw[y == 1].mean() - v_raw[y == 0].mean())
-        _, pw = stats.ttest_ind(v_tmm[y == 1], v_tmm[y == 0], equal_var=False)
         _, pm = stats.mannwhitneyu(v_tmm[y == 1], v_tmm[y == 0])
         rows.append(
             {
@@ -201,6 +214,8 @@ def audit_discovery_rnaseq(moesm4_path: Path) -> tuple[pd.DataFrame, list[dict]]
                 "hc_tmm_cpm": round(float(cpm_tmm[i, y == 0].mean()), 1),
                 "lc_tmm_cpm": round(float(cpm_tmm[i, y == 1].mean()), 1),
                 "rnaseq_log2fc_tmm": round(lfc_tmm, 4),
+                "rnaseq_ci_lo": round(ci_lo, 4),
+                "rnaseq_ci_hi": round(ci_hi, 4),
                 "rnaseq_log2fc_rawcpm": round(lfc_raw, 4),
                 "rnaseq_welch_p": float(pw),
                 "rnaseq_mwu_p": float(pm),
@@ -219,9 +234,8 @@ def audit_discovery_rnaseq(moesm4_path: Path) -> tuple[pd.DataFrame, list[dict]]
         in_idx = list(df.index).index(num)
         id_idx = list(df.index).index(den)
         lrat = np.log2((raw[in_idx] + 0.5) / (raw[id_idx] + 0.5))
-        diff_mean = float(lrat[y == 1].mean() - lrat[y == 0].mean())
+        diff_mean, ci_lo, ci_hi, pw = welch_diff_ci(lrat[y == 1], lrat[y == 0])
         diff_med = float(np.median(lrat[y == 1]) - np.median(lrat[y == 0]))
-        _, pw = stats.ttest_ind(lrat[y == 1], lrat[y == 0], equal_var=False)
         _, pm = stats.mannwhitneyu(lrat[y == 1], lrat[y == 0])
         auc_hi = float(roc_auc_score(y, lrat))
         r_hem, p_hem_r = stats.spearmanr(lrat, hem_ratio)
@@ -234,6 +248,8 @@ def audit_discovery_rnaseq(moesm4_path: Path) -> tuple[pd.DataFrame, list[dict]]
                 "hc_mean": round(float(lrat[y == 0].mean()), 4),
                 "lc_mean": round(float(lrat[y == 1].mean()), 4),
                 "delta_mean": round(diff_mean, 4),
+                "ci_lo": round(ci_lo, 4),
+                "ci_hi": round(ci_hi, 4),
                 "delta_med": round(diff_med, 4),
                 "direction_in_LC": "HIGHER_in_LC" if diff_mean > 0 else "LOWER_in_LC",
                 "welch_p": float(pw),
@@ -247,14 +263,14 @@ def audit_discovery_rnaseq(moesm4_path: Path) -> tuple[pd.DataFrame, list[dict]]
     return pd.DataFrame(rows), ratio_rows
 
 
-def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     d3a = pd.read_excel(moesm5_path, sheet_name="Fig 3A")
     qpcr_single = []
     for mir in ["hsa-miR-484", "hsa-miR-345-5p", "hsa-miR-210-3p", "hsa-miR-9-5p"]:
         hc = pd.to_numeric(d3a.loc[d3a["Group1"] == "Control", mir], errors="coerce").dropna().to_numpy()
         lc = pd.to_numeric(d3a.loc[d3a["Group1"] == "LC", mir], errors="coerce").dropna().to_numpy()
         _, pm = stats.mannwhitneyu(lc, hc)
-        _, pw = stats.ttest_ind(lc, hc, equal_var=False)
+        dm, ci_lo, ci_hi, pw = welch_diff_ci(lc, hc)
         qpcr_single.append(
             {
                 "miRNA": mir,
@@ -263,19 +279,23 @@ def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.Da
                 "qpcr_hc_med": round(float(np.median(hc)), 4),
                 "qpcr_lc_med": round(float(np.median(lc)), 4),
                 "qpcr_delta_med": round(float(np.median(lc) - np.median(hc)), 4),
-                "qpcr_delta_mean": round(float(np.mean(lc) - np.mean(hc)), 4),
-                "qpcr_dir": "UP_in_LC" if np.median(lc) > np.median(hc) else "DOWN_in_LC",
+                "qpcr_delta_mean": round(dm, 4),
+                "qpcr_ci_lo": round(ci_lo, 4),
+                "qpcr_ci_hi": round(ci_hi, 4),
+                "qpcr_dir": "UP_in_LC" if dm > 0 else "DOWN_in_LC",
                 "qpcr_mwu_p": float(pm),
                 "qpcr_welch_p": float(pw),
             }
         )
 
     batch_shifts = []
+    raw_ratio_vecs: dict[str, dict[str, np.ndarray]] = {}
     for sh, rname in [("Fig 4E", "hsa-miR-484/hsa-miR-126-3p"), ("Fig 4F", "hsa-miR-345-5p/hsa-miR-223-3p")]:
         d = pd.read_excel(moesm5_path, sheet_name=sh)
         vals = {}
         for col_i, lbl in enumerate(["HC_b1", "LC_b1", "HC_b2", "LC_b2"]):
             vals[lbl] = pd.to_numeric(d.iloc[1:, col_i], errors="coerce").dropna().to_numpy()
+        raw_ratio_vecs[rname] = vals
 
         for batch_lbl, k_hc, k_lc in [
             ("RTqPCR_Training_Batch1", "HC_b1", "LC_b1"),
@@ -284,7 +304,7 @@ def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.Da
             hc, lc = vals[k_hc], vals[k_lc]
             y = np.array([0] * len(hc) + [1] * len(lc))
             x = np.concatenate([hc, lc])
-            _, pw = stats.ttest_ind(lc, hc, equal_var=False)
+            dm, ci_lo, ci_hi, pw = welch_diff_ci(lc, hc)
             _, pm = stats.mannwhitneyu(lc, hc)
             auc_lo = float(roc_auc_score(y, -x))
             ratio_rows.append(
@@ -295,9 +315,11 @@ def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.Da
                     "n_lc": len(lc),
                     "hc_mean": round(float(np.mean(hc)), 4),
                     "lc_mean": round(float(np.mean(lc)), 4),
-                    "delta_mean": round(float(np.mean(lc) - np.mean(hc)), 4),
+                    "delta_mean": round(dm, 4),
+                    "ci_lo": round(ci_lo, 4),
+                    "ci_hi": round(ci_hi, 4),
                     "delta_med": round(float(np.median(lc) - np.median(hc)), 4),
-                    "direction_in_LC": "HIGHER_in_LC" if np.mean(lc) > np.mean(hc) else "LOWER_in_LC",
+                    "direction_in_LC": "HIGHER_in_LC" if dm > 0 else "LOWER_in_LC",
                     "welch_p": float(pw),
                     "mwu_p": float(pm),
                     "auroc_lower_in_LC": round(auc_lo, 4),
@@ -320,14 +342,52 @@ def audit_qpcr_cohorts(moesm5_path: Path, ratio_rows: list[dict]) -> tuple[pd.Da
                 "disease_gap_b2": round(eff_b2, 4),
                 "batch2_minus_batch1_HC": round(shift_hc, 4),
                 "batch2_minus_batch1_LC": round(shift_lc, 4),
-                "drift_over_gap_b1": round(abs(shift_hc) / abs(eff_b1), 2),
-                "drift_over_gap_b2": round(abs(shift_hc) / abs(eff_b2), 2),
-                "p_drift_HC": float(p_bhc),
-                "p_drift_LC": float(p_blc),
+                "shift_over_gap_b1": round(abs(shift_hc) / abs(eff_b1), 2),
+                "shift_over_gap_b2": round(abs(shift_hc) / abs(eff_b2), 2),
+                "p_shift_HC": float(p_bhc),
+                "p_shift_LC": float(p_blc),
             }
         )
 
-    return pd.DataFrame(qpcr_single), pd.DataFrame(ratio_rows), pd.DataFrame(batch_shifts)
+    # Rebuild Table 2 two-ratio logistic model on Batch 1 and evaluate locked externally on Batch 2
+    v1 = raw_ratio_vecs["hsa-miR-484/hsa-miR-126-3p"]
+    v2 = raw_ratio_vecs["hsa-miR-345-5p/hsa-miR-223-3p"]
+    x1_tr = np.concatenate([v1["HC_b1"], v1["LC_b1"]])
+    x2_tr = np.concatenate([v2["HC_b1"], v2["LC_b1"]])
+    y_tr = np.array([0] * len(v1["HC_b1"]) + [1] * len(v1["LC_b1"]))
+    x1_te = np.concatenate([v1["HC_b2"], v1["LC_b2"]])
+    x2_te = np.concatenate([v2["HC_b2"], v2["LC_b2"]])
+    y_te = np.array([0] * len(v1["HC_b2"]) + [1] * len(v1["LC_b2"]))
+
+    r_tr = float(np.corrcoef(x1_tr, x2_tr)[0, 1])
+    m_both = sm.Logit(y_tr, sm.add_constant(np.column_stack([x1_tr, x2_tr]))).fit(disp=0)
+    m_1 = sm.Logit(y_tr, sm.add_constant(x1_tr)).fit(disp=0)
+    m_2 = sm.Logit(y_tr, sm.add_constant(x2_tr)).fit(disp=0)
+    p_te = m_both.predict(sm.add_constant(np.column_stack([x1_te, x2_te])))
+    auc_ext = float(roc_auc_score(y_te, p_te))
+    rng = np.random.default_rng(42)
+    idx0, idx1 = np.where(y_te == 0)[0], np.where(y_te == 1)[0]
+    boot_aucs = []
+    for _ in range(2000):
+        b0 = rng.choice(idx0, size=len(idx0), replace=True)
+        b1 = rng.choice(idx1, size=len(idx1), replace=True)
+        bi = np.concatenate([b0, b1])
+        boot_aucs.append(float(roc_auc_score(y_te[bi], p_te[bi])))
+    model_info = {
+        "ratio_corr_train": r_tr,
+        "or_r1": float(np.exp(m_both.params[1])),
+        "p_r1_multi": float(m_both.pvalues[1]),
+        "or_r2": float(np.exp(m_both.params[2])),
+        "p_r2_multi": float(m_both.pvalues[2]),
+        "p_joint_llr": float(m_both.llr_pvalue),
+        "p_r1_uni": float(m_1.pvalues[1]),
+        "p_r2_uni": float(m_2.pvalues[1]),
+        "ext_auc_locked": auc_ext,
+        "ext_auc_lo": float(np.percentile(boot_aucs, 2.5)),
+        "ext_auc_hi": float(np.percentile(boot_aucs, 97.5)),
+    }
+
+    return pd.DataFrame(qpcr_single), pd.DataFrame(ratio_rows), pd.DataFrame(batch_shifts), model_info
 
 
 def main() -> None:
@@ -347,18 +407,19 @@ def main() -> None:
     print(f"Using workbooks: {p4.name} ({p4.stat().st_size / 1e3:.1f} KB), {p5.name} ({p5.stat().st_size / 1e3:.1f} KB)")
 
     disc_df, ratio_rows = audit_discovery_rnaseq(p4)
-    qpcr_df, ratio_df, shift_df = audit_qpcr_cohorts(p5, ratio_rows)
+    qpcr_df, ratio_df, shift_df, model_info = audit_qpcr_cohorts(p5, ratio_rows)
 
     print("\n" + "=" * 92)
-    print("2. DISCOVERY RNA-SEQ vs RT-qPCR TRAINING (Fig 3A, inversed -Ct): 180-DEGREE SIGN REVERSAL")
+    print("2. DISCOVERY RNA-SEQ vs RT-qPCR TRAINING (Fig 3A, 45 - Ct minus panel mean): SIGN COMPARISON")
     print("=" * 92)
     cmp_df = disc_df.merge(qpcr_df, on="miRNA", how="inner")
     for _, r in cmp_df.iterrows():
-        conc = "CONCORDANT" if r["rnaseq_dir"] == r["qpcr_dir"] else "REVERSED_180_DEG"
+        conc = "CONCORDANT" if r["rnaseq_dir"] == r["qpcr_dir"] else "OPPOSITE_SIGN"
         print(
-            f"  {r['miRNA']:15s} | RNA-seq log2FC(TMM)={r['rnaseq_log2fc_tmm']:+.4f} ({r['rnaseq_dir']:10s}, "
-            f"Welch p={r['rnaseq_welch_p']:.2e}, FDR={r['rnaseq_fdr_welch']:.4f}) | "
-            f"qPCR dMed={r['qpcr_delta_med']:+.4f} ({r['qpcr_dir']:10s}, MWU p={r['qpcr_mwu_p']:.2e}) | {conc}"
+            f"  {r['miRNA']:15s} | RNA-seq mean={r['rnaseq_log2fc_tmm']:+.3f} "
+            f"[{r['rnaseq_ci_lo']:+.3f}, {r['rnaseq_ci_hi']:+.3f}] (Welch p={r['rnaseq_welch_p']:.2e}, FDR={r['rnaseq_fdr_welch']:.4f}) | "
+            f"qPCR mean={r['qpcr_delta_mean']:+.3f} [{r['qpcr_ci_lo']:+.3f}, {r['qpcr_ci_hi']:+.3f}] "
+            f"(Welch p={r['qpcr_welch_p']:.2e}; dMed={r['qpcr_delta_med']:+.3f}, MWU p={r['qpcr_mwu_p']:.2e}) | {conc}"
         )
 
     print("\nDenominator & reference miRNAs in Discovery RNA-seq (TMM log2FC, LC - HC):")
@@ -376,20 +437,30 @@ def main() -> None:
         hem_str = f" | hem rho={r['hem_rho']:+.3f} (p={r['hem_p']:.4f})" if pd.notna(r["hem_rho"]) else ""
         print(
             f"  {r['ratio']:30s} | {r['cohort']:26s} ({int(r['n_lc']):2d} LC vs {int(r['n_hc']):2d} HC) | "
-            f"delta={r['delta_mean']:+.4f} ({r['direction_in_LC']:12s}) | "
-            f"MWU p={r['mwu_p']:.2e} | AUROC(lo)={r['auroc_lower_in_LC']:.4f}, AUROC(hi)={r['auroc_higher_in_LC']:.4f}{hem_str}"
+            f"mean={r['delta_mean']:+.3f} [{r['ci_lo']:+.3f}, {r['ci_hi']:+.3f}] ({r['direction_in_LC']:12s}) | "
+            f"Welch p={r['welch_p']:.2e}, MWU p={r['mwu_p']:.2e} | "
+            f"AUROC(lo)={r['auroc_lower_in_LC']:.4f}, AUROC(hi)={r['auroc_higher_in_LC']:.4f}{hem_str}"
         )
 
     print("\n" + "=" * 92)
-    print("4. INTER-BATCH RT-qPCR DRIFT (Batch 2 minus Batch 1) vs CASE-CONTROL DISEASE GAP")
+    print("4. INTER-COHORT RT-qPCR SHIFT (Batch 2 minus Batch 1) & LOCKED TWO-RATIO MODEL")
     print("=" * 92)
     for _, r in shift_df.iterrows():
         print(
-            f"  {r['ratio']:30s} | Disease gap B1={r['disease_gap_b1']:+.4f}, B2={r['disease_gap_b2']:+.4f} | "
-            f"Batch drift HC={r['batch2_minus_batch1_HC']:+.4f} (p={r['p_drift_HC']:.2e}), "
-            f"LC={r['batch2_minus_batch1_LC']:+.4f} (p={r['p_drift_LC']:.2e}) | "
-            f"Drift/Gap = {r['drift_over_gap_b1']:.2f}x (B1), {r['drift_over_gap_b2']:.2f}x (B2)"
+            f"  {r['ratio']:30s} | Gap B1={r['disease_gap_b1']:+.4f}, B2={r['disease_gap_b2']:+.4f} | "
+            f"Shift HC={r['batch2_minus_batch1_HC']:+.4f} (p={r['p_shift_HC']:.2e}), "
+            f"LC={r['batch2_minus_batch1_LC']:+.4f} (p={r['p_shift_LC']:.2e}) | "
+            f"HC Shift/Gap = {r['shift_over_gap_b1']:.2f}x (B1), {r['shift_over_gap_b2']:.2f}x (B2)"
         )
+    print(
+        f"  Two-ratio logistic model (MOESM5 Batch 1 -> locked Batch 2): "
+        f"train corr r={model_info['ratio_corr_train']:.2f} | "
+        f"univariate p={model_info['p_r1_uni']:.4f} & {model_info['p_r2_uni']:.4f} | "
+        f"multivariable OR={model_info['or_r1']:.3f} (p={model_info['p_r1_multi']:.3f}) & "
+        f"OR={model_info['or_r2']:.3f} (p={model_info['p_r2_multi']:.3f}), joint LLR p={model_info['p_joint_llr']:.4f} | "
+        f"locked external AUROC={model_info['ext_auc_locked']:.3f} "
+        f"(95% bootstrap CI {model_info['ext_auc_lo']:.2f}-{model_info['ext_auc_hi']:.2f})"
+    )
 
 
 if __name__ == "__main__":

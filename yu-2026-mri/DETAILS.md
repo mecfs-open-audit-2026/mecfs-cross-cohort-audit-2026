@@ -38,5 +38,5 @@ Whole-brain white-matter `RF` (`0.35 < FA < 1` and `0.00012 < MD < 0.0025`):
 
 - Exact decomposition: raw difference -0.000461 equals within-orientation term +0.000140 plus group-composition term -0.000601 (the two small positive within-group differences are descriptive).
 - In controls alone, the orientation shift on white-matter `RF` is -1.3 SD.
-- Ordered by participant number, 38 of 45 earliest scans are high-tilt versus 1 of 67 latest scans, and patients account for 18 of the first 23 scans versus 3 of the last 23 (no scan dates are stored in Zenodo, so enrollment chronology cannot be verified directly).
+- Ordered by participant number, 38 of 45 earliest scans are high-tilt versus almost none of the last 67 scans, and patients are concentrated in the earliest-numbered scans (18 of the first 23; no scan dates are stored in Zenodo, so enrollment chronology cannot be verified directly).
 - This check covers the diffusion MRI NIfTI maps only (not the paper's `1H-MRS` brain spectroscopy) and notes that Yu et al.'s published correction (`PMC13239124`) revised the biological interpretation.

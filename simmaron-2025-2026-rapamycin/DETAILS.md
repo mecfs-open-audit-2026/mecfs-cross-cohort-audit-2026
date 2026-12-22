@@ -40,7 +40,7 @@ Research use only; not clinical advice.
 3. **Four incompatible responder breakdowns (n = 40 completers):** 38/40
    (Introduction), 10/24/6 (Results), 17/18/5 (Discussion), and
    "Twenty (17)/Nine (18)/eleven (5)" (Supp Fig 3) — versus recomputed MCID
-   counts (18 >=2R, 11 undefined 1R gap, 8 partial, 3 non-responder).
+   counts (18 >=2R, 11 undefined 1R gap, 8 partial, <5 non-responders).
 4. **Biomarker split (`pSer258-ATG13` vs `BECLIN-1`):**
    - `pSer258-ATG13`: target engagement confirmed (28 of 32 = 87.5% dropped,
      `Δlog2 = -2.58`, p = 2.86e-6), while 0 of 21 clinical scales survive
@@ -103,7 +103,7 @@ Research use only; not clinical advice.
      38 longitudinal observations in 25 subjects attenuates 4 of 5 testable
      clinical correlations to null (`SSS PEM` p = 0.0019 -> 0.661, `Fatigue`
      p = 0.291, `Sleep` p = 0.340, `OI` p = 0.153; `MFI` p = 0.0433).
-   - **`IMPDH` `Fig 4N`:** Contains N = 3/group (not N = 6) x 8 kinetic reads
-     (60–81 min). True n = 3/group subject-level ANOVA is non-significant
-     (F = 2.87, p = 0.1333; `BSL` vs `HC` p = 0.2639), compared to the
-     pseudoreplicated 24/group ANOVA (F = 26.51, p = 2.87e-9).
+   - **`IMPDH` `Fig 4N`:** Contains <5 subjects/group (not N = 6) x 8 kinetic
+     reads (60–81 min). True subject-level ANOVA is non-significant (F = 2.87,
+     p = 0.1333; `BSL` vs `HC` p = 0.2639), compared to the pseudoreplicated
+     24/group ANOVA (F = 26.51, p = 2.87e-9).

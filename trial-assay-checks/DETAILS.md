@@ -52,8 +52,10 @@ Technical supplement to [README.md](README.md). All figures below are computed b
   in placebo; Fisher p = 0.0092).
 - Primary repeat-CPET `ΔVO2peak` (drug minus placebo) reconstructed from posted
   stratum summaries:
-  - Women only (23 vs 16, post-hoc exclusion of male placebo recipients): +13.3 vs
-    -40.3 mL/min -> +53.6 [95% CI +1.9, +105.3] mL/min, Welch p = 0.043.
+  - Women only (23 vs 16 — an exclusion of male placebo recipients that the team states in
+    the registry and a conference abstract, but which the published abstract does not mention
+    and the September 2020 analysis plan did not foresee): +13.3 vs -40.3 mL/min -> +53.6
+    [95% CI +1.9, +105.3] mL/min, Welch p = 0.043.
   - All randomized (23 vs 22, ITT combining female and male placebo strata via within-
     plus between-stratum variance; male placebo +111.8 +/- 65.0 SE): +13.3 vs +1.2
     mL/min -> +12.1 [95% CI -49.4, +73.6] mL/min, Welch p = 0.690.

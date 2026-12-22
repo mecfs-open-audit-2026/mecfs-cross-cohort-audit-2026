@@ -7,7 +7,7 @@ Public deposit: NCBI BioProject / ENA
 ME/CFS Biobank; 302 sorted CD8/CD4 libraries from 159 women, 1.48B read pairs).
 Research use only; not medical advice.
 
-**Verdict:** Secondary claim affected — the paper's main null repertoire-diversity conclusion holds (no diagnosis difference in carry-over or cleaned diversity detected); 10.9% of public reads carry Ion Torrent adapter sequences, serving primarily as a caution for secondary shared-clonotype scans.
+**Verdict:** Data-reuse caution — no evidence that carry-over differs by diagnosis, and other diversity measures after cleaning also show no difference (the paper's own analysis was not rerun); 10.9% of public reads carry Ion Torrent adapter sequences, serving primarily as a caution for secondary shared-clonotype scans.
 
 ## Summary
 
@@ -30,9 +30,11 @@ whereas cleaned molecule-level scans show no shared-clonotype signal.
 Streaming paired reads live from ENA across `PRJNA940635` detects chimeric
 molecules starting with this study's 6-base tag plus `ATAG`, followed at
 position 10 in about 82% of adapter hits by full-length Ion Torrent A and P1
-adapters, a barcode linker mostly 7 to 9 bases long, and a nested inner tag
-(seen in roughly 70% of full adapter A reads across both affected and clean runs
-once 4–15 base linkers are allowed). Two heavily affected runs carry 89.0% and
+adapters, a barcode linker mostly 7 to 9 bases long, and a nested inner tag (seen in roughly 70% of full adapter A reads across both
+affected and clean runs once 4–15 base linkers are allowed; in 94% of nested
+tags, the four letters before the tag are one of the ten library IDs in
+Additional file 4, matching the library's own ID no more often than chance at
+8.7% vs 10.0%). Two heavily affected runs carry 89.0% and
 86.5% Ion adapter reads with the same top five 8-base prefixes (`GGTGATAC` 33%,
 `ACCAGCTC` 13%, `GGTGCGAG` 11%, `ACCAGATA` 7%, `TTCAGCTC` 4%), versus 1.3% in a
 low-carry-over run. This structure is best explained by carry-over of finished
@@ -42,7 +44,7 @@ from whose samples, is unknown.
 Across all 133,022,636 receptor junction read pairs in the 302 libraries,
 Ion-format carry-over makes up 10.88% (14,477,289 pairs; median 2.20%, CD8
 4.49%, CD4 1.34%), with 73 libraries above 10% and 13 of 154 CD8 libraries
-above 50% (max 94.34%). In addition, 19.04% of molecules sit on fragments whose
+above 50% (some above 90%). In addition, 19.04% of molecules sit on fragments whose
 exact 20-base ends recur in another library, and post-pooling PCR recombination
 adds 12.41% excess fragments.
 

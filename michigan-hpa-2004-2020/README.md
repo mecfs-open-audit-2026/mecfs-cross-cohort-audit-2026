@@ -11,14 +11,14 @@ Supp. Fig. 5), benchmarked against ULTRADIAN cortisol (n = 212,
 [DOI 10.18710/5TW8YF](https://doi.org/10.18710/5TW8YF)). Research use only; not
 clinical advice.
 
-**Verdict:** Secondary claim affected — the clock-locked 2-hour cortisol sawtooth is equal in patients and controls (p = 0.856) and does not alter patient-vs-control comparisons; it concentrates Pednekar et al.'s estimated hormone pulses before even hours and notes a repeated figure panel.
+**Verdict:** Secondary claim affected — the clock-locked 2-hour cortisol sawtooth is the same size in patients and controls (p = 0.856), though whether the reported group differences survive its removal is untested; it concentrates Pednekar et al.'s estimated hormone pulses before even hours and notes a repeated figure panel.
 
 ## Summary
 
 One inpatient blood-sampling study collecting serum cortisol and plasma ACTH
 every 10 minutes over 24 hours underpins four hormone-modeling papers from 2004
 to 2020. Extracting 8,979 cortisol points from vector Supplemental Fig. 5 of
-Pednekar et al. (2020) shows a clock-locked sawtooth: across all 62 traces,
+Pednekar et al. (2020) shows a clock-locked sawtooth: on average across 62 traces,
 cortisol jumps up on all 12 even hours and drops on all 12 odd hours, tracking
 closely within matched patient-control pairs (r = 0.905) and absent from 212
 ambulatory adults. That step concentrates Pednekar et al.'s estimated pulses

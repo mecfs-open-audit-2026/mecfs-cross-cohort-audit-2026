@@ -34,12 +34,12 @@ The Figure 5 volcano plots highlight `RET` (Day 14, p = 0.00406, q = 0.0338), `P
 
 With 6 active versus 4 placebo scans, change-score comparisons have 80% power only for 2.07 SD of change (37%–57% of baseline), the smallest attainable exact 6-vs-4 Mann-Whitney p-value is 0.0095, and an n = 4 signed-rank test cannot drop below 0.125.
 
-| Brain / tissue ROI | Pre % diff (exact p_U) | Post exact p_U | Paired DiD [95% CI] (% base CI) | DiD p_t / exact p_U (MDE80%) | Baseline-adj ANCOVA (p, 4-ROI BH q) | Within-arm counts (AER fell / Pbo rose) |
-|---|---:|---:|---:|---:|---:|---:|
-| Temporal lobe | -16.7% (0.257) | 0.0381 | -0.0110 [-0.023, +0.001] ([-49.8%, +3.1%]) | 0.077 / 0.167 (37%) | -0.013 (0.061, q = 0.082) | 4/6 fell / 3/4 rose |
-| Thoracic spinal cord | -33.5% (0.067) | 0.0095 | +0.0123 [-0.105, +0.130] ([-31.1%, +38.4%]) | 0.815 / 1.000 (48%) | -0.062 (0.114, q = 0.114) | 3/6 fell / 2/4 rose |
-| Cauda equina | -38.3% (0.038) | 0.0095 | +0.0001 [-0.119, +0.119] ([-37.1%, +37.1%]) | 0.999 / 0.476 (52%) | -0.124 (0.029, q = 0.059) | 4/6 fell / 1/4 rose |
-| Submandibular gland | -3.6% (0.914) | 0.0381 | -2.4655 [-4.845, -0.086] ([-82.9%, -1.5%]) | 0.044 / 0.067 (57%) | -2.590 (0.028, q = 0.059) | 3/6 fell / 3/4 rose |
+| Brain / tissue ROI | Pre % diff (exact p_U) | Post exact p_U | Paired DiD [95% CI] (% base CI) | DiD p_t / exact p_U (MDE80%) | Baseline-adj ANCOVA (p, 4-ROI BH q) |
+|---|---:|---:|---:|---:|---:|
+| Temporal lobe | -16.7% (0.257) | 0.0381 | -0.0110 [-0.023, +0.001] ([-49.8%, +3.1%]) | 0.077 / 0.167 (37%) | -0.013 (0.061, q = 0.082) |
+| Thoracic spinal cord | -33.5% (0.067) | 0.0095 | +0.0123 [-0.105, +0.130] ([-31.1%, +38.4%]) | 0.815 / 1.000 (48%) | -0.062 (0.114, q = 0.114) |
+| Cauda equina | -38.3% (0.038) | 0.0095 | +0.0001 [-0.119, +0.119] ([-37.1%, +37.1%]) | 0.999 / 0.476 (52%) | -0.124 (0.029, q = 0.059) |
+| Submandibular gland | -3.6% (0.914) | 0.0381 | -2.4655 [-4.845, -0.086] ([-82.9%, -1.5%]) | 0.044 / 0.067 (57%) | -2.590 (0.028, q = 0.059) |
 
 Note that Figure 7 displays *"selected"* regions, so correcting over only four regions may understate the total regions examined.
 
@@ -52,4 +52,4 @@ Pooled baseline `anti-S`/`S1`/`RBD` differences reproduce (p = 0.034–0.037; p 
 | Low `anti-S` | 5 / 10 (n = 15) | 0.206 | 2.08 (0.136 / 0.085) | 2.33 (0.073 / 0.030) | 40.8 (116.14) | 0.1568 |
 | Low `anti-S1` | 5 / 10 (n = 15) | 0.310 | 1.97 (0.181 / 0.130) | 2.23 (0.094 / 0.044) | 29.9 (74.41) | 0.2303 |
 | Low `anti-RBD` | 5 / 9 (n = 14) | 0.298 | 1.96 (0.173 / 0.121) | 2.31 (0.071 / 0.028) | 46.0 (130.93) | 0.1433 |
-| Low `anti-N` | 4 / 9 (n = 13) | 0.199 | 1.90 (0.254 / 0.223) | 1.61 (0.234 / 0.221) | 11.2 (13.33) | 0.9119 |
+| Low `anti-N` | <5 responders (n = 13) | 0.199 | 1.90 (0.254 / 0.223) | 1.61 (0.234 / 0.221) | 11.2 (13.33) | 0.9119 |

@@ -7,7 +7,7 @@ Public data: Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 20
 KB) and ClinicalTrials.gov v2 API (`NCT05877508`). Research use only; not clinical
 advice.
 
-**Verdict:** Secondary claim affected — the paper's main null clinical trial result holds (`WHO-DAS` p = 0.051 reproduces); three exploratory biomarker analyses (pooled 6,204-term proteomics q-values, flat spinal-cord PET change scores, and a Figure 8 placebo-responder coding discrepancy) need correction or clarification.
+**Verdict:** Secondary claim affected — the paper's main null clinical trial result holds (`WHO-DAS` p = 0.051 reproduces); three exploratory biomarker analyses (pooled 6,204-term proteomics q-values, an imaging sub-study too small to decide either way with flat spinal-cord change scores alongside lower baseline-adjusted uptake across all four regions, none passing correction, and a Figure 8 placebo-responder coding discrepancy) need correction or clarification.
 
 ## Summary
 
@@ -48,8 +48,8 @@ placebo), change comparisons need 37%–57% baseline shifts for 80% power: paire
 `Post - Pre` change scores are flat in both spinal regions where pre-infusion gaps
 already existed (-33.5% and -38.3%; p = 0.815 and 0.999), while baseline-adjusted
 ANCOVA points downward in all four regions (p = 0.028–0.114, 0 of 4 after 4-region
-BH correction), with submandibular uptake falling in 3 of 6 active patients and
-rising in 3 of 4 placebo patients.
+BH correction), with submandibular uptake falling in about half of active
+patients and rising in most placebo patients.
 
 ## What holds up and limits
 

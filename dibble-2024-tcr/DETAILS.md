@@ -9,12 +9,15 @@ Aggregate counts only. Research use only; not medical advice.
 ## 1. Live ENA FASTQ Stream Signature (~15 s, First 50,000 Paired Reads per Run)
 
 Streaming the first 50,000 paired reads directly over HTTPS gzip from
-`ftp.sra.ebi.ac.uk` across public runs from `PRJNA940635` (the first 100,000
-reads track full-file contamination shares within ~0.65 percentage points)
-identifies chimeric molecules beginning with this study's 6-nt UMI + `ATAG`,
-followed at 0-based position 10 in about 82% of adapter hits by full-length Ion
-Torrent A and P1 adapters, a barcode linker mostly 7 to 9 bases long (index plus
-4-letter library ID), and a nested second 6-nt UMI + `ATAG`:
+`ftp.sra.ebi.ac.uk` across public runs from `PRJNA940635` (in nine files
+checked, the first 100,000 reads differed from the whole file by at most 0.65
+percentage points) identifies chimeric molecules beginning with this study's
+6-nt UMI + `ATAG`, followed at 0-based position 10 in about 82% of adapter hits
+by full-length Ion Torrent A and P1 adapters, a barcode linker mostly 7 to 9
+bases long (index plus 4-letter library ID), and a nested second 6-nt UMI +
+`ATAG` (in 94% of nested tags, the four letters before the tag are one of the
+ten library IDs in Additional file 4, matching the library's own ID no more
+often than chance: 8.7% vs 10.0%):
 - **Affected run 1:** 89.0% Ion adapter share (62.0% both A + P1, 14.2% A only,
   12.8% P1 only, 11.0% none; ~71% nested inner tag allowing 4–15 nt linkers,
   40.7% under a fixed 8-nt window).
@@ -39,7 +42,7 @@ libraries (159 women):
 - **Ion-format carry-over product:** 10.88% (14,477,289 read pairs);
   per-library median 2.20% (CD8 4.49%, CD4 1.34%; 10th–90th percentile
   0.26%–29.16%); 73 of 302 libraries > 10% (60 CD8, 13 CD4); 13 of 154 CD8
-  libraries > 50% (0 of 148 CD4); maximum 94.34%.
+  libraries > 50% (0 of 148 CD4; some above 90%).
 - **Cross-library fragment recurrence and PCR recombination:** 19.04% of
   molecules sit on DNA fragments whose exact 20-nt ends also appear in another
   library. Post-pooling PCR recombination generates 12.41% excess fragments

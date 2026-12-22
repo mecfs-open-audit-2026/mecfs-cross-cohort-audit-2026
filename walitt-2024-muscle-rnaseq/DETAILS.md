@@ -11,21 +11,18 @@ use only; not medical advice.
 ## 1. Aggregate Sex-Marker Concordance and Admixture Census
 
 - **Sex-marker concordance (`XIST` GeneID 7503 vs `RPS4Y1`, `DDX3Y`, `KDM5D`,
-  `USP9Y`, `UTY`):** 24 of 25 libraries match recorded GEO sex (12 of 12
-  healthy volunteers, 12 of 13 PI-ME/CFS); 1 further library's recorded sex
-  disagrees with its RNA.
+  `USP9Y`, `UTY`):** 24 of 25 libraries match recorded GEO sex; one further
+  library's recorded sex disagrees with its RNA (group split omitted).
 - **GEO opposite-sex RNA admixture:** 3 of 25 libraries exceed 3% opposite-sex
-  RNA signal (range 3.8%–27.9%, versus cohort median 1.25%).
+  RNA signal (versus cohort median 1.25%).
 - **Full-depth mitochondrial summaries (`--results-dir`):** 3 libraries carry
-  14%–53% foreign mitochondrial reads (20–23 intermediate 15%–85% chrM sites
+  over 10% foreign mitochondrial reads (20–23 intermediate 15%–85% chrM sites
   per library). Rare-homoplasmic chrM admixture across 24 estimable libraries
-  has median 2.84% (range 0.98%–13.83%; 23 of 24 > 1%, 5 of 24 > 5%) and is
-  balanced across diagnostic groups (median 2.84% vs 2.75%, Mann-Whitney
-  p = 0.707).
+  has median 2.84% (23 of 24 > 1%, 5 of 24 > 5%) and is balanced across
+  diagnostic groups (median 2.84% vs 2.75%, Mann-Whitney p = 0.707).
 - **Untargeted live ENA stream (`--ena-check`, 200,000 R1 reads/run against
   RefSeq rCRS `NC_012920.1`):** Flags 2 of 25 libraries with >= 5
-  non-systematic 15%–50% chrM sites (7–10 sites, median minor-allele share
-  20.0%–30.1%).
+  non-systematic 15%–50% chrM sites.
 
 ## 2. Genome-Wide Differential Expression Sensitivity Table (`~ sex + group`)
 

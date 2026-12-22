@@ -29,8 +29,8 @@ shrinks the apparent white-matter gap from -0.387 SD to -0.085 SD (95% CI [-0.41
 Classifying all 134 scans strictly from the NIfTI header's 2nd-axis pitch angle,
 before reading a single brain voxel or diagnosis label, yields a 15.59-degree split
 that matches 131 of 134 anatomy-based orientation labels. Ordered by participant
-number, 38 of the first 45 scans sit in the high-tilt batch compared with 1 of the
-last 67 scans, suggesting an acquisition-protocol change partway through the study.
+number, 38 of the first 45 scans sit in the high-tilt batch compared with almost
+none of the last 67 scans, suggesting an acquisition-protocol change partway through the study.
 
 | Regression model for global white-matter `RF` | ME/CFS minus controls (SD, 95% CI) | Paired shift vs. 6-covariate model |
 |---|---|---|
@@ -59,7 +59,7 @@ voxelwise Figure 3 spatial model with acquisition orientation included.
 
 1. Did the diffusion MRI slice-prescription protocol (such as oblique angulation or
    `b`-vector rotation during preprocessing) change partway through recruitment,
-   explaining why 38 of 45 early-numbered scans vs 1 of 67 late-numbered scans carry
+   explaining why 38 of 45 early-numbered scans vs almost none of the last 67 carry
    a ~30-degree steeper tilt?
 2. Because high-tilt acquisition lowers white-matter `RF` by 1.3 SD inside healthy
    controls alone, were diffusion gradient tables rotated cleanly into image

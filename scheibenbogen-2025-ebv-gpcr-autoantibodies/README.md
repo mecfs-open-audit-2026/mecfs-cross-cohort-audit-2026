@@ -17,7 +17,7 @@ alpha-adrenergic receptors (`ADRA1B`, `ADRA1D`, `ADRA2C`) — in women with post
 syndrome, post-COVID ME/CFS, non-COVID ME/CFS, and healthy controls. Checking the
 assay dates recorded in `DataSheet1.xlsx` shows that in the protein-antibody assay
 (95 women), 24 of 25 healthy controls were measured on four days before any patient
-sample was run, leaving only one mixed day (1 control and 3 patients; Fisher
+sample was run, leaving only one mixed day with few samples (<5 total; Fisher
 p = 1.28e-21). Day-to-day drift inside controls alone and inside patients alone is as
 large as the reported patient–control gap, so the true group difference can be neither
 confirmed nor ruled out without re-testing samples randomized on shared plates.
@@ -26,8 +26,8 @@ confirmed nor ruled out without re-testing samples randomized on shared plates.
 
 In `protein-IgG`, 24 of 25 healthy controls (96.0%) were run across four days
 (7–13 June 2024), while all 70 patients were run across nine later days (14–28 June;
-r = 0.973 with the 13-June split). Only 28 June includes both groups (1 control, 3
-patients). Testing assay-day drift inside a single clinical group shows marked
+r = 0.973 with the 13-June split). Only one day (28 June) includes both groups,
+with few samples (<5 total). Testing assay-day drift inside a single clinical group shows marked
 variation: 5 to 6 of 14 antibodies vary across the four control days (including
 `ADRA1D`, p = 0.0011), and 7 of 14 vary across the nine patient days (`BLRF2`
 p = 0.0006; `ADRA1B` p = 0.0369). Across patient run days, daily-mean standard
@@ -38,7 +38,7 @@ and regression adjustment cannot separate group from day.
 
 Two supplement quirks also matter. Ten high-signal cells in `protein-IgG` are stored
 as European decimal-comma text with an unexplained trailing asterisk (`ADRA2C` 5,
-`ADRA1D` 2, and 1 each in `PLD6`, `SLC24A3`, `TSPYL5`); standard numeric parsers drop
+and <5 each in `ADRA1D`, `PLD6`, `SLC24A3`, and `TSPYL5`); standard numeric parsers drop
 them silently, so our script reports both parsed and dropped codings. In addition,
 60%–83% of control values are exact zeros. Simple presence/absence counts (`AFU > 0`)
 reproduce unadjusted elevations in `ADRA1B` (p = 0.0083) and `ADRA2C` (p = 0.0045

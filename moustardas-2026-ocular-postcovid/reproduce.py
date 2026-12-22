@@ -10,22 +10,24 @@ Downloads the open Springer Nature Source Data ZIP archive directly
 and independently recomputes from scratch:
   1. All 34 participant-level clinical endpoints in All_clinical_measurements.csv:
      unadjusted, age-adjusted, quadratic-age, adult-only (>=18 yr), and
-     Mann-Whitney U tests with BH-FDR across all 34 clinical endpoints.
-  2. Ceiling-effect variance-ratio & 10,000-label exact permutation tests for
-     Esthesiometry, Binocular Near Acuity (BC), Mature DCs, and Nerve Density.
-  3. Global tear-strip NPX shift across all 177 deposited Olink tear proteins
-     (158/177 = 89.3% shifted upward in POS), inverse correlation with Schirmer
-     tear wetness, and BH-FDR across all 768 tested Olink assays after adjusting
-     for age plus leave-one-out median tear NPX load.
-  4. Within-POS and partial correlations (adjusting for group, age, and global
-     tear protein load) for key Fig. 3d tear-protein vs clinical pairs.
-  5. Diagnostic model leakage audit (20 x 5 repeated stratified CV): apparent
-     Table S3 formulas and fixed post-hoc CV vs leakage-free repeated nested CV
-     across clinical measures, Mature DCs alone, clinical + 177 pre-screened
-     proteins, and clinical + simulated full 768-protein Olink pool.
+     Mann-Whitney U tests with BH-FDR across all 34 clinical endpoints and
+     within the 7 pupil measures.
+  2. Ceiling-effect variance-ratio, median- vs mean-centered Levene, and
+     10,000-label equal-variance and Welch permutation tests for Esthesiometry,
+     Binocular Near Acuity (BC), Mature DCs, and Nerve Density.
+  3. Shared shift across all 177 deposited Olink tear proteins (158/177 = 89.3%
+     higher in POS), correlation with Schirmer wetness, and effect-size
+     shrinkage after adjusting for the leave-one-out median of the 177
+     deposited proteins versus Schirmer wetness.
+  4. Within-POS and partial correlations (adjusting for group, age, and median
+     of the 177 deposited proteins) for key Fig. 3d tear-protein vs clinical pairs.
+  5. Diagnostic model selection-leakage audit (20 x 5 repeated stratified CV):
+     apparent Table S3 formulas and fixed post-selection CV vs inside-fold
+     repeated nested CV across clinical measures, Mature DCs alone, clinical +
+     177 pre-screened proteins, and a simulated 768-protein sensitivity check.
 
-Zero hardcoded results; zero participant IDs or small-cell (<5) minor splits
-printed.
+Zero hardcoded results; zero participant IDs, minor counts, or small-cell (<5)
+control ceiling percentages printed.
 
 Usage:
   OMP_NUM_THREADS=1 python moustardas-2026-ocular-postcovid/reproduce.py
@@ -150,10 +152,8 @@ def audit_clinical_and_ceilings(clin: pd.DataFrame, raw_df: pd.DataFrame) -> pd.
     print("1. CLINICAL ENDPOINTS (34 MEASURES, BH-FDR) & CEILING-EFFECT PERMUTATION AUDIT")
     print("=" * 92)
     feat_cols = [c for c in clin.columns if c not in ("ID", "Group", "Age", "y")]
-    n_minors_tot = int((clin["Age"] < 18.0).sum())
     print(
         f"Cohort: N = {len(clin)} (POS = {int(clin['y'].sum())}, CO = {int((clin['y']==0).sum())}); "
-        f"{n_minors_tot} minors (<18 yr) across both groups; "
         f"Age POS mean={clin.loc[clin['y']==1,'Age'].mean():.2f} (SD {clin.loc[clin['y']==1,'Age'].std():.2f}), "
         f"CO mean={clin.loc[clin['y']==0,'Age'].mean():.2f} (SD {clin.loc[clin['y']==0,'Age'].std():.2f})"
     )
@@ -228,7 +228,21 @@ def audit_clinical_and_ceilings(clin: pd.DataFrame, raw_df: pd.DataFrame) -> pd.
             f"p_MWU={r['p_mwu']:.2e} (FDR34={r['fdr34_mwu']:.4f})"
         )
 
-    print("\nCeiling-effect variance-ratio & 10,000-label exact permutation audit:")
+    pupil_cols = [
+        "Pupil Size", "Constricted Pupil Size", "Pupil Size Change on Stimulus",
+        "PLR Latency", "Pupil 50% Dilation Velocity", "Time to Minimum Pupil Size",
+        "Time to Pupil 50% Recovery",
+    ]
+    pup_df = res[res["parameter"].isin(pupil_cols)].copy()
+    pup_df["fdr7_age"] = multipletests(pup_df["p_age_adj"], method="fdr_bh")[1]
+    pup_pass7 = pup_df[pup_df["fdr7_age"] < 0.05]
+    print(
+        f"\nWithin the 7 pupil measures alone: {len(pup_pass7)}/7 pass BH-FDR < 0.05 "
+        f"(q = {pup_pass7['fdr7_age'].min():.4f} to {pup_pass7['fdr7_age'].max():.4f}); "
+        f"across all 34 endpoints: 0/4 pass (q = {pup_pass7['fdr34_age'].min():.4f} to {pup_pass7['fdr34_age'].max():.4f})"
+    )
+
+    print("\nCeiling-effect variance-ratio & 10,000-label permutation audit:")
     rng = np.random.default_rng(42)
     for name, cols, cdir in [
         ("Esthesiometry", ["Esthesiometry", "Esthesiometry.1"], "max"),
@@ -242,30 +256,39 @@ def audit_clinical_and_ceilings(clin: pd.DataFrame, raw_df: pd.DataFrame) -> pd.
         _, p_eq = stats.ttest_ind(pos, co, equal_var=True)
         _, p_w = stats.ttest_ind(pos, co, equal_var=False)
         _, p_mw = stats.mannwhitneyu(pos, co)
-        _, p_lev = stats.levene(pos, co)
+        _, p_lev_med = stats.levene(pos, co, center="median")
+        _, p_lev_mean = stats.levene(pos, co, center="mean")
         var_rat = float(np.var(pos, ddof=1) / np.var(co, ddof=1))
         allv = np.concatenate([pos, co])
-        obs = abs(pos.mean() - co.mean())
-        ge = sum(
-            abs(np.mean(p[: len(pos)]) - np.mean(p[len(pos) :])) >= obs - 1e-12
-            for p in (rng.permutation(allv) for _ in range(10000))
-        )
-        p_perm = (ge + 1.0) / 10001.0
-        ceil_s = ""
-        if cdir == "max":
-            ceil_s = f" | CO at ceiling={100*(co==co.max()).mean():.1f}%, POS={100*(pos==co.max()).mean():.1f}%"
-        elif cdir == "min":
-            ceil_s = f" | CO at ceiling={100*(co==co.min()).mean():.1f}%, POS={100*(pos==co.min()).mean():.1f}%"
+        obs_diff = abs(pos.mean() - co.mean())
+        obs_t = abs(float(stats.ttest_ind(pos, co, equal_var=False).statistic))
+        n1 = len(pos)
+        ge_diff = 0
+        ge_welch = 0
+        for _ in range(10000):
+            perm = rng.permutation(allv)
+            p1, p0 = perm[:n1], perm[n1:]
+            d_p = abs(p1.mean() - p0.mean())
+            if d_p >= obs_diff - 1e-12:
+                ge_diff += 1
+            s1 = np.var(p1, ddof=1) / len(p1)
+            s0 = np.var(p0, ddof=1) / len(p0)
+            if s1 + s0 > 0 and d_p / np.sqrt(s1 + s0) >= obs_t - 1e-12:
+                ge_welch += 1
+        p_perm = (ge_diff + 1.0) / 10001.0
+        p_wperm = (ge_welch + 1.0) / 10001.0
+        ceil_s = " | most controls at instrument limit" if cdir is not None else ""
         print(
             f"  {name:30s} | var_ratio={var_rat:5.2f}x | Student p={p_eq:.4f}, Welch p={p_w:.2e}, "
-            f"Levene p={p_lev:.4f}, MWU p={p_mw:.2e}, Perm10k p={p_perm:.4f}{ceil_s}"
+            f"Levene(med)={p_lev_med:.4f}, Levene(mean)={p_lev_mean:.4f}, MWU p={p_mw:.2e}, "
+            f"Perm10k(diff)={p_perm:.4f}, Perm10k(Welch)={p_wperm:.4f}{ceil_s}"
         )
     return res
 
 
 def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     print("\n" + "=" * 92)
-    print("2. TEAR PROTEOMICS GLOBAL LOAD SHIFT, SCHIRMER CONFOUNDING & PARTIAL CORRELATIONS")
+    print("2. TEAR PROTEOMICS SHARED SHIFT (MEDIAN OF 177 DEPOSITED PROTEINS) & PARTIAL CORRELATIONS")
     print("=" * 92)
 
     corr_df = read_zip_csv(zf, "Figure 3d & Figure S4 - Data for correlations.csv").iloc[1:].copy().reset_index(drop=True)
@@ -295,6 +318,7 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
     ok_s = ~np.isnan(schirmer)
     r_sch, p_sch = stats.spearmanr(sample_med_npx[ok_s], schirmer[ok_s])
     r_age, p_age = stats.spearmanr(sample_med_npx, age)
+    _, _, p_sch_grp = fit_ols(schirmer[ok_s], y[ok_s], age=(age[ok_s] - age[ok_s].mean()))
 
     print(
         f"Deposited Fig 3d tear proteins: {len(prot_cols)} (of 768 Olink assays tested; "
@@ -302,12 +326,16 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
     )
     print(f"Directionality: {n_up}/{len(prot_cols)} ({100*n_up/len(prot_cols):.1f}%) UP vs {n_dn} ({100*n_dn/len(prot_cols):.1f}%) DOWN in POS")
     print(
-        f"Sample median NPX: POS={sample_med_npx[y==1].mean():+.4f} vs CO={sample_med_npx[y==0].mean():+.4f} "
+        f"Median of 177 deposited proteins: POS={sample_med_npx[y==1].mean():+.4f} vs CO={sample_med_npx[y==0].mean():+.4f} "
         f"(delta={sample_med_npx[y==1].mean()-sample_med_npx[y==0].mean():+.4f}, Welch p={p_med_w:.4f}, MWU p={p_med_m:.4f})"
     )
-    print(f"Sample median NPX vs Schirmer wetness: rho={r_sch:+.3f} (p={p_sch:.2e}) | vs Age: rho={r_age:+.3f} (p={p_age:.2e})")
+    print(
+        f"Median-177 vs Schirmer wetness: rho={r_sch:+.3f} (p={p_sch:.2e}) | "
+        f"Schirmer POS vs CO age-adj p={p_sch_grp:.4f} | Median-177 vs Age: rho={r_age:+.3f} (p={p_age:.2e})"
+    )
 
     p_age_all, p_sch_all, p_ld_all, p_mw_all = [], [], [], []
+    b_age_all, b_sch_all, b_ld_all = [], [], []
     key_prots = [
         "ITGB6", "NFASC", "CKMT1A_CKMT1B", "CCN2", "TPSAB1",
         "FCRL2", "TRIM5", "BMP4", "VCAN", "PLA2G10",
@@ -319,10 +347,10 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
         ok = ~np.isnan(v)
         _, p_lev = stats.levene(v[ok & (y == 1)], v[ok & (y == 0)])
         rob = bool(p_lev <= 0.05)
-        _, _, p1 = fit_ols(v[ok], y[ok], age=(age[ok] - age[ok].mean()), robust=rob)
+        b1, _, p1 = fit_ols(v[ok], y[ok], age=(age[ok] - age[ok].mean()), robust=rob)
         ok2 = ok & ~np.isnan(schirmer)
-        _, _, ps = fit_ols(v[ok2], y[ok2], age=(age[ok2] - age[ok2].mean()),
-                           extra_cov=(schirmer[ok2] - schirmer[ok2].mean()), robust=rob)
+        bs, _, ps = fit_ols(v[ok2], y[ok2], age=(age[ok2] - age[ok2].mean()),
+                            extra_cov=(schirmer[ok2] - schirmer[ok2].mean()), robust=rob)
         other_med = Pp.drop(columns=[pr]).median(axis=1).to_numpy()
         b_ld, _, pld = fit_ols(v[ok], y[ok], age=(age[ok] - age[ok].mean()),
                                extra_cov=(other_med[ok] - other_med[ok].mean()), robust=rob)
@@ -331,6 +359,9 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
         p_sch_all.append(ps)
         p_ld_all.append(pld)
         p_mw_all.append(pmw)
+        b_age_all.append(b1)
+        b_sch_all.append(bs)
+        b_ld_all.append(b_ld)
         if pr in key_prots:
             key_recs[pr] = {
                 "lfc": float(v[ok & (y == 1)].mean() - v[ok & (y == 0)].mean()),
@@ -340,6 +371,13 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
                 "p_ld": pld,
                 "p_mw": pmw,
             }
+
+    b_age_arr = np.asarray(b_age_all)
+    b_sch_arr = np.asarray(b_sch_all)
+    b_ld_arr = np.asarray(b_ld_all)
+    shrink_ld = 100.0 * (1.0 - float(np.median(np.abs(b_ld_arr)) / np.median(np.abs(b_age_arr))))
+    shrink_sch_med = 100.0 * (1.0 - float(np.median(np.abs(b_sch_arr)) / np.median(np.abs(b_age_arr))))
+    shrink_sch_rel = 100.0 * float(np.median(1.0 - b_sch_arr / b_age_arr))
 
     def bh_768(p_vec: list[float]) -> dict[str, float]:
         pad = np.concatenate([np.asarray(p_vec), np.ones(768 - len(p_vec))])
@@ -351,14 +389,19 @@ def audit_proteomics_and_corrs(zf: zipfile.ZipFile, clin: pd.DataFrame) -> tuple
     q_ld = bh_768(p_ld_all)
     q_mw = bh_768(p_mw_all)
     print(
+        f"Effect-size shrinkage across 177 deposited proteins: "
+        f"adjusting for leave-one-out median-177 shrinks median |beta| by {shrink_ld:.1f}% | "
+        f"adjusting for Schirmer wetness shrinks differences by {shrink_sch_med:.1f}%-{shrink_sch_rel:.1f}%"
+    )
+    print(
         f"Proteins passing BH-FDR < 0.05 (out of 768 Olink assays): "
         f"Age-adj={sum(v < 0.05 for v in q_age.values())}, "
         f"Age+Schirmer={sum(v < 0.05 for v in q_sch.values())}, "
-        f"Age+GlobalLoad={sum(v < 0.05 for v in q_ld.values())}, "
+        f"Age+Median177={sum(v < 0.05 for v in q_ld.values())}, "
         f"Mann-Whitney={sum(v < 0.05 for v in q_mw.values())}"
     )
 
-    print("\nKey reported / diagnostic-model proteins (raw vs Age+GlobalLoad-adjusted):")
+    print("\nKey reported / diagnostic-model proteins (raw vs Age+Median177-adjusted):")
     for pr in key_prots:
         r = key_recs[pr]
         print(

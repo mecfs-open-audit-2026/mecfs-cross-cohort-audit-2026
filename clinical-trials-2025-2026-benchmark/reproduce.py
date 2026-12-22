@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Standalone live-download benchmark audit of 2025-2026 blinded interventional
-ME/CFS & Long COVID randomized controlled trials (ClinicalTrials.gov v2 API,
-NCBI PMC JATS XML, Europe PMC REST API, medRxiv, and Zenodo).
+Standalone live-download benchmark audit of 29 selected 2025-2026 blinded
+interventional Long COVID randomized controlled trials (no ME/CFS trial is in
+this table; ClinicalTrials.gov v2 API, NCBI PMC JATS XML, Europe PMC REST API,
+medRxiv, and Zenodo). Not a complete census of 2025-2026 blinded trials.
 
 Live-verifies:
   1. All 18 blinded 2025-2026 ClinicalTrials.gov v2 posted randomized efficacy
@@ -1446,17 +1447,9 @@ def audit_late2026_core5_blinded(cache_dir: Path) -> list[dict]:
     k_pbo_r = round(r_pbo_pct * n_pbo_r / 100.0)
     denom_matches_rand = (abs(100.0 * k_act_r / n_act_r - r_act_pct) < 0.05) and (abs(100.0 * k_pbo_r / n_pbo_r - r_pbo_pct) < 0.05)
     has_one_tailed = "one tailed" in txt_vsl.lower()
-    t2_dup_p = 0
-    for tw in rt_vsl.findall(".//table-wrap"):
-        lbl = clean_xml_text("".join(tw.find("label").itertext())) if tw.find("label") is not None else ""
-        if "2" in lbl:
-            for tr in tw.findall(".//tr"):
-                cells = [clean_xml_text("".join(c.itertext())) for c in tr.findall("./*")]
-                if len(cells) >= 4 and cells[3] == "0.03738":
-                    t2_dup_p += 1
     vsl_det = (
-        f"Small PP positive ({n_vsl} rand of {n_vsl_reg} reg -> {n_pp} PP [{n_act_pp} vs {n_pbo_pp}]): "
-        f"CFS {m_vcfs.group(1)}% vs {m_vcfs.group(2)}% (p=0.03738, {t2_dup_p} Table 2 rows identical, Fig 2D notes one-tailed={has_one_tailed}); "
+        f"Small single-centre trial reporting a fatigue gain in adherers ({n_vsl} rand; registry est {n_vsl_reg}, paper plan >=53 -> {n_pp} PP [{n_act_pp} vs {n_pbo_pp}]): "
+        f"CFS {m_vcfs.group(1)}% vs {m_vcfs.group(2)}% (p=0.03738, FDR-corrected per supplement; Fig 2D notes one-tailed={has_one_tailed}); "
         f"responders {m_vresp.group(1)}% vs {m_vresp.group(2)}% (p={m_vresp.group(3)}) match rand denoms {k_act_r}/{n_act_r} & {k_pbo_r}/{n_pbo_r} ({denom_matches_rand})"
     )
     out.append(dict(trial="VSL#3 DELong#3 (Br J Biomed Sci)", nct="NCT05874089", n=n_vsl, status="PP-POS (CAVEATED)", detail=vsl_det))
@@ -1719,21 +1712,21 @@ def main() -> None:
     all33 = all31 + prev2
     n_null_core29 = sum(1 for r in core29 if "NULL" in r["status"])
     print("\n" + "=" * 92)
-    print("6. COMPLETE 2025-2026 BLINDED INTERVENTIONAL RCT LEDGER (29 CORE / 31 CHRONIC / 33 W/ PREVENTION)")
+    print("6. 2025-2026 SELECTED BLINDED LONG COVID RCT LEDGER (29 CORE / 31 CHRONIC / 33 W/ PREVENTION)")
     print("=" * 92)
-    print(f"  Original 24 blinded chronic RCTs (18 CT.gov + 6 bench):  23/24 primary NULL, N = {sum(r['n'] for r in orig24):,} enrolled.")
-    print(f"  + 5 new 2026 core blinded chronic LC RCTs (#25-#29):      4/5  primary NULL, N = {sum(r['n'] for r in core5):,} enrolled.")
-    print(f"  = 29 Core blinded chronic LC/ME RCTs:                    {n_null_core29}/{len(core29)} primary NULL, N = {sum(r['n'] for r in core29):,} enrolled.")
-    print(f"      (Only 2/29 primary stat-sig: #24 PreVitaCOV <3.0 MCID & fades off-drug; #29 VSL#3 N=53/48 caveated PP)")
-    print(f"  + 2 blinded chronic ILD & feasibility trials (#30-#31):   1 NULL (Nintedanib), 1 feasibility (MMT), N = {sum(r['n'] for r in ext2):,} enrolled.")
-    print(f"  = 31 All blinded chronic post-COVID/ME RCTs:              N = {sum(r['n'] for r in all31):,} enrolled.")
-    print(f"  + 2 blinded acute-to-LC prevention RCTs (#32-#33):        1 large Phase 3 NULL (SCORPIO-HR 1,888), 1 early-stop unblinded-risk (PANORAMIC 144), N = {sum(r['n'] for r in prev2):,} enrolled.")
-    print(f"  = 33 All blinded chronic + prevention RCTs:               N = {sum(r['n'] for r in all33):,} enrolled.")
-    print("  Blinded IgG-clearance / plasma-removal subset:            4/4 primary NULL, N = 161 enrolled (Efgartigimod 53, PLEX 50, IAMPOCO 40, Bihariesingh TPE 18).")
+    print(f"  Original 24 participant-blinded chronic LC RCTs:          23/24 no sig primary diff, N = {sum(r['n'] for r in orig24):,} (mixes consented/randomized).")
+    print(f"  + 5 new 2026 core blinded chronic LC RCTs (#25-#29):      4/5  no sig primary diff, N = {sum(r['n'] for r in core5):,}.")
+    print(f"  = 29 Core participant-blinded chronic Long COVID RCTs:    {n_null_core29}/{len(core29)} no sig primary diff, N = {sum(r['n'] for r in core29):,} (no ME/CFS trial in table; Row 22 is single-blind participant-masked).")
+    print(f"      (2/29 listed exceptions: #24 PreVitaCOV <3.0 MCID & post-hoc off-drug NS; #29 VSL#3 N=53/48 small adherer gain)")
+    print(f"  + 2 blinded chronic ILD & feasibility trials (#30-#31):   #30 Nintedanib ILD no sig diff; #31 Microtesla MMT feasibility met, N = {sum(r['n'] for r in ext2):,}.")
+    print(f"  = 31 All blinded chronic post-COVID RCTs listed:          N = {sum(r['n'] for r in all31):,}.")
+    print(f"  + 2 blinded acute-to-LC prevention RCTs (#32-#33):        #32 PANORAMIC early-stop RR 0.60 (p=0.039, 86% vs 18% dysgeusia); #33 SCORPIO-HR Phase 3 no sig diff (RR 1.01-1.02), N = {sum(r['n'] for r in prev2):,}.")
+    print(f"  = 33 All blinded chronic + prevention RCTs listed:        N = {sum(r['n'] for r in all33):,}.")
+    print("  Participant-blinded IgG-clearance / plasma-removal:       4/4 no sig primary diff, N = 161 (Efgartigimod 53, PLEX 50, IAMPOCO 40, Bihariesingh TPE 18).")
     print("  Separate unblinded / single-blind / active comparators:   13 trials (8 original [N = 733] + 5 late-2026 [N = 2,182; 383 co-enrolled across STIMULATE-ICP]).")
     print("  Explicitly verified exclusions:                           2 records (FLALOC subacute 15.4d onset; Viusid design/CI contradiction).")
-    print("  Caveat: Several trials are small (N = 16-53) and cannot exclude modest or subgroup effects;")
-    print("          trials published solely in journals outside this benchmark set are not exhaustively indexed.")
+    print("  Caveat: Not a complete census of 2025-2026 blinded trials (at least 10 further published blinded trials are not yet audited here);")
+    print("          many listed trials have intervals that include clinically meaningful benefits, and the smallest cannot exclude large effects.")
 
 
 if __name__ == "__main__":

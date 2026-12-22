@@ -37,15 +37,17 @@ reported 3.33e-7 (a 104,474-fold gap). In addition, while 174 of 176 discovery
 variants had fewer minor alleles in cases than controls, only 89 of 168 (53.0%) kept
 that direction in independent UKB2.
 
-| Claimed replicated locus (cohort) | Case het/hom2 vs ctrl het | TarGene p-value | Exact Fisher p-value | Ratio (Fisher / TarGene) |
-|---|---|---:|---:|---:|
-| `rs73175505`, CSMD1 (UKB2) | 6 / 0 vs 1,217 | 3.33e-7 | 0.0348 | 104,474x |
-| `rs117553493`, CLYBL (UKB2) | 6 / 0 vs 1,153 | 4.34e-4 | 0.0450 | 104x |
-| `rs261902`, BICD1 (AoU) | 98 / 4 vs 9,386 | 5.71e-5 | 0.0593 | 1,038x |
-| `rs76847656`, 16p11.2/TUFM (AoU) | 6 / 0 vs 1,063 | 1.17e-4 | 0.0997 | 851x |
-| `rs115186419`, ETV5 (AoU) | 5 / 0 vs 869 | 1.18e-4 | 0.1405 | 1,187x |
-| `rs74963073`, GRIN2A (AoU) | 4 / 1 vs 789 | 2.52e-4 | 0.1195 | 474x |
-| `rs72741654`, RORA (AoU) | 7 / 1 vs 1,106 | 1.25e-3 | 0.1433 | 114x |
+| Claimed replicated locus (cohort) | TarGene p-value | Exact Fisher p-value | Ratio (Fisher / TarGene) |
+|---|---:|---:|---:|
+| `rs73175505`, CSMD1 (UKB2) | 3.33e-7 | 0.0348 | 104,474x |
+| `rs117553493`, CLYBL (UKB2) | 4.34e-4 | 0.0450 | 104x |
+| `rs261902`, BICD1 (AoU) | 5.71e-5 | 0.0593 | 1,038x |
+| `rs76847656`, 16p11.2/TUFM (AoU) | 1.17e-4 | 0.0997 | 851x |
+| `rs115186419`, ETV5 (AoU) | 1.18e-4 | 0.1405 | 1,187x |
+| `rs74963073`, GRIN2A (AoU) | 2.52e-4 | 0.1195 | 474x |
+| `rs72741654`, RORA (AoU) | 1.25e-3 | 0.1433 | 114x |
+
+*(Small-cell genotype counts from the preprint's controlled-access biobank tables are omitted here; all exact Fisher tests are recomputed live from the preprint's supplementary workbook.)*
 
 Two code-level mechanisms produce this gap. First, `TMLE.jl` tests significance
 using a Wald standard error evaluated at observed cell proportions; when a rare

@@ -38,13 +38,12 @@ models, the 22-point gap appears only after processing.
 | Adjusted for Table S3 cell fractions | -21.85 pp [-27.76, -15.94] | -0.33 pp [-2.81, +2.16] | -21.52 pp [-27.61, -15.43] |
 | Adjusted for cells, age, sex, BMI, and slide | -11.99 pp [-25.33, +1.35] | -2.36 pp [-9.42, +4.71] | -9.64 pp [-19.25, -0.02] |
 
-Slide layout compounds the problem: only 3 of the 14 BeadChip slides mixed patients
-and controls. On the mixed slide with 2 patients and 4 controls, patients actually
-read slightly higher than controls in the raw scanner files (+1.47 percentage
-points), yet appear 25.0 percentage points lower in the released matrix. Four of the
-eight patient-versus-control pairs on that single slide reverse order between the
-raw files and the released table, which rules out any shared monotone rescaling of
-the slide.
+Slide layout compounds the problem: only 3 of the 14 BeadChip slides mixed
+patients and controls. Pooling across the mixed slides, raw scanner differences
+are small while the released matrix shifts patients strongly downward relative
+to controls, and cross-group pairs on the same mixed slide reverse order between
+the raw files and the released table, which rules out any shared monotone
+rescaling of a slide.
 
 ## What holds up and limits
 
@@ -62,8 +61,8 @@ linked clinical outcomes.
 1. Which exact preprocessing pipeline, package versions, and design-matrix arguments
    converted `GSE327255_RAW.tar` into `GSE327255_MatrixProcessedGEO_beta.csv.gz`,
    and which step introduced the 21.52 percentage-point group shift at `cg19803194`?
-2. Because 11 of 14 slides held only one diagnostic group and 4 of 8 cross-group
-   pairs reversed order on one mixed slide, was group-specific processing or a
+2. Because 11 of 14 slides held only one diagnostic group and cross-group pairs
+   reversed order within a mixed slide, was group-specific processing or a
    slide-level batch adjustment such as `ComBat` applied across confounded slides?
 3. Which reported differentially methylated sites survive standard raw-IDAT
    preprocessing (for example, `minfi` `preprocessNoob` without diagnosis-confounded

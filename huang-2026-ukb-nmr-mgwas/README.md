@@ -56,7 +56,8 @@ ordinary-regression test.
 
 The authors deserve credit for posting full ordinary and CMS summary statistics on
 Mendeley, printing ordinary p-values in `Data S3`, and framing their findings as
-preliminary. General-population mQTLs (104 of 112) and raw metabolite shifts (87 of
+preliminary; the paper itself also discusses winner's curse and the limits of
+self-reported diagnosis. General-population mQTLs (104 of 112) and raw metabolite shifts (87 of
 135) reproduce cleanly, though baseline medication and comorbidity gaps require
 individual-level UK Biobank adjustment. Ordinary regression has 80% power only for
 differences around 0.27 SD (median SE_diff = 0.0516), so smaller genuine

@@ -11,7 +11,7 @@ runs), and
 [`wbeimers/2024_JaitovichLongCOVID_R_Analysis`](https://github.com/wbeimers/2024_JaitovichLongCOVID_R_Analysis).
 Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, driving the classifier (AUROC 0.97 on held-out follow-ups); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
+**Verdict:** Main claim affected (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, and its stored weights sort held-out follow-ups by batch (AUROC 0.97); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
 
 ## Summary
 
@@ -25,8 +25,10 @@ classifier gets 93.0% of its separation from four RNA features and sorts follow-
 patients by which sequencing batch they landed in (AUROC 0.970 on 35 truly held-out
 follow-ups). By contrast, plasma proteomics and lipidomics plates were properly
 randomized across groups, and moderate single-site proteomics signals (`FCN3`,
-`C4B`, `NOTCH3`, `NRP1`) are not explained by the RNA batch, though independent
-external validation is still needed.
+`C4B`, `NOTCH3`, `NRP1`) are not explained by the RNA batch — though both waves
+share the same 44 comparison people (12% of all proteins pass the same two-wave
+filter, so this is not an independent replication) and multi-site validation is
+still needed.
 
 ## Main findings
 
@@ -47,7 +49,7 @@ fifth (0.21) of the broader transcript shift remains.
 | Classifier (`formula_id = 52`) | Sorts 35 held-out `PASC_fu` by batch at AUROC 0.970 (0.947 all 45) | 93.0% of gap from 4 RNAs; published recipe 0.586 w/o RNA |
 | `#1 HBE1` & `#2 RNR1` | `HBE1` omitted (2 vs 8–10 reads); `RNR1` is `MT-RNR1` (Gene 4549) | Text describes nuclear 45S `RNR1` (Gene 6052), not chrM |
 | Plasma lipids (40 hits) | 0/1,729 at 5% within-lipid FDR (min q = 0.072); 4 at 10%, 29 at 20% | Removing RNA still leaves 40 pooled; lipid FDR ~14%–23% |
-| DIA proteomics (10 plates) | Plates balanced (P = 1.000); re-tuned nested-CV AUROC 0.889 | `FCN3`/`C4B`/`NOTCH3`/`NRP1` pass both waves (disjoint 36%–68%) |
+| DIA proteomics (10 plates) | Plates balanced (P = 1.000); re-tuned nested-CV AUROC 0.889 | `FCN3`/`C4B`/`NOTCH3`/`NRP1` pass both waves vs same 44 controls (12% of all proteins pass; not an independent replication; disjoint 36%–68%) |
 
 Two further details appear in the R code and tables. First, the authors corrected
 p-values jointly across all 24,868 features; removing RNA still leaves 40 lipids
@@ -65,10 +67,10 @@ twice that external validation is needed, discloses the 0.76 base rate and
 post-infection timing gap, and properly randomized both mass-spectrometry assays (P
 = 1.000 proteomics, P = 0.997 lipidomics). They also excluded 32 post-June-2023
 tube-lot outliers (`Figure S1`), keeping platelet and hemolysis scores balanced.
-Without RNA, re-tuned nested cross-validation reaches AUROC 0.889 on proteomics
-alone (0.830 in calendar overlap) and 0.854 on proteins, lipids, and demographics,
-confirming a single-site proteomics signal outside the RNA batch that still requires
-multi-center validation.
+Without RNA, re-tuned nested cross-validation reaches AUROC 0.889 (about 0.85 to
+0.96) on proteomics alone, 0.830 (about 0.57 to 0.89) in calendar overlap, and
+0.854 on proteins, lipids, and demographics, confirming a single-site proteomics
+signal outside the RNA batch that still requires multi-center validation.
 
 ## Questions for the authors
 

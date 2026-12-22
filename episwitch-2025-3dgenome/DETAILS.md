@@ -12,9 +12,9 @@ Companion technical notes for [README.md](README.md). Every number below is comp
 
 ### Two-Branch Split Audit (Table 2, N = 69)
 
-The 2025 paper does not disclose which controls entered Training (n = 16), Internal Test (n = 4), and Independent Validation (n = 41). Assigning the 20 LSHTM controls to Train/Test (`20 = 16 + 4`) and the 41 OBD controls to Independent Validation (`41 = 41`) is inferred from exact integer matching, and both logical branches fail to validate a disease-specific test:
+The 2025 paper does not disclose which controls entered Training (n = 16), Internal Test (n < 5), and Independent Validation (n = 41). Assigning the 20 LSHTM controls to Train/Test and the 41 OBD controls to Independent Validation is inferred from exact integer matching, and both logical branches fail to validate a disease-specific test:
 
-- **If the integer-matched split holds:** Training used LSHTM controls only, so the validation set cannot distinguish disease from biobank source (41 of 45, 91.1%, of validation controls come from OBD, leaving only 4 same-source LSHTM controls). A zero-biology rule ("from LSHTM = patient") achieves sensitivity 100.0% (24 of 24) vs EpiSwitch 91.7% (p = 0.489), specificity 91.1% (41 of 45) vs 97.8% (p = 0.361), and overall accuracy 94.2% (65 of 69) vs 95.7% (66 of 69, p = 1.000).
+- **If the integer-matched split holds:** Training used LSHTM controls only, so the validation set cannot distinguish disease from biobank source (41 of 45, 91.1%, of validation controls come from OBD, leaving fewer than 5 same-source LSHTM controls). A zero-biology rule ("from LSHTM = patient") achieves sensitivity 100.0% (24 of 24) vs EpiSwitch 91.7% (p = 0.489), specificity 91.1% (41 of 45) vs 97.8% (p = 0.361), and overall accuracy 94.2% (65 of 69) vs 95.7% (66 of 69, p = 1.000).
 - **If that split does not hold:** Zero-case OBD controls entered training alongside 23 of 23 (100%) LSHTM cases, letting the model learn biobank source directly.
 - **Assumption-free pigeonhole bound (under any split):** At least 25 of 45 (55.6%; range 25 to 41 of 45) Table 2 validation controls must come from the zero-case OBD repository (worst-case exact Fisher p = 8.50e-7).
 

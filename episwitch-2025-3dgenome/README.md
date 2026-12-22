@@ -71,7 +71,7 @@ five-disease hub network.
 ## Questions for the authors
 
 1. Which specific controls (LSHTM vs OBD, male vs female) went into the 2025
-   training (n = 16), internal test (n = 4), and validation (n = 41) sets, and what
+   training (n = 16), internal test (n < 5), and validation (n = 41) sets, and what
    is the accuracy when trained and tested within same-biobank, sex-matched samples
    excluding `chrX` markers?
 2. Were quantile normalization and `ComBat` applied across all samples before

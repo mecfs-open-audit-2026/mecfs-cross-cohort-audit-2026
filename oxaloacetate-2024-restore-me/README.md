@@ -33,7 +33,7 @@ modest effect unexcluded.
 Reading the Dataverse workbook with formulas intact shows every `T.TEST` call sets
 `tails = 1`, including cell `H55` (0.0569 one-tailed, 0.1138 two-tailed). Baseline
 imbalance also diluted the control arm's room to improve: 6 of 40 controls started
-below the bimodal fatigue threshold (3 at 0 of 11), versus 2 of 42 in the
+below the bimodal fatigue threshold (<5 at 0 of 11), versus <5 of 42 in the
 oxaloacetate arm. Adjusting for baseline score or restricting to participants
 fatigued at entry removes most of the numerical gap.
 
@@ -49,8 +49,8 @@ Footnote `[1]` of the deposited CRO SAS shift printout explicitly labels p = 0.0
 as a within-group McNemar test rather than a comparison between arms. On the
 responder table (`t-eff-resp.sas`), the Day-90 row (uncorrected chi-square p =
 0.0441; exact Fisher p = 0.0564; Bonferroni over 4 rows p = 0.1763) was one of four
-tested rows, and it depended on coding 3 control dropouts who had already scored 0
-of 11 fatigue as non-responders. In addition, the trial's pre-registered 0–33 Likert
+tested rows, and it depended on coding <5 control dropouts who had already scored
+0 of 11 fatigue as non-responders. In addition, the trial's pre-registered 0–33 Likert
 fatigue scale, Patient Global Impression of Change (PGIC), and 7-day ankle-wearable
 activity data were omitted from the published paper.
 
@@ -74,7 +74,7 @@ in Methods) further limits interpretation of self-reported endpoints.
    intergroup comparison?
 3. Why do the paper and SAS shift table list 28 control completers (12 withdrawals)
    while the Dataverse `Completer's Analysis` sheet lists 29 (11 withdrawals), and
-   how do responder results change when the 3 control dropouts who reached 0 of 11
+   how do responder results change when the <5 control dropouts who reached 0 of 11
    fatigue are kept via LOCF?
 4. Why were 6 of 40 controls enrolled below the bimodal fatigue threshold (< 4), and
    what is the baseline-adjusted ANCOVA on the registered 0–33 Likert scale?

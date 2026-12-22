@@ -45,9 +45,11 @@ patients), SPSS `> 0` classifies 499/499 on both definitions, vs 403/499 under C
 
 ClinicalTrials.gov v2 records for `NCT03674541` (45 participants) show all 6 men landed
 in placebo (23F/0M drug vs 16F/6M placebo, p = 0.0092). For `ΔVO2peak`, women-only
-analysis (23 vs 16) gives +53.6 mL/min (p = 0.043), whereas all 45 randomized (ITT) give
-+12.1 mL/min (p = 0.690); peak RAP (p = 0.214), cardiac output (p = 0.893), and fatigue
-(p = 0.198) are null across all 45.
+analysis (23 vs 16 — an exclusion of male placebo recipients that the team states in the
+registry and a conference abstract, but which the published abstract does not mention and
+the September 2020 analysis plan did not foresee) gives +53.6 mL/min (p = 0.043), whereas
+all 45 randomized (ITT) give +12.1 mL/min (p = 0.690); peak RAP (p = 0.214), cardiac
+output (p = 0.893), and fatigue (p = 0.198) are null across all 45.
 
 In Eldjarn et al. (`ST6`, `ST19`), SomaScan `SeqId.5412-53` (labeled CD27) correlates
 -0.031 (p = 0.239, SMP-norm) and +0.078 (p = 0.003, non-SMP) with Olink CD27, and all

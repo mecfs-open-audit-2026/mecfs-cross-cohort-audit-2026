@@ -4,9 +4,10 @@ This document records the complete numerical tables recomputed live by
 [reproduce.py](reproduce.py) from the Springer Nature Source Data container
 `41467_2026_74858_MOESM4_ESM.zip` (372 KB) for Moustardas et al., *Nature
 Communications* (Jul 8, 2026; `PMC13346420`, DOI `10.1038/s41467-026-74858-4`,
-N = 132: 100 POS vs 32 controls; 6 minors < 18 yr across both groups). Zero
-participant IDs or small-cell (< 5) minor splits are printed. Research use
-only; not clinical advice.
+N = 132: 100 POS vs 32 controls). The paper also cites a Figshare deposit
+(`10.6084/m9.figshare.30245398`) described as clinical and proteomic data. Zero
+participant IDs, minor counts, or small-cell (< 5) control percentages are
+printed or stored. Research use only; not clinical advice.
 
 ---
 
@@ -14,11 +15,19 @@ only; not clinical advice.
 
 Bilateral Right/Left columns were averaged per participant to obtain 34 unique
 participant-level clinical parameters. Ordinary least squares used HC3 standard
-errors whenever Levene's test gave `p <= 0.05` (matching the paper's stated
-Methods). BH-FDR is computed across all 34 clinical endpoints: 3 pass
-age-adjusted BH-FDR < 0.05 (`Mature DCs`, `Nerve Density`, `Ocular Alignment
-(Near)`), and 2 pass Mann-Whitney BH-FDR < 0.05 (`Mature DCs`, `Nerve
-Density`).
+errors whenever median-centered Levene's test gave p <= 0.05. BH-FDR across all
+34 clinical endpoints: 3 pass age-adjusted BH-FDR < 0.05 (`Mature DCs`, `Nerve
+Density`, `Ocular Alignment (Near)`), and 2 pass Mann-Whitney BH-FDR < 0.05
+(`Mature DCs`, `Nerve Density`).
+
+For the four highlighted pupil measures (`Constricted Pupil Size`, `Time to
+Minimum Pupil Size`, `Pupil 50% Dilation Velocity`, `Pupil Size`), Figure 2's
+legend explicitly states that its p-values are unadjusted. All four pass BH-FDR
+within the seven pupil measures alone (0.0391 to 0.0453), and a joint
+permutation test for four or more nominal hits gives p = 0.0045; across all 34
+clinical endpoints they narrowly miss 5% BH-FDR (0.0797 to 0.0978 age-adjusted;
+0.054 to 0.080 using the paper's p-values), where power for effects of this
+size is low.
 
 ### Top 12 Clinical Endpoints by Age-Adjusted p-Value
 
@@ -37,32 +46,57 @@ Density`).
 | `Esthesiometry` | -0.375 | -0.052 | 0.0677 | 0.1841 | 0.0824 | 0.2155 |
 | `Binocular Acuity - Near - NC` | +0.275 | +0.461 | 0.0693 | 0.1841 | 0.1961 | 0.3509 |
 
-### Ceiling-Effect Variance-Ratio & Exact Permutation Audit (`10,000` Permutations)
+### Ceiling-Effect Variance-Ratio & 10,000-Label Permutation Audit
 
-| Parameter | Variance ratio (POS / CO) | CO at ceiling | POS at ceiling | Student t p | Welch t p | Levene p | MWU p | Exact 10k perm p |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Esthesiometry` | 22.86x | 87.1% | 73.7% | 0.0708 | 2.58e-03 | 0.0708 | 0.0824 | 0.0760 |
-| `Binocular Acuity - Near - BC` | 15.19x | 96.9% | 83.0% | 0.0834 | 5.18e-03 | 0.0834 | 0.0463 | 0.0859 |
-| `Mature DCs` | 8.26x | — | — | 0.0002 | 1.87e-08 | 0.0060 | 2.70e-06 | 0.0006 |
-| `Nerve Density` | 0.55x | — | — | 0.0001 | 1.52e-03 | 0.1270 | 5.76e-04 | 0.0003 |
+Because most controls score at the instrument limit on `Esthesiometry` and
+`Binocular Acuity - Near - BC` (producing 15x to 23x variance ratios), these
+two results depend on the test chosen: median-centered Levene and equal-variance
+difference permutations sit at p = 0.071–0.086, whereas mean-centered Levene
+(matching the paper's 0.0016 and 0.0006), unequal-variance Welch permutations
+(p = 0.012 and 0.029; 0.009 and 0.027 in independent checks), and 34-test
+BH-FDR using the paper's p-values (0.019 and 0.032) are below 0.05.
+
+| Parameter | Variance ratio (POS / CO) | Control limit note | Student t p | Welch t p | Levene med / mean p | MWU p | Perm10k diff / Welch p |
+|---|---:|---|---:|---:|---:|---:|---:|
+| `Esthesiometry` | 22.86x | Most controls at limit | 0.0708 | 2.58e-03 | 0.0708 / 0.0016 | 0.0824 | 0.0760 / 0.0118 |
+| `Binocular Acuity - Near - BC` | 15.19x | Most controls at limit | 0.0834 | 5.18e-03 | 0.0834 / 0.0006 | 0.0463 | 0.0859 / 0.0288 |
+| `Mature DCs` | 8.26x | — | 0.0002 | 1.87e-08 | 0.0060 / 0.0005 | 2.70e-06 | 0.0006 / 0.0001 |
+| `Nerve Density` | 0.55x | — | 0.0001 | 1.52e-03 | 0.1270 / 0.0937 | 5.76e-04 | 0.0003 / 0.0014 |
 
 ---
 
-## 2. Tear Proteomics Global Load Shift and Schirmer Confounding (`177` of `768` Olink Assays)
+## 2. Tear Proteomics Shared Shift (`177` Deposited of `768` Olink Assays)
 
-- **Directionality:** `158 of 177` (89.3%) deposited `p < 0.05` tear proteins
-  are higher in POS vs `19` (10.7%) lower.
-- **Sample-level median NPX:** POS mean `-0.0029` vs CO mean `-0.3131`
-  (`+0.3102` NPX shift; Welch `p = 0.0140`, Mann-Whitney `p = 0.0031`).
-- **Correlation with tear wetness & age:** Sample median NPX correlates
-  inversely with Schirmer wetness (`Spearman rho = -0.325, p = 1.62e-4`) and
-  not with age (`rho = -0.018, p = 0.836`).
-- **Proteins passing BH-FDR < 0.05 (out of 768 Olink assays, padding the 591
-  omitted non-significant assays with `p = 1.0`):** Age-adjusted `0`,
-  Age + Schirmer `0`, Age + leave-one-out median NPX global load `0`,
-  unadjusted Mann-Whitney `1` (`ITGB6`, `p = 3.18e-5`, `FDR768 = 0.024`).
+- **Directionality:** 158 of 177 (89.3%) deposited p < 0.05 tear proteins are
+  higher in POS vs 19 (10.7%) lower.
+- **Median of the 177 deposited proteins (not total tear protein or a full-panel
+  median):** POS mean -0.0029 vs CO mean -0.3131 (+0.3102 NPX shift; Welch
+  p = 0.0140, Mann-Whitney p = 0.0031).
+- **Relation to Schirmer wetness and age:** The median of the 177 deposited
+  proteins correlates inversely with Schirmer wetness (Spearman rho = -0.325,
+  p = 1.62e-4) and not with age (rho = -0.018, p = 0.836). Schirmer wetness
+  itself did not differ clearly between groups (age-adjusted p = 0.2030).
+- **Effect-size shrinkage (primary diagnostic):** Adjusting each protein for
+  the leave-one-out median of the 177 deposited proteins shrinks the median
+  absolute group difference by 78.9% (versus ~0% for random covariates matched
+  in group correlation), whereas adjusting for Schirmer wetness removes only
+  12.2%–14.8%. Because the covariate is the median of 177 proteins deposited
+  specifically for differing between groups, these files cannot distinguish a
+  technical elution/concentration shift from a biological shared shift.
+- **Why the 0/768 FDR count is not informative by itself:** Padding the 591
+  omitted non-significant assays with p = 1.0 yields 0 of 768 passing BH-FDR
+  < 0.05 under Age-adjusted alone (0), Age + Schirmer (0), and Age + Median-177
+  (0), and 1 under unadjusted Mann-Whitney (`ITGB6`, p = 3.18e-5, FDR768 =
+  0.024). Because age adjustment alone already leaves 0 of 768 and a random
+  covariate with the same group correlation also leaves 0 in 79% of runs, the
+  informative finding is the ~78%–79% effect-size shrinkage rather than the
+  zero threshold count.
+- **Western-blot validation:** Samples were chosen using the 10-feature model's
+  threshold; the blots were normalized to total protein and all three tested
+  proteins were nominally higher in cases (p = 0.04–0.05, 7 cases vs 6
+  controls).
 
-| Protein | Role in paper | Raw log2FC | Age-adj p (FDR768) | Age + GlobalLoad beta | Age + GlobalLoad p (FDR768) |
+| Protein | Role in paper | Raw log2FC | Age-adj p (FDR768) | Age + Median177 beta | Age + Median177 p (FDR768) |
 |---|---|---:|---:|---:|---:|
 | `ITGB6` | Top 5 FDR | +0.639 | 1.41e-04 (0.070) | +0.310 | 0.0056 (1.000) |
 | `NFASC` | Top 5 FDR | +0.210 | 1.82e-04 (0.070) | +0.153 | 0.0095 (1.000) |
@@ -82,9 +116,9 @@ Density`).
 | `DAPP1` | DC link | +0.246 | 0.1883 (0.817) | -0.121 | 0.3645 (1.000) |
 | `CD4` | T-cell link | +0.358 | 5.67e-03 (0.150) | +0.099 | 0.2463 (1.000) |
 
-### Figure 3d Protein–Clinical Correlations (Pooled vs Within-POS vs Partial [Group + Age + Global Load])
+### Figure 3d Protein–Clinical Correlations (Pooled vs Within-POS vs Partial [Group + Age + Median177])
 
-| Pair | Pooled Pearson r (p) | Within-POS r (p) | Partial r (Group + Age + Load, p) |
+| Pair | Pooled Pearson r (p) | Within-POS r (p) | Partial r (Group + Age + Median177, p) |
 |---|---:|---:|---:|
 | `JUN` vs `Pupil Size` | +0.404 (2.32e-06) | +0.273 (6.91e-03) | +0.203 (0.0217) |
 | `JUN` vs `Constricted Pupil Size` | +0.386 (7.00e-06) | +0.278 (5.77e-03) | +0.202 (0.0224) |
@@ -94,17 +128,36 @@ Density`).
 
 ---
 
-## 3. Diagnostic Model Leakage Audit (`20 x 5` Repeated Stratified CV, `N = 132`)
+## 3. Diagnostic Model Selection-Leakage Audit (`20 x 5` Repeated Stratified CV, `N = 132`)
+
+The paper's 0.91 headline is a cross-validated ROC-AUC (called "accuracy" in
+the abstract; Results, Fig. 3f, Table S3). Rebuilding the selection procedure
+inside folds across 200 fold assignments gives an AUC of 0.738 (95% interval
+0.65 to 0.81), matching our script's L1 nested CV offered all 34 clinical plus
+177 pre-screened protein features (0.7416, SD 0.0233) against 0.88–0.90 when
+features are selected on everyone first. Note that the 177 deposited proteins
+were themselves already pre-selected on all 132 participants. Comparing the
+inside-fold multi-omic AUC against `Mature DCs` alone (0.7512) gives difference
+-0.01 (95% CI -0.10 to +0.07; no gain shown). By contrast, the paper's
+clinical-only figure (0.77) reproduces cleanly with all steps inside folds
+(0.7753 in our L2 ridge nested CV; 0.776 in independent inside-fold stepwise
+selection).
+
+The final row adds 591 independent Gaussian null variables to approximate the
+un-deposited Olink pool (`0.6201`); simulation cannot restore the actual
+measured proteins, and the size of any further drop depends strongly on the
+model and correlation structure (e.g., correlated null proteins with stepwise
+selection give `0.711`).
 
 | Model evaluation | Feature pool | Mean ROC-AUC (SD) | Mean PR-AUC | Interpretation |
 |---|---:|---:|---:|---|
 | Published 5-clinical formula (apparent, Table S3) | 5 | 0.8534 (—) | 0.9488 | In-sample on full-dataset selected features |
 | Published 10-param formula (apparent, Table S3) | 10 | 0.9509 (—) | 0.9834 | In-sample on full-dataset selected features |
-| Fixed 5-clinical post-selection 5-fold CV | 5 | 0.8213 (0.0097) | 0.9339 | Reproduces post-selection CV (paper: 0.77) |
+| Fixed 5-clinical post-selection 5-fold CV | 5 | 0.8213 (0.0097) | 0.9339 | Post-selection CV (paper clinical-only: 0.77) |
 | Fixed 10-param post-selection 5-fold CV | 10 | 0.8928 (0.0156) | 0.9611 | Reproduces post-selection CV (paper: 0.91) |
-| Single feature: `Mature DCs` alone (5-fold CV) | 1 | 0.7512 (0.0080) | 0.9065 | Matches or beats multi-feature nested CV |
-| Leakage-free nested CV: all 34 clinical (L1) | 34 | 0.7475 (0.0266) | 0.8907 | Out-of-fold clinical accuracy |
-| Leakage-free nested CV: all 34 clinical (L2) | 34 | 0.7753 (0.0144) | 0.9085 | Out-of-fold clinical accuracy (ridge) |
-| Nested CV: 34 clinical + 177 pre-screened proteins (L1) | 211 | 0.7416 (0.0233) | 0.8871 | Upper bound (proteins pre-screened p < 0.05); zero gain |
-| Nested CV: 177 pre-screened proteins only (L1) | 177 | 0.6927 (0.0318) | 0.8664 | Optimistic upper bound on pre-screened pool |
-| Nested CV: 34 clinical + simulated 768 Olink pool (L1) | 802 | 0.6201 (0.0483) | 0.8270 | Adding 591 simulated null assays drops L1 AUC |
+| Single feature: `Mature DCs` alone (5-fold CV) | 1 | 0.7512 (0.0080) | 0.9065 | No clear gain over this feature (-0.01 [-0.10, +0.07]) |
+| Inside-fold nested CV: all 34 clinical (L1) | 34 | 0.7475 (0.0266) | 0.8907 | Out-of-fold clinical model (L1) |
+| Inside-fold nested CV: all 34 clinical (L2) | 34 | 0.7753 (0.0144) | 0.9085 | Reproduces paper's 0.77 clinical-only model |
+| Inside-fold nested CV: 34 clinical + 177 pre-screened proteins (L1) | 211 | 0.7416 (0.0233) | 0.8871 | Selection inside folds (177 proteins still pre-screened) |
+| Inside-fold nested CV: 177 pre-screened proteins only (L1) | 177 | 0.6927 (0.0318) | 0.8664 | Pre-screened proteins alone |
+| Sensitivity simulation: 34 clinical + 591 independent null features (L1) | 802 | 0.6201 (0.0483) | 0.8270 | Simulation- and model-dependent (correlated null gives ~0.711) |

@@ -8,9 +8,9 @@ IDs or personal dates are emitted.
 ## 1. Asterisked Decimal-Comma Cells and Positivity Counts
 
 - `DataSheet1.xlsx` (`protein-IgG`) contains 10 high-AFU cells stored as text with a
-  decimal comma and trailing asterisk (`ADRA2C`: 5, `ADRA1D`: 2, `PLD6`: 1,
-  `SLC24A3`: 1, `TSPYL5`: 1; spanning 8 unique patients and 1 control; no legend for
-  `*` appears in the workbook; genuine `'nd'` remains missing).
+  decimal comma and trailing asterisk (`ADRA2C`: 5, and <5 each in `ADRA1D`, `PLD6`,
+  `SLC24A3`, `TSPYL5`, mostly in patients with <5 in controls; no legend for `*`
+  appears in the workbook; genuine `'nd'` remains missing).
 - Naive `pd.to_numeric(..., errors="coerce")` silently drops those 10 cells. Stripping
   `*` and converting `,` to `.` changes all-patients-vs-HC Mann–Whitney p from
   0.0089 to 0.0115 (`ADRA2C`) and from 0.2876 to 0.2093 (`ADRA1D`), leaving panel-wide
@@ -20,17 +20,17 @@ IDs or personal dates are emitted.
   `log2(AFU + 1)` linear regression a poor fit.
 - Unadjusted positivity (`AFU > 0`) reproduces the paper's direction: `ADRA1B` 9/25 HC
   vs 47/69 patients (Fisher p = 0.0083); `ADRA1D` 10/25 vs 42/70 (p = 0.1040; dropped:
-  40/68, p = 0.1587); `ADRA2C` 5/25 vs 38/70 (p = 0.0045; dropped: 4/24 vs 34/66,
+  40/68, p = 0.1587); `ADRA2C` 5/25 vs 38/70 (p = 0.0045; dropped: <5/24 vs 34/66,
   p = 0.0036).
 
 ## 2. Run-Day Separation, Within-Group Drift, and Unestimable Adjustment
 
 - **Run-day schedule (`protein-IgG`, N = 95):** 24 of 25 controls (96.0%) were assayed
-  on four days before any patient (7 June n = 3, 11 June n = 9, 12 June n = 6,
+  on four days before any patient (7 June <5 samples, 11 June n = 9, 12 June n = 6,
   13 June n = 6; 0 of 70 patients on 7–13 June). All 70 patients were assayed across
   nine run days from 14 to 28 June (exact Fisher p = 1.28e-21; correlation with the
-  13-June cut r = 0.973, R² = 0.946). Only 28 June 2024 contains both groups (1
-  control, 3 patients).
+  13-June cut r = 0.973, R² = 0.946). Only one day (28 June 2024) contains both
+  groups, with few samples (<5 total).
 - **Within controls alone (4 run days `7, 11, 12, 13 June`, Kruskal–Wallis):** 6 of 14
   antibodies reach p < 0.05 when asterisked cells are dropped (`ADRA1D` p = 0.0011,
   `ADRA2C` p = 0.0256, `SLC24A3` p = 0.0239, `SRRM3` p = 0.0196, `EBNA3C` p = 0.0198,
@@ -45,7 +45,7 @@ IDs or personal dates are emitted.
   exact MWU):** `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60 dropped), `ADRA2C` p = 0.41
   (0.60 dropped).
 - **Impossibility of regression adjustment:** Ordinary OLS 95% CIs (avoiding HC3,
-  which is unreliable when a coefficient rests on 1 control and 7 patients on 14 June)
+  which is unreliable when a coefficient rests on one mixed day with few samples)
   under `<= 14 June` are `ADRA1B` [-1.07, +0.34], `ADRA1D` [-1.39, +0.54] ([-1.25,
   +0.44] dropped), and `ADRA2C` [-0.68, +0.53] ([-0.61, +0.30] dropped). Under
   `<= 13 June` they widen to [-2.32, +0.58], [-2.29, +1.68] ([-2.17, +1.31]), and
@@ -56,14 +56,14 @@ IDs or personal dates are emitted.
 
 | Audit check | Observed result (parsed `*` / dropped `*`) |
 |---|---|
-| Ten asterisked decimal-comma AFU cells | 10 cells (`ADRA2C` 5, `ADRA1D` 2, `PLD6`/`SLC24A3`/`TSPYL5` 1 each; 8 patients, 1 control) |
-| Run-day split (7–13 June vs 14–28 June 2024) | 24/25 (96.0%) HC before any patient (0/70); 1 mixed day (28 June: 1 HC, 3 patients); r = 0.973, R² = 0.946, Fisher p = 1.28e-21 |
+| Ten asterisked decimal-comma AFU cells | 10 cells (`ADRA2C` 5; <5 each in `ADRA1D`/`PLD6`/`SLC24A3`/`TSPYL5`; 8 patients, <5 controls) |
+| Run-day split (7–13 June vs 14–28 June 2024) | 24/25 (96.0%) HC before any patient (0/70); 1 mixed day with few samples (<5); r = 0.973, R² = 0.946, Fisher p = 1.28e-21 |
 | Within-control 4-day Kruskal–Wallis | 5/14 p < 0.05 parsed (`ADRA1D` p = 0.0011, `ADRA2C` 0.0518) / 6/14 dropped (`ADRA1D` 0.0011, `ADRA2C` 0.0256) |
 | Within-patient 9-day diagnosis-adjusted F | 7/14 p < 0.05 both (4/14 q < 0.05 parsed / 5/14 dropped; `BLRF2` p = 0.0006) |
 | Run day as unit (9 vs 4 medians) | `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60), `ADRA2C` p = 0.41 (0.60) |
-| Positivity (`AFU > 0`; 60%–83% HC zeros) | `ADRA1B` 9/25 vs 47/69 (p = 0.0083); `ADRA1D` 10/25 vs 42/70 (p = 0.104) [40/68, 0.159]; `ADRA2C` 5/25 vs 38/70 (p = 0.0045) [4/24 vs 34/66, 0.0036] |
+| Positivity (`AFU > 0`; 60%–83% HC zeros) | `ADRA1B` 9/25 vs 47/69 (p = 0.0083); `ADRA1D` 10/25 vs 42/70 (p = 0.104) [40/68, 0.159]; `ADRA2C` 5/25 vs 38/70 (p = 0.0045) [<5/24 vs 34/66, 0.0036] |
 | Ordinary OLS adjusted 95% CIs (`<= 14 Jun` / `<= 13 Jun`) | `ADRA1B` [-1.07, +0.34] / [-2.32, +0.58]; `ADRA1D` [-1.39, +0.54] / [-2.29, +1.68]; `ADRA2C` [-0.68, +0.53] / [-1.71, +0.78] |
-| Collection year 2023 & storage check | 22/25 vs 4/70 protein, 26/30 vs 3/76 peptide (Fisher p = 2.17e-17); within-patient `ADRA` p = 0.082–0.871 (by-group rho -0.11 to +0.22); peptide 2023 term 0/12 (min p = 0.092); `TSPYL5` +3.89 -> +4.26 log2 (OLS 95% CI [+1.00, +7.51]) |
+| Collection year 2023 & storage check | 22/25 vs <5/70 protein, 26/30 vs <5/76 peptide (Fisher p = 2.17e-17); within-patient `ADRA` p = 0.082–0.871 (by-group rho -0.11 to +0.22); peptide 2023 term 0/12 (min p = 0.092); `TSPYL5` +3.89 -> +4.26 log2 (OLS 95% CI [+1.00, +7.51]) |
 | Unadjusted panel-wide BH-FDR | `protein-IgG`: 0/42 (10/42 nominal parsed [min q = 0.190] / 11/42 dropped [0.172]); `peptide-IgG`: 0/36 panel-wide (6/36 nominal, min q = 0.057, 3/36 within-contrast) |
 | Within-patient clinical correlations | Bell disability `|r|` <= 0.214 (p >= 0.075); fatigue `|r|` <= 0.102 (p >= 0.414) across all 3 `ADRA` GPCRs |
 | Plain `pcCFS` vs `PCS` (22 vs 16; not a paper claim) | ROC AUC [95% bootstrap CI]: `ADRA1B` 0.54 [0.36, 0.73], `ADRA1D` 0.41 [0.23, 0.59] (0.43 [0.25, 0.62]), `ADRA2C` 0.47 [0.30, 0.66] (0.51 [0.33, 0.70]); shared-day stratified permutation p = 0.34–1.00 parsed (0.48–0.57 dropped) |

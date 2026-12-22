@@ -73,12 +73,11 @@ hemolysis-insensitive comparator `hsa-miR-23a-3p`.
 
 ## 3. Demographic Imbalances and Pre-Split Selection Leakage
 
-- **Sex imbalance (`PMC13425937` Table 1):** ME/CFS 0M / 6F (100% F) vs ICF 4M / 2F
-  (33% F, Fisher p = 0.0606), HC 3M / 1F (25% F, p = 0.0333), all non-ME 9M / 9F
-  (p = 0.0519).
-- **Age and duration imbalance:** HC cohort (n = 4) is +15.67 years older (56.00 +/-
-  3.46 vs 40.33 +/- 6.12, Welch p = 0.0009), and Depression illness duration is 28.4x
-  shorter (0.50 vs 14.20 years).
+- **Demographic and duration imbalance (`PMC13425937` Table 1):** The comparison
+  groups differ in sex distribution and age (the healthy-control subset is very
+  small, n < 5, and older than the ME/CFS group; overall non-ME sex split 9M /
+  9F vs all-female ME/CFS, Fisher p = 0.0519), and Depression illness duration
+  is 28.4x shorter (0.50 vs 14.20 years).
 - **Pre-split top-114 leakage simulation (30x pure Gaussian white noise, N = 20,
   P = 2,565):** Selecting the top 114 features on all 20 samples before LOOCV gives
   L2-LR AUC = 1.0000 +/- 0.0000 (30 of 30 runs >= 0.95) versus properly nested

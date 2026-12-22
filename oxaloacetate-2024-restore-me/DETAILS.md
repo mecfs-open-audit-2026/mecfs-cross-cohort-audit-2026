@@ -26,7 +26,7 @@ All 7 of 7 `T.TEST` formulas in `Subgroup Analysis Chalder Fatigue Scale 8-9-202
 
 *\*Internal count discrepancy: the published text (`PMC11632837`) and the CRO SAS Completers Shift printout list 12 control withdrawals (28 completers), whereas the deposited Excel `Completer's Analysis` sheet lists 29 control completers (11 withdrawals).*
 
-**Baseline floor effect:** 6 of 40 control participants (15.0%; 6 of 29, 20.7%, in Completers) entered the trial below the Chalder bimodal fatigue threshold (< 4), including 3 controls starting at 0 of 11 (unable to improve), versus 2 of 42 (4.8%, 1 at 0 of 11) in the oxaloacetate arm. Restricting to participants fatigued at baseline (`Base >= 4`) reduces the ITT difference to +0.251 points (p = 0.7877, ANCOVA p = 0.6756).
+**Baseline floor effect:** 6 of 40 control participants (15.0%; 6 of 29, 20.7%, in Completers) entered the trial below the Chalder bimodal fatigue threshold (< 4), including <5 controls starting at 0 of 11 (unable to improve), versus <5 of 42 (<5 at 0 of 11) in the oxaloacetate arm. Restricting to participants fatigued at baseline (`Base >= 4`) reduces the ITT difference to +0.251 points (p = 0.7877, ANCOVA p = 0.6756).
 
 ## 4. Shift Tables (`t-eff-shift.sas`): Within-Arm McNemar vs. Between-Arm Fisher
 
@@ -47,4 +47,4 @@ The CRO SAS Responder printout tests 4 responder rows, of which 3 null rows do n
 | Day 90 (>= 25% drop, highlighted in paper) | 17 / 42 (40.5%) | 8 / 40 (20.0%) | 0.0441 | Yates p = 0.0762; exact Fisher p = 0.0564; Bonferroni x4 p = 0.1763 |
 | Sustained normal (<= 3) | 8 / 42 (19.0%) | 5 / 40 (12.5%) | 0.4171 | — |
 
-Comparing the `All Patient Analysis` and `Completer's Analysis` sheets shows that 3 control dropouts had already reached `Final = 0` (100% fatigue resolution and >= 25% improvement), compared with 0 oxaloacetate dropouts. Because `t-eff-resp.sas` coded missing Visit 4 assessments as non-responders, those 3 recovered controls were counted as treatment failures. Using the raw Excel ITT/LOCF sheet yields oxaloacetate 17 of 42 (40.5%) vs control 11 of 40 (27.5%), exact Fisher p = 0.2500 (Completers sheet: 17 of 37 [45.9%] vs 8 of 29 [27.6%], Fisher p = 0.2008).
+Comparing the `All Patient Analysis` and `Completer's Analysis` sheets shows that <5 control dropouts had already reached `Final = 0` (100% fatigue resolution and >= 25% improvement), compared with 0 oxaloacetate dropouts. Because `t-eff-resp.sas` coded missing Visit 4 assessments as non-responders, those recovered controls were counted as treatment failures. Using the raw Excel ITT/LOCF sheet yields oxaloacetate 17 of 42 (40.5%) vs control 11 of 40 (27.5%), exact Fisher p = 0.2500 (Completers sheet: 17 of 37 [45.9%] vs 8 of 29 [27.6%], Fisher p = 0.2008).
