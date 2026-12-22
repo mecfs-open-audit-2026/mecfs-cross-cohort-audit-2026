@@ -1,84 +1,62 @@
 # Public Raw-Data Audits of ME/CFS and Long COVID Studies
 
-This repository contains 37 standalone Python scripts checking technical,
-statistical, and data-processing issues in published and pre-publication ME/CFS,
-fibromyalgia, and Long COVID studies. Every script downloads or streams the
-original public files directly (GEO, ENA/SRA, MassIVE, PRIDE, Dataverse,
-Mendeley, Zenodo, Figshare, ClinicalTrials.gov, Springer Nature, PMC, and
-GitHub) with no controlled-access data and no hardcoded answers. Each folder
-holds a short `README.md` with an explicit verdict stating both what is
-challenged and what holds up, a `reproduce.py` script that recomputes every
-number from scratch, and a `DETAILS.md` file with full technical tables where
-needed.
+This repository contains 37 standalone Python scripts checking published and pre-publication ME/CFS, fibromyalgia, and Long COVID studies directly against their open public data (GEO, ENA/SRA, MassIVE, PRIDE, Dataverse, Mendeley, Zenodo, Figshare, ClinicalTrials.gov, Springer Nature, PMC, and GitHub). Nothing uses private data or hardcoded answers: each folder holds a short plain-English `README.md`, a `reproduce.py` script that recomputes every number from scratch, and a `DETAILS.md` file with full technical tables.
 
-*Transparency note:* These checks began as an AI-assisted audit of public ME/CFS
-datasets. Because AI-assisted reviews can make mistakes or overreach, every
-check is paired with a standalone script running directly on the upstream public
-files so any reader can verify or refute each number independently.
+*Transparency note:* These checks began as an AI-assisted audit of public ME/CFS datasets. Because AI-assisted reviews can make mistakes or overreach, every check is paired with a standalone script running directly on the original public files so any reader can verify or refute each finding independently.
 
-*Verdict labels:* Every module carries one of three explicit labels:
-**Main claim affected** (a headline finding does not hold as reported on the
-public files), **Secondary claim affected — main conclusion holds** (a
-secondary table, biomarker sub-analysis, or reuse caveat needs correction while
-the paper's core conclusion stands), or **Cross-study benchmark** (a multi-trial
-or assay-level methodological reference).
+*How to read the verdicts:*
+- **Main claim** — a headline clinical, diagnostic, or biological claim does not hold as reported on the public files.
+- **Benchmark** — a cross-study reference comparing clinical trials or lab assays (not an audit of one paper's error).
+- **Secondary only** — a specific secondary table, sub-analysis, or data-reuse caveat needs fixing, while the paper's main conclusion holds.
 
-## Top 10 findings (main claim affected, ordered by importance)
+## Main audits and benchmarks (30 modules, ordered by importance)
 
-| Module | Study | Summary | Runtime |
+| Module | Study | Verdict | What the paper claimed and why this changes it |
 |---|---|---|---|
-| [`biomap-2025-knn/`](biomap-2025-knn/) | Xiong et al., *Nat Med* (2025) | Most follow-up standing scores (213 of 257) average 6 similar health surveys, 12 predicted scores act like one, and the external sheet shifts 591 labels. | 10–13 s |
-| [`episwitch-2025-3dgenome/`](episwitch-2025-3dgenome/) | Hunter et al., *J Transl Med* (2025, 2026) | All 47 cases came from one biobank while 41 of 61 controls came from the company's archive; the 2026 follow-up adds no samples or ME/CFS hubs. | 4 s |
-| [`oxaloacetate-2024-restore-me/`](oxaloacetate-2024-restore-me/) | Cash et al., *Front Neurol* (2024) | All 7 Excel formulas used one-sided tests (halving p-values), and the "intergroup p = 0.0039" was within-arm; placebo scored higher between arms. | 2 s |
-| [`chalder-2026-ptprn2/`](chalder-2026-ptprn2/) | Chalder et al., *J Transl Med* (2026) | The 22-point saliva methylation gap at PTPRN2 is absent in raw scanner files (-0.10 points), tracing it to processing across unmixed slides. | 1–3 min |
-| [`yu-2026-mri/`](yu-2026-mri/) | Yu et al., *Hum Brain Mapp* (2026) | One scan batch tilted MRI slices ~30 degrees steeper (shifting controls -1.3 SD); adjusting for header angle cuts the gap from -0.39 to -0.09 SD. | 13 s |
-| [`beimers-2026-longcovid-multiomics-n299/`](beimers-2026-longcovid-multiomics-n299/) | Beimers et al., *Sci Rep* (2026) | Every primary patient RNA sample ran in one lab batch and controls in another; the classifier tracks batch (0.97 on 35 held-out follow-ups), unlike proteomics. | 5–12 min |
-| [`moustardas-2026-ocular-postcovid/`](moustardas-2026-ocular-postcovid/) | Moustardas et al., *Nat Commun* (2026) | Nested CV cuts diagnostic AUC from 0.91 to 0.742 (no gain over corneal DCs alone, 0.751) and tear-load adjustment leaves 0 of 768 proteins; corneal DCs and nerves hold. | 25 s |
-| [`simmaron-2025-2026-rapamycin/`](simmaron-2025-2026-rapamycin/) | Ruan (2025) & Gile/Gottschalk (2026) | Uncontrolled rapamycin trials have copied visits, omitted null step counts, and failed purine spike checks; `BECLIN-1` and PBMC reserve leads hold. | 2 s |
-| [`scheibenbogen-2025-ebv-gpcr-autoantibodies/`](scheibenbogen-2025-ebv-gpcr-autoantibodies/) | Hoheisel, Scheibenbogen et al. (2025) | 24 of 25 controls ran on four days before any patient in the protein-IgG assay, so day-to-day drift matches the reported group gap. | 3 s |
-| [`choudhury-2026-recover-hhv6-iga/`](choudhury-2026-recover-hhv6-iga/) | Choudhury et al., *eBioMedicine* (2026) | IgA binding to scrambled controls is higher in Long COVID (p = 0.019), leaving `HHV-6` linked to `HHV-8` (rho = 0.53); median subtraction + 2-sided FDR drops `HHV-6` IgA to 0.057 and 0 of 63 IgA peptides pass. | 5–25 s |
+| [`biomap-2025-knn/`](biomap-2025-knn/) | Xiong et al., *Nat Med* (2025) | Main claim | Claimed an AI model predicted follow-up standing-test scores; 213 of 257 follow-up values were filled in by averaging 6 baseline surveys instead of measured, 12 predicted scores act like one, and the external check shifts 591 labels. |
+| [`episwitch-2025-3dgenome/`](episwitch-2025-3dgenome/) | Hunter et al., *J Transl Med* (2025, 2026) | Main claim | Marketed a 96%-accurate blood test for ME/CFS; all 47 patients came from one biobank while 41 of 61 controls came from the company's own archive, so the test may simply separate sample sources. |
+| [`oxaloacetate-2024-restore-me/`](oxaloacetate-2024-restore-me/) | Cash et al., *Front Neurol* (2024) | Main claim | Claimed oxaloacetate significantly beat placebo for ME/CFS fatigue (p = 0.0039); that p-value compared treated patients only to themselves, all 7 Excel formulas halved p-values with one-sided tests, and placebo improved more between arms. |
+| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 29 blinded RCTs (N = 4,244; 33 w/ prevention, 6,409) | Benchmark | Tracks outcomes across 29 blinded chronic ME/CFS and Long COVID trials: 27 of 29 missed their primary benefit, and the other 2 are either transient/below threshold or small per-protocol results. |
+| [`chalder-2026-ptprn2/`](chalder-2026-ptprn2/) | Chalder et al., *J Transl Med* (2026) | Main claim | Claimed a 22-point saliva DNA-methylation marker at PTPRN2; the gap vanishes in the raw scanner files (-0.10 points) because patients and controls were run on separate chips and shifted during processing. |
+| [`yu-2026-mri/`](yu-2026-mri/) | Yu et al., *Hum Brain Mapp* (2026) | Main claim | Claimed brain white-matter damage on MRI; patients were disproportionately scanned in a batch whose image slices were tilted ~30 degrees steeper, and adjusting for slice angle removes most of the gap (-0.39 to -0.09 SD). |
+| [`beimers-2026-longcovid-multiomics-n299/`](beimers-2026-longcovid-multiomics-n299/) | Beimers et al., *Sci Rep* (2026) | Main claim | Built an RNA-and-protein Long COVID classifier across 299 people; every primary patient RNA sample ran in one lab batch and controls in another, so the RNA model detects batch (0.97 on held-out follow-ups) rather than disease, unlike proteomics. |
+| [`moustardas-2026-ocular-postcovid/`](moustardas-2026-ocular-postcovid/) | Moustardas et al., *Nat Commun* (2026) | Main claim | Claimed a 91%-accurate eye-and-tear diagnostic model and tear protein markers; removing data leakage drops accuracy to 74% (no better than eye-scan immune cells alone) and adjusting for dry-eye tear concentration leaves 0 of 768 proteins, though corneal immune-cell and nerve changes hold. |
+| [`simmaron-2025-2026-rapamycin/`](simmaron-2025-2026-rapamycin/) | Ruan (2025) & Gile/Gottschalk (2026) | Main claim | Claimed clinical improvement in open-label rapamycin trials; the posted data omit null step counts, copy visit values across months, and fail metabolite quality checks, leaving clinical benefit unverified (two lab markers hold). |
+| [`scheibenbogen-2025-ebv-gpcr-autoantibodies/`](scheibenbogen-2025-ebv-gpcr-autoantibodies/) | Hoheisel, Scheibenbogen et al. (2025) | Main claim | Reported elevated GPCR autoantibodies in ME/CFS; 24 of 25 healthy controls were assayed on four days before any patient was tested, and day-to-day lab drift is as large as the reported disease gap. |
+| [`choudhury-2026-recover-hhv6-iga/`](choudhury-2026-recover-hhv6-iga/) | Choudhury et al., *eBioMedicine* (2026) | Main claim | Claimed elevated HHV-6 IgA antibodies prove viral reactivation in Long COVID; patient antibodies also stick more to dummy scrambled peptides, and subtracting typical background removes the HHV-6 signal (0 of 63 IgA peptides survive). |
+| [`mecfs-methylation-ewas-6cohort-audit/`](mecfs-methylation-ewas-6cohort-audit/) | All 6 open GEO methylation cohorts | Main claim | Multiple papers reported widespread blood DNA-methylation hits in ME/CFS; deduplicating 333 arrays to 275 unique people and adjusting for white-blood-cell mix shrinks signals by >80% and leaves 0 blood hits. |
+| [`paceme-2025-pem/`](paceme-2025-pem/) | UK Pace Me RCT, *Nat Commun* (2025) | Main claim | Claimed a pacing app reduced post-exertional crash severity; 42%–56% of "recovered" rows logged zero severity despite reporting crashes, and including all baseline patients shrinks the app benefit to -0.95 points. |
+| [`precisionlife-2026-combinatorial/`](precisionlife-2026-combinatorial/) | Sardell et al., *J Transl Med* (2026) | Main claim | Claimed 259 ME/CFS risk genes enriched in neurological pathways and Long COVID; the selected genes are 27 times longer than average, and correcting for gene length eliminates the pathway enrichments and most Long COVID overlap. |
+| [`huang-2026-ukb-nmr-mgwas/`](huang-2026-ukb-nmr-mgwas/) | Huang et al., *iScience* (2026) | Main claim | Claimed 65 ME/CFS-specific gene-metabolite links in UK Biobank; running standard regression on the authors' own full statistics gives 0 of 65 (0 of 4,050), showing the hits came from adjusting patient and control genetic data unequally. |
+| [`han-2026-postcov-mirna-ratios/`](han-2026-postcov-mirna-ratios/) | Han et al., *Commun Med* (2026) | Main claim | Claimed two blood microRNA ratios were consistently lower in Long COVID across sequencing and PCR; in the deposited files they actually go up in sequencing and down in PCR (a 180-degree flip on all 4 microRNAs), and PCR batch drift is 2.3–4.0x larger than the disease gap. |
+| [`targene-2026-gwas/`](targene-2026-gwas/) | Slaughter et al., *medRxiv* v2 (2026) | Main claim | Claimed 7 new replicated ME/CFS genetic risk variants across UK Biobank and All of Us; exact tests on the preprint's own genotype counts overturn all 7 (0 of 5 in All of Us reach p < 0.05). |
+| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Benchmark | Checks three SomaScan protein probes cited as ME/CFS biomarkers: each tracks a different protein or shows opposite biology on orthogonal assays (`COL1A1`, `HRG`, opposite mortality sign), warning against taking single aptamers at face value. |
+| [`ensanut-2022-pem/`](ensanut-2022-pem/) | Bello-Chavolla et al. (2024) | Main claim | Claimed post-exertional malaise raised disability risk 3.16-fold; the PEM definition included the disability question itself, and removing that overlap drops the risk ratio to 1.19x (or 1.67x on a broader non-circular score). |
+| [`pxd054533-postcovid-plasma-subtypes/`](pxd054533-postcovid-plasma-subtypes/) | Liu, Yang et al., *J Med Virol* (2025) | Main claim | Claimed stable blood-protein subtypes of Long COVID; the same person rarely stays in the same subtype 6 to 12 months later (agreement 0.12), because the clusters mainly track platelet contamination (r = 0.975) and missing-value fill. |
+| [`icancme-2026-mirna/`](icancme-2026-mirna/) | Vahdani et al. (ICanCME, 2026) | Main claim | Claimed blood microRNAs distinguish ME/CFS from POTS and healthy controls; sample-ID naming splits the groups completely across collection sources, though ME/CFS+POTS vs ME/CFS holds within one consistent format (AUC 0.81–0.90). |
+| [`eguchi-2026-ev-mirna/`](eguchi-2026-ev-mirna/) | Eguchi et al., *J Transl Med* (2026) | Main claim | Claimed 30x–65x jumps in vesicle microRNAs as ME/CFS markers; the signal tracks one global low-RNA yield axis (75% of variance), 0 of 7 markers hold after adjusting for it, and 0 of 9 replicate in an independent cohort (`GSE141770`). |
+| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Benchmark | Four quick reference checks on widely cited studies: turning continuous `RituxME` scores into yes/no creates ~13-point swings, `DSQ-SF` coding choices, 6 of 6 men placed in placebo in one trial, and `HRG` aptamer correlation. |
+| [`pxd081034-charm-pbmc-ev-proteomics/`](pxd081034-charm-pbmc-ev-proteomics/) | Oda et al., *Cells* (2026) | Main claim | Claimed blood-vesicle proteins track ME/CFS symptom changes; 97% of raw protein signal comes from skin keratin and culture-serum carry-over, and paired tests across all 34 files leave 0 of 37 adjusted hits. |
+| [`griffith-2026-mri-ml-noddi/`](griffith-2026-mri-ml-noddi/) | Huynh (2026) & Singh (2026) | Main claim | Claimed MRI brain classifiers (Huynh) and white-matter lesions (Singh); in Huynh, age/sex alone score 0.74 and selecting features before cross-validation turns random noise into 0.87; in Singh, correcting across all regions removes the ME/CFS hit while 3 Long COVID clusters hold. |
+| [`ljungstrom-2026-ev-alphascreen/`](ljungstrom-2026-ev-alphascreen/) | Ljungström / Oltra et al. (2026) | Main claim | Claimed vesicle-marker differences in severe ME/CFS; the analysis treated duplicate lab wells as separate patients and trimmed outliers, and person-level tests leave 0 of 60 adjusted hits. |
+| [`corsip-2026-lc-metabolomics/`](corsip-2026-lc-metabolomics/) | Espín, Yang et al. (2026) | Main claim | Claimed blood metabolite and gene markers of Long COVID; the metabolite test reused the same 12 people used to pick the markers (random labels match ~1 in 8 times, p = 0.12), while the NanoString gene panel reproduces though sensitive to one record. |
+| [`george-2026-kcn-repurposing/`](george-2026-kcn-repurposing/) | George et al., *Front Bioinform* (2026) | Main claim | Proposed repurposing potassium-channel drugs for Long COVID from RNA-seq; the code skipped multiple-testing correction (0 of 18 ion channels survive adjustment) and double-dipped network modules. |
+| [`cai-2025-pasc-metabolite-ml/`](cai-2025-pasc-metabolite-ml/) | Cai et al., *Metabolites* (2025) | Main claim | Built a machine-learning classifier separating Long COVID from control metabolites; control compounds were heavy lipids (6x heavier on average), so molecular weight alone scores 0.96 vs 0.98 on training (test controls were not deposited). |
+| [`todorova-2026-maes-classifier/`](todorova-2026-maes-classifier/) | Todorova, Maes et al., *IJMS* (2026) | Main claim | Claimed a lab-based Long COVID classifier; Table 2 sample sizes show 87% missing data (38 of 294 people), and age alone (0.80) outperforms the reported biomarker score (0.58). |
 
-## Cross-study benchmarks (3 modules, ordered by importance)
+## Secondary-only notes — main conclusions hold (7 modules, ordered by importance)
 
-| Module | Scope | Verdict | Summary |
+In these seven studies, the paper's core conclusion stands. Each script documents a specific secondary table, biomarker sub-analysis, or data-reuse issue worth correcting before others build on the files.
+
+| Module | Study | Verdict | What holds up and what secondary issue needs fixing |
 |---|---|---|---|
-| [`clinical-trials-2025-2026-benchmark/`](clinical-trials-2025-2026-benchmark/) | 29 core blinded RCTs (N = 4,244; 33 w/ prev, 6,409) | Cross-study benchmark | 27 of 29 core blinded chronic trials missed primary benefit; the other 2 are transient/sub-threshold or small per-protocol. |
-| [`somascan-aptamer-checks/`](somascan-aptamer-checks/) | SomaScan COL2A1, APC, CD27 probes | Cross-study benchmark | Extending published low correlations, three cited aptamers track different targets (`COL1A1`, `HRG`, opposing mortality). |
-| [`trial-assay-checks/`](trial-assay-checks/) | Fluge; Jason; Systrom; Eldjarn | Cross-study benchmark | Four checks: continuous vs binary `RituxME` (~13 pts from dichotomizing), `DSQ-SF` coding, 6 of 6 men in placebo, and `HRG` aptamer correlation. |
-
-## Other main-claim audits (17 modules, ordered by importance)
-
-| Module | Study | Verdict | Summary |
-|---|---|---|---|
-| [`mecfs-methylation-ewas-6cohort-audit/`](mecfs-methylation-ewas-6cohort-audit/) | All 6 open GEO methylation cohorts | Main claim affected | Deduplicating 333 arrays to 275 unique donors and adjusting for control neutrophil share (>80% shrinkage) leaves 0 blood hits. |
-| [`paceme-2025-pem/`](paceme-2025-pem/) | UK Pace Me RCT, *Nat Commun* (2025) | Main claim affected | 42%–56% of "recovered" PEM rows logged zero severity despite crashes; full-baseline app gap shrinks to -0.95 pts. |
-| [`precisionlife-2026-combinatorial/`](precisionlife-2026-combinatorial/) | Sardell et al., *J Transl Med* (2026) | Main claim affected | A 27x gene-length bias accounts for all 259-gene pathway enrichments (neuro OR 0.90) and most Long COVID overlap. |
-| [`huang-2026-ukb-nmr-mgwas/`](huang-2026-ukb-nmr-mgwas/) | Huang et al., *iScience* (2026) | Main claim affected | Ordinary regression on the authors' full Mendeley stats gives 0 of 65 (0 of 4,050) gene-by-disease hits; unequal proxy conditioning drives the 65. |
-| [`han-2026-postcov-mirna-ratios/`](han-2026-postcov-mirna-ratios/) | Han et al., *Commun Med* (2026) | Main claim affected | Discovery RNA-seq and both PCR cohorts point in opposite directions (180-deg flip on all 4 miRNAs and both ratios); batch drift is 2.3–4.0x the disease gap. |
-| [`targene-2026-gwas/`](targene-2026-gwas/) | Slaughter et al., *medRxiv* v2 (2026) | Main claim affected | Exact tests on the preprint's own genotype counts overturn all 7 claimed replications (0 of 5 in All of Us reach p < 0.05). |
-| [`ensanut-2022-pem/`](ensanut-2022-pem/) | Bello-Chavolla et al. (2024) | Main claim affected | Reported 3.16x PEM-to-disability risk falls to 1.19x once the disability item leaves the PEM score (non-circular broad RR = 1.67). |
-| [`pxd054533-postcovid-plasma-subtypes/`](pxd054533-postcovid-plasma-subtypes/) | Liu, Yang et al., *J Med Virol* (2025) | Main claim affected | Same-donor subtype barely persists 6 to 12 months (kappa = 0.12); subtypes track platelet proteins (0.975) and floor-value fill. |
-| [`icancme-2026-mirna/`](icancme-2026-mirna/) | Vahdani et al. (ICanCME, 2026) | Main claim affected | Sample-code format completely confounds ME vs POTS and POTS vs HC; ME+POTS vs ME holds at AUC 0.81–0.90 within one format. |
-| [`eguchi-2026-ev-mirna/`](eguchi-2026-ev-mirna/) | Eguchi et al., *J Transl Med* (2026) | Main claim affected | 30x–65x vesicle miRNA gap tracks one low-RNA abundance axis (75% variance); 0 of 7 tested markers hold and 0 of 9 replicate in `GSE141770`. |
-| [`pxd081034-charm-pbmc-ev-proteomics/`](pxd081034-charm-pbmc-ev-proteomics/) | Oda et al., *Cells* (2026) | Main claim affected | Skin/serum carry-over is 97% of MS1 signal (92.5% spectra, 38% entries); 34-file paired tests give 0 of 37 adjusted hits. |
-| [`griffith-2026-mri-ml-noddi/`](griffith-2026-mri-ml-noddi/) | Huynh (2026) & Singh (2026) | Main claim affected | Sex/age alone score 0.74 and pre-CV selection inflates noise to 0.87 in Huynh; Singh corrected only 11 hits (ME/CFS drops out, 3 Long COVID clusters hold). |
-| [`ljungstrom-2026-ev-alphascreen/`](ljungstrom-2026-ev-alphascreen/) | Ljungström / Oltra et al. (2026) | Main claim affected | Treating duplicate wells as separate people and trimming outliers drive claims; person-level tests give 0 of 60 adjusted hits. |
-| [`corsip-2026-lc-metabolomics/`](corsip-2026-lc-metabolomics/) | Espín, Yang et al. (2026) | Main claim affected | Metabolomics reuses screening data on 12 people (shuffled labels match ~1 in 8, p = 0.12); NanoString reproduces though fragile to one record. |
-| [`george-2026-kcn-repurposing/`](george-2026-kcn-repurposing/) | George et al., *Front Bioinform* (2026) | Main claim affected | No multiple-testing control (33 of 715 genes, 0 of 18 ion channels, 2 of 970 terms pass adjusted columns) and circular WGCNA. |
-| [`cai-2025-pasc-metabolite-ml/`](cai-2025-pasc-metabolite-ml/) | Cai et al., *Metabolites* (2025) | Main claim affected | Heavy lipid controls (6x heavier) let weight alone score 0.96 vs 0.98 on training (test controls undeposited); chemical class differs too. |
-| [`todorova-2026-maes-classifier/`](todorova-2026-maes-classifier/) | Todorova, Maes et al., *IJMS* (2026) | Main claim affected | Table 2 degrees of freedom imply 87% missing data (38 of 294); age alone (0.80) beats the Long COVID model (0.58). |
-
-## Secondary claims affected — main conclusions hold (7 modules, ordered by importance)
-
-| Module | Study | Verdict | Summary |
-|---|---|---|---|
-| [`aer002-2026-natcommun-rct/`](aer002-2026-natcommun-rct/) | Peluso et al., *Nat Commun* (2026) | Secondary claim affected — main conclusion holds | Reproduces null Table 2 clinical outcomes (`WHO-DAS` p = 0.051); proteomics pooled 6,204 terms (0 of 1,034 per contrast), PET changes are flat, and Fig. 8 responder coding differs. |
-| [`hwang-2026-wasf3-brain/`](hwang-2026-wasf3-brain/) | Syed et al. / Hwang Lab, *PNAS* (2026) | Secondary claim affected — main conclusion holds | Oxygen use, cued fear, and knockout sugars reproduce; Tg brain metabolites sit at chance (42 of 980 p <= 0.05) with 4 sheet errors. |
-| [`walitt-2024-muscle-rnaseq/`](walitt-2024-muscle-rnaseq/) | Walitt et al., *Nat Commun* (2024) | Secondary claim affected — main conclusion holds | Muscle gene-expression null holds (0 of 16,107 pass); 3 of 25 libraries carry 14%–53% foreign mitochondrial reads and 1 swaps sex. |
-| [`dibble-2024-tcr/`](dibble-2024-tcr/) | Dibble et al., *BMC Res Notes* (2024) | Secondary claim affected — main conclusion holds | Main repertoire-diversity null holds; 10.9% of T-cell reads carry Ion-format adapters (caution for secondary shared-clonotype scans). |
-| [`michigan-hpa-2004-2020/`](michigan-hpa-2004-2020/) | Pednekar (*IEEE TBME* 2020) / Crofford | Secondary claim affected — main conclusion holds | Clock-locked 2-hour cortisol sawtooth is equal in patients and controls (p = 0.856) but concentrates estimated pulses before even hours; Fig. 6 repeats Energy. |
-| [`baker-2023-twitch/`](baker-2023-twitch/) | Baker et al., *Brain Commun* (2023) | Secondary claim affected — main conclusion holds | Group directions hold, but all 31 Table 2 patient z-scores are half of Table 1 and 4 negative fatigue rows imply negative twitches. |
-| [`cpet-get-2026/`](cpet-get-2026/) | `get_GET` (*Sports Med - Open*, 2026) | Secondary claim affected — main conclusion holds | Published gas-exchange threshold code algebraically ignores carbon dioxide (max diff 1.5e-11) and shifts 18–35 s if ramp ends are trimmed. |
+| [`aer002-2026-natcommun-rct/`](aer002-2026-natcommun-rct/) | Peluso et al., *Nat Commun* (2026) | Secondary only | Null primary clinical trial outcomes reproduce (`WHO-DAS` p = 0.051); secondary proteomics pooled 6,204 model terms (0 of 1,034 pass per contrast), PET changes are flat, and Fig. 8 counts placebo responders differently than Fig. 2. |
+| [`hwang-2026-wasf3-brain/`](hwang-2026-wasf3-brain/) | Syed et al. / Hwang Lab, *PNAS* (2026) | Secondary only | Mouse oxygen-use, cued-fear, and knockout-sugar results reproduce; secondary transgenic brain metabolomics sits at pure chance (42 of 980 at p <= 0.05) and Table 3 has 4 spreadsheet errors. |
+| [`walitt-2024-muscle-rnaseq/`](walitt-2024-muscle-rnaseq/) | Walitt et al., *Nat Commun* (2024) | Secondary only | The paper's null muscle gene-expression result holds (0 of 16,107 pass); for anyone reusing the raw sequencing files, 3 of 25 libraries carry 14%–53% foreign mitochondrial reads and 1 patient sample has a swapped sex label. |
+| [`dibble-2024-tcr/`](dibble-2024-tcr/) | Dibble et al., *BMC Res Notes* (2024) | Secondary only | The main T-cell diversity null holds; 10.9% of sequencing reads carry residual adapter sequences, which is a trap for secondary shared-clonotype re-analyses. |
+| [`michigan-hpa-2004-2020/`](michigan-hpa-2004-2020/) | Pednekar (*IEEE TBME* 2020) / Crofford | Secondary only | Group cortisol comparisons hold (the 2-hour clock-locked sawtooth is equal in patients and controls, p = 0.856); that sawtooth clusters estimated pulses right before even hours, and Fig. 6 repeats the Energy panel. |
+| [`baker-2023-twitch/`](baker-2023-twitch/) | Baker et al., *Brain Commun* (2023) | Secondary only | Overall group differences hold; all 31 Table 2 patient z-scores are half of Table 1's values, and 4 negative fatigue rows mathematically imply physically impossible negative muscle twitches. |
+| [`cpet-get-2026/`](cpet-get-2026/) | `get_GET` (*Sports Med - Open*, 2026) | Secondary only | The exercise-threshold package works as a V-slope tool, but its published formula algebraically cancels out carbon dioxide (max diff 1.5e-11) and shifts 18–35 s if ramp ends are trimmed. |
 
 ## Quick start
 
@@ -87,14 +65,8 @@ pip install -r requirements.txt
 OMP_NUM_THREADS=1 python <module-folder>/reproduce.py
 ```
 
-Most scripts finish in 2–25 seconds using live public downloads. A few stream
-larger archives or take optional `--cache-dir` or `--data-dir` flags; see each
-folder's `README.md` for exact commands, upstream DOIs, and runtimes.
+Most scripts run in 2–25 seconds on live public downloads (a few larger archives take 1–12 minutes or accept `--cache-dir` / `--data-dir`; see each folder's `README.md`).
 
 ## Scope and limits
 
-All checks rely exclusively on public files and never print participant
-identifiers; please cite the original publications. A null or underpowered check
-in a small cohort does not rule out a modest treatment or biological effect.
-Scripts are released under the [MIT License](LICENSE) for methodological
-replication and scientific review only, not clinical or medical advice.
+All checks rely exclusively on public files and never print participant identifiers; please cite the original publications. A null or underpowered check in a small cohort does not rule out a modest treatment or biological effect. Scripts are released under the [MIT License](LICENSE) for methodological replication and scientific review only, not clinical or medical advice.
