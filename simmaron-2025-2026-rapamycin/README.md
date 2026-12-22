@@ -9,7 +9,7 @@ al. (Phase II, *J Transl Med* 2026,
 [`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3)). Research use
 only; not clinical advice.
 
-**Verdict:** Main claim affected (uncontrolled efficacy and several lab assays) — open-label trials lacked placebo arms, omitted null daily step counts, failed plasma purine spike validation, and counted repeat wells as people; `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
+**Verdict:** Uncontrolled — clinical benefit not established (missing control arm is the primary limit); authors noted no significant step-count change in a subset of unknown size (unreported in deposit), plasma purine spike validation failed, and repeat wells were counted as people, while `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
 
 ## Summary
 
@@ -17,11 +17,12 @@ Simmaron Research ran two uncontrolled, open-label studies of low-dose
 rapamycin in ME/CFS (neither included a placebo arm) and posted raw Prism
 files, validation reports, and reviewer responses on Mendeley Data. Without a
 placebo group, nearly all questionnaires improved in Phase I (21 of 23 scales
-at p < 0.05), while the public files show serious analytical issues — including
-Phase II daily step counts with no significant change omitted from the paper,
-failed plasma purine mass-spectrometry validation (0 of 6 spike recoveries in
-FDA 85–115%), and assays where technical wells or kinetic reads were counted as
-independent people. Still, genuine biological leads survive (`pSer258-ATG13`
+at p < 0.05), while the public files show analytical limits — the authors noted
+no significant Phase II step-count change in a subset of unknown size
+(unreported in the paper or deposit), plasma purine mass-spectrometry
+validation failed (0 of 6 spike recoveries in FDA 85–115%), and assays counted
+technical wells or kinetic reads as independent people. Still, genuine
+biological leads survive (`pSer258-ATG13`
 suppression and `BECLIN-1` symptom links in Phase I; subject-level PBMC reserve
 capacity gains in Phase II) and support testing rapamycin in a blinded trial.
 

@@ -5,18 +5,20 @@ Todorova, Maes, Nikolova et al. *International Journal of Molecular Sciences* (O
 [`PMC13763008`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13763008/). Public data:
 full-text NCBI PMC JATS XML (no raw individual-level CSVs deposited).
 
-**Verdict:** Main claim affected — controls are 14.6–18.4 years younger (age alone beats the Long COVID model), Table 2 degrees of freedom imply 87% missing data (38 of 294 analyzed), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
+**Verdict:** Main claim affected — controls are 15 to 18 years younger and age alone gives AUC 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
 
 ## Summary
 
 Todorova, Maes et al. measured regulatory T-cell and oxidative-stress blood markers in
 294 people (89 Long COVID, 125 ME/CFS, 80 healthy controls) and reported a classifier
 separating ME/CFS from controls with a score (AUC) of 0.924. Checking the published
-XML tables uncovers severe age confounding, heavy hidden missingness, and internal
-reporting errors. Controls are 18.4 years younger than Long COVID patients and 14.6
-years younger than ME/CFS patients — age alone outperforms the authors' Long COVID
-biomarker model — and inverting Table 2's statistics implies that 15 of 16 main
-markers were analyzed on only 38 of 294 people (87.1% missingness). After age
+XML tables uncovers large age differences, complete-case selection to a small
+subset, and internal reporting errors. Controls are 18.4 years younger than
+Long COVID patients and 14.6 years younger than ME/CFS patients — age alone
+gives AUC 0.74 to 0.85, so the classifiers are not shown to do more than
+separate older from younger people — and inverting Table 2's statistics implies
+that the age-adjusted tests for 15 of 16 main markers rest on about 38 of 294
+people (complete-case selection). After age
 adjustment, 0 of 6 surviving markers separate Long COVID from ME/CFS, T-cell markers
 have near-zero weight in the random-forest models, and Section 2.5 prose reports AUC
 scores as classification accuracy in two places.
@@ -34,7 +36,8 @@ for Long COVID vs controls (Gaussian 0.853) and 0.742 for ME/CFS vs controls
 Algebraically inverting the exact relationship between partial eta-squared and F
 across Table 2 yields `df1 = 2` and `df2 = 34.0` for all 15 main three-group markers.
 With one covariate per model (matching Table 2's three single-covariate blocks), that
-implies N = 38 of 294 participants (87.1% complete-case missingness), and plugging
+implies about N = 38 of 294 participants (complete-case selection across the
+multi-marker block; most individual markers were measured in far more people), and plugging
 `df1 = 2, df2 = 34` back into the F-distribution reproduces all 15 published 3-decimal
 age-adjusted p-values (max error 0.0005), contradicting Methods Section 4.6's statement
 of available-case inclusion. Age adjustment removes 9 of 16 markers (p = 0.072–0.789),
@@ -54,7 +57,7 @@ half of Long COVID and control values sit at the ELISA detection floor for `MDA`
 | Audit check (`PMC13763008` XML tables) | Recomputed result |
 |---|---|
 | Age gap & age-only AUC (Table 1) | LC +18.39 yr (age AUC 0.797 / 0.853 vs Table 7 0.577); ME/CFS +14.56 yr (0.742 / 0.785) |
-| Table 2 ANCOVA inversion (15 markers) | `df1 = 2, df2 = 34.0` -> N = 38/294 (87.1% missing; reproduces 15/15 `Age p`) |
+| Table 2 ANCOVA inversion (15 markers) | `df1 = 2, df2 = 34.0` -> N ~ 38/294 (complete-case selection; reproduces 15/15 `Age p`) |
 | Attrition, Table 3 & Table 5 | 9/16 age-null, 10/16 BMI-null; Table 3 LC vs ME/CFS 0/6; Table 5 FDR 0/5 |
 | Random forest & Treg importance | 3-class RF 30/89 (33.7%) LC correct (text says 57%); Treg/Th17 importance 0.000–0.008 |
 | ELISA floor & prose errors | >= 50% LC/HC at floor (`MDA` 15.62, `GPX1` 8.97); Sec 2.5 quotes AUC as accuracy |

@@ -5,7 +5,7 @@ Mathematical and truncation audit of [`vj-sarthy/get_GET`](https://github.com/vj
 (`pyoxynet`, Málaga v1.0.1, Brno v1.0.0). Research use only; characterizes
 endpoint sensitivity, not clinical accuracy.
 
-**Verdict:** Secondary claim affected — published `get_GET` parallel-tangent code algebraically ignores carbon dioxide (`VCO2`) once `VO2` points are fixed and shifts 18–35 seconds earlier if ramp ends are trimmed; this characterizes a published function bug and truncation sensitivity rather than refuting underlying CPET physiology.
+**Verdict:** Methodological note — the first tangent candidate in `get_GET` does not depend on carbon dioxide (`VCO2`, a property of the method; `VCO2` still enters preprocessing and fallbacks) and shifts 18–35 seconds earlier if ramp ends are trimmed; this characterizes endpoint and truncation sensitivity rather than refuting underlying CPET physiology.
 
 ## Summary
 

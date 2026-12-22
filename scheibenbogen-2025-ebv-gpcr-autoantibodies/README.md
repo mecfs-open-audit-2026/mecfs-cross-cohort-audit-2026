@@ -7,7 +7,7 @@ Immunology* (Sep 19, 2025), DOI
 [`github.com/KerstinRubarth/IMMME_SP4`](https://github.com/KerstinRubarth/IMMME_SP4).
 Public data: `DataSheet1.xlsx` (`peptide-IgG`, N = 106; `protein-IgG`, N = 95).
 
-**Verdict:** Main claim affected (protein-IgG assay) — 24 of 25 healthy controls ran on four days before any patient sample, matching day-to-day drift; the true group difference can be neither confirmed nor ruled out without randomized plates, and the separate peptide-IgG assay ran mixed across dates.
+**Verdict:** Main claim affected (protein-IgG assay) — 24 of 25 healthy controls ran on four days before any patient sample, matching day-to-day drift; the true group difference can be neither confirmed nor ruled out without randomized plates, and the peptide-IgG sheet has no run dates (collection year differs by group, with no within-group storage trend).
 
 ## Summary
 

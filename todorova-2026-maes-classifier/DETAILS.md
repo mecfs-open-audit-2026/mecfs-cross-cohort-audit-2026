@@ -22,16 +22,16 @@ than both patient groups.
   outperforms the authors' Table 7 LC vs HC biomarker logistic model (AUC = 0.577,
   95% CI 0.492–0.659, Hosmer–Lemeshow p < 0.0001).
 
-## 2. Algebraic Inversion of Table 2 ANCOVA (87.1% Complete-Case Missingness)
+## 2. Algebraic Inversion of Table 2 ANCOVA (Complete-Case Selection to ~38 of 294)
 
 Using the exact identity `df2 = df1 * F * (1 - eta_p^2) / eta_p^2` across all 16
 markers in Table 2:
 
 - **All 15 main 3-group markers** invert to `df1 = 2`, `df2 = 34.0` (IQR 34.0–34.0).
   Assuming one covariate per model (matching Table 2's three single-covariate blocks),
-  `N = df2 + df1 + 2 = 38.0` of 294 (87.1% missingness), consistent with listwise
-  deletion across the multi-marker block despite Methods Section 4.6 stating
-  per-variable available-case inclusion.
+  `N = df2 + df1 + 2 = 38.0` of 294 (complete-case selection across the
+  multi-marker block — most individual markers were measured in far more people),
+  despite Methods Section 4.6 stating per-variable available-case inclusion.
 - Plugging exact `df1 = 2, df2 = 34` back into the F-distribution reproduces all 15 of
   15 published 3-decimal `Age p` values (max `|err|` = 0.0005).
 - The 16th row (`CD4+CD95+ *`) inverts to `df1 = 1, df2 = 170.0` (N = 173, two-group

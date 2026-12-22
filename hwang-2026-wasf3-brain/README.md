@@ -7,7 +7,7 @@ Figshare `34050537`
 ([`figshare.com/s/40162a666abbe33b0a6b`](https://figshare.com/s/40162a666abbe33b0a6b);
 14 workbooks + 980-metabolite hippocampal dataset).
 
-**Verdict:** Secondary claim affected — the paper's core respiration, tone-cued fear conditioning, and knockout upper-glycolysis results reproduce; overexpression brain metabolomics sit at chance (42 of 980 nominal hits) with four Figure 3 spreadsheet transcription errors.
+**Verdict:** Secondary claim affected — the paper's core respiration, tone-cued fear conditioning, and knockout upper-glycolysis results reproduce; overexpression hippocampal metabolomics sits at chance (42 of 980 nominal hits), and the Figure 3 summary sheet has four cell discrepancies (whether those cells were used in the published figure is unknown).
 
 ## Summary
 
@@ -18,7 +18,8 @@ upper-glycolysis sugars. Recomputing every panel from the authors' Excel workboo
 confirms that the respiration results, tone-cued fear conditioning, and within-line
 knockout sugar ordering all reproduce. However, whole-hippocampal metabolomics in the
 overexpression mice yields no more nominal hits than expected by chance (42 of 980 vs
-49 expected), the Figure 3 summary tab has four spreadsheet transcription errors, and
+49 expected), the Figure 3 summary sheet has four cell discrepancies (whether those
+cells were used in the published figure is unknown), and
 neither glycolytic acid release (`ECAR`) nor contextual fear and 6-day maze tests
 differ significantly.
 
@@ -43,8 +44,9 @@ wild-type control lines differ > 1.5-fold on 16.6% of metabolites (163 of 980) �
 reflecting different ages (~6 mo vs ~12 wk) and strains — the lines cannot be compared
 directly.
 
-Checking the Figure 3 summary tab (`Filter by name of compound `) against
-`HEATMAP.XLSX` reveals four errors: `Gal-1P` (`TG_F`) is blank vs 0.68, `F6P` (`TG_F`)
+Checking the Figure 3 summary sheet (`Filter by name of compound `) against
+`HEATMAP.XLSX` reveals four cell discrepancies (whether those cells were used in
+the published figure is unknown): `Gal-1P` (`TG_F`) is blank vs 0.68, `F6P` (`TG_F`)
 is stored as 0.04791667 (Excel `'1:09'` time serial) vs 0.69, `PEP` (`TG_F`) is 0.14
 vs 0.74, and `F1,6BP` (`HET_F`) is text `'1,54'`. Glycolytic `ECAR`, contextual fear,
 and the 6-day maze show no significant differences (wide CIs), and `Figure 1i.xlsx`
@@ -57,7 +59,7 @@ has 12 controls and 10 transgenic mice versus the legend's 10 per group.
 | Contextual fear & `S2` maze | Contextual p = 0.295 / 0.098; maze p = 0.147–0.839 | Not sig.; `Fig 1i` deposit 12v10 vs legend 10v10 |
 | Metabolomics `TG` vs `WT` | 42/980 p <= 0.05 (49 null); 0/17 Fig 3 hits | Lone q < 0.05 (`azelate`) flips direction by sex |
 | Metabolomics `KO_F` vs `WT` | 97/976 p <= 0.05; 2 pass q < 0.05 (`Gal-1P`, `cytidine`) | Within-line `WT < HET < KO` ordering holds |
-| Fig 3 tab vs `HEATMAP.XLSX` | 4 transcription errors (`Gal-1P`, `F6P`, `PEP`, `F1,6BP`) | Unknown whether summary cells fed the plot |
+| Fig 3 tab vs `HEATMAP.XLSX` | 4 cell discrepancies (`Gal-1P`, `F6P`, `PEP`, `F1,6BP`) | Unknown whether those cells were used in the published figure |
 
 ## What holds up and limits
 

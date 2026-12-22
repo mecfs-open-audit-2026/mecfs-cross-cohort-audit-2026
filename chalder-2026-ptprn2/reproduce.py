@@ -21,17 +21,20 @@ What this script fetches (public files only; streams ~1.3 GB tar in ~1–3 min):
 What each step tests:
   STEP 1 — Parse metadata, published cell fractions, EPIC probe bead addresses,
            released beta values, and raw green-channel Illumina IDAT intensities
-           (cg19803194 is a Type I Green probe, so both U and M beads are in Grn.idat).
-  STEP 2 — Compare unadjusted ME/CFS vs control means in raw IDATs vs released matrix.
-  STEP 3 — Inspect BeadChip slide design (only 3/14 slides mix groups) and count
-           within-slide case-vs-control rank reversals between raw and released values.
+           (cg19803194 is a Type I Green probe, so both U and M beads are in Grn.idat),
+           and verify sample-to-file matching (73/73 testable arrays) and
+           sex-chromosome concordance (75/75).
+  STEP 2 — Compare unadjusted ME/CFS vs control means and 95% CIs in raw IDATs vs
+           released matrix.
+  STEP 3 — Inspect BeadChip slide design (11/14 single-group, 3/14 mixed; aggregate
+           summary only, no small-cell slide counts or values printed).
   STEP 4 — Recompute cell-adjusted and fully adjusted (cells + demographics + slide)
            case-control contrasts on both raw and released scales (matching Table S4).
   STEP 5 — Regress the within-sample paired difference (released - raw_scanner) on
            diagnosis, isolating what preprocessing changed independent of biology,
            with leave-one-slide-out sensitivity across all 14 slides.
-  STEP 6 — Check within-case partial correlation (raw vs released) to keep continuous
-           within-patient ordering distinct from the case-control level shift.
+  STEP 6 — Check within-case correlations (raw vs released, both across all patients
+           without slide adjustment and after covariate and slide adjustment).
 
 Usage:
   python reproduce.py
@@ -55,7 +58,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
-from scipy.stats import t as student_t
+from scipy.stats import t as student_t, ttest_ind
 
 SITE = "cg19803194"
 URLS = {
@@ -135,10 +138,11 @@ def parse_cell_fractions(docx_path: Path, meta: pd.DataFrame) -> np.ndarray:
     raise ValueError("Cell-fraction Table S3 not found in supplement docx.")
 
 
-def parse_idat_addresses(gz_bytes: bytes, addresses: list[int]) -> list[float]:
+def parse_idat_sorted(gz_bytes: bytes) -> tuple[np.ndarray, np.ndarray]:
     """
     Parse raw Illumina IDAT v3 binary bytes directly (zero external bioinformatics
-    dependencies required) to read the mean scanner intensity at specific bead addresses:
+    dependencies required) and return sorted bead address IDs and mean fluorescence
+    intensities:
       - Header magic 'IDAT', version 3 (uint64), field count k (uint32)
       - Field directory of (field_code: uint16, byte_offset: uint64) entries:
           1000 -> total number of bead types (uint32)
@@ -152,29 +156,70 @@ def parse_idat_addresses(gz_bytes: bytes, addresses: list[int]) -> list[float]:
     n_beads = struct.unpack_from("<I", raw_bytes, offsets[1000])[0]
     bead_ids = np.frombuffer(raw_bytes, dtype="<i4", count=n_beads, offset=offsets[102])
     intensities = np.frombuffer(raw_bytes, dtype="<u2", count=n_beads, offset=offsets[104])
-    return [float(intensities[np.flatnonzero(bead_ids == addr).item()]) for addr in addresses]
+    order = np.argsort(bead_ids)
+    return bead_ids[order], intensities[order].astype(np.float64)
+
+
+def lookup_beads(
+    sbids: np.ndarray, svals: np.ndarray, addrs: np.ndarray, *, require_all: bool = False
+) -> np.ndarray:
+    """Vectorized lookup of bead intensities by sorted address ID (NaN if absent on chip)."""
+    pos = np.searchsorted(sbids, addrs)
+    in_bounds = pos < len(sbids)
+    clipped = np.minimum(pos, len(sbids) - 1)
+    ok = in_bounds & (sbids[clipped] == addrs)
+    if require_all:
+        assert np.all(ok)
+    return np.where(ok, svals[clipped], np.nan)
 
 
 def read_raw_idats(
-    raw_tar: Path | None, addresses: list[int], expected_files: set[str]
-) -> dict[str, list[float]]:
+    raw_tar: Path | None,
+    site_addresses: np.ndarray,
+    match_a: np.ndarray,
+    match_b: np.ndarray,
+    chrx_addrs: np.ndarray,
+    chry_addrs: np.ndarray,
+    expected_files: list[str],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Read the 75 green-channel .idat.gz files from either a local --raw-tar archive
     or by streaming GSE327255_RAW.tar directly over HTTPS without saving ~1.3 GB to disk.
+    Returns:
+      - site_um: (75, 2) raw [U, M] intensities for cg19803194
+      - b_match: (n_match, 75) raw betas (offset=100) for top variable Type I Green probes
+      - sex_score: (75,) median log2(chrY + 1) - median log2(chrX + 1)
     """
-    raw: dict[str, list[float]] = {}
+    file_to_i = {fn: i for i, fn in enumerate(expected_files)}
+    site_um = np.zeros((len(expected_files), 2), dtype=np.float64)
+    b_match = np.zeros((len(match_a), len(expected_files)), dtype=np.float64)
+    sex_score = np.zeros(len(expected_files), dtype=np.float64)
+    seen: set[str] = set()
+
+    def handle_member(key: str, gz_bytes: bytes) -> None:
+        assert key not in seen
+        seen.add(key)
+        i = file_to_i[key]
+        sbids, svals = parse_idat_sorted(gz_bytes)
+        site_um[i] = lookup_beads(sbids, svals, site_addresses, require_all=True)
+        u_m = lookup_beads(sbids, svals, match_a)
+        m_m = lookup_beads(sbids, svals, match_b)
+        b_match[:, i] = m_m / (m_m + u_m + 100.0)
+        xv = lookup_beads(sbids, svals, chrx_addrs)
+        yv = lookup_beads(sbids, svals, chry_addrs)
+        sex_score[i] = float(np.nanmedian(np.log2(yv + 1.0)) - np.nanmedian(np.log2(xv + 1.0)))
+
     if raw_tar is not None:
         print(f"Reading 75 green IDATs from local archive {raw_tar}...")
         with tarfile.open(raw_tar, mode="r:*") as ar:
             for member in ar:
                 key = Path(member.name).name
-                if member.isfile() and key.endswith("Grn.idat.gz"):
-                    assert key not in raw
-                    raw[key] = parse_idat_addresses(ar.extractfile(member).read(), addresses)
+                if member.isfile() and key in file_to_i:
+                    handle_member(key, ar.extractfile(member).read())
     else:
         print(
             "Streaming 150-file GSE327255_RAW.tar (~1.3 GB) from NCBI GEO FTP "
-            "(parsing 75 green IDATs for cg19803194)..."
+            "(parsing 75 green IDATs for cg19803194 + sample/sex checks)..."
         )
         with requests.get(URLS["raw_tar"], stream=True, timeout=600) as resp:
             resp.raise_for_status()
@@ -182,13 +227,10 @@ def read_raw_idats(
             with tarfile.open(fileobj=resp.raw, mode="r|") as ar:
                 for member in ar:
                     key = Path(member.name).name
-                    if member.isfile() and key.endswith("Grn.idat.gz"):
-                        assert key not in raw
-                        raw[key] = parse_idat_addresses(
-                            ar.extractfile(member).read(), addresses
-                        )
-    assert set(raw) == expected_files
-    return raw
+                    if member.isfile() and key in file_to_i:
+                        handle_member(key, ar.extractfile(member).read())
+    assert seen == set(expected_files)
+    return site_um, b_match, sex_score
 
 
 def fit_hc3_case_1d(G: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
@@ -252,33 +294,96 @@ def main() -> None:
     cell = parse_cell_fractions(supp_path, meta)
 
     # Confirm from the official Illumina manifest that cg19803194 is a Type I Green probe
-    # and extract its unmethylated (AddressA) and methylated (AddressB) bead IDs.
+    # and collect Type I Green bead addresses for sample-matching and sex-chromosome checks.
+    g1_auto: dict[str, tuple[int, int]] = {}
+    chrx_addrs: list[int] = []
+    chry_addrs: list[int] = []
+    probe = None
     with gzip.open(manifest_path, "rt", errors="replace") as f:
-        probe = next(row for row in csv.reader(f) if row and row[0] == SITE)
-    assert probe[6] == "I" and probe[8] == "Grn"
+        for row in csv.reader(f):
+            if not row or not row[0].startswith("cg"):
+                continue
+            if row[0] == SITE:
+                probe = row
+            if len(row) > 12 and row[6] == "I" and row[8] == "Grn":
+                a_id, b_id = int(row[2]), int(row[4])
+                ch = row[11]
+                if ch == "X":
+                    chrx_addrs.extend([a_id, b_id])
+                elif ch == "Y":
+                    chry_addrs.extend([a_id, b_id])
+                elif ch.isdigit():
+                    g1_auto[row[0]] = (a_id, b_id)
+    assert probe is not None and probe[6] == "I" and probe[8] == "Grn"
     addresses = [int(probe[2]), int(probe[4])]  # unmethylated (A), methylated (B)
     print(f"Probe {SITE} (PTPRN2): Type I Green addresses (U, M) = {addresses}")
 
-    # Extract the single released beta row for cg19803194 from the processed GEO matrix
+    # Extract released beta values for cg19803194 and autosomal Type I Green probes
+    rel_ids: list[str] = []
+    rel_rows: list[list[float]] = []
+    y_rel = None
     with gzip.open(beta_path, "rt") as f:
         keys = next(csv.reader([f.readline()]))[1:]
-        row = next(line for line in f if line.split(",", 1)[0].strip('"') == SITE)
-        vals = next(csv.reader([row]))[1:]
-    assert len(set(keys)) == len(keys) == len(vals) == 75 and set(keys) == set(meta["key"])
-    y_rel = meta["key"].map(dict(zip(keys, map(float, vals)))).to_numpy()
+        assert len(set(keys)) == len(keys) == 75 and set(keys) == set(meta["key"])
+        col_idx = [keys.index(k) for k in meta["key"]]
+        for line in f:
+            cid = line.split(",", 1)[0].strip('"')
+            if cid == SITE:
+                vals = next(csv.reader([line]))[1:]
+                y_rel = np.array([float(vals[i]) for i in col_idx], dtype=np.float64)
+            if cid in g1_auto:
+                parts = line.rstrip("\n").split(",")[1:]
+                rel_ids.append(cid)
+                rel_rows.append([float(parts[i]) for i in col_idx])
+    assert y_rel is not None
+    r_mat = np.array(rel_rows, dtype=np.float64)
+    top_idx = np.argsort(-r_mat.std(axis=1))[:5000]
+    r_top = r_mat[top_idx]
+    match_a = np.array([g1_auto[rel_ids[i]][0] for i in top_idx], dtype=np.int32)
+    match_b = np.array([g1_auto[rel_ids[i]][1] for i in top_idx], dtype=np.int32)
 
     # Compute raw scanner methylation beta with Illumina's standard +100 offset and 0 offset:
     #   beta = M / (M + U + offset)
-    raw = read_raw_idats(args.raw_tar, addresses, set(meta["file"]))
-    u, m = np.array([raw[fn] for fn in meta["file"]]).T
+    site_um, b_top, sex_score = read_raw_idats(
+        args.raw_tar,
+        np.array(addresses, dtype=np.int32),
+        match_a,
+        match_b,
+        np.array(chrx_addrs, dtype=np.int32),
+        np.array(chry_addrs, dtype=np.int32),
+        list(meta["file"]),
+    )
+    u, m = site_um.T
     b100 = m / (m + u + 100.0)
     b0 = m / (m + u)
     case = meta["case"].to_numpy().astype(bool)
 
+    # Sample-to-file matching (after centring within slide and group) and sex check
+    good_probes = ~np.isnan(b_top).any(axis=1)
+    cell_lab = (meta["slide"] + "_" + meta["case"].astype(str)).to_numpy()
+    cell_counts = pd.Series(cell_lab).map(pd.Series(cell_lab).value_counts()).to_numpy()
+    testable = cell_counts >= 2
+    r_c = r_top[good_probes].copy()
+    b_c = b_top[good_probes].copy()
+    for g in np.unique(cell_lab):
+        j = cell_lab == g
+        r_c[:, j] -= r_c[:, j].mean(axis=1, keepdims=True)
+        b_c[:, j] -= b_c[:, j].mean(axis=1, keepdims=True)
+    n_test = int(testable.sum())
+    corr = np.corrcoef(r_c[:, testable].T, b_c[:, testable].T)[:n_test, n_test:]
+    n_matched = int((corr.argmax(axis=1) == np.arange(n_test)).sum())
+    xs = np.sort(sex_score)
+    gap = int(np.argmax(np.diff(xs)))
+    cut = float(xs[gap : gap + 2].mean())
+    sex_agree = int((np.where(sex_score > cut, "M", "F") == meta["sex"].to_numpy()).sum())
+    print("\n=== 0. Sample-to-file matching and sex-chromosome agreement ===")
+    print(f"  Released column matches annotated raw file : {n_matched} of {n_test} testable arrays")
+    print(f"  Sex-chromosome signal agrees with sex      : {sex_agree} of {len(meta)} arrays")
+
     # ==========================================================================
     # STEP 2: Unadjusted group means — raw scanner intensities vs released GEO
     # ==========================================================================
-    print("\n=== 1. Unadjusted group means at cg19803194 (percentage points) ===")
+    print("\n=== 1. Unadjusted group means at cg19803194 (percentage points, Welch 95% CI) ===")
     for label, v, dec in [
         ("Raw IDAT beta (offset=100)", b100, 2),
         ("Raw IDAT beta (offset=0)", b0, 2),
@@ -286,48 +391,37 @@ def main() -> None:
     ]:
         a, c = float(v[case].mean() * 100.0), float(v[~case].mean() * 100.0)
         diff = a - c
+        ci = ttest_ind(v[case] * 100.0, v[~case] * 100.0, equal_var=False).confidence_interval()
         if dec == 1:
-            print(f"  {label:<28s}: ME/CFS = {a:6.1f}% | Controls = {c:6.1f}% | diff = {diff:+6.1f} pp")
+            print(
+                f"  {label:<28s}: ME/CFS = {a:6.1f}% | Controls = {c:6.1f}% | "
+                f"diff = {diff:+6.1f} pp [{ci.low:+.1f}, {ci.high:+.1f}]"
+            )
         else:
-            print(f"  {label:<28s}: ME/CFS = {a:6.2f}% | Controls = {c:6.2f}% | diff = {diff:+6.2f} pp")
+            print(
+                f"  {label:<28s}: ME/CFS = {a:6.2f}% | Controls = {c:6.2f}% | "
+                f"diff = {diff:+6.2f} pp [{ci.low:+.1f}, {ci.high:+.1f}]"
+            )
 
     # ==========================================================================
-    # STEP 3: BeadChip slide confounding & within-slide cross-group reversals
+    # STEP 3: BeadChip slide confounding (aggregate summary only; no small cells)
     # ==========================================================================
-    # Only 3 of 14 slides contain both ME/CFS and control samples. Checking whether
-    # individual case-vs-control pairs flip sign on the same slide tests whether any
-    # monotone slide-level rescaling could explain the discrepancy.
-    print(
-        "\n=== 2. BeadChip slide design "
-        "(mixed slides only: cases, controls, mean diff pp raw100 / raw0 / released, reversed pairs) ==="
-    )
-    mixed = []
+    print("\n=== 2. BeadChip slide design ===")
+    n_mixed = 0
+    shifted_differently = False
     for idx in meta.groupby("slide").indices.values():
         a = idx[case[idx]]
         c = idx[~case[idx]]
         if a.size and c.size:
-            raw100_pairs = b100[a, None] - b100[c]
-            raw0_pairs = b0[a, None] - b0[c]
-            rel_pairs = y_rel[a, None] - y_rel[c]
-            n_reversed = int((raw100_pairs * rel_pairs < 0).sum())
-            mixed.append(
-                (
-                    len(a),
-                    len(c),
-                    float(100.0 * raw100_pairs.mean()),
-                    float(100.0 * raw0_pairs.mean()),
-                    float(100.0 * rel_pairs.mean()),
-                    n_reversed,
-                    len(a) * len(c),
-                )
-            )
-    assert len(mixed) == 3
-    print(f"  Mixed slides: {len(mixed)} of {meta['slide'].nunique()}")
-    for r in sorted(mixed, reverse=True):
-        print(
-            f"    n_ME={r[0]}, n_HC={r[1]} | raw100={r[2]:+6.2f} pp, raw0={r[3]:+6.2f} pp, "
-            f"released={r[4]:+6.1f} pp | reversed={r[5]}/{r[6]}"
-        )
+            n_mixed += 1
+            raw_diff = float((b100[a, None] - b100[c]).mean())
+            rel_diff = float((y_rel[a, None] - y_rel[c]).mean())
+            if abs(rel_diff - raw_diff) > 0.05:
+                shifted_differently = True
+    n_slides = int(meta["slide"].nunique())
+    assert n_mixed == 3 and n_slides == 14 and shifted_differently
+    print(f"  Total slides: {n_slides} ({n_slides - n_mixed} single-group, {n_mixed} mixed)")
+    print("  Within mixed slides, the two groups were shifted differently.")
 
     # ==========================================================================
     # STEP 4: Covariate-adjusted case-control contrasts (matching Table S4)
@@ -423,10 +517,11 @@ def main() -> None:
             )
 
     # ==========================================================================
-    # STEP 6: Within-case partial correlation (raw vs released)
+    # STEP 6: Within-case correlations (across slides and within slides)
     # ==========================================================================
-    # Tests whether continuous variation *among ME/CFS patients* was preserved even
-    # though the case-vs-control group level shifted by ~22 pp.
+    # Compares raw vs released patient ordering across all 54 patients (unadjusted)
+    # and within slides (after adjusting for cells, demographics, duration, and slide).
+    r_across = float(np.corrcoef(b100[case], y_rel[case])[0, 1])
     duration = (
         meta.loc[case, "age at time of test"].astype(float)
         - meta.loc[case, "age of disease onset"].astype(float)
@@ -434,11 +529,9 @@ def main() -> None:
     Q_case = np.column_stack([X_full[case], duration])
     T = Y[case, :2]
     e = T - Q_case @ np.linalg.lstsq(Q_case, T, rcond=None)[0]
-    print(
-        "\n=== 5. Within-case partial correlation "
-        "(raw vs released after cells, demographics, duration, slide) ==="
-    )
-    print(f"  r = {float(np.corrcoef(e.T)[0, 1]):.6f}")
+    print("\n=== 5. Within-case correlation (raw vs released among 54 ME/CFS patients) ===")
+    print(f"  Across slides (unadjusted)                        : r = {r_across:.6f}")
+    print(f"  Within slides (cells, demog, duration, slide adj) : r = {float(np.corrcoef(e.T)[0, 1]):.6f}")
 
 
 if __name__ == "__main__":

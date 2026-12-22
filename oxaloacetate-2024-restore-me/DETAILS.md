@@ -30,7 +30,7 @@ All 7 of 7 `T.TEST` formulas in `Subgroup Analysis Chalder Fatigue Scale 8-9-202
 
 ## 4. Shift Tables (`t-eff-shift.sas`): Within-Arm McNemar vs. Between-Arm Fisher
 
-Footnote `[1]` of the deposited CRO SAS Shift printouts (`t-eff-shift.sas`) explicitly defines p = 0.0039 (2 x 0.5^9 = 1/256 = 0.003906) as a within-group exact McNemar test of diagonal symmetry, not a between-group test. Actual between-arm comparisons on those same tables slightly favor placebo:
+Footnote `[1]` of the deposited CRO SAS Shift printouts (`t-eff-shift.sas`) explicitly defines p = 0.0039 (2 x 0.5^9 = 1/256 = 0.003906) as a within-group exact McNemar test of diagonal symmetry, not a between-group test. Actual between-arm comparisons on those same shift tables show no difference between arms:
 
 - **Full Analysis Set (`Final <= 3`, normal):** Placebo 12 of 35 (34.3%) vs oxaloacetate 11 of 40 (27.5%), exact Fisher p = 0.6184. Shift from abnormal (> 3) to normal (<= 3): Placebo 8 of 29 (27.6%) vs oxaloacetate 9 of 38 (23.7%), Fisher p = 0.7811.
 - **Completers Set (`Final <= 3`, normal):** Placebo 9 of 28 (32.1%) vs oxaloacetate 11 of 37 (29.7%), Fisher p = 1.0000.

@@ -6,7 +6,7 @@ Paper: Bello-Chavolla et al., *Lancet Regional Health – Americas* (2024),
 Survey data: [INSP ENSANUT 2022](https://ensanut.insp.mx/encuestas/ensanutcontinua2022/descargas.php).
 Research use only; not medical advice.
 
-**Verdict:** Main claim affected (3.16x PEM-to-disability risk ratio) — the 7-point PEM proxy was awarded directly from the self-care disability outcome, and removing that circular item drops the risk ratio to 1.19 (n = 574); a smaller non-circular symptom-to-disability link still holds in the broader sample (n = 2,890, RR = 1.67).
+**Verdict:** Partial (reported PEM-to-disability risk ratio) — a circular item in the 7-point PEM proxy was awarded directly from the self-care disability outcome, inflating the reported disability risk ratio (removing the overlap lowers 3.16 to 1.19 in n = 574, though a non-circular symptom-to-disability link still holds in n = 2,890, RR = 1.67).
 
 ## Summary
 

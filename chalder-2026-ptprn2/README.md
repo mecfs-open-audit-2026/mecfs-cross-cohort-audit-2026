@@ -8,7 +8,7 @@ Public data:
 GEO (54 ME/CFS patients, 21 sedentary controls; `GPL21145` manifest) and open-access
 supplement Table S3.
 
-**Verdict:** Main claim affected — the 22-point saliva PTPRN2 methylation drop is absent in raw scanner files (-0.10 points) and arises during preprocessing across unmixed slides; within-patient symptom rankings were not tested.
+**Verdict:** Main claim affected — the 22-point saliva PTPRN2 methylation drop is absent in the raw scanner files (-0.10 points, 95% CI -2.5 to +2.3) and created by a slide-wise correction that had diagnosis in its model, in a design where 11 of 14 slides hold one group; a standard re-run on the deposited arrays does not reproduce the size, so the exact cause remains open.
 
 ## Summary
 
@@ -17,12 +17,19 @@ at the gene PTPRN2 (`cg19803194`) in ME/CFS patients compared with sedentary
 controls. When we read the raw Illumina microarray scanner files directly from NCBI
 GEO, before any downstream data-processing software is run, that difference is
 absent: patients average 74.97% methylation and controls average 75.07% (-0.10
-percentage points). Comparing each person's published value against their own raw
-scanner reading shows that data preprocessing shifted patients downward relative to
-controls by 21.52 percentage points, on arrays where 11 of 14 laboratory slides held
-only one group. This check isolates the group gap to a processing step rather than
-raw scanner signal, though it does not identify which code step caused the shift or
-test whether within-patient rankings relate to symptoms.
+percentage points, 95% CI -2.5 to +2.3). We checked that each released column
+matches its annotated raw file (73 of 73 testable arrays) and that
+sex-chromosome signals agree with the recorded sex (75 of 75). Comparing each
+person's published value against their own raw scanner reading shows that data
+preprocessing shifted patients downward relative to controls by 21.52
+percentage points, on arrays where 11 of 14 laboratory slides held only one
+group. For this probe type (Type I), the released log2-odds values are an exact
+slide-by-slide shift and rescaling of the raw values, with diagnosis included in
+the correction model, so the gap arises in the slide-correction step. Processing
+changed the group difference by more than 10 points at only 7 of 710,267
+released probes, and by more than 15 points only at this one. Re-running a
+standard version of this step on the 75 deposited arrays did not reproduce the
+gap, so the exact cause remains open.
 
 ## Main findings
 
@@ -34,36 +41,58 @@ models, the 22-point gap appears only after processing.
 
 | Comparison at `cg19803194` (ME/CFS minus controls) | Released GEO matrix | Raw scanner IDAT (`offset = 100`) | Within-sample shift (`released - raw`) |
 |---|---|---|---|
-| Unadjusted mean difference | -22.0 pp (63.6% vs 85.6%) | -0.10 pp (74.97% vs 75.07%) | -21.89 pp [-28.11, -15.67] |
+| Unadjusted mean difference | -22.0 pp (63.6% vs 85.6%) | -0.10 pp [-2.5, +2.3] (74.97% vs 75.07%) | -21.89 pp [-28.11, -15.67] |
 | Adjusted for Table S3 cell fractions | -21.85 pp [-27.76, -15.94] | -0.33 pp [-2.81, +2.16] | -21.52 pp [-27.61, -15.43] |
 | Adjusted for cells, age, sex, BMI, and slide | -11.99 pp [-25.33, +1.35] | -2.36 pp [-9.42, +4.71] | -9.64 pp [-19.25, -0.02] |
 
 Slide layout compounds the problem: only 3 of the 14 BeadChip slides mixed
-patients and controls. Pooling across the mixed slides, raw scanner differences
-are small while the released matrix shifts patients strongly downward relative
-to controls, and cross-group pairs on the same mixed slide reverse order between
-the raw files and the released table, which rules out any shared monotone
-rescaling of a slide.
+patients and controls (11 of 14 held only one group). Within mixed slides, the
+two groups were shifted differently, as happens when diagnosis is included in a
+slide correction. For released Type I probes, released log2-odds values are an
+exact slide-by-slide shift and rescaling of the raw values, with the two groups
+on a mixed slide sharing the scale but receiving different shifts (the paper
+describes an empirical-Bayes slide correction without naming a protected
+covariate, and elsewhere mentions a "phenotype-free model" in a sentence about
+BACON; the files establish the arithmetic form of the released values without
+assuming software defaults or claiming the authors mis-described their method).
+Processing changed the group difference by more than 10 points at only 7 of
+710,267 released probes, and by more than 15 points only at `cg19803194` (98%
+of released probes shift between -2.3 and +3.2 points). Re-running a standard
+version of the slide correction on the 75 deposited arrays yields only -1.3 to
+-2.5 points rather than -22, so the exact cause remains open. We also verified
+sample identity across the array: each released column matches its annotated raw
+file (73 of 73 testable arrays after centring within slide and group), and
+sex-chromosome signals agree with the recorded sex (75 of 75).
 
 ## What holds up and limits
 
 The authors deserve credit for depositing both the raw scanner `.idat.gz` archives
-and the processed matrix openly, which makes this verification straightforward. Our
-script does not identify which specific normalization, batch-correction, or
-filtering step produced the 21.52-point shift, and nothing here implies intent. In
-addition, within the 54 ME/CFS cases alone, raw and released methylation values
-still correlate closely (r = 0.977 after covariate and slide adjustment), so
-continuous variation among patients remains open and cannot be evaluated without
-linked clinical outcomes.
+and the processed matrix openly, which makes this verification straightforward.
+Re-running a standard slide correction on the 75 deposited arrays did not
+reproduce the 22-point gap, so its exact cause remains open, and nothing here
+implies intent. Within the 54 ME/CFS cases alone, raw and released methylation
+values still correlate closely within slides (r = 0.977 after covariate and
+slide adjustment), but across slides the order of patients changed substantially
+(r = 0.56), so analyses that split patients by a fixed methylation cut-off
+depend on the processing. Analyses that divide patients by the processed value
+at this site inherit the same dependence (34 of 54 patients fall on the same
+side of a same-sized split of the raw values). This check concerns `cg19803194`;
+the other seven sites listed in Table 2 show smaller raw differences (6 to 14
+points raw against 12 to 21 released) that are not array-wide significant. The
+paper reports no second method or cohort for this site. This check does not show
+that methylation there is identical in the two groups, and it does not test the
+paper's microRNA or cell experiments.
 
 ## Questions for the authors
 
 1. Which exact preprocessing pipeline, package versions, and design-matrix arguments
-   converted `GSE327255_RAW.tar` into `GSE327255_MatrixProcessedGEO_beta.csv.gz`,
-   and which step introduced the 21.52 percentage-point group shift at `cg19803194`?
-2. Because 11 of 14 slides held only one diagnostic group and cross-group pairs
-   reversed order within a mixed slide, was group-specific processing or a
-   slide-level batch adjustment such as `ComBat` applied across confounded slides?
+   converted `GSE327255_RAW.tar` into `GSE327255_MatrixProcessedGEO_beta.csv.gz`?
+   In particular, because the 14 BeadChip slides have 37 positions with no
+   deposited array, were arrays other than the 75 deposited ones included when
+   the slide correction was run, and was it run once or in separate sets?
+2. Because 11 of 14 slides held only one diagnostic group and the two groups
+   were shifted differently within mixed slides, was diagnosis included in a
+   slide-level batch adjustment applied across confounded slides?
 3. Which reported differentially methylated sites survive standard raw-IDAT
    preprocessing (for example, `minfi` `preprocessNoob` without diagnosis-confounded
    batch adjustment) while accounting for slide?

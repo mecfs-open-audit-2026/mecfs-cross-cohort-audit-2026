@@ -91,6 +91,10 @@ BH-FDR using the paper's p-values (0.019 and 0.032) are below 0.05.
   covariate with the same group correlation also leaves 0 in 79% of runs, the
   informative finding is the ~78%–79% effect-size shrinkage rather than the
   zero threshold count.
+- **Source Data vs Supplementary Table 2:** The five reported proteins could
+  not be regenerated from the deposited Source Data, whose control-group means
+  differ from Supplementary Table 2; the reason cannot be determined from the
+  files.
 - **Western-blot validation:** Samples were chosen using the 10-feature model's
   threshold; the blots were normalized to total protein and all three tested
   proteins were nominally higher in cases (p = 0.04–0.05, 7 cases vs 6
@@ -132,16 +136,17 @@ BH-FDR using the paper's p-values (0.019 and 0.032) are below 0.05.
 
 The paper's 0.91 headline is a cross-validated ROC-AUC (called "accuracy" in
 the abstract; Results, Fig. 3f, Table S3). Rebuilding the selection procedure
-inside folds across 200 fold assignments gives an AUC of 0.738 (95% interval
-0.65 to 0.81), matching our script's L1 nested CV offered all 34 clinical plus
-177 pre-screened protein features (0.7416, SD 0.0233) against 0.88–0.90 when
-features are selected on everyone first. Note that the 177 deposited proteins
-were themselves already pre-selected on all 132 participants. Comparing the
-inside-fold multi-omic AUC against `Mature DCs` alone (0.7512) gives difference
--0.01 (95% CI -0.10 to +0.07; no gain shown). By contrast, the paper's
-clinical-only figure (0.77) reproduces cleanly with all steps inside folds
-(0.7753 in our L2 ridge nested CV; 0.776 in independent inside-fold stepwise
-selection).
+inside folds across 200 fold assignments shows the score is inflated by about
+0.14–0.15, giving at most about 0.74–0.75 with selection inside folds (0.738
+and 0.748 across two derivations, matching our script's L1 nested CV on 34
+clinical plus 177 pre-screened proteins at 0.7416, SD 0.0233, against 0.88–0.90
+when features are selected on everyone first). Even this may be optimistic
+because the 177 deposited proteins were pre-selected on everyone. Proteins add
+nothing shown over clinical measures chosen the same way (difference -0.001,
+-0.075 to 0.072), and comparing the inside-fold multi-omic AUC against `Mature
+DCs` alone (0.7512) gives difference -0.01 (95% CI -0.10 to +0.07). A
+clinical-only model with selection inside folds gives about 0.75–0.78 (0.7753
+in our L2 ridge nested CV; 0.749–0.776 across inside-fold stepwise derivations).
 
 The final row adds 591 independent Gaussian null variables to approximate the
 un-deposited Olink pool (`0.6201`); simulation cannot restore the actual
@@ -157,7 +162,7 @@ selection give `0.711`).
 | Fixed 10-param post-selection 5-fold CV | 10 | 0.8928 (0.0156) | 0.9611 | Reproduces post-selection CV (paper: 0.91) |
 | Single feature: `Mature DCs` alone (5-fold CV) | 1 | 0.7512 (0.0080) | 0.9065 | No clear gain over this feature (-0.01 [-0.10, +0.07]) |
 | Inside-fold nested CV: all 34 clinical (L1) | 34 | 0.7475 (0.0266) | 0.8907 | Out-of-fold clinical model (L1) |
-| Inside-fold nested CV: all 34 clinical (L2) | 34 | 0.7753 (0.0144) | 0.9085 | Reproduces paper's 0.77 clinical-only model |
-| Inside-fold nested CV: 34 clinical + 177 pre-screened proteins (L1) | 211 | 0.7416 (0.0233) | 0.8871 | Selection inside folds (177 proteins still pre-screened) |
+| Inside-fold nested CV: all 34 clinical (L2) | 34 | 0.7753 (0.0144) | 0.9085 | Clinical-only inside-fold CV (~0.75–0.78 across derivations) |
+| Inside-fold nested CV: 34 clinical + 177 pre-screened proteins (L1) | 211 | 0.7416 (0.0233) | 0.8871 | At most ~0.74–0.75 inside folds (177 proteins pre-selected; diff vs clinical -0.001) |
 | Inside-fold nested CV: 177 pre-screened proteins only (L1) | 177 | 0.6927 (0.0318) | 0.8664 | Pre-screened proteins alone |
 | Sensitivity simulation: 34 clinical + 591 independent null features (L1) | 802 | 0.6201 (0.0483) | 0.8270 | Simulation- and model-dependent (correlated null gives ~0.711) |

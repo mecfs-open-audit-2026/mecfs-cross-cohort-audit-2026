@@ -8,7 +8,7 @@ and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
 parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
 features or code. Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (ME/CFS classifier and ME/CFS NODDI clusters) — in Huynh et al., sex/age alone score 0.74 and pre-CV feature selection inflates noise to 0.87; in Singh et al., FDR ran only on 11 pre-filtered clusters (both ME/CFS clusters drop out under wider correction, whereas three Long COVID brainstem clusters hold up).
+**Verdict:** Partial (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only AUC 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
 
 ## Summary
 
@@ -19,12 +19,14 @@ al.), without releasing feature tables or code. In Huynh et al., patients and
 controls differed sharply in sex (71.7% vs 34.3% female) and age (45.1 vs 39.9
 years) — demographics that alone reach AUC = 0.738 and were preserved by
 `CovBat` — while selecting 26 features across all participants before
-cross-validation leaks test labels and inflates pure white noise from
-AUC = 0.49 to 0.867. In Singh et al., false-discovery adjustment ran only on
-the 11 clusters already filtered below p = 0.05; three Long COVID brainstem
-clusters hold up across wider corrections, whereas both ME/CFS clusters drop
-out under broader family sizes, span only 8.6–12.4 native voxels after 8x
-upsampling, and accompany tables with impossible 95% confidence intervals.
+cross-validation leaks test labels and yields AUC = 0.867 on simulated pure
+white noise (vs 0.49 when nested inside folds). In Singh et al.,
+false-discovery adjustment ran only on the 11 clusters already filtered below
+p = 0.05; three Long COVID brainstem clusters hold up across wider corrections,
+whereas the two ME/CFS clusters are fragile rather than refuted (surviving
+correction over the paper's 18 maps, dropping out under broader family sizes),
+span only 8.6–12.4 native voxels after 8x upsampling, and accompany tables with
+impossible 95% confidence intervals.
 
 ## Main findings
 

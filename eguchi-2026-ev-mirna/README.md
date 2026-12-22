@@ -7,7 +7,7 @@ Springer ESM workbooks `MOESM5`–`MOESM8` (550 miRNAs x 20 subjects), PMC XML, 
 independent GEO ME/CFS vesicle cohort
 [`GSE141770`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE141770) (15 vs 15).
 
-**Verdict:** Main claim affected — the 30- to 65-fold vesicle miRNA gap tracks one global low-RNA abundance axis (75% of variance), leaving 0 of 7 tested markers significant after abundance adjustment and 0 of 9 replicating in `GSE141770`; modest effects remain open at n = 6 per group.
+**Verdict:** Main claim affected — the 30- to 65-fold vesicle miRNA gap tracks one overall-abundance axis of unknown cause (75% of variance; low-RNA comparison samples are the simplest account), leaving 0 of 7 tested markers significant after abundance adjustment and 0 of 9 replicating in `GSE141770` on a different platform and control type; modest effects remain open at n = 6 per group.
 
 ## Summary
 
@@ -19,8 +19,9 @@ single component captures 74.7% of all variance across 550 microRNAs, and 62 mar
 individually separate the groups perfectly. Adjusting for two general plasma-vesicle
 abundance markers cuts significant hits by 93% (485 to 34) and leaves 0 of 7 tested
 headline biomarkers significant after multiple-testing adjustment. In an independent
-public ME/CFS vesicle cohort (`GSE141770`), 0 of 9 available markers replicate and
-overall abundant microRNA levels do not differ (p = 0.619).
+public ME/CFS vesicle cohort (`GSE141770`, on a different platform and control type),
+0 of 9 available markers replicate and overall abundant microRNA levels do not differ
+(p = 0.619).
 
 ## Main findings
 

@@ -9,7 +9,7 @@ Public data:
 Insight's 2023 corrected Germain et al. supplement (`jci.insight.157621.sdd1.xlsx`,
 [DOI 10.1172/jci.insight.157621](https://doi.org/10.1172/jci.insight.157621)).
 
-**Verdict:** Main claim affected — most follow-up standing and cognitive targets were filled in from health surveys, all 12 predicted scores act like one patient-vs-control score, and the external Cornell validation sheet carries 591 shifted labels; cross-sectional immune and microbiome shifts were not audited here.
+**Verdict:** Symptom-score prediction not supported (classifier accuracy not tested here) — 213 of 257 follow-up standing-test scores equal the mean of the 6 participants with the closest baseline survey answers, 12 predicted scores mostly reflect diagnosis (with a weak overall-severity signal in 3 of 6 models), and the external sheet shifts 591 labels; cross-sectional immune and microbiome shifts were not audited here.
 
 ## Summary
 
@@ -21,8 +21,9 @@ reveals three data-pipeline issues. First, most follow-up standing scores (213 o
 averaging the 6 participants with the most similar RAND-36 health-survey responses
 (matching to 16 decimal places), although the main paper mentions imputation only
 for external features. Second, across all 6 models, the 12 predicted symptom scores
-behave like one single patient-versus-control score (median correlation 0.93 among
-patients) and none of the 12 beats simply guessing the group average. Third, the
+behave mostly like one single patient-versus-control score (median correlation 0.93
+among patients, with a weak overall-severity signal among patients in 3 of 6 models)
+and none of the 12 beats simply guessing the group average. Third, the
 archived Cornell spreadsheet used for external validation carries 591 row-shifted
 metabolite labels relative to JCI Insight's 2023 corrected file, altering over half
 (306 of 573) of the model's measured inputs.
