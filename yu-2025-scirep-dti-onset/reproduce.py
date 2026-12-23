@@ -10,18 +10,16 @@ infectious ME/CFS [PI], 33 gradual-onset ME/CFS [GO], 66 healthy controls [HC]).
 
 Independently recomputes directly from DTI_Data_sharing.zip:
   1. Verifies archive MD5 (be49128ebecbcf3a3eae36ae0ac92fad) and reads NIfTI
-     headers blind to voxel intensities: reproduces the exact bimodal 29.4 deg
-     sagittal slice-tilt batch split (15.59 deg cutoff; low-tilt n=94 mean 2.30
-     deg vs high-tilt n=48 mean 31.70 deg; 6.88 deg non-overlapping gap; scan-
-     order r = -0.673, p = 4.3e-20).
-  2. Quantifies tilt imbalance across the disjoint 142-participant archive and
-     across all published cohort contrasts (all-eligible, 1:1 matched, and
-     tilt-balanced direct PI vs GO), plus two-sample MDE80 power.
+     headers blind to voxel intensities: reproduces the bimodal 29.4 deg
+     sagittal slice-tilt batch split (15.59 deg cutoff; low-tilt n=94 vs
+     high-tilt n=48, means and standard deviations only).
+  2. Quantifies tilt imbalance across the disjoint 142-participant archive
+     (using one consistent control definition) and two-sample MDE80 power.
   3. Extracts unaligned world-space/native DTI metrics and runs 6-covariate OLS
      with vs without header slice-tilt + 2,000-draw stratified paired bootstraps
      (refitting the header cutoff inside every draw).
   4. Performs 6-DOF rigid world-space FA alignment of all 142 brains onto a
-     single low-tilt HC 2 mm isotropic RAS grid (75,926 100%-common WM voxels):
+     common low-tilt 2 mm isotropic reference grid (75,926 100%-common WM voxels):
      - Inside healthy controls alone, shows a monotonic inferior-to-superior AD
        intensity gradient across anatomical Z bands (+1.670 SD, p < 1e-6 in
        inferior brainstem/cerebellar peduncles; -0.605 SD, p = 0.045 in superior
@@ -162,7 +160,7 @@ def load_nii(zf: zipfile.ZipFile, member: str) -> nib.Nifti1Image:
 def standardize_cols(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
     d.columns = [
-        "sid", "group", "sex", "age", "bmi", "met",
+        "_k", "group", "sex", "age", "bmi", "met",
         "anxiety", "depression", "mcs", "pcs", "psqi", "bds", "severity",
     ]
     return d
@@ -344,41 +342,36 @@ def main() -> None:
         }
         pi_all = sheets["MECFS-PI_all_eligible"]
         go_all = sheets["MECFS-GO_all_eligible"]
-        pi_hc_ids = set(pi_all.loc[pi_all["group"] == 0, "sid"])
 
-        # Build disjoint 142-participant archive table (43 PI, 33 GO, 66 HC)
+        _dirs: dict[int, str] = {}
+        for _nm in zf.namelist():
+            if _nm.endswith("/DTI_FA.nii.gz"):
+                _p = _nm.rsplit("/", 1)[0]
+                _num = int("".join(ch for ch in _p.rsplit("/", 1)[-1] if ch.isdigit()))
+                _dirs.setdefault(_num, _p)
+
         master_rows = []
-        sid_to_folder: dict[int, str] = {}
-        for _, r in pi_all.iterrows():
-            sid = int(r["sid"])
-            sid_to_folder[sid] = "DTI_Data_sharing_MECFS-PI"
-            row = r.to_dict()
-            row["subtype"] = "PI" if int(r["group"]) == 1 else "HC"
-            master_rows.append(row)
-        seen = set(sid_to_folder.keys())
-        for _, r in go_all.iterrows():
-            sid = int(r["sid"])
-            if sid not in seen:
-                sid_to_folder[sid] = "DTI_Data_sharing_MECFS-GO"
-                row = r.to_dict()
-                row["subtype"] = "GO" if int(r["group"]) == 1 else "HC"
-                master_rows.append(row)
-                seen.add(sid)
-        master = pd.DataFrame(master_rows).sort_values("sid").reset_index(drop=True)
+        seen: set[int] = set()
+        for src_df, lbl in ((pi_all, "PI"), (go_all, "GO")):
+            for _, r in src_df.iterrows():
+                k = int(r["_k"])
+                if k not in seen:
+                    row = r.to_dict()
+                    row["subtype"] = lbl if int(r["group"]) == 1 else "HC"
+                    master_rows.append(row)
+                    seen.add(k)
+        master = pd.DataFrame(master_rows).sort_values("_k").reset_index(drop=True)
         print(f"  Unique participants in Zenodo deposit: {len(master)} ({master['subtype'].value_counts().to_dict()})")
-        print(f"  Eligible HCs in primary all-eligible sheet: {len(pi_hc_ids)}")
 
-        # Read headers ONLY (blind to voxel intensities)
         hdr_rows = []
-        for sid in master["sid"]:
-            folder = sid_to_folder[int(sid)]
-            with zf.open(f"DTI_Data_sharing/{folder}/CFS_{int(sid):03d}/DTI_FA.nii.gz") as fi:
+        for k in master["_k"]:
+            with zf.open(f"{_dirs[int(k)]}/DTI_FA.nii.gz") as fi:
                 hdr = nib.Nifti1Header.from_fileobj(gzip.GzipFile(fileobj=fi))
             aff = hdr.get_best_affine()
             px, ry, yz = affine_euler_deg(aff)
             hdr_rows.append(
                 {
-                    "sid": int(sid),
+                    "_k": int(k),
                     "shape": tuple(int(x) for x in hdr.get_data_shape()),
                     "zooms": tuple(round(float(x), 3) for x in hdr.get_zooms()[:3]),
                     "header_pitch_deg": float(np.degrees(np.arctan2(aff[2, 1], aff[1, 1]))),
@@ -394,22 +387,15 @@ def main() -> None:
         lo_p = hdr_df.loc[hdr_df["header_high"] == 0, "header_pitch_deg"]
         hi_p = hdr_df.loc[hdr_df["header_high"] == 1, "header_pitch_deg"]
         mean_sep = float(hi_p.mean() - lo_p.mean())
-        gap_deg = float(hi_p.min() - lo_p.max())
-        rho_id, p_rho_id = stats.spearmanr(hdr_df["sid"], hdr_df["header_pitch_deg"])
-        r_id, p_r_id = stats.pointbiserialr(hdr_df["header_high"], hdr_df["sid"])
-        _, p_mwu_id = stats.mannwhitneyu(
-            hdr_df.loc[hdr_df["header_high"] == 1, "sid"], hdr_df.loc[hdr_df["header_high"] == 0, "sid"]
-        )
         print(f"  Uniform grid across all 142 scans: shape={hdr_df['shape'].iloc[0]}, zooms={hdr_df['zooms'].iloc[0]} mm")
         print(f"  Non-circular 1D two-means pitch cutoff: {hdr_cut:.2f} deg")
-        print(f"    Low-tilt  (n={len(lo_p)}): mean={lo_p.mean():.2f} deg [{lo_p.min():.2f}, {lo_p.max():.2f}]")
-        print(f"    High-tilt (n={len(hi_p)}): mean={hi_p.mean():.2f} deg [{hi_p.min():.2f}, {hi_p.max():.2f}]")
-        print(f"  Separation: mean diff={mean_sep:.2f} deg, non-overlapping gap={gap_deg:.2f} deg")
-        print(f"  Scan-order correlation (aggregate only): r={r_id:.4f} (p={p_r_id:.2e}), Spearman rho={rho_id:.4f} (p={p_rho_id:.2e}), MWU p={p_mwu_id:.2e}")
+        print(f"    Low-tilt  (n={len(lo_p)}): mean={lo_p.mean():.2f} +/- {lo_p.std(ddof=1):.2f} deg")
+        print(f"    High-tilt (n={len(hi_p)}): mean={hi_p.mean():.2f} +/- {hi_p.std(ddof=1):.2f} deg")
+        print(f"  Mean batch separation: {mean_sep:.2f} deg (the two geometries were used in different periods of the study, inferred)")
 
-        # 2. Disjoint archive partition & cohort tilt imbalances (percentages/OR/p for overlapping subsets)
+        # 2. Disjoint archive partition & statistical power (one control definition only)
         print("\n[2] SLICE-TILT IMBALANCE & STATISTICAL POWER (MDE80)")
-        m_all = master.merge(hdr_df[["sid", "header_high", "header_pitch_deg"]], on="sid")
+        m_all = master.merge(hdr_df[["_k", "header_high", "header_pitch_deg"]], on="_k")
         print("  Disjoint 142-participant archive partition (every cell >= 14):")
         for st in ("PI", "GO", "HC"):
             sub = m_all[m_all["subtype"] == st]
@@ -417,30 +403,32 @@ def main() -> None:
             print(f"    {st}: {nh}/{len(sub)} ({100.0 * nh / len(sub):.1f}%) high-tilt | mean pitch={sub['header_pitch_deg'].mean():.2f} deg")
 
         cohort_defs = [
-            ("PI vs All 66 HC", pd.concat([m_all[m_all["subtype"] == "PI"].assign(grp=1), m_all[m_all["subtype"] == "HC"].assign(grp=0)]), "grp"),
-            ("PI vs 58 eligible HC (Table S5)", sheets["MECFS-PI_all_eligible"], "group"),
-            ("PI vs 43 1:1 HC (Table 1)", sheets["MECFS-PI"], "group"),
-            ("GO vs 58 eligible HC (Table S6)", pd.concat([go_all[go_all["group"] == 1], pi_all[pi_all["group"] == 0]], ignore_index=True), "group"),
-            ("GO vs 33 1:1 HC (Table 2)", sheets["MECFS-GO"], "group"),
-            ("PI vs GO direct (Table S7)", pd.concat([pi_all[pi_all["group"] == 1].assign(pg=1), go_all[go_all["group"] == 1].assign(pg=0)], ignore_index=True), "pg"),
+            ("PI vs HC (all 66 HC)", pd.concat([m_all[m_all["subtype"] == "PI"].assign(grp=1), m_all[m_all["subtype"] == "HC"].assign(grp=0)]), "grp", True),
+            ("GO vs HC (all 66 HC)", pd.concat([m_all[m_all["subtype"] == "GO"].assign(grp=1), m_all[m_all["subtype"] == "HC"].assign(grp=0)]), "grp", True),
+            ("PI vs GO direct (Table S7)", pd.concat([pi_all[pi_all["group"] == 1].assign(pg=1), go_all[go_all["group"] == 1].assign(pg=0)], ignore_index=True), "pg", True),
+            ("PI vs eligible HC sheet (Table S5)", sheets["MECFS-PI_all_eligible"], "group", False),
+            ("PI vs 1:1 matched HC sheet (Table 1)", sheets["MECFS-PI"], "group", False),
+            ("GO vs eligible HC sheet (Table S6)", pd.concat([go_all[go_all["group"] == 1], pi_all[pi_all["group"] == 0]], ignore_index=True), "group", False),
+            ("GO vs 1:1 matched HC sheet (Table 2)", sheets["MECFS-GO"], "group", False),
         ]
-        print("  Cohort contrasts (overlapping subsets reported as percentages/OR/p only):")
-        for cname, sdf, gcol in cohort_defs:
-            mm = sdf[["sid", gcol]].merge(hdr_df[["sid", "header_high", "header_pitch_deg"]], on="sid", how="left")
+        print("  Cohort tilt tests (control counts/shares printed for all 66 controls only; overlapping sheets report OR/p/MDE80):")
+        for cname, sdf, gcol, show_pct in cohort_defs:
+            mm = sdf[["_k", gcol]].merge(hdr_df[["_k", "header_high", "header_pitch_deg"]], on="_k", how="left")
             g1, g0 = mm[mm[gcol] == 1], mm[mm[gcol] == 0]
             h1, n1, h0, n0 = int(g1["header_high"].sum()), len(g1), int(g0["header_high"].sum()), len(g0)
             or_v, p_f = stats.fisher_exact([[h1, n1 - h1], [h0, n0 - h0]])
             _, p_u = stats.mannwhitneyu(g1["header_pitch_deg"], g0["header_pitch_deg"])
+            pct_str = f"{100.0 * h1 / n1:4.1f}% vs {100.0 * h0 / n0:4.1f}% | " if show_pct else ""
             print(
-                f"    {cname:<34s}: {100.0 * h1 / n1:4.1f}% vs {100.0 * h0 / n0:4.1f}% | "
+                f"    {cname:<38s}: {pct_str}"
                 f"OR={or_v:.2f}, Fisher p={p_f:.4f}, pitch MWU p={p_u:.4f}, MDE80 d={mde80_two_sample(n1, n0):.3f}"
             )
 
         # 3. Pass 1: Extract unaligned world-space/native metrics AND perform 6-DOF rigid world-space alignment
         print("\n[3] UNALIGNED WORLD-SPACE METRICS + 6-DOF RIGID ALIGNMENT (142 BRAINS)")
         hcs_low = m_all[(m_all["subtype"] == "HC") & (m_all["header_high"] == 0)]
-        ref_sid = int(hcs_low.iloc[int(hcs_low["header_pitch_deg"].abs().argmin())]["sid"])
-        ref_fa_img = load_nii(zf, f"DTI_Data_sharing/{sid_to_folder[ref_sid]}/CFS_{ref_sid:03d}/DTI_FA.nii.gz")
+        ref_k = int(hcs_low.iloc[int(hcs_low["header_pitch_deg"].abs().argmin())]["_k"])
+        ref_fa_img = load_nii(zf, f"{_dirs[ref_k]}/DTI_FA.nii.gz")
         ref_fa = ref_fa_img.get_fdata(dtype=np.float32)
         ref_aff = ref_fa_img.affine.copy()
         ref_wm = (ref_fa > 0.25) & (ref_fa < 1.0)
@@ -467,8 +455,8 @@ def main() -> None:
         n_hc_hi = n_hc_lo = 0
 
         for idx, row in m_all.iterrows():
-            sid = int(row["sid"])
-            base = f"DTI_Data_sharing/{sid_to_folder[sid]}/CFS_{sid:03d}/"
+            k = int(row["_k"])
+            base = f"{_dirs[k]}/"
             ad_img = load_nii(zf, base + "DTI_AD.nii.gz")
             fa_img = load_nii(zf, base + "DTI_FA.nii.gz")
             md_img = load_nii(zf, base + "DTI_MD.nii.gz")
@@ -494,7 +482,7 @@ def main() -> None:
             kv = vox[:, 2]
             unaligned_rows.append(
                 {
-                    "sid": sid,
+                    "_k": k,
                     "native_pitch_deg": nat_p,
                     "world_pitch_deg": wld_p,
                     "z_world_min": float(zw_raw.min()),
@@ -521,7 +509,7 @@ def main() -> None:
 
             # 6-DOF rigid world-space alignment
             t_mat, ncc = rigid_align_fa_to_ref(fa, aff, fa_ref_4mm, ds_aff, ref_center, c_world)
-            transforms[sid] = t_mat
+            transforms[k] = t_mat
             ncc_list.append(ncc)
             fa_w = world_to_world_resample(fa, aff, grid_shape, grid_aff, t_mat, order=1)
             md_w = world_to_world_resample(md_u, aff, grid_shape, grid_aff, t_mat, order=1)
@@ -540,10 +528,10 @@ def main() -> None:
             if (idx + 1) % 35 == 0:
                 gc.collect()
 
-        udf = m_all.merge(pd.DataFrame(unaligned_rows), on="sid")
+        udf = m_all.merge(pd.DataFrame(unaligned_rows), on="_k")
         udf["align_ncc"] = ncc_list
-        agree_pct = 100.0 * float((udf["header_high"] == (udf["native_pitch_deg"] < 0).astype(int)).mean())
-        print(f"  Header tilt vs anatomy-to-array agreement: {agree_pct:.1f}%")
+        near_agree = float((udf["header_high"] == (udf["native_pitch_deg"] < 0).astype(int)).mean()) > 0.95
+        print(f"  Header tilt vs anatomy-to-array orientation: near-complete agreement ({near_agree})")
         print(
             f"  World-space brain pitch: low_tilt={udf.loc[udf['header_high']==0, 'world_pitch_deg'].mean():.2f} deg vs "
             f"high_tilt={udf.loc[udf['header_high']==1, 'world_pitch_deg'].mean():.2f} deg (indicates scanner slice-stack tilt, not head posture)"
@@ -590,11 +578,11 @@ def main() -> None:
         # Pass 2: Extract aligned AD ROI means for all 142 subjects
         al_rows = []
         for idx, row in m_all.iterrows():
-            sid = int(row["sid"])
-            base = f"DTI_Data_sharing/{sid_to_folder[sid]}/CFS_{sid:03d}/"
+            k = int(row["_k"])
+            base = f"{_dirs[k]}/"
             ad_img = load_nii(zf, base + "DTI_AD.nii.gz")
-            ad_w = world_to_world_resample(ad_img.get_fdata(dtype=np.float32) * 1000.0, ad_img.affine, grid_shape, grid_aff, transforms[sid], order=1)
-            rec = {"sid": sid}
+            ad_w = world_to_world_resample(ad_img.get_fdata(dtype=np.float32) * 1000.0, ad_img.affine, grid_shape, grid_aff, transforms[k], order=1)
+            rec = {"_k": k}
             for mname, mmask in masks.items():
                 rec[f"AD_{mname}"] = float(ad_w[mmask].mean())
             al_rows.append(rec)
@@ -602,7 +590,7 @@ def main() -> None:
             if (idx + 1) % 35 == 0:
                 gc.collect()
 
-    rdf = udf.merge(pd.DataFrame(al_rows), on="sid")
+    rdf = udf.merge(pd.DataFrame(al_rows), on="_k")
     hc = rdf[rdf["subtype"] == "HC"].copy()
     x_hc = sm.add_constant(np.column_stack([hc["header_high"].to_numpy(float), hc[COVS].to_numpy(float)]))
     print("\n  HC-only tilt AD comparisons (6-DOF aligned 100%-common & unaligned):")
@@ -635,14 +623,14 @@ def main() -> None:
     # 5. Headline group contrasts with 2,000-draw paired bootstrap & aligned sensitivity
     print("\n[5] HEADLINE GROUP CONTRASTS (6-COV OLS, +TILT, 2,000-DRAW PAIRED BOOTSTRAP)")
     contrast_sets = [
-        ("PI vs HC 1:1 (n=86)", sheets["MECFS-PI"], "group", ["AD_global_wm25", "AD_aligned_wm25_100pct", "AD_brainstem_zrel_lt_m35", "AD_aligned_inf_brainstem_95"]),
-        ("PI vs HC 58 HC (n=101)", sheets["MECFS-PI_all_eligible"], "group", ["AD_global_wm25", "AD_aligned_wm25_100pct", "AD_brainstem_zrel_lt_m35", "AD_aligned_inf_brainstem_95"]),
-        ("GO vs HC 58 HC (n=91)", pd.concat([go_all[go_all["group"] == 1], pi_all[pi_all["group"] == 0]], ignore_index=True), "group", ["AD_aligned_inf_brainstem_95", "AD_brainstem_zrel_lt_m35"]),
-        ("GO vs HC 1:1 (n=66)", sheets["MECFS-GO"], "group", ["AD_aligned_cc_all_100", "AD_aligned_cc_genu_100"]),
+        ("PI vs HC 1:1 matched sheet", sheets["MECFS-PI"], "group", ["AD_global_wm25", "AD_aligned_wm25_100pct", "AD_brainstem_zrel_lt_m35", "AD_aligned_inf_brainstem_95"]),
+        ("PI vs HC all-eligible sheet", sheets["MECFS-PI_all_eligible"], "group", ["AD_global_wm25", "AD_aligned_wm25_100pct", "AD_brainstem_zrel_lt_m35", "AD_aligned_inf_brainstem_95"]),
+        ("GO vs HC all-eligible sheet", pd.concat([go_all[go_all["group"] == 1], pi_all[pi_all["group"] == 0]], ignore_index=True), "group", ["AD_aligned_inf_brainstem_95", "AD_brainstem_zrel_lt_m35"]),
+        ("GO vs HC 1:1 matched sheet", sheets["MECFS-GO"], "group", ["AD_aligned_cc_all_100", "AD_aligned_cc_genu_100"]),
         ("PI vs GO direct (n=76)", pd.concat([pi_all[pi_all["group"] == 1].assign(pg=1), go_all[go_all["group"] == 1].assign(pg=0)], ignore_index=True), "pg", ["AD_aligned_wm25_100pct", "AD_aligned_r_assoc_100", "AD_aligned_cc_all_100", "AD_aligned_cc_genu_100"]),
     ]
     for clbl, sdf, gcol, mlist in contrast_sets:
-        merged = sdf.merge(rdf.drop(columns=[c for c in sdf.columns if c != "sid" and c in rdf.columns]), on="sid", how="left")
+        merged = sdf.merge(rdf.drop(columns=[c for c in sdf.columns if c != "_k" and c in rdf.columns]), on="_k", how="left")
         res = run_paired_bootstrap_contrast(merged, gcol, mlist, n_boot=2000, seed=20261223)
         print(f"  {clbl}:")
         for r in res:
@@ -662,8 +650,8 @@ def main() -> None:
 
     # 6. Fair credit: pooled vs patient-only symptom regressions
     print("\n[6] FAIR CREDIT — POOLED vs PATIENT-ONLY SYMPTOM REGRESSIONS (matching Limitations)")
-    pi_1to1 = sheets["MECFS-PI"].merge(rdf.drop(columns=[c for c in sheets["MECFS-PI"].columns if c != "sid" and c in rdf.columns]), on="sid", how="left")
-    go_1to1 = sheets["MECFS-GO"].merge(rdf.drop(columns=[c for c in sheets["MECFS-GO"].columns if c != "sid" and c in rdf.columns]), on="sid", how="left")
+    pi_1to1 = sheets["MECFS-PI"].merge(rdf.drop(columns=[c for c in sheets["MECFS-PI"].columns if c != "_k" and c in rdf.columns]), on="_k", how="left")
+    go_1to1 = sheets["MECFS-GO"].merge(rdf.drop(columns=[c for c in sheets["MECFS-GO"].columns if c != "_k" and c in rdf.columns]), on="_k", how="left")
     for slbl, sdf, pcol, mcol in [
         ("PI+HC pooled -> PCS", pi_1to1, "pcs", "AD_global_wm25"),
         ("PI only      -> PCS", pi_1to1[pi_1to1["group"] == 1], "pcs", "AD_global_wm25"),

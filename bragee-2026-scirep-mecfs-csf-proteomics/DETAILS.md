@@ -10,7 +10,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Single-protein `limma` FDR | Explicitly discloses `0/902` proteins pass `FDR < 0.05` across all contrasts | Confirmed both in `DEPs_LIMMA` (`min adj.P.Val`: `POTS` `0.274`, `SvM` `0.144`, `SvL` `0.285`, `MvL` `0.995`) and in independent empirical Bayes refits (`0/902` FDR). | Confirmed verbatim |
 | Table 2 pairwise protein ratios | Abstract, Results, and Table 2 present pairwise ratios as FDR-significant (`q = 0.043–0.046`, `\|rho\| >= 0.75`) | Verbatim Rank #1–#10 match comes from `112` POTS-unadjusted severity DEPs (`3/14` proteins absent from `DEPs_LIMMA`) -> `6,063` pairs (`n = 10–15`, `51.6%–67.7%` missing). Within those `6,063` pairs, BH-FDR gives `0/6,063` (`q = 0.191–0.203`); Storey `pi0` collapse (`0.225–0.245`) forces `q = 0.043–0.046`. Full `393,951`-pair scan yields `0` hits (`min q = 0.678–0.867`). | Double-dipping + Storey `pi0` artifact |
 | Permutation null & nested CV | Not performed in manuscript | 200 null shuffles beat `\|rho\| >= 0.836` in `79.5%` (Pipeline A) and `78.5%` (Pipeline B), yield false Storey hits in `75.0%` (median `17.5`), and `0.0%` BH-FDR. Nested 5-fold CV (20 repeats): OOF `rho = +0.056` top-10 composite (`-0.029` top-1). | Pure noise matches Table 2; zero OOF generalization |
-| CSF blood / BBB axis | Excludes 2 macroscopically bloody taps; highlights complement and fibrin-clot pathways | `HBA1`/`HBB` span `10,524–27,802×`; `FGA` `257×`, `APOB` `272×`, `TF` `189×`, `C3` `141×`. PC1 (`19.0%` var) tracks composite BBB (`rho = -0.673, p = 3.40e-5`). Adjusting 901-protein severity screen for `+BBB`, `+POTS+RBC+BBB`, `+PC1`, or `+POTS+PC1` leaves `31–48/901` nominal vs `45.1` chance (`0` FDR). | Dominant CSF variation tracks plasma/BBB leakage |
+| CSF blood / BBB axis | A few patients with macroscopically bloody taps were excluded; highlights complement and fibrin-clot pathways | `HBA1`/`HBB` IQR `107–417×` (P10–P90 `2,430–6,964×`); `APOB` P10–P90 `73×`, `FGA` `27×`, `C3` `27×`, `C4BPA` `16×`. PC1 (`19.0%` var) tracks composite BBB (`rho = -0.673, p = 3.40e-5`). Adjusting 901-protein severity screen for `+BBB`, `+POTS+RBC+BBB`, `+PC1`, or `+POTS+PC1` leaves `31–48/901` nominal vs `45.1` chance (`0` FDR). | Dominant CSF variation tracks plasma/BBB leakage |
 | External prior `YWHAG/NPTX2` | Cited from Oh et al. (2025) (pre-specified, not double-dipped) | `n = 18/31` (`41.9%` missing): Spearman `rho = 0.500 (p = 0.0347)`, KW `p = 0.1197`, unadj OLS `p = 0.0219`, `+POTS` `p = 0.0361`, `+POTS+RBC+BBB` `p = 0.0560`, `+POTS+PC1` `p = 0.0915`. | Borderline nominal trend; warrants independent cohort test |
 
 ## 2. Verbatim Table 2 Reproduction (Pre-Selected 6,063 Pool vs. Full 393,951 Matrix)
@@ -50,24 +50,24 @@ Nested 5-fold CV (20 repeats, re-selecting DEPs and top ratios strictly inside t
 
 PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`. Composite BBB score vs PC1: `rho = -0.673 (p = 3.40e-5)`; composite RBC score vs PC1: `rho = +0.314 (p = 0.085)`. Selected markers (`n` masked as `>= 27/31` whenever `27 <= n < 31` so `< 5` missingness is never exposed):
 
-| Marker | Observed `n` | Log2 range | Linear fold range | Spearman `rho` vs PC1 | PC1 `p` |
+| Marker | Observed `n` | Log2 IQR (linear fold) | Log2 P10–P90 (linear fold) | Spearman `rho` vs PC1 | PC1 `p` |
 |---|---:|---:|---:|---:|---:|
-| `HBA1` | 18/31 | 13.36 | 10,523.6× | +0.119 | 0.639 |
-| `HBB` | 16/31 | 14.76 | 27,802.3× | -0.106 | 0.696 |
-| `CA2` | 12/31 | 7.45 | 175.2× | +0.126 | 0.697 |
-| `PRDX2` | 31/31 | 6.41 | 85.0× | +0.357 | 0.0488 |
-| `FGA` | 31/31 | 8.00 | 256.6× | -0.440 | 0.0132 |
-| `APOB` | 19/31 | 8.09 | 271.7× | -0.307 | 0.201 |
-| `TF` | `>= 27/31` | 7.56 | 189.3× | -0.203 | 0.291 |
-| `C3` | `>= 27/31` | 7.14 | 140.8× | -0.478 | 0.00875 |
-| `C4BPA` | 19/31 | 6.54 | 93.3× | -0.568 | 0.0111 |
-| `SERPINA1` | 25/31 | 6.11 | 69.2× | -0.383 | 0.0587 |
-| `F2` | 31/31 | 2.98 | 7.9× | -0.839 | 3.83e-9 |
-| `GC` | 31/31 | 2.57 | 5.9× | -0.806 | 4.32e-8 |
-| `CFP` | 15/31 | 5.03 | 32.7× | -0.793 | 4.22e-4 |
-| `ITIH1` | 31/31 | 4.00 | 16.0× | -0.747 | 1.40e-6 |
-| `C9` | 31/31 | 3.51 | 11.4× | -0.710 | 7.67e-6 |
-| `PLG` | 31/31 | 3.22 | 9.4× | -0.700 | 1.17e-5 |
+| `HBA1` | 18/31 | 6.74 (107.2×) | 11.25 (2,429.9×) | +0.119 | 0.639 |
+| `HBB` | 16/31 | 8.70 (416.5×) | 12.77 (6,964.3×) | -0.106 | 0.696 |
+| `CA2` | 12/31 | 3.16 (8.9×) | 6.54 (93.0×) | +0.126 | 0.697 |
+| `PRDX2` | 31/31 | 2.30 (4.9×) | 4.61 (24.4×) | +0.357 | 0.0488 |
+| `FGA` | 31/31 | 2.09 (4.3×) | 4.74 (26.7×) | -0.440 | 0.0132 |
+| `APOB` | 19/31 | 5.23 (37.7×) | 6.20 (73.4×) | -0.307 | 0.201 |
+| `TF` | `>= 27/31` | 1.51 (2.9×) | 2.74 (6.7×) | -0.203 | 0.291 |
+| `C3` | `>= 27/31` | 2.15 (4.4×) | 4.74 (26.8×) | -0.478 | 0.00875 |
+| `C4BPA` | 19/31 | 2.14 (4.4×) | 4.03 (16.3×) | -0.568 | 0.0111 |
+| `SERPINA1` | 25/31 | 1.52 (2.9×) | 2.59 (6.0×) | -0.383 | 0.0587 |
+| `F2` | 31/31 | 0.87 (1.8×) | 1.69 (3.2×) | -0.839 | 3.83e-9 |
+| `GC` | 31/31 | 0.71 (1.6×) | 1.22 (2.3×) | -0.806 | 4.32e-8 |
+| `CFP` | 15/31 | 2.37 (5.2×) | 3.03 (8.2×) | -0.793 | 4.22e-4 |
+| `ITIH1` | 31/31 | 1.56 (3.0×) | 2.50 (5.7×) | -0.747 | 1.40e-6 |
+| `C9` | 31/31 | 0.91 (1.9×) | 1.91 (3.8×) | -0.710 | 7.67e-6 |
+| `PLG` | 31/31 | 0.94 (1.9×) | 2.34 (5.1×) | -0.700 | 1.17e-5 |
 
 901-protein ordinal severity and POTS linear screens (`45.1` nominal `p < 0.05` expected by chance):
 

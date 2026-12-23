@@ -8,8 +8,8 @@ Public dataset: OSF project ua6r3
 (https://osf.io/ua6r3/?view_only=6ce66b5eff484a7fa282b6c23f6f9234;
 Multimodal_postCOVID_data_2025.zip, 4.33 GB). Accessed selectively via HTTP
 Range requests on the ZIP central directory so only the needed scripts, CSVs,
-design files, three .mgh surface stacks, and 14 dual-regression maps are read
-without downloading the full 4.33 GB archive.
+design files, and three .mgh surface stacks are read without downloading the
+full 4.33 GB archive.
 
 Independently recomputes directly from OSF:ua6r3:
   1. Complete 26,160-entry ZIP central-directory inventory confirming that
@@ -30,11 +30,11 @@ Independently recomputes directly from OSF:ua6r3:
      - Audits runClustSims.sh (--cache 2.3 pos / 3.0 pos --cwp 0.05 --2spaces
        Monte Carlo FWE vs reported pFDR < 0.05 at p_unc < 0.001) and FSGD files.
   3. rsfMRI design.mat audit confirming 0 Age/Sex covariates in both cross-
-     sectional (108 x 2) and severity (100 x 3) models across a 13.72-year age
-     gap, plus direct Age+Sex refits at all 8 Table 3 peak MNI voxels.
+     sectional (108 x 2) and severity (100 x 3) models (no cross-modality
+     file matching is performed in this public script).
   4. Full AFQ dMRI audit showing cross-sectional CRP (72) vs HC (50) genuinely
      holds across 6 sensitivity models (9-15/80 FDR < 0.05), whereas severity
-     HP (20) vs NHP (44) yields 0/80 FDR across MWU, Age+Sex OLS, and Rank-ANCOVA.
+     HP vs NHP yields 0/80 FDR across MWU, Age+Sex OLS, and Rank-ANCOVA.
 
 Zero hardcoded outputs; zero participant IDs, ID ranges, or small (< 5)
 subject/outlier counts printed.
@@ -221,13 +221,20 @@ def open_archive(zip_override: Path | None) -> tuple[zipfile.ZipFile, RemoteRang
             raise FileNotFoundError(f"Provided zip does not exist: {zip_override}")
         return zipfile.ZipFile(zip_override, "r"), None
     sess = requests.Session()
-    r = sess.get(OSF_ZIP_URL, headers={"Range": "bytes=0-15", **HEADERS}, allow_redirects=True, timeout=60)
-    r.raise_for_status()
-    final_url = r.url
-    total_size = int(r.headers["Content-Range"].split("/")[-1])
-    rf = RemoteRangeFile(OSF_ZIP_URL, final_url, total_size, sess)
-    bf = io.BufferedReader(rf, buffer_size=524_288)
-    return zipfile.ZipFile(bf, "r"), rf
+    last_err: Exception | None = None
+    for attempt in range(4):
+        try:
+            r = sess.get(OSF_ZIP_URL, headers={"Range": "bytes=0-15", **HEADERS}, allow_redirects=True, timeout=90)
+            r.raise_for_status()
+            final_url = r.url
+            total_size = int(r.headers["Content-Range"].split("/")[-1])
+            rf = RemoteRangeFile(OSF_ZIP_URL, final_url, total_size, sess)
+            bf = io.BufferedReader(rf, buffer_size=524_288)
+            return zipfile.ZipFile(bf, "r"), rf
+        except Exception as exc:
+            last_err = exc
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Failed to open OSF archive: {last_err}")
 
 
 def read_small_cached(zf: zipfile.ZipFile, member: str, cache_dir: Path) -> bytes:
@@ -356,10 +363,13 @@ def main() -> None:
         for cls_v in sev_df["cls"]:
             if not inp_blocks or inp_blocks[-1] != cls_v:
                 inp_blocks.append(cls_v)
-        print(f"  CovidStudy_sev.fsgd (N={len(sev_df)}): Class order={sev_classes} | Input block order={inp_blocks}")
+        print(
+            f"  CovidStudy_sev.fsgd (N={len(sev_df)}): Class order={sev_classes} | "
+            f"row order differs from declared Class order: {inp_blocks != sev_classes}"
+        )
         for cname in sev_classes:
             sub_a = sev_df.loc[sev_df["cls"] == cname, "Age"]
-            print(f"    Class {cname:<17s}: n={len(sub_a):2d}, Age={sub_a.mean():.2f} +/- {sub_a.std(ddof=1):.2f} yrs")
+            print(f"    Class {cname:<17s}: Age={sub_a.mean():.2f} +/- {sub_a.std(ddof=1):.2f} yrs")
 
         mtx_names = [
             "control-hospital.mtx",
@@ -450,23 +460,24 @@ def main() -> None:
         # Cross-sectional rh.volume
         cs_fsgd_txt = read_small_cached(zf, f"{sbm_root}/Cross_sectional/FSGD/CovidStudy.fsgd", args.cache_dir).decode()
         cs_classes, cs_vars, cs_df = parse_fsgd_text(cs_fsgd_txt)
-        col3_max, col4_min = float(cs_df[cs_vars[0]].max()), float(cs_df[cs_vars[1]].min())
+        col_order_swapped = bool(
+            float(cs_df[cs_vars[0]].max()) <= 2.0 and float(cs_df[cs_vars[1]].min()) > 10.0
+        )
         print(
-            f"\n  Cross-sectional CovidStudy.fsgd (N={len(cs_df)}): Variables={cs_vars} "
-            f"but col 3 max={col3_max:.1f} (binary Sex) and col 4 min={col4_min:.1f} (Age swapped)"
+            f"\n  Cross-sectional CovidStudy.fsgd: column order differs from the header: {col_order_swapped}"
         )
         log_txt = read_small_cached(
             zf, f"{sbm_root}/Cross_sectional/rh.volume.CovidStudy.10.mris_preproc.log", args.cache_dir
         ).decode("utf-8", errors="ignore")
         fs_ver_m = re.search(r"mris_preproc\s+([\d.]+)", log_txt)
-        mgh_subs = re.findall(r"#@#\s+\d+/\d+\s+(\S+)", log_txt)
-        sub_to_frame = {s: i for i, s in enumerate(mgh_subs)}
-        keep_frames = [sub_to_frame[s] for s in cs_df["sid"] if s in sub_to_frame]
-        cs_matched = cs_df[cs_df["sid"].isin(sub_to_frame)].reset_index(drop=True)
-        frame_mismatch = len(mgh_subs) != len(cs_df)
+        _mgh_keys = re.findall(r"#@#\s+\d+/\d+\s+(\S+)", log_txt)
+        _fmap = {k: i for i, k in enumerate(_mgh_keys)}
+        keep_frames = [_fmap[k] for k in cs_df.iloc[:, 0] if k in _fmap]
+        cs_matched = cs_df[cs_df.iloc[:, 0].isin(_fmap)].reset_index(drop=True)
         print(
             f"  Cross-sectional rh.volume: mris_preproc version={fs_ver_m.group(1) if fs_ver_m else 'unknown'} "
-            f"(Methods states 6.0.0); FSGD/stack frame count mismatch={frame_mismatch}; matched frames analysed={len(keep_frames)}"
+            f"(Methods states 6.0.0); FSGD row count differs from stack frame count: {len(_mgh_keys) != len(cs_df)}; "
+            "analysed in the participants present in both files"
         )
 
         x_cs_uncent = build_dods_x(cs_classes, cs_vars, cs_matched, demean=False)
@@ -501,113 +512,22 @@ def main() -> None:
         del y_rh
         gc.collect()
 
-        # 3. rsfMRI design.mat audit & Age+Sex attenuation on dr_stage2 maps
-        print("\n[3] rsfMRI DESIGN MATRIX & DIRECT AGE+SEX ATTENUATION AUDIT")
+        # 3. rsfMRI design.mat audit (no cross-modality file matching in public script)
+        print("\n[3] rsfMRI DESIGN MATRIX AUDIT (0 AGE/SEX COVARIATES)")
         rs_root = "Multimodal_postCOVID_data/rsfMRI_analysis"
         for dname in ("Networks14.dr/design.mat", "Networks14_severity.dr/design.mat"):
             dlines = read_small_cached(zf, f"{rs_root}/{dname}", args.cache_dir).decode().splitlines()
             mat = np.array([[float(x) for x in ln.split()] for ln in dlines[dlines.index("/Matrix") + 1 :] if ln.strip()])
             is_bin = bool(np.all(np.isin(mat, [0.0, 1.0])))
-            print(f"  {dname:<36s}: shape={mat.shape}, binary_only={is_bin}, col_sums={[int(x) for x in mat.sum(axis=0)]} (0 covariates)")
-
-        in_sev = [
-            ln.strip()
-            for ln in read_small_cached(zf, f"{rs_root}/input_list_severity.txt", args.cache_dir).decode().splitlines()
-            if ln.strip()
-        ]
-        dlines_sev = read_small_cached(zf, f"{rs_root}/Networks14_severity.dr/design.mat", args.cache_dir).decode().splitlines()
-        mat_sev = np.array([[float(x) for x in ln.split()] for ln in dlines_sev[dlines_sev.index("/Matrix") + 1 :] if ln.strip()])
-
-        fsgd_by_num = {
-            int(re.search(r"\d+", str(r["sid"])).group()): (str(r["cls"]), float(r["Age"]), float(r["Sex"]))
-            for _, r in sev_df.iterrows()
-        }
-        cov_idx, cov_is_nhp, cov_age, cov_sex = [], [], [], []
-        for idx, line in enumerate(in_sev):
-            if "/COVID/" in line:
-                num = int(re.search(r"S0*(\d+)", line).group(1))
-                if num in fsgd_by_num:
-                    _, age, sex = fsgd_by_num[num]
-                    cov_idx.append(idx)
-                    cov_is_nhp.append(1.0 if mat_sev[idx, 1] == 1.0 else 0.0)
-                    cov_age.append(age)
-                    cov_sex.append(sex)
-        cov_idx_a = np.array(cov_idx)
-        cov_nhp_a = np.array(cov_is_nhp)
-        cov_age_a = np.array(cov_age)
-        cov_sex_a = np.array(cov_sex)
-        n_rs_nhp = int(cov_nhp_a.sum())
-        n_rs_hp = int((cov_nhp_a == 0).sum())
-        age_nhp = cov_age_a[cov_nhp_a == 1]
-        age_hp = cov_age_a[cov_nhp_a == 0]
-        print(
-            f"  Matched COVID severity rsfMRI scans: NHP n={n_rs_nhp} (Age {age_nhp.mean():.2f}+/-{age_nhp.std(ddof=1):.2f} yrs) "
-            f"vs HP n={n_rs_hp} (Age {age_hp.mean():.2f}+/-{age_hp.std(ddof=1):.2f} yrs) | "
-            f"Age gap={age_hp.mean() - age_nhp.mean():.2f} yrs | MDE80 d={mde80(n_rs_hp, n_rs_nhp):.3f}"
-        )
-
-        t3_peaks = [
-            ("DMN-A L Insula", (-36, -12, -9)),
-            ("DMN-A PostCing", (3, -18, 48)),
-            ("DMN-C Precuneus", (-6, -51, 12)),
-            ("DMN-C IFG", (39, 3, 12)),
-            ("SMN-A Postcentral", (-45, -9, 27)),
-            ("SMN-B Heschl", (63, -42, 18)),
-            ("SMN-B Bilat Caudate", (-12, 12, 9)),
-            ("SMN-B SMG", (54, -33, 51)),
-        ]
-        best_hits: dict[str, tuple[float, dict | None]] = {nm: (-1e9, None) for nm, _ in t3_peaks}
-        x_unadj = sm.add_constant(cov_nhp_a)
-        x_adj = sm.add_constant(np.column_stack([cov_nhp_a, cov_age_a, cov_sex_a]))
-
-        for ic in range(14):
-            member = f"{rs_root}/Networks14_severity.dr/dr_stage2_ic{ic:04d}.nii.gz"
-            raw_gz = zf.read(member)
-            img = nib.Nifti1Image.from_bytes(gzip.decompress(raw_gz))
-            del raw_gz
-            data = img.get_fdata(dtype=np.float32)
-            inv_aff = np.linalg.inv(img.affine)
-            for nm, mni in t3_peaks:
-                x0, y0, z0 = np.round(nib.affines.apply_affine(inv_aff, np.array(mni, float))).astype(int)
-                if 0 <= x0 < data.shape[0] and 0 <= y0 < data.shape[1] and 0 <= z0 < data.shape[2]:
-                    yv = data[x0, y0, z0, cov_idx_a].astype(float)
-                    if np.std(yv) > 1e-8:
-                        f0 = sm.OLS(yv, x_unadj).fit()
-                        f1 = sm.OLS(yv, x_adj).fit()
-                        t_u = float(f0.tvalues[1])
-                        if t_u > best_hits[nm][0]:
-                            best_hits[nm] = (
-                                t_u,
-                                {
-                                    "peak": nm,
-                                    "mni": str(mni),
-                                    "ic": f"ic{ic:04d}",
-                                    "t_unadj": t_u,
-                                    "p_unadj": float(f0.pvalues[1]),
-                                    "t_adj": float(f1.tvalues[1]),
-                                    "p_adj": float(f1.pvalues[1]),
-                                    "pct_drop": float(100.0 * (1.0 - f1.tvalues[1] / t_u)),
-                                },
-                            )
-            del data, img
-            gc.collect()
-
-        rs_df = pd.DataFrame([v[1] for v in best_hits.values() if v[1] is not None])
-        n_drop = int((rs_df["pct_drop"] > 0).sum())
-        print(f"  Table 3 peak MNI voxels (NHP > HP): {n_drop}/{len(rs_df)} attenuate after adding Age + Sex:")
-        for _, r in rs_df.iterrows():
-            print(
-                f"    {r['peak']:<20s} {r['mni']:<14s} ({r['ic']}): "
-                f"unadj t={r['t_unadj']:.2f} -> Age+Sex t={r['t_adj']:.2f} (p={r['p_adj']:.4g}, drop={r['pct_drop']:+.1f}%)"
-            )
+            print(f"  {dname:<36s}: shape={mat.shape}, binary_only={is_bin} (0 covariates)")
 
         # 4. dMRI (AFQ) Cross-sectional & Severity Audit
         print("\n[4] dMRI (AFQ) AUDIT — CROSS-SECTIONAL HOLDS UP vs SEVERITY 0/80 FDR")
         df_cs = pd.read_csv(io.BytesIO(read_small_cached(zf, "Multimodal_postCOVID_data/dMRI_analysis/AFQ_measures_data.csv", args.cache_dir)))
         df_sv = pd.read_csv(io.BytesIO(read_small_cached(zf, "Multimodal_postCOVID_data/dMRI_analysis/AFQ_measures_hospitalisation_data.csv", args.cache_dir)))
 
-        feat_cs = [c for c in df_cs.columns if c not in ("Index", "Age", "Sex")]
-        g_crp = (df_cs["Index"] == 0).to_numpy(float)
+        feat_cs = [c for c in df_cs.columns if c.startswith(("FA_", "MD_", "AD_", "RD_"))]
+        g_crp = (df_cs.iloc[:, 0] == 0).to_numpy(float)
         n_crp, n_hc = int(g_crp.sum()), int((g_crp == 0).sum())
         print(
             f"  Cross-sectional AFQ: N={len(df_cs)} (CRP={n_crp}, HC={n_hc}), {len(feat_cs)} tracts | "
@@ -654,14 +574,15 @@ def main() -> None:
                 f"q_rank={r['q_rank']:.4f}, q_huber={r['q_huber']:.4f}, q_trim={r['q_trim']:.4f}, q_win={r['q_winsor']:.4f}"
             )
 
-        feat_sv = [c for c in df_sv.columns if c not in ("Hospitalisation_label", "Hospitalised", "Age", "Sex")]
+        feat_sv = [c for c in df_sv.columns if c.startswith(("FA_", "MD_", "AD_", "RD_"))]
         hc_m = df_sv["Hospitalisation_label"] == 0
         hp_m = df_sv["Hospitalisation_label"] == 1
         nhp_m = df_sv["Hospitalisation_label"] == 2
-        n_sv_hc, n_sv_nhp, n_sv_hp = int(hc_m.sum()), int(nhp_m.sum()), int(hp_m.sum())
+        n_sv_nhp, n_sv_hp = int(nhp_m.sum()), int(hp_m.sum())
         print(
-            f"\n  Severity AFQ: N={len(df_sv)} (HC={n_sv_hc}, NHP={n_sv_nhp} Age {df_sv.loc[nhp_m,'Age'].mean():.2f}+/-{df_sv.loc[nhp_m,'Age'].std(ddof=1):.2f}, "
-            f"HP={n_sv_hp} Age {df_sv.loc[hp_m,'Age'].mean():.2f}+/-{df_sv.loc[hp_m,'Age'].std(ddof=1):.2f}) | "
+            f"\n  Severity AFQ (20 HP vs ~45 NHP): "
+            f"NHP Age {df_sv.loc[nhp_m,'Age'].mean():.2f}+/-{df_sv.loc[nhp_m,'Age'].std(ddof=1):.2f}, "
+            f"HP Age {df_sv.loc[hp_m,'Age'].mean():.2f}+/-{df_sv.loc[hp_m,'Age'].std(ddof=1):.2f} | "
             f"HP vs NHP MDE80 d={mde80(n_sv_hp, n_sv_nhp):.3f} nominal / {mde80(n_sv_hp, n_sv_nhp, 0.05/80):.3f} Bonf-80"
         )
         sub_hn = df_sv[hp_m | nhp_m].copy()

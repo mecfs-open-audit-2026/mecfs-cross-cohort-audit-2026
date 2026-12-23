@@ -186,4 +186,4 @@ OMP_NUM_THREADS=1 python clinical-trials-2025-2026-benchmark/reproduce.py
 See [DETAILS.md](DETAILS.md) for full upstream links, per-trial verification notes
 (including `BC007` Table 3 audit, `REVIVE` retraction notice, `tDCS+CT` and
 `Solriamfetol` multiplicity checks, Fibromyalgia companion details), all 14 separate
-unblinded/single-blind comparators, and the 3 verified exclusions plus 1 held trial.
+unblinded/single-blind comparators, and the 4 verified exclusions plus 1 held trial.

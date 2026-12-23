@@ -25,9 +25,10 @@ Independently recomputes directly from MOESM1_ESM.xlsx:
      Storey (min q = 0.678-0.867).
   4. Exact 200-permutation double-dipping simulation (both severity-only and
      POTS-adjusted pipelines) and nested 5-fold cross-validation (20 repeats).
-  5. Blood/RBC/BBB contamination & PC1 audit (HBA1/HBB >10,000-fold spread;
-     PC1 = 19.0% variance, BBB composite rho = -0.673, p = 3.4e-5; confound-
-     adjusted 901-protein severity screens sit at or below chance).
+  5. Blood/RBC/BBB variation & PC1 audit (wide HBA1/HBB and plasma/BBB IQR and
+     10th-90th percentile spread; PC1 = 19.0% variance, BBB composite rho =
+     -0.673, p = 3.4e-5; confound-adjusted 901-protein severity screens sit at
+     or below chance).
   6. Fair credit: externally pre-specified YWHAG/NPTX2 ratio (Oh et al. 2025).
 
 Zero hardcoded outputs; zero sample column identifiers, < 5 subgroup counts, or
@@ -625,7 +626,7 @@ def main() -> None:
     r_rbc_pc1, p_rbc_pc1 = stats.spearmanr(rbc_score, pc1)
     print(f"  Composite BBB score vs PC1: rho={r_bbb_pc1:+.3f} (p={p_bbb_pc1:.2e}) | Composite RBC score vs PC1: rho={r_rbc_pc1:+.3f} (p={p_rbc_pc1:.2e})")
 
-    print("  Selected RBC & plasma/BBB markers (masking n_obs > 26 & < 31 so missing <5 is never exposed):")
+    print("  Selected RBC & plasma/BBB markers (IQR and 10th-90th percentile spread; masking n_obs > 26 & < 31):")
     for m in ("HBA1", "HBB", "CA2", "PRDX2", "FGA", "APOB", "TF", "C3", "C4BPA", "SERPINA1", "F2", "GC", "CFP", "ITIH1", "C9", "PLG"):
         if m not in p2i:
             continue
@@ -633,9 +634,14 @@ def main() -> None:
         ok = np.isfinite(v)
         n_ok = int(ok.sum())
         n_lbl = "31/31" if n_ok == 31 else (">=27/31" if n_ok > 26 else f"{n_ok:2d}/31")
-        rng_l2 = float(np.nanmax(v) - np.nanmin(v))
+        q10, q25, q75, q90 = np.nanquantile(v, [0.10, 0.25, 0.75, 0.90])
+        iqr_l2 = float(q75 - q25)
+        p9010_l2 = float(q90 - q10)
         r_p1, p_p1 = stats.spearmanr(v[ok], pc1[ok])
-        print(f"    {m:<10s} n={n_lbl:<7s} | range={rng_l2:5.2f} log2 ({2.0 ** rng_l2:8.1f}x) | rho_PC1={r_p1:+.3f} (p={p_p1:.2e})")
+        print(
+            f"    {m:<10s} n={n_lbl:<7s} | IQR={iqr_l2:4.2f} log2 ({2.0 ** iqr_l2:6.1f}x) | "
+            f"P10-P90={p9010_l2:5.2f} log2 ({2.0 ** p9010_l2:7.1f}x) | rho_PC1={r_p1:+.3f} (p={p_p1:.2e})"
+        )
 
     print("\n  901-protein ordinal severity & POTS screens (expected null p < 0.05 = 45.1):")
     screen_specs = [

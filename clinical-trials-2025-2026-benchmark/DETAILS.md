@@ -4,7 +4,7 @@ This document holds the full inclusion rules, upstream source links, expanded tr
 verification notes (39 core chronic Long COVID + 1 ME/CFS = 40 core PAIS trials; 43
 all chronic PAIS; 45 including acute-prevention; plus a separate 2-trial Fibromyalgia
 companion benchmark), all 14 separate unblinded or single-blind comparator trials,
-3 explicitly verified exclusions, and 1 secondary-only record held pending its
+4 explicitly verified exclusions, and 1 secondary-only record held pending its
 paywalled primary letter, backing [README.md](README.md). Research use only; not
 clinical advice.
 
@@ -509,7 +509,7 @@ were not masked to a placebo or sham control (or, in #11 `PAuSing-pCF` and #14
 
 ---
 
-## 7. Explicitly Verified Exclusions (3 Records) and Held Record (1)
+## 7. Explicitly Verified Exclusions (4 Records) and Held Record (1)
 
 - **`FLALOC` Epicatechin (`NCT06064838`, `PMC12941747`, *J Clin Med* Feb 13,
   2026, N = 46):** Excluded from the chronic Long COVID ledger because Table 1
@@ -533,6 +533,19 @@ were not masked to a placebo or sham control (or, in #11 `PAuSing-pCF` and #14
   changed 1.3 pts p = 0.066 vs C1-INH 0.6 pts p = 0.534), Pharming funding and
   medical writing, and self-contradictory SAE prose ("No SAEs were observed...
   One SAE (fatigue) was observed in the Arm 2 placebo group").
+- **Biačková et al. 2026 / Klírová et al. 2024 home F3/F4 tDCS (`ISRCTN10942585`,
+  *PLOS One* 21(6):e0351407, `PMID 42361028`, `Zenodo:21235449`; companion
+  primary trial *Sci Rep* 14:2193, Jan 25, 2024, `PMID 38272997`,
+  `PMC10810850`):** Excluded from the core 2025–2026 primary `>= 12`-week
+  chronic Long COVID RCT benchmark on two scope rules: (i) the 2026 *PLOS One*
+  article is a secondary exploratory EEG paper (`n = 26` analyzed, `0 of 56`
+  microstate tests `p < 0.05`, min `p = 0.166`, and `0 of 2` F3–F4 connectivity
+  tests) from a double-blind sham-controlled trial whose primary null clinical
+  RCT was already published January 25, 2024 (`Klírová et al. 2024`, `n = 33`
+  mITT, Week-4 `FIS` +11.7 favoring sham, 95% CI -11.1 to +34.5, `p = 0.6`,
+  `BF10 = 0.163`), and (ii) eligibility enrolled participants `> 1 month`
+  (`>= 4 weeks`) post-COVID rather than `>= 12 weeks`. Its clean open-data null
+  is consistent with the 2025–2026 null tDCS trials (`#2`, `#15`, `#38`).
 - **Held pending primary letter — `Anodal tDCS Magdeburg` (Mischke et al.,
   `DRKS00031294`, N = 40):** The open 2026 paper (`PMC12849268`, *BMC Neurosci*
   Jan 2026) explicitly states it reports secondary state-fatigue outcomes only
