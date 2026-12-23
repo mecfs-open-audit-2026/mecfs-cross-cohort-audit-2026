@@ -165,7 +165,7 @@ Broader benchmarks summarizing clinical trials or checking commonly cited lab as
 
 | Reference | Verdict | What it shows |
 |---|---|---|
-| [40 blinded Long COVID & ME/CFS RCTs (2025–2026)](clinical-trials-2025-2026-benchmark/) | Reference | Across 39 blinded chronic Long COVID efficacy trials, 35 found no primary benefit and 36 of 39 (92.3%) are null or fail multiple-test adjustment (37 of 40 including ME/CFS solriamfetol), with 0 replicated wins above clinical thresholds. |
+| [46 blinded Long COVID & ME/CFS RCTs & placebo meta-analysis (2024–2026)](clinical-trials-2025-2026-benchmark/) | Reference | Across 46 blinded chronic trials, 43 missed their primary endpoint with near-zero net benefit (g = +0.05) and +5.8 points mean placebo gain (40.7% responder rate). All 5 blinded antibody-removal trials were null, showing why open-label pilots need blinded controls. |
 | [SomaScan aptamer checks (COL2A1, APC, CD27)](somascan-aptamer-checks/) | Reference | Three protein probes cited as ME/CFS biomarkers each track a different protein or show opposite biology on independent assays (`COL1A1`, `HRG`, and an opposing mortality link), warranting direct binding checks. |
 | [Trial & assay methodology checks](trial-assay-checks/) | Reference | Four short checks: dichotomizing continuous `RituxME` scores accounts for roughly half of a 23-point gap, `DSQ-SF` coding choices, all 6 men landing in placebo in one trial, and `HRG` probe correlation. |
 
