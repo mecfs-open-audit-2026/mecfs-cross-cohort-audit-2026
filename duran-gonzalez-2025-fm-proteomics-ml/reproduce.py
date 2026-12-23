@@ -21,8 +21,9 @@ Independently recomputes directly from the public PRIDE archive:
   3. PRIDE checksum.txt run inventory (250 Bruker .d.RAW runs across 3 trays)
      and numeric sample-code checks (AUC 0.76 with bootstrap 95% CI, within-group
      shuffle alignment, Table 3 size/sign retention, and uninformative-number
-     calibration). Controls were spaced 4 per 24 runs; the deposit does not link
-     samples to wells (earlier plate-edge well assumption withdrawn).
+     calibration). Controls appear 4 in every 24 spreadsheet columns (first nine
+     blocks); the deposit does not link samples to wells (earlier plate-edge well
+     assumption withdrawn).
   4. Non-nested pre-CV selection and validation-AUC stopping audit on real vs
      shuffled labels, plus clean strictly nested 10x5 CV across raw non-imputed,
      in-fold imputed, and Perseus-imputed matrices and clean 5-fold permutation.
@@ -345,7 +346,7 @@ def main() -> None:
 
     print("\n[3] PRIDE CHECKSUM.TXT INVENTORY & NUMERIC SAMPLE-CODE CHECKS")
     print(f"  checksum.txt RAW files: {len(raw_parsed)} across trays {plate_counts}, Bruker runs {min(r[3] for r in raw_parsed)}-{max(r[3] for r in raw_parsed)}")
-    print("  Spreadsheet spacing: controls appear at regular intervals (4 in every 24 columns); deposit does not link samples to wells (earlier plate-well point withdrawn)")
+    print("  Spreadsheet spacing: controls appear at regular intervals (4 in every 24 spreadsheet columns across the first nine blocks); deposit does not link samples to wells (earlier plate-well point withdrawn)")
     print(
         f"  Numeric sample code (1..300; meaning undocumented): Ctrl med={np.median(nums[is_ctrl]):.1f} vs FM med={np.median(nums[fm]):.1f}, "
         f"MWU p={id_mwu_p:.3e} | ID-alone AUC={id_auc:.4f} (95% CI {id_ci_lo:.3f}-{id_ci_hi:.3f})"

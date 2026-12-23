@@ -6,10 +6,11 @@ PMID 42548544; DOI 10.3389/fimmu.2026.1805159).
 
 Public dataset: Zenodo 10.5281/zenodo.21283519
 (d.limma.result.PASC.Pos_vs_PASC.Neg.csv; 5,415 Olink Explore HT small
-extracellular vesicle proteins across the disclosed n = 13 PASC-positive vs
-n = 10 PASC-negative subset). Targeted ELISA measurements on 4 proteins
-(FN1, CFH, HGF, IL17RA) in the n = 20 vs 11 groups and individual per-person
-Olink NPX values are not publicly deposited and are not audited here.
+extracellular vesicle proteins across n = 13 PASC-positive vs n = 10
+PASC-negative participants, as printed in Table 1). Targeted ELISA measurements
+on 4 proteins (FN1, CFH, HGF, IL17RA) in the larger Figure 6 cohort and
+individual per-person Olink NPX values are not publicly deposited and are not
+audited here.
 
 Independently recomputes directly from the public Zenodo CSV:
   1. Exact protein counts, nominal p < 0.05 hit rate (268/5,415 = 4.95% vs
@@ -18,8 +19,8 @@ Independently recomputes directly from the public Zenodo CSV:
      not reported in the paper), and limma B-statistics (all 5,415/5,415 <= -3.75,
      below 50% posterior odds under the software's preset 1% prior).
   2. Implied limma moderated degrees of freedom across all proteins (~75.7% at
-     total df ~23.05 for n = 23 and ~24.3% at total df ~21.05 for n = 21,
-     consistent with an unadjusted two-group model).
+     full-screen df and ~24.3% at a lower df (fewer participants), consistent
+     with an unadjusted two-group model).
   3. Overall upward lean (59.2% logFC > 0) across mean-NPX (AveExpr) quartiles
      and arithmetic median centering (122 up vs 111 down; 4.30% at p < 0.05).
      Note: NPX is a relative scale per protein, not comparable across proteins,

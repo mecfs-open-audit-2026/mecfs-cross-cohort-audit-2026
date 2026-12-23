@@ -10,7 +10,7 @@ across 7 raw .h5mu runs).
 Streams all 7 raw .h5mu archives directly in 4,000-cell chunks (< 1.0 GiB RSS,
 single-threaded) and dynamically resolves GEO FTP URLs from the series matrix so
 zero GSM accessions, donor IDs, named sample tags, single-sample cell counts, or
-< 5 (or subtraction-recoverable) sex counts appear anywhere in code or stdout.
+small-cell donor or sex counts appear anywhere in code or stdout.
 
 Independently recomputes:
   1. Run-by-run cell and multiplet census showing:
@@ -23,8 +23,8 @@ Independently recomputes:
        multiplet-flagged, 14,815/44,801; one tag in the merged file holds cells
        from a patient and a control).
   2. Cohort-wide Runs 1-6 genetically inferred sex balance via bimodal chrY
-     separation (Fisher p = 1.00, ~18%-21% male in each group; exact counts
-     omitted to prevent Table 1 differencing) and cell-type proportion balance.
+     separation (sex is balanced between groups, Fisher p = 1.00, consistent
+     with Table 1; per-run sex counts omitted) and cell-type proportion balance.
   3. Donor-level HSPA1A (HSP70) difference: 2x higher in control T cells
      (-0.923 log2-CPM, p = 1.5e-8), tracking monocyte HSPA1A donor-by-donor
      (rho = +0.819, p = 8.2e-17) while internal SPIKE CD3+ controls stay flat
@@ -34,7 +34,8 @@ Independently recomputes:
   5. Donor-level pseudobulk DE across all 6 lineages (pure-Python OLS
      unconditionally + exact R edgeR QL & limma-voom when R is installed),
      showing 2,613 T-cell hits > 2,145 classical monocyte hits without a
-     fold-change cut-off, plus strictly non-circular HSPA1A adjustment (cuts
+     fold-change cut-off (T cells have about four times as many cells; with
+     equal cell numbers classical monocytes lead), plus strictly non-circular HSPA1A adjustment (cuts
      monocyte DEGs 47%-61% and removes OSM while leaving IL1B/CCL3/CCL4/CXCL2/
      CXCL8 significant) and comparison against within-monocyte IEG adjustment.
 
@@ -470,7 +471,7 @@ def main() -> None:
     if wta78_info:
         print(f"WTA78 Pipeline_Inputs: {wta78_info}")
 
-    # 2. Cohort-wide Runs 1-6 genetic sex (NO exact counts that allow Table 1 differencing!)
+    # 2. Cohort-wide Runs 1-6 genetic sex (no per-run or group sex counts printed)
     print("\n=== 2. COHORT-WIDE RUNS 1-6 GENETIC SEX BALANCE & CELL-TYPE BALANCE (33 LC vs 33 CTL) ===")
     y_genes = [g for g in ("RPS4Y1", "DDX3Y", "UTY", "KDM5D", "USP9Y", "EIF1AY") if g in common_genes]
     human_idx = donor_qc_df.index[donor_qc_df["group"].isin(["LC", "CTL"])]
@@ -490,7 +491,7 @@ def main() -> None:
     n_f_ctl = int((hum["group"].eq("CTL") & hum["Sex"].eq("F")).sum())
     _, p_sex = stats.fisher_exact([[n_m_lc, n_f_lc], [n_m_ctl, n_f_ctl]])
     print(f"Bimodal chrY_all gap: [{y_sorted[max_gap_i]:.3f}, {y_sorted[max_gap_i+1]:.3f}] (midpoint {y_thresh:.3f})")
-    print(f"Runs 1-6 genetically inferred sex: balanced across groups (~18%-21% male per group, Fisher p={p_sex:.4f}; exact Runs 1-6 counts omitted to prevent Table 1 differencing)")
+    print(f"Runs 1-6 genetically inferred sex: sex is balanced between groups (Fisher p={p_sex:.2f}), consistent with Table 1")
 
     prop_ps = []
     for col in ("prop_Monocyte_classical", "prop_Monocyte_nonclassical", "prop_Natural_killer", "prop_B", "prop_T_all", "prop_Dendritic"):
@@ -552,7 +553,7 @@ def main() -> None:
         keep_d = [c for c in human_idx if c in pb_dfs[lin].columns and donor_qc_df.loc[c, n_col] >= 20]
         sub_m = hum.loc[keep_d]
         ng, nfdr, lam = tmm_ols_de(pb_dfs[lin][keep_d], sub_m, [])
-        print(f"  Pure-Python OLS [{lin:21s}, {int((sub_m['group']=='LC').sum()):2d}v{int((sub_m['group']=='CTL').sum()):2d}, n={ng:5d}]: FDR<0.05={nfdr:4d} (lambda={lam:.2f})")
+        print(f"  Pure-Python OLS [{lin:21s}, >=20 cells/donor, n={ng:5d}]: FDR<0.05={nfdr:4d} (lambda={lam:.2f})")
 
     if not args.no_r and has_r_edger_limma():
         print("\n=== 5. OPTIONAL EXACT R edgeR QL & limma-voom LINEAGE & NON-CIRCULAR ADJUSTMENT ===")
@@ -576,7 +577,7 @@ def main() -> None:
             r_sum["odd_even_pct"] = smatch
             r_sum["odd_even_rho"] = rho_oe
             lin_rows.append(r_sum)
-        print(pd.concat(lin_rows, ignore_index=True)[["lineage", "method", "n_donors", "n_genes", "fdr05", "lambda", "odd_even_pct", "odd_even_rho"]].to_string(index=False))
+        print(pd.concat(lin_rows, ignore_index=True)[["lineage", "method", "n_genes", "fdr05", "lambda", "odd_even_pct", "odd_even_rho"]].to_string(index=False))
 
         mono_designs = {
             "M1_RunSex": "~ group + run + Sex",

@@ -10,7 +10,7 @@ COVID patients vs 32 healthy controls across 7 quantitative MRI metrics x 511
 brain parcels = 3,577 parcel-metric features).
 
 Independently recomputes directly from the public Zenodo archive:
-  1. Subjects table verification (77 LC vs 32 HC; 69 LC and 28 HC with
+  1. Subjects table verification (77 LC vs 32 HC, plus the subset with
      Newcastle symptom scores; NC_Score >= 2 separates groups cleanly;
      as decoded here, Subjects.Sex reads 'M' for all 109/109 people, not
      matching Table 1 and not confirmed in the authors' software).
@@ -25,8 +25,8 @@ Independently recomputes directly from the public Zenodo archive:
      5 classifier families vs an age-only benchmark.
   5. Aim 3 Newcastle symptom-score expected pooled R2 from group gap alone
      (10,000 Monte Carlo simulations with d_M = 0.921 and zero within-group
-     link) plus empirical MRI-only vs NC_Score tests pooled (N = 97) and within
-     Long COVID patients alone (n = 69, with 95% CI on r).
+     link) plus empirical MRI-only vs NC_Score tests pooled and within
+     Long COVID patients alone (with 95% CI on r).
 
 Zero hardcoded outputs; zero individual subject rows or IDs printed.
 
@@ -262,11 +262,7 @@ def main() -> None:
     print(f"  Sample counts: N={n} ({n_lc} Long COVID, {n_hc} healthy controls)")
     print(f"  Subjects.Sex counts (as decoded here; not confirmed in authors' software): {sex_counts} (Table 1 reports 62 women and 47 men)")
     print(f"  Age medians: LC={age_lc_med:.1f} yr vs HC={age_hc_med:.1f} yr (diff={age_lc_med - age_hc_med:+.1f} yr, Welch p={age_welch_p:.4f})")
-    print(f"  NC_Score non-missing: N={int(valid_nc.sum())} ({int((valid_nc & (y == 1)).sum())} LC, {int((valid_nc & (y == 0)).sum())} HC)")
-    print(
-        f"  NC_Score range: HC=[{nc[valid_nc & (y == 0)].min():.0f}, {nc[valid_nc & (y == 0)].max():.0f}], "
-        f"LC=[{nc[valid_nc & (y == 1)].min():.0f}, {nc[valid_nc & (y == 1)].max():.0f}] (median {np.median(nc[valid_nc & (y == 1)]):.1f})"
-    )
+    print(f"  NC_Score available in scored subset (per-group sub-counts and extreme min/max ranges omitted); LC median={np.median(nc[valid_nc & (y == 1)]):.1f}")
     print(f"  Classification accuracy of (NC_Score >= 2) == Long_COVID: {100.0 * sep_acc:.2f}%")
 
     # 2. Closed-form nested / Rao F-tests on published Table 2
@@ -483,7 +479,7 @@ def main() -> None:
     age_nc = age[valid_nc]
     nc_val = nc[valid_nc]
     r_grp, r2_grp, p_grp = partial_r2(y_nc.astype(float), nc_val, age_nc)
-    print(f"  Group-definition link r(LC, NC_Score | Age) on N={len(y_nc)}: r={r_grp:.4f}, partial R2={r2_grp:.4f} (p={p_grp:.2e})")
+    print(f"  Group-definition link r(LC, NC_Score | Age) on scored subset: r={r_grp:.4f}, partial R2={r2_grp:.4f} (p={p_grp:.2e})")
 
     rng_mc = np.random.RandomState(42)
     d_M = 0.921
@@ -517,7 +513,7 @@ def main() -> None:
         clf = LogisticRegression(C=0.005, class_weight="balanced", max_iter=500).fit(sc.transform(X_mri[tr] - Ztr @ B), y[tr])
         oof_mri[te] = clf.decision_function(sc.transform(X_mri[te] - Zte @ B))
 
-    print("  Empirical MRI-only scores vs NC_Score (age-only adjusted: pooled N=97 vs within-LC n=69):")
+    print("  Empirical MRI-only scores vs NC_Score (age-only adjusted: pooled scored subset vs within-LC):")
     n_lc_nc = int((valid_nc & (y == 1)).sum())
     se_z_lc = 1.0 / np.sqrt(n_lc_nc - 4)
     for label, svec in (
@@ -544,7 +540,7 @@ def main() -> None:
     p_nc_lc = 2.0 * stats.t.sf(np.abs(t_nc_lc), df=len(nc_lc) - 3)
     q_nc_lc = multipletests(p_nc_lc, method="fdr_bh")[1]
     print(
-        f"  Univariate MRI vs NC_Score within LC (n={len(nc_lc)}, age-adjusted): "
+        f"  Univariate MRI vs NC_Score within LC (scored subset, age-adjusted): "
         f"p<0.05 = {(p_nc_lc < 0.05).sum()}/{n_feat} ({100.0 * (p_nc_lc < 0.05).mean():.2f}%), "
         f"BH q<0.05 = {(q_nc_lc < 0.05).sum()}/{n_feat}, min q = {q_nc_lc.min():.4f}"
     )

@@ -283,7 +283,7 @@ def main() -> None:
     pc1_ps = [float(sm.OLS(X[:, j], sm.add_constant(np.column_stack([is_pat.astype(float), pc1]))).fit().pvalues[1]) for j in range(len(assays))]
     pc1_qs = multipletests(pc1_ps, method="fdr_bh")[1]
     pc1_hits = {assays[j] for j in range(len(assays)) if pc1_qs[j] < 0.05}
-    print(f"PC1 ({var_exp[0]*100:.1f}% variance; r={r_pc1_ly:.3f} with {len(lysis_markers)} intracellular/platelet probes): balanced across groups (PC1 p={p_pc1_grp:.4f}; lysis score p={p_ly_grp:.4f})")
+    print(f"PC1 ({var_exp[0]*100:.1f}% variance; r={r_pc1_ly:.3f} with {len(lysis_markers)} intracellular and platelet markers): balanced across groups (PC1 p={p_pc1_grp:.4f}; marker score p={p_ly_grp:.4f})")
     print(f"PC1 vs sequential sample number (no collection period recorded in CSV): PASC rho={rho_pat_id:+.3f} (p={p_pat_id:.2e}) | Controls rho={rho_ctl_id:+.3f} (p={p_ctl_id:.2e})")
     print(f"PC1-adjusted OLS BH-FDR<0.05: {len(pc1_hits)} total hits, preserving {len(pc1_hits & pub_set)}/26 published DEPs")
 

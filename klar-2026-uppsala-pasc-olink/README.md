@@ -24,7 +24,7 @@ The largest global axis of variation (`PC1`, 24.7% of variance) correlates tight
 |---|---|---|
 | Main 358-protein Welch BH-FDR < 0.05 | 26 / 26 match (23 up, 3 down; padj exact to 4 decimals) | Means and p-values match at printed precision |
 | Plate & well balance / across-plate check | Plate p = 0.157, well p = 0.480; 22–24/26 cross-plate sign, 6–7 p < 0.05 | All 26 same sign on both plates as expected for pooled selection (pooled `rho = +0.441`, shuffled p = 0.10*) |
-| Global `PC1` (24.7% var, r = 0.978 with 13 lysis probes) | Balanced (p = 0.659); `PC1`-adjusted OLS keeps 26/26 (61 total) | Varies with sample number in both groups; no period column in CSV |
+| Global `PC1` (24.7% var, r = 0.978 with 13 intracellular and platelet markers) | Balanced (p = 0.659); `PC1`-adjusted OLS keeps 26/26 (61 total) | Varies with sample number in both groups; no period column in CSV |
 | Table 1 BMI (26.3 ± 5.4 vs 24.3 ± 3.6 kg/m²) | Printed p = 0.96 vs ~0.008 equal-var (0.005–0.006 Welch; 0.015 rank)* | Printed p = 0.96 does not match (~2-unit gap); BMI not in CSV |
 | Table 1 categorical rows (Fisher's exact test) | High ed 0.47 vs 0.085; Secondary 0.18 vs 0.080; Wave 1 0.09 vs 0.045 | 4 rows match replacing non-events with group totals (one explanation); Wave 1 matches neither |
 

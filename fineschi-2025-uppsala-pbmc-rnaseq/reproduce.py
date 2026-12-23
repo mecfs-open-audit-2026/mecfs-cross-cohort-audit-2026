@@ -15,7 +15,7 @@ Independently recomputes from salmon.merged.gene_counts.tsv and SamplesPC.txt:
      weak in patients; deposit holds no site, date, or tube information) and
      overall OLS check showing adjusting for sample number does not weaken the
      patient-control list.
-  3. Within-patient Dyspnoea sample-order audit across all 13 published dyspnea
+  3. Within-patient Dyspnoea sample-number audit across all 13 published dyspnea
      genes (ALAS2, SLC4A1, LTF, HBA2, HBA1, HBB, PHOSPHO1, HBD, CA1, ANXA3,
      SELENBP1, DEFA3, CAMP).
   4. Stepwise covariate adjustment across pure 5.8S rRNA, pure NonPolyA, IEG,
@@ -289,7 +289,7 @@ def main() -> None:
     print(f"Median library depth: PAT {dep_pat.median():.2f}M vs CTL {dep_ctl.median():.2f}M (MWU p={dep_p:.4f})")
     print(f"Controls with symptom Score >= 20: {ctl_hi}/{n_ctl}")
 
-    # 2. Marker composites & sample-order drift
+    # 2. Marker composites & sample-number trends
     expr_genes = counts_by_name.index[counts_by_name.mean(axis=1) >= 5.0]
     le = logcpm.loc[expr_genes]
     rna58s_genes = sorted([g for g in expr_genes if re.match(r"^RNA5-8S", g)])
@@ -315,7 +315,7 @@ def main() -> None:
     ):
         meta[col], _ = composite_z(le, glist)
 
-    print(f"\n=== 2. TECHNICAL / CARRYOVER COMPOSITES & SAMPLE-ORDER DRIFT (n={len(expr_genes):,} expressed symbols) ===")
+    print(f"\n=== 2. MARKER COMPOSITES & SAMPLE-NUMBER TRENDS (n={len(expr_genes):,} expressed symbols) ===")
     print(f"Panel sizes: RNA58S={len(rna58s_genes)}, NonPolyA={len(nonpolya_genes)}, Globin={len(globin_genes)}, Neut={len(neut_genes)}, IEG={len(ieg_genes)}, JAK6=6, OXPHOS_nuc={len(oxphos_nuc_genes)}")
     pat_m = meta[meta["Condition"] == "PAT"]
     ctl_m = meta[meta["Condition"] == "CTL"]
@@ -342,8 +342,8 @@ def main() -> None:
     print(f"  JAK/STAT OLS effect-size retention after 5.8S rRNA adj: median={100.0*np.median(jak_ratios):.1f}% (all 6 remain raised; per-gene: {', '.join(f'{g}={100*r:.0f}%' for g, r in zip(jak6_genes, jak_ratios))})")
     print(f"  Overall OLS FDR<0.05 with vs without running sample_num: unadj={int((q_unadj_s<0.05).sum())} -> +sample_num={int((q_sn_adj<0.05).sum())} (does not weaken overall patient-control list)")
 
-    # 3. Within-patient Dyspnoea sample-order check (all 13 published genes)
-    print("\n=== 3. WITHIN-PATIENT DYSPNOEA 13-GENE SAMPLE-ORDER AUDIT (n=60 PATIENTS) ===")
+    # 3. Within-patient Dyspnoea sample-number check (all 13 published genes)
+    print("\n=== 3. WITHIN-PATIENT DYSPNOEA 13-GENE SAMPLE-NUMBER AUDIT (n=60 PATIENTS) ===")
     r_dys_sn, p_dys_sn = stats.spearmanr(pat_m["Dyspnoea"], pat_m["sample_num"])
     print(f"Patient Dyspnoea score vs sequential sample number: rho = {r_dys_sn:+.3f} (p = {p_dys_sn:.4f})")
     dys13 = ["ALAS2", "SLC4A1", "LTF", "HBA2", "HBA1", "HBB", "PHOSPHO1", "HBD", "CA1", "ANXA3", "SELENBP1", "DEFA3", "CAMP"]
