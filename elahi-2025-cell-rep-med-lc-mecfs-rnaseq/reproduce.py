@@ -18,13 +18,13 @@ Independently recomputes directly from live public downloads:
   2. Cell-type marker adjustment (7 whole-blood lineage scores + data-assigned
      sex stratum computed strictly in memory) and global library composition
      (MT%, ribosomal%, globin%, protein-coding%).
-  3. Sequencing lane and Novogene library-batch stratification (Lane 2 alone,
+  3. Sequencing lane and library-batch stratification (PRJNA1124905: Lane 2 alone,
      balanced Batch 1 alone [9 vs 9], within-control L3 vs L2, within-patient
-     Batch 3 vs Batch 1) pinpointing the GC cliff upstream of sequencing submission.
+     Batch 3 vs Batch 1) testing whether lane or submission batch accounts for the GC slope.
   4. Differential expression sensitivity in R (edgeR-QL & limma-voom, with
      --no-r pure-Python fallback): raw vs within-sample GC+length spline/loess
      normalization, 7 cell-score adjustment, balanced Batch 1, women-only,
-     6 headline genes (TFRC, NR3C1, ESR1, FOXP3, ESR2, GYPA), and exact
+     6 genes chosen from the text (TFRC, NR3C1, ESR1, FOXP3, ESR2, GYPA), and exact
      ~ group * sex interaction + main-effect MDE80 (men-only contrast and exact
      interaction power omitted because one sex-by-group cell is < 5).
 
@@ -261,8 +261,8 @@ tt_f_sp <- run_edger(y_f_sp, des_f, "groupLC")
 fmt_tt(tt_f_raw, "Women-only (raw edgeR-QL)")
 fmt_tt(tt_f_sp, "Women-only + GC+len spline")
 
-# Exact ~ group * sex interaction & headline genes (no men-only contrast)
-cat("\n=== 5. GROUP x SEX INTERACTION (~ group * sex) & HEADLINE GENES ===\n")
+# Exact ~ group * sex interaction & six genes chosen from the text (no men-only contrast)
+cat("\n=== 5. GROUP x SEX INTERACTION (~ group * sex) & SIX GENES CHOSEN FROM TEXT ===\n")
 des_int <- model.matrix(~ group * sex, data = meta)
 tt_int_er <- run_edger(y0, des_int, "groupLC:sexM")
 tt_int_sp <- run_edger(y_sp, des_int, "groupLC:sexM")
@@ -278,7 +278,7 @@ cat(sprintf("  edgeR-QL GC+len interaction: FDR<0.05=%d (min FDR=%.4f)\n", sum(t
 cat(sprintf("  limma-voom raw interaction:  FDR<0.05=%d (min FDR=%.4f)\n", sum(tt_int_vr$adj.P.Val < 0.05), min(tt_int_vr$adj.P.Val)))
 cat(sprintf("  limma-voom GC+len interact.: FDR<0.05=%d (min FDR=%.4f)\n", sum(tt_int_vg$adj.P.Val < 0.05), min(tt_int_vg$adj.P.Val)))
 
-cat("\n  Headline 6 genes (raw -> GC+len spline -> limma-voom GC -> women-only GC | group*sex FDR):\n")
+cat("\n  Six genes chosen from the text (raw -> GC+len spline -> limma-voom GC -> women-only GC | group*sex FDR):\n")
 for (g in c("TFRC", "NR3C1", "ESR1", "FOXP3", "ESR2", "GYPA")) {
   cat(sprintf("    %-6s (GC=%5.2f%%, len=%4dbp): raw=%+.3f (FDR=%.3g) | sp=%+.3f (FDR=%.3g) | voomGC=%+.3f (FDR=%.3g) | F_GC=%+.3f (FDR=%.3g) | int_FDR=%.3f\n",
               g, gc_tbl[g, "gc_pct"], gc_tbl[g, "tx_len"],
@@ -313,7 +313,7 @@ d_m_nom <- mde80_t(se_main, 34, 0.05)
 d_m_bon <- mde80_t(se_main, 34, 0.05 / length(genes))
 cat("\n=== 6. STATISTICAL POWER BOUNDS (80% POWER, TWO-SIDED alpha=0.05) ===\n")
 cat(sprintf("  Main effect (19 vs 17):         MDE80 d = %.3f (alpha=0.05) | %.3f (Bonferroni %d genes)\n", d_m_nom, d_m_bon, length(genes)))
-cat("  Group x Sex interaction:        could have detected only very large interactions (exact interaction power omitted)\n")
+cat("  Group x Sex interaction:        could have detected only large interactions (exact interaction power omitted)\n")
 cat(sprintf("  R subprocess Peak RSS (VmHWM):  %.2f MiB\n", get_vmhwm_mib()))
 """
 
@@ -449,7 +449,7 @@ def main() -> None:
     n_hc = int((meta["group"] == "HC").sum())
     print(f"Loaded GSE270045: {len(cnt)} genes x {len(meta)} whole-blood libraries ({n_lc} LC-ME/CFS, {n_hc} recovered controls)")
 
-    print("\n=== 1. SEQUENCING LANE & NOVOGENE LIBRARY-BATCH STRATIFICATION ===")
+    print("\n=== 1. SEQUENCING LANE & LIBRARY-BATCH STRATIFICATION (PRJNA1124905) ===")
     ct_lane = pd.crosstab(meta["group"], meta["lane"])
     _, p_lane = stats.fisher_exact(ct_lane.values)
     ct_batch = pd.crosstab(meta["group"], meta["batch"])

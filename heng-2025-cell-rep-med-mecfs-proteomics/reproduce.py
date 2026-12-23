@@ -10,26 +10,28 @@ Public data:
     PRIDE directory listing verifying uniform acquisition prefix).
   - PMC12765951 full-text XML (Methods, Results prose CIs, Table 2 DEPs) and
     published Supplementary Tables S1-S3 summary figures.
-  - Note: sample-to-group key and raw metabolomic/cytokine/flow tables are
-    restricted on Figshare and were not accessed.
+  - Note: the group assignment of the proteomics samples is not public (raw
+    metabolomic, immune, and demography data are stored on Figshare with
+    restricted access and were not accessed).
 
 Independently recomputes directly from live public downloads:
-  1. Exhaustive sample-order changepoint scan discovering an unlabelled
-     structural cliff between the first 98 and the last 24 samples in order of
-     sample number: FN1 AUROC=1.0000 (3.33x median-normalized), raw median jump
-     +21.8%, missingness jump 18.3% -> 24.8%, and complete-protein PC1
-     AUROC=0.9337.
-  2. Exact Block 1 vs Block 2 alignment with 26 of 28 published Table 2 protein
-     directions (binomial p=3.03e-6, Spearman rho=+0.5095) and raw-to-MNAR sign
-     inversions in 9 of the top 15 reported UP proteins (5 flipped by median
-     normalization alone; 4 more flipped by left-shifted MNAR imputation,
-     including #1 LYVE1), invariant across MNAR shifts -1.0 to -2.5 SD.
-  3. Four standalone published-table and text errors (independent of the
-     restricted group key): Table S3 broken monotonic power column (rho=-0.054,
-     17/17 understating two-sided Noether 80% power, 12/17 > 61/group), Table S2
-     CART full-dataset DEP preselection leakage + Disease duration + duplicated
-     IL-6/TNF, Methods IPA 'FDR < 0.05' vs unadjusted p < 0.05 & Table S1
-     missing FDR column (min q=0.3285), and prose medians outside their own 95% CIs.
+  1. Exhaustive sample-order changepoint scan identifying a step between the
+     first 98 and the last 24 samples in order of sample number: FN1
+     AUROC=1.0000 (3.33x median-normalized), raw median jump +21.8%,
+     missingness jump 18.3% -> 24.8%, and complete-protein PC1 AUROC=0.9337.
+  2. Exact Block 1 vs Block 2 direction agreement with 26 of 28 published Table 2
+     proteins after approximate median normalization and left-shifted MNAR
+     imputation (Spearman rho=+0.5095; unprocessed raw sign agreement also
+     printed) and direction changes in 9 of the 20 raised proteins in the
+     comparison of the two sets (5 flipped by median normalization alone; 4 more
+     by left-shifted MNAR imputation, including #1 LYVE1), invariant across MNAR
+     shifts -1.0 to -2.5 SD.
+  3. Standalone published-table and text checks (independent of group assignment):
+     Table S3 broken monotonic power column (rho=-0.054, 17/17 understating
+     two-sided Noether 80% power, 12/17 > 61/group), Table S2 CART full-dataset
+     DEP preselection + Disease duration, Methods IPA 'FDR < 0.05' vs unadjusted
+     p < 0.05 & Table S1 missing FDR column (min q=0.3285), and prose medians
+     outside their own 95% CIs.
   4. Exact MDE80 power bounds (n=61 vs 61).
 
 Zero raw sample labels, sample-number ranges beside counts, missing index lists,
@@ -178,7 +180,7 @@ def main() -> None:
     blk1 = pd.Series(np.arange(len(meta)) < best_pos, index=meta.index)
     blk2 = ~blk1
     n1, n2 = int(blk1.sum()), int(blk2.sum())
-    print(f"\n=== 1. UNLABELLED SAMPLE-ORDER DISCONTINUITY (FIRST {n1} vs LAST {n2} SAMPLES IN ORDER OF SAMPLE NUMBER) ===")
+    print(f"\n=== 1. SAMPLE-ORDER STEP (FIRST {n1} vs LAST {n2} SAMPLES IN ORDER OF SAMPLE NUMBER; CAUSE UNKNOWN) ===")
     for col_name, scale in [("fn1_raw", 1.0), ("obs_median", 1.0), ("miss_rate", 100.0)]:
         v1 = meta.loc[blk1, col_name].dropna() * scale
         v2 = meta.loc[blk2, col_name].dropna() * scale
@@ -239,8 +241,8 @@ def main() -> None:
             "mnar_l2": mnar_l2,
         })
     dep_df = pd.DataFrame(rows)
+    n_match_raw = int((np.sign(dep_df["raw_l2"]) == dep_df["pub_sign"]).sum())
     n_match_mnar = int((np.sign(dep_df["mnar_l2"]) == dep_df["pub_sign"]).sum())
-    p_binom = stats.binomtest(n_match_mnar, len(dep_df), 0.5, alternative="two-sided").pvalue
     pub_l2 = dep_df["pub_fc"].apply(lambda x: np.log2(x) if x > 0 else -np.log2(abs(x)))
     rho_dep, p_rho_dep = stats.spearmanr(pub_l2, dep_df["mnar_l2"])
 
@@ -256,29 +258,28 @@ def main() -> None:
         grid_matches[f"-{sh:.1f}SD"] = m_cnt
 
     up_df = dep_df[dep_df["pub_sign"] > 0]
-    top15_up = up_df.head(15)
-    raw_neg_top15 = top15_up[top15_up["raw_l2"] < 0]
-    flip_norm = raw_neg_top15[raw_neg_top15["norm_l2"] > 0]["gene"].tolist()
-    flip_mnar = raw_neg_top15[(raw_neg_top15["norm_l2"] < 0) & (raw_neg_top15["mnar_l2"] > 0)]["gene"].tolist()
+    raw_neg_up = up_df[up_df["raw_l2"] < 0]
+    flip_norm = raw_neg_up[raw_neg_up["norm_l2"] > 0]["gene"].tolist()
+    flip_mnar = raw_neg_up[(raw_neg_up["norm_l2"] < 0) & (raw_neg_up["mnar_l2"] > 0)]["gene"].tolist()
 
     fn1_norm_diff = float(X_mednorm_l2.loc["FN1", cols1].mean() - X_mednorm_l2.loc["FN1", cols2].mean())
     fn1_t, fn1_p = stats.ttest_ind(X_mednorm_l2.loc["FN1", cols1], X_mednorm_l2.loc["FN1", cols2], equal_var=True)
     lyve1 = dep_df.set_index("gene").loc["LYVE1"]
     efemp1 = dep_df.set_index("gene").loc["EFEMP1"]
 
-    print(f"  Block 1 vs Block 2 MNAR sign match with Table 2: {n_match_mnar}/{len(dep_df)} (exact two-sided binomial p={p_binom:.3e})")
+    print(f"  Block 1 vs Block 2 direction match with Table 2 (approximate preprocessing): {n_match_mnar}/{len(dep_df)} (unprocessed raw: {n_match_raw}/{len(dep_df)})")
     print(f"  Spearman(Table 2 signed log2FC, Block 1-vs-2 MNAR log2FC): rho={rho_dep:+.4f} (p={p_rho_dep:.4f})")
     print(f"  MNAR shift-grid sign matches (-1.0 to -2.5 SD): {grid_matches}")
-    print(f"  Top 15 published UP proteins with LOWER raw intensity in Block 1: {len(raw_neg_top15)}/15")
+    print(f"  In the comparison of the two sets, raised proteins (of {len(up_df)}) changing direction with processing: {len(flip_norm) + len(flip_mnar)}/{len(up_df)} (raw lower in Block 1: {len(raw_neg_up)}/{len(up_df)})")
     print(f"    Flipped UP by median normalization alone ({len(flip_norm)}): {', '.join(flip_norm)}")
     print(f"    Still negative after median norm, flipped UP only by MNAR ({len(flip_mnar)}): {', '.join(flip_mnar)}")
     print(f"  #1 LYVE1: obs Block 1={100*lyve1['pres_1']:.1f}% vs Block 2={100*lyve1['pres_2']:.1f}% | raw={lyve1['raw_l2']:+.3f} -> norm={lyve1['norm_l2']:+.3f} -> MNAR={lyve1['mnar_l2']:+.3f}")
     print(f"  EFEMP1 detection: Block 1={100*efemp1['pres_1']:.1f}% vs Block 2={100*efemp1['pres_2']:.1f}% (paper text: >70% ME/CFS vs <55% HC)")
     print(f"  FN1 median-norm Block 1 vs Block 2: log2FC={fn1_norm_diff:+.3f} ({2**fn1_norm_diff:.2f}x, t-test p={fn1_p:.3e})")
-    print("  Restricted Figshare group key not accessed: the step alone cannot give the printed size for most of the 28 proteins.")
+    print("  Group assignment of the proteomics samples is not public: without it nobody can tell whether patients and controls are unevenly spread across the step, and even at the most uneven spread the step would not reach the printed size for most of the 28.")
 
-    # 4. Four standalone published-table / prose errors (group-key independent)
-    print("\n=== 3. FOUR STANDALONE PUBLISHED-TABLE & PROSE CHECKS (KEY-INDEPENDENT) ===")
+    # 4. Standalone published-table / prose checks (independent of group assignment)
+    print("\n=== 3. STANDALONE PUBLISHED-TABLE & PROSE CHECKS (INDEPENDENT OF GROUP ASSIGNMENT) ===")
     s3 = pd.DataFrame([
         ("3HK", 0.283, 17), ("KYNA", -0.293, 18), ("QUIN", -0.216, 19),
         ("AMP (PBMC)", 0.203, 29), ("ADP (PBMC)", 0.240, 30), ("ATP/ADP (PBMC)", -0.297, 31),
@@ -294,7 +295,7 @@ def main() -> None:
     print(f"  (a) Table S3 power column monotonic ascending={s3['pub_n'].is_monotonic_increasing}: Spearman(|delta|, pub_n)={rho_s3:+.4f} (p={p_s3:.4f})")
     print(f"      Exact two-sided Noether 80% power: {s3['noether_n'].min()}-{s3['noether_n'].max()}/group | {(s3['pub_n']<s3['noether_n']).sum()}/17 understated | {(s3['noether_n']>61).sum()}/17 > study n=61/group")
 
-    print("  (b) Table S2 CART (114 inputs, AUC=96.2%): lists Disease duration (NA in HC), duplicates IL-6 & TNF, and enters 28 full-dataset preselected plasma DEPs (supplying 5 of 7 chosen tree features).")
+    print("  (b) Table S2 CART (114 inputs, AUC=96.2%): lists Disease duration (NA in HC) and enters 28 full-dataset preselected plasma DEPs (supplying 5 of 7 chosen tree features; can inflate AUC, size not estimated).")
 
     s1_p = [0.439, 0.735, 0.073, 0.234, 0.37, 0.34, 0.0497, 0.114, 0.952]
     s1_q = multipletests(s1_p, method="fdr_bh")[1]

@@ -12,15 +12,16 @@ Public data:
   - Raw 3D MRI NIfTI volumes (MRTool/SnPM13) were not reprocessed.
 
 Independently recomputes directly from live public downloads:
-  1. Unreported clinical, psychiatric, and CNS-medication confounders in
-     Clinical_fm_66.xlsx contradicting Methods exclusions: reported MINI
-     structured psychiatric categories, daily CNS-active medications (rounded
-     overall share plus reported classes), higher BMI (p=0.027), and higher
-     medical comorbidities (14/33 vs 5/33, Fisher p=0.028).
+  1. Clinical, psychiatric, and medication-class characteristics in
+     Clinical_fm_66.xlsx hard to reconcile with one reading of the Methods
+     exclusion sentence: reported MINI structured psychiatric categories, daily
+     CNS-active medications (rounded overall share plus reported classes),
+     higher BMI (p=0.027), and higher medical comorbidities (14/33 vs 5/33,
+     Fisher p=0.028).
   2. HAMA/HAMD mediation collinearity (Group-HAMA r=0.887, VIF=4.68, AUROC
      above 0.99), HAMA somatic item share (52.6% from items 7-13 vs 21.8% pure
-     psychological), and peak-voxel double-dipping context (3 of 4 adjusted
-     path-b tests null).
+     psychological), and peak-voxel selection context (3 of 4 adjusted path-b
+     tests null).
   3. Uniform Philips 3T Ingenia hardware and pulse sequences across all 132 BIDS
      JSONs (linked to Zenodo 6554870 via both deposits' shared native participant
      number rid / sub-XXX per Balducci et al. 2022 Scientific Data and
@@ -174,8 +175,8 @@ def main() -> None:
     n_fm, n_hc = len(fm), len(hc)
     print(f"Loaded Zenodo 6554870 Clinical_fm_66.xlsx: N={len(data)} (FM={n_fm}, HC={n_hc})")
 
-    # 1. Undisclosed clinical, psychiatric, and medication confounders (named reported categories only)
-    print("\n=== 1. UNREPORTED CLINICAL, PSYCHIATRIC & CNS-MEDICATION CONFOUNDERS ===")
+    # 1. Clinical, psychiatric, and medication-class characteristics (named reported categories only)
+    print("\n=== 1. CLINICAL, PSYCHIATRIC & MEDICATION-CLASS CHARACTERISTICS (Zenodo 6554870) ===")
     reported_curr_mini = ["5_mdda", "5_mddma", "5_tag_curr", "5_specpho"]
     mini_items = [
         ("Any of four reported current MINI disorders", int((fm[reported_curr_mini].fillna(0).sum(axis=1) > 0).sum())),

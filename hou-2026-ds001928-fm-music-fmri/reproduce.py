@@ -15,24 +15,27 @@ Public data:
   - Raw 4D fMRI NIfTI volumes were not reprocessed.
 
 Independently recomputes directly from live public downloads:
-  1. Exact zero-imputation reproduction of all 12 behavioral pain statistics in
-     BOTH papers (max |err| = 0.00049), contrasted with complete pain records.
+  1. Exact zero-filling reproduction of all 12 behavioral pain statistics in
+     BOTH papers (max |err| = 0.00049), contrasted with complete pain records
+     (the behavioral conclusion does not change).
   2. Complete-case pink-noise control and behavioral Music - Pink Noise
      Difference-in-Differences (fairness check: nominally significant DiD with
      higher pre-music baseline and indistinguishable post-run pain).
-  3. PMC13168264 Table 2 network-edge audit: all 12 of 12 reported p-values are
-     exact integer multiples of 1/5,000 (uncorrected permutation p-values,
-     non-monotonic with |t|), giving BH-FDR q = 1.000 across 10,011 Dosenbach
-     edges (54.06 expected under the null vs 12 observed).
-  4. Table 3 brain-behavior correlation audit across both papers: evaluating at
-     complete-case degrees of freedom moves 4 of 5 above p = 0.05 (reported
-     coarsely as p > 0.05 so complete-record df cannot be inverted), with 0 of 5
-     passing BH-FDR across the 5 rows or across tested families (24 / 44 pairs),
-     plus exact p mismatch for r = -0.474 at n = 20 (0.0347 vs 0.042).
-  5. Exact MDE80 power bounds (n = 20).
+  3. PMC13168264 Table 2 network-edge audit: all 12 of 12 reported p-values lie
+     on an inferred 1/5,000 grid (non-monotonic with |t|) and do not show the
+     stated permutation FDR correction across 10,011 Dosenbach edges (54.06
+     expected under the null vs 12 observed; edges not re-run).
+  4. Table 3 brain-behavior correlation audit across both papers: exact p-value
+     check at published n = 20 (exposing r = -0.474 exact p = 0.0347 vs printed
+     0.042); without zero-filled patients, with r held fixed and fewer patients
+     the p-values rise, some above 0.05, but r would change too, so whether the
+     correlations hold is undetermined (no count of how many cross 0.05 and no
+     complete-record p-values or fixed-r adjusted q-values are printed).
+  5. Exact MDE80 power bounds (n = 20; paired Bonferroni-10,011 = 1.652).
 
 Zero raw subject IDs, < 5 missing-record counts, side-by-side zero-imputed-vs-complete
-means, or exact complete-record t/p/q figures that reveal complete-record n are printed.
+means, counts of correlations crossing p = 0.05, or exact complete-record t/p/q
+figures that reveal complete-record n are printed.
 Research use only; not clinical advice.
 
 Usage:
@@ -126,7 +129,7 @@ def main() -> None:
     hc = df[df["group"] == "HC"].copy()
     print(f"OpenNeuro ds001928 participants.tsv: N={len(df)} female participants (FM={len(fm)}, HC={len(hc)})")
     print(f"  FM age={fm['age'].mean():.2f} +/- {fm['age'].std(ddof=1):.2f} yr | HC age={hc['age'].mean():.2f} +/- {hc['age'].std(ddof=1):.2f} yr")
-    print(f"  FM pre-experiment baseline pain rating mean = {fm['pi'].mean():.2f}/10 (confirming blank in-scanner cells are missing ratings, not zero pain)")
+    print(f"  FM pre-experiment baseline pain rating mean = {fm['pi'].mean():.2f}/10 (printed behavioral tables match only if blank in-scanner ratings count as zero)")
 
     try:
         tree_path = download_file(TREE_API_URL, args.cache_dir / "ds001928_tree.json", min_bytes=10_000)
@@ -143,7 +146,7 @@ def main() -> None:
     xml_a = pmc_a_path.read_text(encoding="utf-8", errors="replace")
     xml_b = pmc_b_path.read_text(encoding="utf-8", errors="replace")
     print(f"  PMC13168264 XML lists 'gender and age' as covariates in an all-female paired design: {'gender and age' in xml_a.lower()}")
-    print(f"  PMC13183803 XML Limitation claims 'without a separate control group': {'without a separate control group' in xml_b.lower()}")
+    print(f"  PMC13183803 XML Limitation #6 states 'without a separate control group' (without mentioning ds001928 control runs): {'without a separate control group' in xml_b.lower()}")
 
     # 2. Exact zero-imputation parity vs complete pain records (never printing <5 missing count or side-by-side df delta)
     print("\n=== 1. ZERO-IMPUTATION PARITY (ALL 12 PUBLISHED BEHAVIORAL STATS) vs COMPLETE PAIN RECORDS ===")
@@ -210,8 +213,8 @@ def main() -> None:
             f"Post-Music vs Post-Pink: indistinguishable ({coarse_p(p_post)})"
         )
 
-    # 4. PMC13168264 Table 2: exact 1/5,000 uncorrected permutation p-values & BH-FDR across 10,011 edges
-    print("\n=== 3. PMC13168264 TABLE 2: EXACT 1/5,000 UNCORRECTED PERMUTATION P-VALUES (10,011 EDGES) ===")
+    # 4. PMC13168264 Table 2: printed p-values on inferred 1/5,000 grid (edges not re-run)
+    print("\n=== 3. PMC13168264 TABLE 2: PRINTED P-VALUES ON INFERRED 1/5,000 GRID (10,011 EDGES) ===")
     t2 = pd.DataFrame([
         ("R ventral frontal - R vmPFC", 3.2234, 0.0032),
         ("R ventral frontal - L ant insula", 3.3303, 0.0044),
@@ -234,47 +237,35 @@ def main() -> None:
     q_10011 = multipletests(p_full, method="fdr_bh")[1][: len(t2)]
     ranks = stats.rankdata(t2["pub_p"].to_numpy(), method="ordinal")
     min_unclipped = float(np.min(t2["pub_p"].to_numpy() * m_edges / ranks))
-    print(f"  Table 2 edges with exact integer multiples of 1/5,000: {n_exact}/{len(t2)} (range {t2['pub_p'].min():.4f}-{t2['pub_p'].max():.4f})")
+    print(f"  Table 2 edges on inferred 1/5,000 grid: {n_exact}/{len(t2)} (range {t2['pub_p'].min():.4f}-{t2['pub_p'].max():.4f})")
     print(f"  Spearman(|t|, published p): rho={rho_tp:+.4f} (p={p_tp:.4f}; non-monotonic with |t|)")
     print(f"  Null expectation at p <= {t2['pub_p'].max():.4f} across {m_edges} Dosenbach edges: {m_edges * t2['pub_p'].max():.2f} expected vs {len(t2)} reported")
-    print(f"  BH-FDR across {m_edges} edges: smallest unclipped p*m/rank = {min_unclipped:.3f} -> all 12/12 edges clipped to q = {q_10011.min():.4f}")
+    print(f"  If these 12 were the smallest of {m_edges} edges, smallest unclipped p*m/rank = {min_unclipped:.3f} (BH q = {q_10011.min():.4f}); printed p-values do not show the stated correction (edges not re-run)")
 
-    # 5. Table 3 brain-behavior correlations across both papers
-    print("\n=== 4. TABLE 3 BRAIN-BEHAVIOR CORRELATIONS (BOTH PAPERS: COMPLETE-CASE DF & BH-FDR) ===")
+    # 5. Table 3 brain-behavior correlations across both papers (no complete-case count or p-value printed)
+    print("\n=== 4. TABLE 3 BRAIN-BEHAVIOR CORRELATIONS (PUBLISHED n = 20 CHECK; COMPLETE-CASE UNDETERMINED) ===")
     t3 = pd.DataFrame([
-        ("PMC13168264", "PI", "R fusiform - L mid insula", 0.449, 0.047, 24),
-        ("PMC13168264", "PU", "L mid insula - L PCC", 0.528, 0.017, 24),
-        ("PMC13183803", "PU", "fALFF R cerebellum_crus2", -0.454, 0.044, 44),
-        ("PMC13183803", "PI", "fALFF L mid occipital", 0.481, 0.032, 44),
-        ("PMC13183803", "PU", "ReHo L mid occipital", -0.474, 0.042, 44),
-    ], columns=["paper", "scale", "feature", "r", "pub_p", "m_fam"])
+        ("PMC13168264", "PI", "R fusiform - L mid insula", 0.449, 0.047),
+        ("PMC13168264", "PU", "L mid insula - L PCC", 0.528, 0.017),
+        ("PMC13183803", "PU", "fALFF R cerebellum_crus2", -0.454, 0.044),
+        ("PMC13183803", "PI", "fALFF L mid occipital", 0.481, 0.032),
+        ("PMC13183803", "PU", "ReHo L mid occipital", -0.474, 0.042),
+    ], columns=["paper", "scale", "feature", "r", "pub_p"])
 
     def r_to_p(r_val: float, n_val: int) -> float:
         df_r = n_val - 2
         return float(2.0 * stats.t.sf(abs(r_val) * np.sqrt(df_r / (1.0 - r_val**2)), df=df_r))
 
     t3["p_n20"] = [r_to_p(r, 20) for r in t3["r"]]
-    t3["p_cc"] = [r_to_p(r, n_cc) for r in t3["r"]]
-    t3["q_5_cc"] = multipletests(t3["p_cc"], method="fdr_bh")[1]
-    q_fam_20, q_fam_cc = [], []
-    for _, sub in t3.groupby("paper", sort=False):
-        m_f = int(sub["m_fam"].iloc[0])
-        q_fam_20.extend(multipletests(np.concatenate([sub["p_n20"].to_numpy(), np.ones(m_f - len(sub))]), method="fdr_bh")[1][: len(sub)])
-        q_fam_cc.extend(multipletests(np.concatenate([sub["p_cc"].to_numpy(), np.ones(m_f - len(sub))]), method="fdr_bh")[1][: len(sub)])
-    t3["q_fam_20"] = q_fam_20
-    t3["q_fam_cc"] = q_fam_cc
+    any_over_05_fixed_r = any(r_to_p(r, n_cc) >= 0.05 for r in t3["r"])
 
     for _, row in t3.iterrows():
-        p_cc_lbl = "p > 0.05" if row["p_cc"] >= 0.05 else "p < 0.05"
-        q5_lbl = "q > 0.05" if row["q_5_cc"] >= 0.05 else "q < 0.05"
-        qfam_lbl = "q > 0.5" if row["q_fam_cc"] >= 0.5 else ("q > 0.05" if row["q_fam_cc"] >= 0.05 else "q < 0.05")
         print(
-            f"  {row['paper']} | {row['scale']} x {row['feature']:26s} | r={row['r']:+.3f} (pub p={row['pub_p']:.3f}, exact@n=20={row['p_n20']:.4f}) | "
-            f"complete-case {p_cc_lbl} | BH q(5): {q5_lbl} | BH q(fam {row['m_fam']}): {qfam_lbl} (at n=20: {row['q_fam_20']:.3f})"
+            f"  {row['paper']} | {row['scale']} x {row['feature']:26s} | "
+            f"r={row['r']:+.3f} (pub p={row['pub_p']:.3f}, exact@n=20={row['p_n20']:.4f})"
         )
-    n_over_05 = int((t3["p_cc"] >= 0.05).sum())
-    n_fdr_pass = int((t3["q_5_cc"] < 0.05).sum())
-    print(f"  Summary at complete-case df (holding r fixed): {n_over_05}/5 exceed p=0.05; {n_fdr_pass}/5 pass BH-FDR (all q(5) > 0.05, all family q > 0.5; at n=20 family q={t3['q_fam_20'].min():.3f}-{t3['q_fam_20'].max():.3f})")
+    if any_over_05_fixed_r:
+        print("  Without zero-filled patients (not recomputed here): with r held fixed and fewer patients the p-values rise, some above 0.05, but r would change too; whether the correlations hold is undetermined.")
 
     # 6. Exact MDE80 power bounds (full n = 20 cohort; complete-case bounds are slightly wider)
     print("\n=== 5. EXACT MDE80 POWER BOUNDS (n = 20, 80% POWER, TWO-SIDED) ===")
@@ -285,7 +276,11 @@ def main() -> None:
         lo, hi = 0.0, 5.0
         for _ in range(70):
             mid = 0.5 * (lo + hi)
-            pw = 1.0 - nct.cdf(tc, df_t, mid * np.sqrt(n)) + nct.cdf(-tc, df_t, mid * np.sqrt(n))
+            nc = mid * np.sqrt(n)
+            neg = nct.cdf(-tc, df_t, nc)
+            if not np.isfinite(neg):
+                neg = 0.0
+            pw = nct.sf(tc, df_t, nc) + neg
             if pw < 0.80:
                 lo = mid
             else:
