@@ -11,7 +11,7 @@ raw proteomics PRIDE PXD076216).
 Independently recomputes directly from MOESM1_ESM.xlsx:
   1. Single-protein verification confirming 0/902 proteins pass 5% FDR across
      all 4 published DEPs_LIMMA contrasts and independent empirical Bayes refits
-     (matching the authors' own disclosure), plus MDE80 power range.
+     (matching the authors' own disclosure), plus rounded N = 31 power context.
   2. Verbatim reproduction of Table 2 Ranks #1-#10:
      - Shows 3 of 14 Table 2 proteins (PDIA4, CHST15, CD99) are absent from
        POTS-adjusted DEPs_LIMMA and arise from 112 POTS-unadjusted severity
@@ -320,19 +320,12 @@ def main() -> None:
     pots = np.array([pots_map[c.split("_")[2]] for c in sample_cols], dtype=float)
     n_prot, n_samp = y_mat.shape
 
-    # Compute MDE80 range across two-group contrasts internally (do not print <5 or subtraction-recoverable group counts!)
-    n_pots_1 = int(np.nansum(pots == 1.0))
-    n_pots_0 = int(np.nansum(pots == 0.0))
-    n_s1, n_s2, n_s3 = int((sev == 1).sum()), int((sev == 2).sum()), int((sev == 3).sum())
-    mde_nom = [mde80_two_sample(n_pots_1, n_pots_0), mde80_two_sample(n_s3, n_s2), mde80_two_sample(n_s3, n_s1)]
-    mde_bonf = [
-        mde80_two_sample(n_pots_1, n_pots_0, 0.05 / 902),
-        mde80_two_sample(n_s3, n_s2, 0.05 / 902),
-        mde80_two_sample(n_s3, n_s1, 0.05 / 902),
-    ]
+    # Compute rounded N=31 balanced two-group benchmark (avoid printing subgroup-invertible MDE80 bounds!)
+    mde_nom_bench = mde80_two_sample(n_samp // 2, n_samp - n_samp // 2)
+    mde_bonf_bench = mde80_two_sample(n_samp // 2, n_samp - n_samp // 2, 0.05 / 902)
 
     # 1. Matrix overview & single-protein FDR verification
-    print("\n[1] MATRIX OVERVIEW, POWER RANGE & SINGLE-PROTEIN FDR (zero subgroup counts <5 printed)")
+    print("\n[1] MATRIX OVERVIEW, POWER CONTEXT & SINGLE-PROTEIN FDR (zero subgroup counts <5 printed)")
     obs_per_samp = np.isfinite(y_mat).sum(axis=0)
     obs_per_prot = np.isfinite(y_mat).sum(axis=1)
     print(f"  Matrix: {n_prot} proteins x {n_samp} ME/CFS CSF samples | Mean quantified/sample: {obs_per_samp.mean():.1f}")
@@ -342,8 +335,9 @@ def main() -> None:
         f">50% missing: {int((obs_per_prot < 16).sum())}/{n_prot}"
     )
     print(
-        f"  Two-group MDE80 range across cohort contrasts: "
-        f"nominal d = {min(mde_nom):.2f}-{max(mde_nom):.2f} | Bonf-902 d = {min(mde_bonf):.2f}-{max(mde_bonf):.2f}"
+        f"  Rounded N={n_samp} two-group power benchmark (even split lower bound): "
+        f"nominal d >= {mde_nom_bench:.1f} SD | Bonf-902 d >= {mde_bonf_bench:.1f} SD "
+        f"(unequal subgroup contrasts require larger effects)"
     )
 
     contrasts = ["POTS_vs_NoPOTS", "Severe_vs_Moderate", "Severe_vs_Mild", "Moderate_vs_Mild"]

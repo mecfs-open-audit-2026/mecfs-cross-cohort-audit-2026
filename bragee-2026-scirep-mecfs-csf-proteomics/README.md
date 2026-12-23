@@ -16,7 +16,7 @@ Both the deposited `DEPs_LIMMA` sheet and independent empirical Bayes refits con
 
 | Audit check (`MOESM1_ESM.xlsx`, 902 CSF proteins × 31 patients) | Observed result | Context |
 |---|---|---|
-| Single-protein `limma` FDR < 0.05 (all 4 contrasts) | 0 / 902 (min published `adj.P.Val` = 0.144–0.995) | Matches authors' own disclosure; `MDE80` d = 1.16–2.21 nominal |
+| Single-protein `limma` FDR < 0.05 (all 4 contrasts) | 0 / 902 (min published `adj.P.Val` = 0.144–0.995) | Matches authors' own disclosure; only large effects (~1.2 SD or more nominal) detectable |
 | Table 2 pre-selected pool (112 sev-only DEPs -> 6,063 pairs) | 0 / 6,063 BH-FDR (q = 0.191–0.203); 20 Storey (`pi0` = 0.245) | 3/14 proteins (`PDIA4`, `CHST15`, `CD99`) absent from `DEPs_LIMMA`; all n = 10–15 |
 | Honest full-matrix scan (393,951 pairs with n >= 10) | 0 / 393,951 across KW & Spearman (BH & Storey) | Smallest q = 0.678–0.867 across all four full-matrix methods |
 | 200 pure-noise label shuffles (Pipeline A, matches Table 2) | 79.5% beat `|rho| >= 0.836` (median 0.861); 75.0% false Storey hits | Median 17.5 false Storey hits (vs 20 observed); 0.0% BH-FDR |
@@ -27,7 +27,10 @@ Running 200 permutations that shuffle the severity labels and repeat the exact t
 
 ## What holds up and limits
 
-The authors deserve clear credit for releasing the complete normalized protein matrix and `limma` table openly, explicitly disclosing that zero single proteins passed multiple-testing adjustment, noting the absence of healthy or POTS-only controls, and framing single-protein and pathway results as exploratory. Because N = 31 provides 80% power only for very large group differences (`Cohen's d` = 1.16 to 2.21 at nominal p < 0.05, or 2.27 to 4.38 after Bonferroni adjustment across 902 proteins), modest or moderate CSF protein differences remain open. One non-double-dipped finding deserves fair note: the externally motivated `YWHAG/NPTX2` ratio from Oh et al. (2025) (observed in n = 18 of 31, 41.9% missing) shows a borderline nominal severity trend (Spearman `rho = 0.500`, p = 0.035; Kruskal-Wallis p = 0.120; unadjusted OLS p = 0.022; POTS-adjusted OLS p = 0.036; softening to p = 0.056 after `+POTS+RBC+BBB` and p = 0.092 after `+POTS+PC1`), which warrants testing in larger independent CSF cohorts.
+The authors deserve clear credit for releasing the complete normalized protein matrix and `limma` table openly, explicitly disclosing that zero single proteins passed multiple-testing adjustment, noting the absence of healthy or POTS-only controls, and framing single-protein and pathway results as exploratory. Because N = 31 provides
+80% power only for large group differences (roughly 1.2 SD or more at nominal p < 0.05,
+and above 2 SD after 902-protein correction), modest or moderate CSF protein differences
+remain open. One non-double-dipped finding deserves fair note: the externally motivated `YWHAG/NPTX2` ratio from Oh et al. (2025) (observed in n = 18 of 31, 41.9% missing) shows a borderline nominal severity trend (Spearman `rho = 0.500`, p = 0.035; Kruskal-Wallis p = 0.120; unadjusted OLS p = 0.022; POTS-adjusted OLS p = 0.036; softening to p = 0.056 after `+POTS+RBC+BBB` and p = 0.092 after `+POTS+PC1`), which warrants testing in larger independent CSF cohorts.
 
 ## Questions for the authors
 
