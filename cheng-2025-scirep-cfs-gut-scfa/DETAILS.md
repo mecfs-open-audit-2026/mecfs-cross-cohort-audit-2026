@@ -8,27 +8,27 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 - **`Alistipes`–butyrate sign flip:** `Supplement Table 1` prints `Alistipes | Butyrate | negative correlation | p = 0.026 | q = 0.040 | r = -0.53`; Discussion reverses this to *"Alistipes was positively correlated with butyrate, acetate, and isovalerate"*, while Results omits `Alistipes`–butyrate.
 - **Figure 4E vs Results text & missing `Supplementary Table 3`:** Results states *"Other genera such as Alistipes, Faecalibacterium, and Subdoligranulum also exhibited reductions before multiple-testing correction, but these did not remain significant thereafter (all q > 0.05)"* and cites `"Supplementary Table 3"`, whereas `Fig 4` caption states *"(E) Alistipes (genus). Relative abundances of these taxa differed significantly between CFS and HC groups (q < 0.05)"* and `MOESM1` contains only `Supplement Table 1`.
 
-## 2. Supplement Table 1 Implied `N` Forensics & Non-Monotonic BH-FDR
+## 2. Supplement Table 1 Sample-Size Consistency & Non-Monotonic BH-FDR
 
-Solving standard two-tailed `p = 2 * t.sf(|r| * sqrt((N - 2) / (1 - r^2)), df = N - 2)`:
+Solving the standard two-tailed correlation t-test across `Supplement Table 1` shows that all 8 bacteria–SCFA pairs imply an undisclosed subset of **about a fifth of the cohort** (rather than 40 patients or 80 total), whereas all 7 clinical pairs match **roughly the full combined cohort**:
 
-| Block & pair (`Supplement Table 1`) | Printed `r` | Printed `p` | Printed `q` (Table / Text) | Implied `N` | Exact `p` at `N = 40` | Exact `p` at `N = 80` | Audit note |
-|---|---:|---:|---|---:|---:|---:|---|
-| `Faecalibacterium` – Butyrate | `+0.55` | `0.028` | `0.035` / `0.032` | **`16`** | `2.37e-4` | `1.26e-7` | Undisclosed `N ~ 16`; text `q` mismatch |
-| `Subdoligranulum` – Butyrate | `+0.52` | `0.033` | `0.035` / `0.038` | **`17`** | `5.84e-4` | `7.68e-7` | Undisclosed `N ~ 17`; non-monotonic `q` |
-| `Ruminococcaceae` – Butyrate | `+0.56` | `0.024` | `0.035` / `0.028` | **`16`** | `1.72e-4` | `6.63e-8` | Undisclosed `N ~ 16`; text `q` mismatch |
-| `Alistipes` – Acetate | `+0.54` | `0.030` | `0.035` / `0.035` | **`16`** | `3.23e-4` | `2.35e-7` | Undisclosed `N ~ 16` |
-| `Alistipes` – Isovalerate | `+0.51` | `0.035` | `0.040` / `0.040` | **`17`** | `7.75e-4` | `1.35e-6` | Undisclosed `N ~ 17` |
-| **`Alistipes` – Butyrate** | **`-0.53`** | `0.026` | **`0.040`** / omitted | **`18`** | `4.36e-4` | `4.29e-7` | **Sign flip vs Discussion; non-monotonic `q`** |
-| `Rikenellaceae` – Acetate | `+0.53` | `0.028` | `0.040` / `0.040` | **`17`** | `4.36e-4` | `4.29e-7` | Undisclosed `N ~ 17` |
-| `Rikenellaceae` – Isovalerate | `+0.55` | `0.026` | `0.035` / `0.035` | **`16`** | `2.37e-4` | `1.26e-7` | Undisclosed `N ~ 16` |
-| `Rikenellaceae` – `SF-36` | `+0.26` | `0.020` | `0.032` | Pooled `~80` | `0.1052` (NS) | `0.0199` | Pooled case+control (`r_null = 0.30–0.34`) |
-| `Rikenellaceae` – `FSS` | `-0.28` | `0.013` | `0.024` | Pooled `~80` | `0.0801` (NS) | `0.0119` | Pooled case+control (`r_null = 0.30–0.34`) |
-| `Rikenellaceae` – `FS-14` | `-0.28` | `0.014` | `0.024` | Pooled `~80` | `0.0801` (NS) | `0.0119` | Pooled case+control (`r_null = 0.30–0.34`) |
-| `Ruminococcaceae` – `FSS` | `-0.30` | `0.0069` | `0.016` | Pooled `~80` | `0.0600` (NS) | `0.0069` | Pooled case+control (`r_null = 0.23–0.26`) |
-| `Alistipes` – `FSS` | `-0.28` | `0.013` | `0.045` | Pooled `~80` | `0.0801` (NS) | `0.0119` | Pooled case+control |
-| `Alistipes` – `FS-14` | `-0.28` | `0.013` | `0.045` | Pooled `~80` | `0.0801` (NS) | `0.0119` | Pooled case+control |
-| `Isovalerate` – `FS-14` | `-0.307` | `0.0057` | `0.014` | Pooled `~80` | `0.0540` (NS) | `0.0056` | Pooled case+control (`r_null = 0.29–0.33`) |
+| Block & pair (`Supplement Table 1`) | Printed `r` | Printed `p` | Printed `q` (Table / Text) | Exact `p` at `N = 40` | Exact `p` at `N = 80` | Audit note |
+|---|---:|---:|---|---:|---:|---|
+| `Faecalibacterium` – Butyrate | `+0.55` | `0.028` | `0.035` / `0.032` | `2.37e-4` | `1.26e-7` | Undisclosed smaller subset; text `q` mismatch |
+| `Subdoligranulum` – Butyrate | `+0.52` | `0.033` | `0.035` / `0.038` | `5.84e-4` | `7.68e-7` | Undisclosed smaller subset; non-monotonic `q` |
+| `Ruminococcaceae` – Butyrate | `+0.56` | `0.024` | `0.035` / `0.028` | `1.72e-4` | `6.63e-8` | Undisclosed smaller subset; text `q` mismatch |
+| `Alistipes` – Acetate | `+0.54` | `0.030` | `0.035` / `0.035` | `3.23e-4` | `2.35e-7` | Undisclosed smaller subset |
+| `Alistipes` – Isovalerate | `+0.51` | `0.035` | `0.040` / `0.040` | `7.75e-4` | `1.35e-6` | Undisclosed smaller subset |
+| **`Alistipes` – Butyrate** | **`-0.53`** | `0.026` | **`0.040`** / omitted | `4.36e-4` | `4.29e-7` | **Sign flip vs Discussion; non-monotonic `q`** |
+| `Rikenellaceae` – Acetate | `+0.53` | `0.028` | `0.040` / `0.040` | `4.36e-4` | `4.29e-7` | Undisclosed smaller subset |
+| `Rikenellaceae` – Isovalerate | `+0.55` | `0.026` | `0.035` / `0.035` | `2.37e-4` | `1.26e-7` | Undisclosed smaller subset |
+| `Rikenellaceae` – `SF-36` | `+0.26` | `0.020` | `0.032` | `0.1052` (NS) | `0.0199` | Pooled case+control (`r_null = 0.30–0.34`) |
+| `Rikenellaceae` – `FSS` | `-0.28` | `0.013` | `0.024` | `0.0801` (NS) | `0.0119` | Pooled case+control (`r_null = 0.30–0.34`) |
+| `Rikenellaceae` – `FS-14` | `-0.28` | `0.014` | `0.024` | `0.0801` (NS) | `0.0119` | Pooled case+control (`r_null = 0.30–0.34`) |
+| `Ruminococcaceae` – `FSS` | `-0.30` | `0.0069` | `0.016` | `0.0600` (NS) | `0.0069` | Pooled case+control (`r_null = 0.23–0.26`) |
+| `Alistipes` – `FSS` | `-0.28` | `0.013` | `0.045` | `0.0801` (NS) | `0.0119` | Pooled case+control |
+| `Alistipes` – `FS-14` | `-0.28` | `0.013` | `0.045` | `0.0801` (NS) | `0.0119` | Pooled case+control |
+| `Isovalerate` – `FS-14` | `-0.307` | `0.0057` | `0.014` | `0.0540` (NS) | `0.0056` | Pooled case+control (`r_null = 0.29–0.33`) |
 
 - **Pooled `N = 80` Simpson's-paradox null (`r_within = 0`):** Case-control p-values (`Rikenellaceae 0.00075`, `Ruminococcaceae 0.00937`, `Isovalerate 0.001`) imply feature–group correlations `r_XG = 0.377`, `0.290`, and `0.368`. With fatigue scales separating CFS from HC at `r_YG = 0.80–0.90`, `r_within = 0` generates pooled `|r_null| = 0.23–0.34`, matching reported `|r| = 0.26–0.31`.
 - **SCFA BH-FDR consistency (7 analytes):** Implied `m = rank * q / p` varies across ranks: `Isovalerate` (`8.00`), `Acetate` (`5.33`), `Isobutyrate` (`8.36`), `Butyrate` (`8.00`), `Caproate` (`6.99`), `Propionate` (`7.01`), `Valerate` (`7.00`), vs exact `BH(m = 7)` = `[0.0070, 0.0327, 0.0327, 0.0385, 0.1904, 0.3243, 0.9520]`.
@@ -56,4 +56,4 @@ Verbatim author disclosures credited from `PMC12700865`:
 
 Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):
 - `CFS (40) vs HC (40)`: `MDE80 d = 0.634 SD` (`0.809 SD` Bonf-7 SCFAs) | `LFD (24) vs HFD (16)`: `0.928 SD`.
-- Correlations `|r|`: `N = 80` -> `0.309` | `n = 40` -> `0.431` | `n = 16` -> `0.651`.
+- Correlations `|r|`: `N = 80` -> `0.309` | `n = 40` -> `0.431`.

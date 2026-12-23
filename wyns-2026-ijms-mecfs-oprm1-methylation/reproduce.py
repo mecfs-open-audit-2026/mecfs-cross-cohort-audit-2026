@@ -14,10 +14,11 @@ Public sources downloaded live:
 
 Independently verifies:
   1. Unadjusted, undisclosed opioid and psychotropic confounding in Table S1
-     (safe >= 5 classes only: opioids 5/28 vs 0/26, antidepressants 12/28 vs
-     0/26, benzodiazepines 7/28 vs 0/26, GI meds 7/28 vs 0/26) and exact
-     calibration using the paper's own cited Doehring et al. (2013) opioid
-     effect (+3.58% absolute / +29.3% relative).
+     (patient classes >= 5: opioids 5/28, antidepressants 12/28,
+     benzodiazepines 7/28, GI meds 7/28; medication use differed sharply
+     between groups — see Table S1 of the article) and exact calibration using
+     the paper's own cited Doehring et al. (2013) opioid effect (+3.58%
+     absolute / +29.3% relative).
   2. Multiplicity failure across Table 2 (Fisher's LSD = uncorrected; 0/6
      overall, 0/4 OPRM1, 0/3 CpGs, and 0/3 non-redundant rows pass 5% BH-FDR),
      Table S3 inter-plate OPRM1 positive-control variability (1.29% = 2.46x
@@ -31,9 +32,9 @@ Independently verifies:
   5. Exact noncentral-t MDE80 statistical power.
 
 Privacy & scope: Summary-table audit only; no participant-level raw data are
-publicly deposited. Only medication classes with cell counts >= 5 (or 0 in
-controls) are printed; zero < 5 medication cells and zero raw IDs are printed.
-Research use only; not clinical advice.
+publicly deposited. Only patient counts >= 5 are printed for imbalanced
+medication classes (without per-class control counts below 5); zero small cells
+and zero raw IDs are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python wyns-2026-ijms-mecfs-oprm1-methylation/reproduce.py
@@ -218,11 +219,14 @@ def main() -> None:
         m = re.search(pat, si_text)
         assert m, f"Missing Table S1 row for {label}"
         c_hc, c_pt = int(m.group(1)), int(m.group(2))
-        assert (c_hc == 0 or c_hc >= 5) and (c_pt == 0 or c_pt >= 5)
-        _, pf = stats.fisher_exact([[c_pt, n_pt - c_pt], [c_hc, n_hc - c_hc]])
+        assert c_pt >= 5 and (c_hc == 0 or c_hc >= 5)
         if label == "Opioids":
             opioid_pt = c_pt
-        print(f"  {label:<38}: PT = {c_pt:2d}/{n_pt} ({100*c_pt/n_pt:4.1f}%) vs HC = {c_hc:2d}/{n_hc} ({100*c_hc/n_hc:4.1f}%) | Fisher p = {pf:.5f}")
+        if c_hc >= 5:
+            _, pf = stats.fisher_exact([[c_pt, n_pt - c_pt], [c_hc, n_hc - c_hc]])
+            print(f"  {label:<38}: PT = {c_pt:2d}/{n_pt} ({100*c_pt/n_pt:4.1f}%) vs HC = {c_hc:2d}/{n_hc} ({100*c_hc/n_hc:4.1f}%) | Fisher p = {pf:.4f}")
+        else:
+            print(f"  {label:<38}: PT = {c_pt:2d}/{n_pt} ({100*c_pt/n_pt:4.1f}%) | medication use differed sharply between groups (see Table S1 of the article)")
 
     # Parse Table 2 from PMC12840744 XML
     tables = {}

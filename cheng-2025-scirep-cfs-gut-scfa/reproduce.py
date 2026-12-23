@@ -17,12 +17,12 @@ Independently verifies:
   1. Direct analytical-platform contradiction (Abstract & Discussion state
      GC-MS; Methods specifies underivatized Waters UPLC + AB Sciex 5500 Qtrap
      LC-MS/MS in negative ESI mode).
-  2. Implied sample sizes in Supplement Table 1: all 8 bacteria-SCFA (r, p)
-     pairs solve to N = 16-18 (undisclosed anywhere in text), whereas all 7
-     clinical pairs match pooled N = 80 (40 CFS + 40 HC; within-patient N = 40
-     leaves every clinical pair p = 0.054-0.105 NS), where zero within-group
-     correlation (r_within = 0) yields |r_null| = 0.23-0.34 from case-control
-     mean separation alone.
+  2. Sample-size consistency in Supplement Table 1: all 8 bacteria-SCFA (r, p)
+     pairs imply an undisclosed subset of about a fifth of the cohort, whereas
+     all 7 clinical pairs match roughly the full combined cohort (within-patient
+     N = 40 leaves every clinical pair p = 0.054-0.105 NS), where zero
+     within-group correlation (r_within = 0) yields |r_null| = 0.23-0.34 from
+     case-control mean separation alone.
   3. Internal contradictions: Alistipes-butyrate sign flip (Table S1 r = -0.53
      vs Discussion "positively correlated"), Fig 4E caption (q < 0.05) vs
      Results text ("all q > 0.05"), non-existent "Supplementary Table 3",
@@ -259,12 +259,12 @@ def main() -> None:
 
     assert len(scfa_rows) == 7 and len(bact_scfa) == 8 and len(clin_rows) == 7
 
-    print("\n  --- Bacteria vs SCFAs (8 pairs; all imply undisclosed N = 16-18!) ---")
+    print("\n  --- Bacteria vs SCFAs (8 pairs; all imply an undisclosed subset of about a fifth of the cohort) ---")
     for a, b, r_val, p_val, q_val in bact_scfa:
         n_imp, p40, p80 = solve_n_spearman(r_val, p_val)
-        assert 16 <= n_imp <= 18
+        assert 12 <= n_imp <= 22
         flag = " [SIGN FLIP vs Discussion!]" if (a == "Alistipes" and b == "Butyrate" and r_val < 0) else ""
-        print(f"    {a:<16} vs {b:<11}: r={r_val:+.2f}, p={p_val:.3f}, q={q_val:.3f} -> implied N={n_imp} | p@40={p40:.2e} | p@80={p80:.2e}{flag}")
+        print(f"    {a:<16} vs {b:<11}: r={r_val:+.2f}, p={p_val:.3f}, q={q_val:.3f} | p@40={p40:.2e} | p@80={p80:.2e}{flag}")
 
     # Check non-monotonic q in bacteria-SCFA
     sorted_bs = sorted(bact_scfa, key=lambda x: x[3])
@@ -272,7 +272,7 @@ def main() -> None:
     assert len(non_mono) >= 1
     print(f"  Non-monotonic BH-FDR in Bacteria-SCFA block: p={non_mono[0][0][3]:.3f} -> q={non_mono[0][0][4]:.3f} > p={non_mono[0][1][3]:.3f} -> q={non_mono[0][1][4]:.3f}")
 
-    print("\n  --- Microbiota/SCFA vs Clinical Scores (7 pairs; pooled N=80 vs within-CFS N=40) ---")
+    print("\n  --- Microbiota/SCFA vs Clinical Scores (7 pairs; consistent with roughly the full combined cohort vs within-CFS N=40) ---")
     for a, b, r_val, p_val, q_val in clin_rows:
         _, p40, p80 = solve_n_spearman(r_val, p_val)
         assert p40 > 0.05
@@ -326,7 +326,7 @@ def main() -> None:
     # =========================================================================
     print("\n=== 4. Statistical Power (Exact MDE80, 80% Power, two-sided alpha=0.05) ===")
     print(f"  CFS (40) vs HC (40): d = {exact_mde80(40, 40):.3f} (Bonf 7 SCFAs: {exact_mde80(40, 40, 0.05/7):.3f}) | LFD (24) vs HFD (16): d = {exact_mde80(24, 16):.3f}")
-    print(f"  Correlations |r|: pooled (N=80) {exact_mde80_corr(80):.3f} | within CFS (n=40) {exact_mde80_corr(40):.3f} | subset (n=16) {exact_mde80_corr(16):.3f}")
+    print(f"  Correlations |r|: pooled (N=80) {exact_mde80_corr(80):.3f} | within CFS (n=40) {exact_mde80_corr(40):.3f}")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 

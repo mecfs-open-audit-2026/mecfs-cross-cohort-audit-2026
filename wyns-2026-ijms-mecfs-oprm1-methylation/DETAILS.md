@@ -1,18 +1,18 @@
 # Wyns, Polli, Nijs et al. (2026, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12840744` JATS XML (`DOI 10.3390/ijms27020826`), MDPI supplementary PDF (`ijms-27-00826-s001.zip` -> `ijms-4052861-supplementary.pdf`), and `PMC13625321` `MOESM5`. No individual-level participant data are deposited. Only medication classes with cell counts `>= 5` (or `0` in controls) are tabulated; zero small cells and zero raw IDs are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12840744` JATS XML (`DOI 10.3390/ijms27020826`), MDPI supplementary PDF (`ijms-27-00826-s001.zip` -> `ijms-4052861-supplementary.pdf`), and `PMC13625321` `MOESM5`. No individual-level participant data are deposited. Only medication classes with at least five patients are tabulated (without per-class control counts for imbalanced classes); zero small cells and zero raw IDs are printed.
 
-## 1. Table S1 Imbalanced Medications (`>= 5` Classes) & Doehring Opioid Calibration
+## 1. Table S1 Imbalanced Medications (`>= 5` Patient Classes) & Doehring Opioid Calibration
 
-| Medication class (`Table S1`) | Patients (`n = 28`) | Healthy controls (`n = 26`) | Exact Fisher `p` | Adjusted in models? |
-|---|---:|---:|---:|:---:|
-| Opioids | `5 / 28` (`17.9%`) | `0 / 26` (`0.0%`) | `0.0519` | No |
-| Antidepressants | `12 / 28` (`42.9%`) | `0 / 26` (`0.0%`) | `0.00012` | No |
-| Benzodiazepines / sedative-hypnotics | `7 / 28` (`25.0%`) | `0 / 26` (`0.0%`) | `0.0104` | No |
-| Gastrointestinal medications | `7 / 28` (`25.0%`) | `0 / 26` (`0.0%`) | `0.0104` | No |
-| Vitamins & supplements | `11 / 28` (`39.3%`) | `7 / 26` (`26.9%`) | `0.3955` | No |
+| Medication class (`Table S1`) | Patients (`n = 28`) | Adjusted in models? |
+|---|---:|:---:|
+| Opioids | `5 / 28` (`17.9%`) | No |
+| Antidepressants | `12 / 28` (`42.9%`) | No |
+| Benzodiazepines / sedative-hypnotics | `7 / 28` (`25.0%`) | No |
+| Gastrointestinal medications | `7 / 28` (`25.0%`) | No |
+| Vitamins & supplements | `11 / 28` (`39.3%`) | No |
 
-Main-text keyword audit confirms `antidepressant = 0`, `benzodiazepine = 0`, and `cell composition / cell-type / EpiDISH = 0` occurrences across the article XML.
+Medication use differed sharply between groups (see Table S1 of the article); vitamins and supplements were the only listed class with at least five users in controls (`7 / 26`, `26.9%`, exact Fisher `p = 0.3955`). Main-text keyword audit confirms `antidepressant = 0`, `benzodiazepine = 0`, and `cell composition / cell-type / EpiDISH = 0` occurrences across the article XML.
 
 **Quantitative opioid-confounding calibration using Section 4.3's own cited Doehring et al. (2013) [Ref 22]:**
 - Quoted benchmark in Section 4.3: chronic pain with opioids `15.81% ± 9.76` vs without opioids `12.23% ± 5.10` (`+3.58%` absolute; `+29.27%` relative).

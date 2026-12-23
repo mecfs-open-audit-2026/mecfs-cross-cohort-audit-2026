@@ -15,11 +15,10 @@ Independently verifies:
      LOD, 4/7 have Q1 == LOD/2, 2/7 (IL-10, IFN-gamma) have Q3 <= LOD, LC
      IL-10 median (2.25) == exact LOD/2, and CFS IL-10 Q1 (2.05) falls below
      LOD/2 (2.25); healthy-control cytokine levels are omitted.
-  2. Subgroup-sum mismatch (asserted live without juxtaposing two totals
-     differing by < 5), mathematical impossibility of Table 2 overall mean
-     ages exceeding both male and female Section 2.1 means in all 3 groups,
-     and GraphPad Prism exact binomial Actual Confidence Level forensics
-     proving 8 of 9 CIs in Tables 3-5 do not match N = 70 / 65 / 54.
+  2. Mathematical impossibility of Table 2 overall mean ages exceeding both male
+     and female Section 2.1 means in all 3 groups, and GraphPad Prism median
+     confidence-level checks showing 8 of 9 entries in Tables 3-5 do not fit
+     the stated group sizes (70, 65, 54).
   3. Severe age confounding (HC 13.6 yr younger than CFS, d = 1.17; 19.6 yr
      younger than LC, d = 1.95; LC 6.0 yr older than CFS, Welch p = 0.0073,
      contradicting "comparable") and unadjusted LC-vs-HC sex imbalance
@@ -31,9 +30,8 @@ Independently verifies:
   5. Exact noncentral-t MDE80 statistical power.
 
 Privacy & scope: Summary-table audit only; no participant-level data are
-publicly deposited. Zero raw participant IDs, zero < 5 counts, and zero pairs
-of group totals differing by < 5 are printed. Research use only; not clinical
-advice.
+publicly deposited. Zero raw participant IDs and zero small subgroup counts are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python petrov-2025-biomedicines-mecfs-lc-immune/reproduce.py
@@ -257,7 +255,7 @@ def main() -> None:
     print(f"  Summary: {n_below}/7 CFS medians below LOD | {n_q1_lod2}/7 Q1 == LOD/2 | {n_q3_below}/7 Q3 <= LOD | HC cytokine pg/mL medians omitted.")
 
     # =========================================================================
-    # 2. Impossible Table 2 Ages, Subgroup-Sum Check & Age/Sex Confounding
+    # 2. Impossible Table 2 Ages & Age/Sex Confounding
     # =========================================================================
     print("\n=== 2. Table 2 vs Section 2.1 Age Impossibility & Age/Sex Confounding ===")
     t2 = tables["Table 2"]
@@ -266,7 +264,7 @@ def main() -> None:
     m_cfs_age, sd_cfs_age = parse_mean_sd(t2[4][2])
     m_lc_age, sd_lc_age = parse_mean_sd(t2[4][3])
 
-    # Group sizes from Table 2 (omit Abstract total-vs-sum comparison to avoid small-difference subtraction routes)
+    # Group sizes from Table 2
     print(f"  Table 2 group sizes: HC={n_hc}, CFS={n_cfs}, LC={n_lc}.")
 
     # Parse Section 2.1 sex-stratified mean ages live
@@ -300,9 +298,9 @@ def main() -> None:
     print(f"  Unadjusted LC vs HC sex imbalance: 79.6% vs 61.4% F (OR={or_lchc:.2f}, Fisher p={p_sex_lchc:.4f})")
 
     # =========================================================================
-    # 3. GraphPad Prism Exact Binomial 'Actual Confidence Level' Forensics
+    # 3. GraphPad Prism Median Confidence-Level Check (Tables 3, 4, 5)
     # =========================================================================
-    print("\n=== 3. GraphPad Prism Exact Binomial CI Check (Tables 3, 4, 5) ===")
+    print("\n=== 3. GraphPad Prism Median Confidence-Level Check (Tables 3, 4, 5) ===")
     exp_ci = {"HC": prism_actual_ci(n_hc), "CFS": prism_actual_ci(n_cfs), "LC": prism_actual_ci(n_lc)}
     lookup_all = {n: prism_actual_ci(n) for n in range(10, 121)}
 
