@@ -1,21 +1,21 @@
 # Bragée et al. (2026, ME/CFS CSF Proteomics) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed directly by `reproduce.py` from Springer Nature `41598_2026_46965_MOESM1_ESM.xlsx` (`PMC13194927`; raw MS data `PXD076216`). Zero sample column identifiers, `< 5` subgroup counts, or subtraction-recoverable subgroup remainders are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed directly by `reproduce.py` from Springer Nature `41598_2026_46965_MOESM1_ESM.xlsx` (`PMC13194927`; raw MS data `PXD076216`); figures marked with `*` come from a separate independent re-derivation of the deposited workbook not run by `reproduce.py`. Zero sample column identifiers, `< 5` subgroup counts, or subtraction-recoverable subgroup remainders are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
 | Audit item | What the paper (`PMC13194927`) discloses | Independent verification on `MOESM1_ESM.xlsx` | Assessment |
 |---|---|---|---|
 | Cohort, controls & power | `N = 31` ME/CFS CSF samples (mild, moderate, severe; POTS vs NoPOTS); discloses absence of healthy/POTS-only controls and small sample size | `902 × 31` matrix (mean `781.9` quantified/sample, `13.31%` overall missingness, `458/902` complete, `79/902` `> 50%` missing). At `N = 31`, 80% power is limited to large differences (roughly `1.2 SD` or more nominal; above `2 SD` after 902-protein correction). Small per-subgroup counts omitted. | Fair credit to disclosures; low power for modest effects |
-| Single-protein `limma` FDR | Explicitly discloses `0/902` proteins pass `FDR < 0.05` across all contrasts | Confirmed both in `DEPs_LIMMA` (`min adj.P.Val`: `POTS` `0.274`, `SvM` `0.144`, `SvL` `0.285`, `MvL` `0.995`) and in independent empirical Bayes refits (`0/902` FDR). | Confirmed verbatim |
-| Table 2 pairwise protein ratios | Abstract, Results, and Table 2 present pairwise ratios as FDR-significant (`q = 0.043–0.046`, `\|rho\| >= 0.75`) | Verbatim Rank #1–#10 match comes from `112` POTS-unadjusted severity DEPs (`3/14` proteins absent from `DEPs_LIMMA`) -> `6,063` pairs (`n = 10–15`, `51.6%–67.7%` missing). Within those `6,063` pairs, BH-FDR gives `0/6,063` (`q = 0.191–0.203`); Storey `pi0` collapse (`0.225–0.245`) forces `q = 0.043–0.046`. Full `393,951`-pair scan yields `0` hits (`min q = 0.678–0.867`). | Double-dipping + Storey `pi0` artifact |
-| Permutation null & nested CV | Not performed in manuscript | 200 null shuffles beat `\|rho\| >= 0.836` in `79.5%` (Pipeline A) and `78.5%` (Pipeline B), yield false Storey hits in `75.0%` (median `17.5`), and `0.0%` BH-FDR. Nested 5-fold CV (20 repeats): OOF `rho = +0.056` top-10 composite (`-0.029` top-1). | Pure noise matches Table 2; zero OOF generalization |
-| CSF blood / BBB axis | A few patients with macroscopically bloody taps were excluded; highlights complement and fibrin-clot pathways | `HBA1`/`HBB` IQR `107–417×` (P10–P90 `2,430–6,964×`); `APOB` P10–P90 `73×`, `FGA` `27×`, `C3` `27×`, `C4BPA` `16×`. PC1 (`19.0%` var) tracks composite BBB (`rho = -0.673, p = 3.40e-5`). Adjusting 901-protein severity screen for `+BBB`, `+POTS+RBC+BBB`, `+PC1`, or `+POTS+PC1` leaves `31–48/901` nominal vs `45.1` chance (`0` FDR). | Dominant CSF variation tracks plasma/BBB leakage |
-| External prior `YWHAG/NPTX2` | Cited from Oh et al. (2025) (pre-specified, not double-dipped) | `n = 18/31` (`41.9%` missing): Spearman `rho = 0.500 (p = 0.0347)`, KW `p = 0.1197`, unadj OLS `p = 0.0219`, `+POTS` `p = 0.0361`, `+POTS+RBC+BBB` `p = 0.0560`, `+POTS+PC1` `p = 0.0915`. | Borderline nominal trend; warrants independent cohort test |
+| Single-protein `limma` FDR | Explicitly discloses `0/902` proteins pass `FDR < 0.05` across all contrasts (also reports IPA pathway signals at `FDR < 0.05`) | Confirmed both in `DEPs_LIMMA` (`min adj.P.Val`: `POTS` `0.274`, `SvM` `0.144`, `SvL` `0.285`, `MvL` `0.995`) and in independent empirical Bayes refits (`0/902` FDR). | Confirmed verbatim |
+| Table 2 pairwise protein ratios | Results and Table 2 present pairwise ratios as FDR-significant (`q = 0.043–0.046`, `\|rho\| >= 0.75`); the Abstract states only that the analysis "identified four biologically interpretable severity-associated protein ratios". Methods/Discussion call the ratio analysis exploratory ("While exploratory, this ratio-based analysis offers distinct mechanistic hypotheses"), disclose nominal pre-filtering ("DEPs were pre-filtered based on nominal statistical criteria"), and note that ratios need validation. | Authors' ratio code is not public. Our 112-protein POTS-unadjusted severity reconstruction (`3/14` proteins absent from `DEPs_LIMMA` -> `6,063` pairs, `n = 10–15`, `51.6%–67.7%` missing) reproduces every Table 2 `n`, correlation, and `p` verbatim (independently confirmed\*) and brings our Storey q-values to `0.047–0.050` via a low estimated null proportion (`pi0 = 0.245`), near the printed `0.043–0.046` (an independent 131-protein no-fold-change reconstruction matches printed q-values within `0.0012`\*). Inside the pool, BH-FDR on Kruskal–Wallis `p`-values passes none (`q = 0.191–0.203`), while BH-FDR on Spearman `p`-values passes `44` pairs\* (`0` with `\|rho\| >= 0.75`, `min q = 0.0439`) and at least one in `> 50%` of shuffles\*. Full `393,951`-pair scan without pre-selection yields `0` hits (`min q = 0.678–0.867`). | Adjusted significance not supported (adjustment does not account for selection; selection is the root issue) |
+| Permutation null & nested CV | Not performed in manuscript | In our reconstructed workflow, 200 shuffles beat `\|rho\| >= 0.836` in `79.5%` (Pipeline A) and `78.5%` (Pipeline B) and yield false Storey hits in `75.0%` (median `17.5`). Independently confirmed across 1,000 shuffles\*: `72–73%` pass with fold-change filter, `83%` without, `77%` reach max correlation, vs `0–0.6%` without selection. Nested CV is scheme-dependent: our 20-repeat 5-fold CV averages `+0.056` (median `+0.119`, top-1 `-0.029`); a separate rerun gave `+0.029`\* (20-repeat blocks `-0.02` to `+0.11`\*); an independent nested scheme gave median `-0.06` (`5–95%` range `-0.35` to `+0.29`\*). Power for a few true ratios untested; 10 planted `r = 0.5` ratios gave median `0.44`\* and were detected in `69%` of runs\*. | Shuffled labels give similar tables; no out-of-sample support detected (scheme-dependent; does not prove ratios are unrelated to severity) |
+| CSF blood / plasma axis | A few samples with blood contamination were excluded; highlights complement and fibrin-clot pathways | `HBA1`/`HBB` IQR `107–417×` (P10–P90 `2,430–6,964×`); `APOB` P10–P90 `73×`, `FGA` `27×`, `C3` `27×`, `C4BPA` `16×`. PC1 (`19.0%` var) correlates with plasma proteins (composite BBB/plasma `rho = -0.673, p = 3.40e-5`; leakage itself was not tested). Nominal severity hits are within the chance range before and after adjustment: `64/901` unadjusted (`22–85` in shuffles, `p = 0.16`\*) and `31–48/901` after `+BBB`, `+POTS+RBC+BBB`, `+PC1`, or `+POTS+PC1` vs `45.1` expected (`0` FDR). | First component correlates with plasma proteins; nominal hits in chance range before and after adjustment |
+| External prior `YWHAG/NPTX2` | Taken from Oh et al. (2025) (externally motivated; no statistic printed in the paper) | `n = 18/31` (`41.9%` missing): Spearman `rho = 0.500 (p = 0.0347)`, KW `p = 0.1197`, unadj OLS `p = 0.0219`, `+POTS` `p = 0.0361`, `+POTS+RBC+BBB` `p = 0.0560`, `+POTS+PC1` `p = 0.0915`. | Borderline nominal trend; warrants independent cohort test |
 
 ## 2. Verbatim Table 2 Reproduction (Pre-Selected 6,063 Pool vs. Full 393,951 Matrix)
 
-Per-severity subgroup counts are omitted because individual severity strata drop below 5.
+Per-severity subgroup counts are omitted because individual severity strata drop below 5. Every `n`, Spearman `rho`, and `p` below was also reproduced in a separate independent re-derivation\*. No Table 2 correlation rests on a single sample (leave-one-out `|rho|` ranges lie between `0.71` and `0.88`\*), though bootstrap intervals reach down to `0.30–0.51`\* and none of this accounts for the pre-selection.
 
 | Rank | Protein ratio | Observed `n` (`%` miss) | Both in `DEPs_LIMMA` | Spearman `rho` (`p`) | KW `p` | Published `q` | Pre-sel KW BH `q` | Pre-sel KW Storey `q` | Full 393,951 KW BH `q` | Full 393,951 Sp BH `q` |
 |---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -30,9 +30,9 @@ Per-severity subgroup counts are omitted because individual severity strata drop
 | 9 | `CHST15/CD99` | 10 (67.7%) | No (`both`) | 0.783 (0.0074) | 0.0490 | 0.046 | 0.2030 | 0.0497 | 0.8665 | 0.7773 |
 | 10 | `CFP/TYRO3` | 15 (51.6%) | Yes | 0.782 (0.0006) | 0.0126 | 0.043 | 0.1913 | 0.0468 | 0.8665 | 0.7620 |
 
-Honest full-matrix summary across `393,951` tested pairs (`n >= 10` of `406,351` total): KW BH-FDR `0` hits (`min q = 0.8665`), KW Storey `0` hits (`pi0 = 0.811`, `min q = 0.7030`), Spearman BH-FDR `0` hits (`min q = 0.7620`), Spearman Storey `0` hits (`pi0 = 0.889`, `min q = 0.6778`).
+Full-matrix summary without pre-selection across `393,951` tested pairs (`n >= 10` of `406,351` total): KW BH-FDR `0` hits (`min q = 0.8665`), KW Storey `0` hits (`pi0 = 0.811`, `min q = 0.7030`), Spearman BH-FDR `0` hits (`min q = 0.7620`), Spearman Storey `0` hits (`pi0 = 0.889`, `min q = 0.6778`). Inside the 6,063 pre-selected pool, Benjamini–Hochberg on the Kruskal–Wallis p-values passes `0` pairs (`min q = 0.1913`), while on the Spearman p-values it passes `44` pairs\* (`0` with `|rho| >= 0.75`, `min q = 0.0439`) and at least one in more than half of shuffled runs\*.
 
-## 3. 200-Permutation Double-Dipping Simulation & Nested 5-Fold Cross-Validation
+## 3. Permutation Simulation of the Reconstructed Workflow & Nested Cross-Validation
 
 | Metric | Observed real data | Null Pipeline A (Sev-only, matches Table 2; `B = 200`) | Null Pipeline B (POTS-adj literal Methods; `B = 200`) |
 |---|---:|---:|---:|
@@ -44,11 +44,13 @@ Honest full-matrix summary across `393,951` tested pairs (`n >= 10` of `406,351`
 | Shuffles with `>= 1` false Spearman Storey hit (`\|rho\| >= 0.75`) | 18 pairs | **75.0%** (median 11.0 hits) | **67.0%** (median 4.5) |
 | Shuffles with `>= 1` false KW BH-FDR hit (`\|rho\| >= 0.75`) | 0 pairs | **0.0%** | **0.0%** |
 
-Nested 5-fold CV (20 repeats, re-selecting DEPs and top ratios strictly inside training folds): Top-10 ratio composite out-of-fold Spearman `rho` mean `+0.056`, median `+0.119`, IQR `[-0.102, +0.203]`; Top-1 ratio alone mean `-0.029`, median `-0.063`.
+In a separate independent 1,000-shuffle re-derivation\* with the selection step inside the shuffle, at least one ratio passed the paper's rule in `72–73%` of runs with the fold-change filter and `83%` without it, and `77%` reached the paper's largest correlation (versus `0–0.6%` without the selection step); with Spearman BH-FDR inside the pre-selected pool, at least one pair passed in more than half of shuffled runs\*. This shows that Table 2 is not distinguishable from shuffled labels, not that the ratios are unrelated to severity.
 
-## 4. CSF Blood/BBB Variation, PC1 Loadings & 901-Protein Adjusted Screens
+Nested 5-fold cross-validation (re-selecting DEPs and top ratios strictly inside training folds) shows no detectable out-of-sample support, with the point estimate depending on the scheme: our 20-repeat 5-fold CV yields top-10 ratio composite out-of-fold Spearman `rho` mean `+0.056`, median `+0.119`, IQR `[-0.102, +0.203]` (top-1 ratio alone mean `-0.029`, median `-0.063`); a separate rerun of our scheme gave `+0.029`\* (20-repeat blocks `-0.02` to `+0.11`\*); and an independent nested scheme gave median `-0.06` (`5–95%` range `-0.35` to `+0.29`\*). Power for a few true ratios was not tested, while ten planted ratios of true correlation `0.5` gave a median of `0.44`\* and were detected in `69%` of runs\*.
 
-PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`. Composite BBB score vs PC1: `rho = -0.673 (p = 3.40e-5)`; composite RBC score vs PC1: `rho = +0.314 (p = 0.085)`. Selected markers (`n` masked as `>= 27/31` whenever `27 <= n < 31` so `< 5` missingness is never exposed):
+## 4. CSF Blood/Plasma Variation, PC1 Loadings & 901-Protein Adjusted Screens
+
+PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`. The first component (`19.0%` of variance) correlates with plasma proteins (composite plasma/BBB score vs PC1: `rho = -0.673, p = 3.40e-5`; composite RBC score vs PC1: `rho = +0.314, p = 0.085`; leakage itself was not tested). Selected markers (`n` masked as `>= 27/31` whenever `27 <= n < 31` so `< 5` missingness is never exposed):
 
 | Marker | Observed `n` | Log2 IQR (linear fold) | Log2 P10–P90 (linear fold) | Spearman `rho` vs PC1 | PC1 `p` |
 |---|---:|---:|---:|---:|---:|
@@ -69,7 +71,7 @@ PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`
 | `C9` | 31/31 | 0.91 (1.9×) | 1.91 (3.8×) | -0.710 | 7.67e-6 |
 | `PLG` | 31/31 | 0.94 (1.9×) | 2.34 (5.1×) | -0.700 | 1.17e-5 |
 
-901-protein ordinal severity and POTS linear screens (`45.1` nominal `p < 0.05` expected by chance):
+901-protein ordinal severity and POTS linear screens (`45.1` nominal `p < 0.05` expected under independence; nominal severity hits are within the chance range before and after adjustment, with `64` unadjusted nominal hits vs `22` to `85` in shuffles, `p = 0.16`\*):
 
 | Regression model | Nominal `p < 0.05` (`%`) | BH-FDR `< 0.05` | Smallest BH `q` |
 |---|---:|---:|---:|
@@ -81,3 +83,5 @@ PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`
 | `+ PC1` | 42 / 901 (4.66%) | 0 | 0.9447 |
 | `+ POTS + PC1` | 31 / 901 (3.44%) | 0 | 0.2529 |
 | `POTS` effect (`POTS + sev`) | 38 / 901 (4.22%) | 0 | 0.8847 |
+
+\*Figures marked with an asterisk come from a separate independent re-derivation of the deposited workbook not run by `reproduce.py`.
