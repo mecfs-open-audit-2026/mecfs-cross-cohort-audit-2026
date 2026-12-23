@@ -5,7 +5,7 @@ Todorova, Maes, Nikolova et al. *International Journal of Molecular Sciences* (O
 [`PMC13763008`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13763008/). Public data:
 full-text NCBI PMC JATS XML (no raw individual-level CSVs deposited).
 
-**Verdict:** Main claim affected — controls are 15 to 18 years younger and age alone gives AUC 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
+**Verdict:** **Not supported** — controls are 15 to 18 years younger and age alone gives AUC 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
 
 ## Summary
 

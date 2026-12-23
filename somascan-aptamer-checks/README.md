@@ -10,7 +10,7 @@ participants), and Eldjarn et al. (*Nature* 2023,
 [`10.1038/s41586-023-06563-x`](https://doi.org/10.1038/s41586-023-06563-x), `ST6`,
 `ST19`, `ST29`, and `ST31`).
 
-**Verdict:** Cross-study benchmark — extends published low cross-platform correlations for three SomaScan aptamer families (`COL2A1`, `CD27`, `APC`), identifying alternative targets (`COL1A1`, `HRG`, opposing mortality); biochemical binding requires direct experimental confirmation.
+**Verdict:** **Reference** (cross-study benchmark) — extends published low cross-platform correlations for three SomaScan aptamer families (`COL2A1`, `CD27`, `APC`), identifying alternative targets (`COL1A1`, `HRG`, opposing mortality); biochemical binding requires direct experimental confirmation.
 
 ## Summary
 

@@ -7,7 +7,7 @@ Public data and code: `ME_CFS_supplementary_tables.xlsx` (medRxiv v2),
 `UKB1_Downsampled_Results.csv` (`edbiomedai/post_analyses_biobank_mecfs`), and
 `TMLE.jl` (`TARGENE/TMLE.jl`).
 
-**Verdict:** Main claim affected — exact tests on the preprint's own genotype tables overturn all 15 discovery and 7 replication claims (0 of 5 in *All of Us* reach p < 0.05); whether true loci emerge under calibrated tests remains open.
+**Verdict:** **Not supported** — exact tests on the preprint's own genotype tables overturn all 15 discovery and 7 replication claims (0 of 5 in *All of Us* reach p < 0.05); whether true loci emerge under calibrated tests remains open.
 
 ## Summary
 

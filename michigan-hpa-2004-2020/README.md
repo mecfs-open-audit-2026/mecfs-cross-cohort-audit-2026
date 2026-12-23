@@ -11,7 +11,7 @@ Supp. Fig. 5), benchmarked against ULTRADIAN cortisol (n = 212,
 [DOI 10.18710/5TW8YF](https://doi.org/10.18710/5TW8YF)). Research use only; not
 clinical advice.
 
-**Verdict:** Secondary claim affected — the clock-locked 2-hour cortisol sawtooth is the same size in patients and controls (p = 0.856), though whether the reported group differences survive its removal is untested; it concentrates Pednekar et al.'s estimated hormone pulses before even hours and notes a repeated figure panel.
+**Verdict:** **Main result holds** (secondary claim affected) — the clock-locked 2-hour cortisol sawtooth is the same size in patients and controls (p = 0.856), though whether the reported group differences survive its removal is untested; it concentrates Pednekar et al.'s estimated hormone pulses before even hours and notes a repeated figure panel.
 
 ## Summary
 

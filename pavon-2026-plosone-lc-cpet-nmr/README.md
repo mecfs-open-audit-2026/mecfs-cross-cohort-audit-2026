@@ -4,7 +4,7 @@ Paper: Pavón, Parra, Rubio, Feliu, Ríos, Iftimie, Rovira, Amigó, Cabau, Mart�
 Public data: CORA Dataverse [`doi:10.34810/data2900`](https://doi.org/10.34810/data2900) (46-patient clinical and exercise-testing table plus four 42-row post-COVID-only 1H-NMR workbooks; no healthy control or acute-COVID NMR rows deposited).  
 Research use only; not clinical advice.
 
-**Verdict:** Partial (Table 1 clinical cohort holds; NMR comparisons cannot be verified from the deposit) — control and acute-COVID NMR data are absent; 11 of 58 printed post-COVID medians cannot be the median of any 13 of the 42 deposited rows (if the 13 are among them and the values are those the paper analysed); in one Table S1 ratio the control and acute-COVID cells are about 120 and 70 times what their printed medians imply.
+**Verdict:** **Partial** (Table 1 clinical cohort holds; NMR comparisons cannot be verified from the deposit) — control and acute-COVID NMR data are absent; 11 of 58 printed post-COVID medians cannot be the median of any 13 of the 42 deposited rows (if the 13 are among them and the values are those the paper analysed); in one Table S1 ratio the control and acute-COVID cells are about 120 and 70 times what their printed medians imply.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Simulation helps separate sampling from assay or run differences: if the 13 anal
 | Sampling calibration (same population & assay)* | Expected ~0.8 / 58 failures; >= 7 in S3 or >= 4 in S4 each ~0.2% of runs* | Same population/assay poor fit; different run not excluded; printed control medians feasible for 41/56* |
 | Published Table S1 `LDL-P/HDL-P` (not in main text) | Control 4.11, Acute COVID 3.34, PCC 0.05 (p < 0.001) | Control & COVID cells are ~120× and ~70× what their printed medians imply (0.0336, 0.0483; CORA 0.0468); cause unknown |
 | Published S3/S4 missingness & column split | `PLA` only in PCC; `Glycerol` & `Threonine` `. [.]` in Controls | CORA Lipid lacks `PLA`/`TG`; CORA LMWM has 4 extra analytes absent from S4 |
-| Table 2 Control Obesity vs BMI (`n = 13`) | 10 / 13 (76.9%) "obese" vs BMI 28.6 [25.0–29.0] | Inconsistent with quartiles if obesity means BMI >= 30 (9/9 quantile rules); paper gives no definition (46-patient flag differs from BMI >= 30 in 10 patients*) |
+| Table 2 Control Obesity vs BMI (n = 13) | 10 / 13 (76.9%) "obese" vs BMI 28.6 [25.0–29.0] | Inconsistent with quartiles if obesity means BMI >= 30 (9/9 quantile rules); paper gives no definition (46-patient flag differs from BMI >= 30 in 10 patients*) |
 | Visit-1 Table 1 & second-visit clinical rows | All 12 Table 1 continuous means/SDs match; RER >= 1.10 in 82.6%, peak HR < 85% pred in 69.6% | Second-visit values (not analysed in paper) higher in those re-tested: grip +2.18 kg (n = 28), 6MWT +51.3 m (n = 27); subset, no comparison group |
 
 *\*Figures marked with an asterisk come from a separate independent re-derivation on CORA `doi:10.34810/data2900` outside `reproduce.py`; all other figures are computed directly by `reproduce.py`.*

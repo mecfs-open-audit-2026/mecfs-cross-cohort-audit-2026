@@ -5,7 +5,7 @@ Public deposit: [`Zenodo 23896435`](https://doi.org/10.5281/zenodo.23896435)
 values: 43 HC, 32 POTS, 32 ME, 30 ME+POTS). Companion GEO discovery array: `GSE352406`. No published manuscript or preprint was found beyond these two
 records. Research use only; not medical advice.
 
-**Verdict:** Main claim affected (`ME vs POTS` and `POTS vs HC`) — sample-code prefixes completely confound diagnosis in those two contrasts; by contrast, `ME+POTS vs ME` holds within one code format at cross-validated AUC 0.81–0.90 (though plate or sub-cohort effects remain possible).
+**Verdict:** **Confounded** (`ME vs POTS` and `POTS vs HC`) — sample-code prefixes completely confound diagnosis in those two contrasts; by contrast, `ME+POTS vs ME` holds within one code format at cross-validated AUC 0.81–0.90 (though plate or sub-cohort effects remain possible).
 
 ## Summary
 

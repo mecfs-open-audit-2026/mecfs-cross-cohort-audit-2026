@@ -8,7 +8,7 @@ Public data: Zenodo [`8211331`](https://zenodo.org/records/8211331)
 n = 169).  
 Research use only; not clinical advice.
 
-**Verdict:** Confounded (IL-10 and the classifiers using it) — in the
+**Verdict:** **Confounded** (IL-10 and the classifiers using it) — in the
 deposited file (`Zenodo 8211331`), `IL-10` and group cannot be separated from two
 sets of quantised cytokine levels (cause not recorded); within sets `IL-10` does not
 differ by near the crude difference in the file (2.4 pg/mL), while three non-bead markers

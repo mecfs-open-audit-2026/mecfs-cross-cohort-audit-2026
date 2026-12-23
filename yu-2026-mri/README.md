@@ -8,7 +8,7 @@ Public data: [`Zenodo 16916830`](https://doi.org/10.5281/zenodo.16916830)
 (`NII_Data_sharing_MECFS.zip`, 134 diffusion MRI scans: 67 ME/CFS patients, 67
 sedentary controls).
 
-**Verdict:** Main claim affected — one scan batch tilted MRI slices roughly 30 degrees steeper (-1.3 SD in controls alone), and adjusting for header angle cuts the white-matter gap from -0.39 to -0.09 SD; the confidence interval still leaves open a modest deficit up to 0.41 SD.
+**Verdict:** **Confounded** — one scan batch tilted MRI slices roughly 30 degrees steeper (-1.3 SD in controls alone), and adjusting for header angle cuts the white-matter gap from -0.39 to -0.09 SD; the confidence interval still leaves open a modest deficit up to 0.41 SD.
 
 ## Summary
 
@@ -48,8 +48,8 @@ same pattern holds across alternative whole-brain and fractional-anisotropy mask
 ## What holds up and limits
 
 The authors deserve credit for releasing all 134 native NIfTI scans openly on
-Zenodo. After adjusting for slice-stack angle, the 95% confidence interval (`-0.414`
-to `+0.245` SD) still does not rule out a true white-matter deficit up to 0.41 SD.
+Zenodo. After adjusting for slice-stack angle, the 95% confidence interval (-0.414
+to +0.245 SD) still does not rule out a true white-matter deficit up to 0.41 SD.
 In addition, this check evaluates global white-matter and whole-brain diffusion maps
 only; it does not touch the paper's `1H-MRS` brain spectroscopy, cannot confirm
 exact scan dates (absent from Zenodo), and cannot replace re-running the original

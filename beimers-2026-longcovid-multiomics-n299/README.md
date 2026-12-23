@@ -11,7 +11,7 @@ runs), and
 [`wbeimers/2024_JaitovichLongCOVID_R_Analysis`](https://github.com/wbeimers/2024_JaitovichLongCOVID_R_Analysis).
 Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, and its stored weights sort held-out follow-ups by batch (AUROC 0.97); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
+**Verdict:** **Confounded** (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, and its stored weights sort held-out follow-ups by batch (AUROC 0.97); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
 
 ## Summary
 

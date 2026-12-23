@@ -7,7 +7,7 @@ and data:
 (chemical structure descriptors only; no human participants). Research use only;
 not medical advice.
 
-**Verdict:** Main claim affected — the literature-curated metabolite classifier is not a patient diagnostic test; the controls differ from the selected molecules in weight and chemical class, and weight alone reaches 0.96 against 0.98 on the training set (test controls were not deposited).
+**Verdict:** **Confounded** — the literature-curated metabolite classifier is not a patient diagnostic test; the controls differ from the selected molecules in weight and chemical class, and weight alone reaches 0.96 against 0.98 on the training set (test controls were not deposited).
 
 ## Summary
 

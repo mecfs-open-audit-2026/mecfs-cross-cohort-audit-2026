@@ -4,7 +4,7 @@ Paper: Chandran, Chen, Ram, Spikes, Chalise & Dhillon, *Frontiers in Immunology*
 Public data: [Zenodo `10.5281/zenodo.21283519`](https://doi.org/10.5281/zenodo.21283519) (`d.limma.result.PASC.Pos_vs_PASC.Neg.csv`; 5,415 Olink Explore HT proteins across 13 Long COVID vs 10 recovered participants, as printed in Table 1).  
 Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows no more nominal p < 0.05 hits than expected with no group difference (268 of 5,415; 271 expected) and zero hits after false-discovery adjustment (smallest adjusted p = 0.507; the paper does not report this). At 13 versus 10, this screen does not identify individual proteins that differ, and pathway results built on its nominal list need independent support — absence of evidence at this size, not evidence of no difference; the four ELISA proteins have no deposited values and are neither supported nor refuted by the screen.
+**Verdict:** **Not supported** (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows no more nominal p < 0.05 hits than expected with no group difference (268 of 5,415; 271 expected) and zero hits after false-discovery adjustment (smallest adjusted p = 0.507; the paper does not report this). At 13 versus 10, this screen does not identify individual proteins that differ, and pathway results built on its nominal list need independent support — absence of evidence at this size, not evidence of no difference; the four ELISA proteins have no deposited values and are neither supported nor refuted by the screen.
 
 ## Summary
 
@@ -20,7 +20,7 @@ Across all 5,415 rows in `d.limma.result.PASC.Pos_vs_PASC.Neg.csv` (one row fewe
 | False-discovery adjusted hits (`adj.P.Val` in CSV) | 0 / 5,415 at 5%, 10%, or 50% (min 0.5074) | Present in Zenodo table; the paper does not report this |
 | Empirical-Bayes log-odds (`B` statistic) | 5,415 / 5,415 negative (max -3.75) | Below 50% posterior odds under the software's preset 1% prior |
 | Proteins leaning upward (`logFC > 0`) | 3,206 / 5,415 (59.2%; 71.2% in top mean-NPX quartile) | NPX is relative per protein; common in random 13-vs-10 splits*; cause unknown |
-| Arithmetic median centering (`t = +0.256`) | 233 / 5,415 (4.30%): 122 up vs 111 down | Arithmetic rebalancing only; not proof of a technical cause |
+| Arithmetic median centering (t = +0.256) | 233 / 5,415 (4.30%): 122 up vs 111 down | Arithmetic rebalancing only; not proof of a technical cause |
 | Inferred `limma` degrees of freedom | ~75.7% at higher df; ~24.3% at lower df | Consistent with unadjusted two-group model; ~1/4 tested with fewer participants |
 
 *\*Separate cross-plate benchmark on other Olink datasets.*

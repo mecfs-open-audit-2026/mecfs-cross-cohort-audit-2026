@@ -4,7 +4,7 @@ Ljungström, Oltra et al. *bioRxiv* (Nov 10, 2026), DOI
 [`10.64898/2026.11.10.765688v1`](https://doi.org/10.64898/2026.11.10.765688v1). Public
 data: bioRxiv supplementary workbook `media-1.xlsx` (462 KB).
 
-**Verdict:** Main claim affected — counting duplicate lab wells as separate people and deleting outliers drive the reported hits (person-level tests give 0 of 60 adjusted hits; patient-level CV drops to 0.43 vs age alone 0.76); modest effects remain open at n = 10 per group.
+**Verdict:** **Not supported** — counting duplicate lab wells as separate people and deleting outliers drive the reported hits (person-level tests give 0 of 60 adjusted hits; patient-level CV drops to 0.43 vs age alone 0.76); modest effects remain open at n = 10 per group.
 
 ## Summary
 

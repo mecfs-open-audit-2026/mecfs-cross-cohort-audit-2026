@@ -12,7 +12,7 @@ Vega 2014), [`GSE93266`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE9
 [`chalder-2026-ptprn2`](../chalder-2026-ptprn2/README.md)). Research use only;
 not medical advice.
 
-**Verdict:** Main claim affected — pooling the open case-control GEO series without double-counting overlapping deposits (200 blood arrays; 275 blood + saliva total) and adjusting for control neutrophil differences shrinks 2017 hits by >80% and leaves 0 blood hits; smaller or non-blood epigenetic effects remain open.
+**Verdict:** **Confounded** — pooling the open case-control GEO series without double-counting overlapping deposits (200 blood arrays; 275 blood + saliva total) and adjusting for control neutrophil differences shrinks 2017 hits by >80% and leaves 0 blood hits; smaller or non-blood epigenetic effects remain open.
 
 ## Summary
 
@@ -77,7 +77,7 @@ across 275 donors (+0.0025 yr/yr, p = 0.843) show no accelerated aging.
 |---|---|---|---|
 | Pooled case-control scope | 6 GEO series | 333 deposited arrays | 275 pooled arrays (200 blood, 75 saliva) |
 | 2014 & 2017 PBMC hits | `GSE59489` / `GSE93266` | Neutrophils 53.1 vs 18.7% / 42.7 vs 21.0% | Effects shrink >80% (0.18x / 0.06x; matched 0.14x–0.23x) |
-| Miami PBMC (`N = 25`) | `GSE111183` (QN vs 17,296) | 18,224 QN hits (joint cell perm p = 0.008) | Cell-only lam 1.97 (0); +Zhang/AHRR 0.98 (5.0 SD MDE) |
+| Miami PBMC (N = 25) | `GSE111183` (QN vs 17,296) | 18,224 QN hits (joint cell perm p = 0.008) | Cell-only lam 1.97 (0); +Zhang/AHRR 0.98 (5.0 SD MDE) |
 | Pooled blood meta-EWAS | Blood-3 unique (N = 200) | Pooled M0: 93 FE / 2 RE | Cell-only: 8 FE (1.63); M1: 0 FE / 0 RE (MDE ~1.3–1.7 pp) |
 | Saliva `PTPRN2` & clocks | `GSE327255` & All-4 (275) | 11/14 single-group slides; raw PACE -0.145 | Blood `PTPRN2` p = 0.835; PACE +0.0025 (p = 0.843) |
 

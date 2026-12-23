@@ -4,7 +4,7 @@ Paper: Filip, Bartečková, Hořínková, Bartys, Ulčák, Radvan, Matejová, Re
 Public data: [Zenodo `10.5281/zenodo.24113399`](https://doi.org/10.5281/zenodo.24113399) (`fcag344_supplementary_data.zip`, containing `Supplementary_MRI_data.mat` and `Supplementary_material.docx`; 77 Long COVID patients vs 32 healthy controls across 7 quantitative MRI metrics and 511 brain regions).  
 Research use only; not clinical advice.
 
-**Verdict:** Partial — MRI contribution not demonstrated and the pooled symptom link is partly circular; the joint brain–cognition separation itself is not challenged and cannot be recomputed from the MRI-only deposit.
+**Verdict:** **Partial** — MRI contribution not demonstrated and the pooled symptom link is partly circular; the joint brain–cognition separation itself is not challenged and cannot be recomputed from the MRI-only deposit.
 
 ## Summary
 

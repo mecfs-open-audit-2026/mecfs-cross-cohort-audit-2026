@@ -4,7 +4,7 @@ Paper: Bita Rostami-Afshari, Wesam Elremaly, Anita Franco, Mohamed Elbakry, Mari
 Public data: `PMC12236014` and `PMC12355754` XML, Springer `MOESM1` (Tables S1, S3, S4), live ClinicalTrials.gov `NCT02229942`, and Open Targets v4 GraphQL. No individual-level data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** Confounded — Canadian patients and controls differ sharply in sex (83.5% vs 52.4% female, p = 9.39e-7) despite claimed sex matching, the Norwegian cohort has zero healthy controls, the reported 0.84 Random Forest accuracy clashes with modest Table S3 symptom gaps (0.672 max in women), Table 1 prints unweighted midpoints and impossible standard errors, and 100 µM gliptin doses exceed clinical peaks by 121× to over 10,000×. Sex-stratified plots in Figure 2c and a severe-versus-mild trend in Norway remain open.
+**Verdict:** **Confounded** — Canadian patients and controls differ sharply in sex (83.5% vs 52.4% female, p = 9.39e-7) despite claimed sex matching, the Norwegian cohort has zero healthy controls, the reported 0.84 Random Forest accuracy clashes with modest Table S3 symptom gaps (0.672 max in women), Table 1 prints unweighted midpoints and impossible standard errors, and 100 µM gliptin doses exceed clinical peaks by 121× to over 10,000×. Sex-stratified plots in Figure 2c and a severe-versus-mild trend in Norway remain open.
 
 ## Summary
 
@@ -15,9 +15,9 @@ Rostami-Afshari and colleagues measured blood `SMPDL3B` in 249 Canadian ME/CFS p
 | Check (`PMC12236014`, `PMC12355754`, `MOESM1`, `NCT02229942`) | Paper reported | Public-file audit |
 |---|---|---|
 | Sex matching & Norwegian controls | Controls *"frequency-matched on age and sex"*; Norwegian cohort | Canadian ME 83.5% F (208/249) vs HC 52.4% F (33/63; p = 9.39e-7); `>= 30` vs `< 30` 89.4% vs 77.8% F (p = 0.0164, sex p blank in Table S1); `NCT02229942` has 0 healthy controls |
-| Random Forest (`AUC = 0.84`) vs Table S3 | `AUC = 0.84` at `30 ng/mL` | Requires d = 1.41; Table S3 max female `|d| = 0.63` (`SF-36 Physical`, AUC = 0.672; pooled max 0.60, AUC = 0.664); female `MFI-20 Severity` 1.2-pt gap (Welch p = 0.260 vs MWU 0.0029); `Physical fatigue` Welch p = 0.159; 0 of 12 male subscales pass 5% FDR; ROC ran on full cohort including controls |
-| Table 1, S1, S3 & caption arithmetic | Canadian ME Age `47.9`, BMI `26.1`, Duration `7.1 ± 0.6`; Norway Duration `7.5 ± 0.1` | Canadian ME totals and HC BMI (`25.3`) equal unweighted `(F+M)/2` (weighted `48.57`, `26.03`, `6.90`, `25.23`) and clash with Table S1; true pooled SEMs `0.34` and `0.27` vs printed `0.6` and `0.1`; male MFI-20 subscale sum `70.7` vs `65.8`; Fig 3d `5 + 22 = 27` females in a 22 F + 5 M subset; Fig 4h caption still mismatches text post-Correction |
-| Gliptins (`100 µM`) & genetics | `100 µM` rescue in patient PBMCs | `100 µM` is 121× vildagliptin `Cmax`, 1,314× saxagliptin parent (444× with active metabolite), and ~10,054× linagliptin `Cmax`; Open Targets shows 0 ME/CFS genetic links for `SMPDL3B` or `PLCXD1` |
+| Random Forest (AUC = 0.84) vs Table S3 | AUC = 0.84 at `30 ng/mL` | Requires d = 1.41; Table S3 max female `|d| = 0.63` (`SF-36 Physical`, AUC = 0.672; pooled max 0.60, AUC = 0.664); female `MFI-20 Severity` 1.2-pt gap (Welch p = 0.260 vs MWU 0.0029); `Physical fatigue` Welch p = 0.159; 0 of 12 male subscales pass 5% FDR; ROC ran on full cohort including controls |
+| Table 1, S1, S3 & caption arithmetic | Canadian ME Age 47.9, BMI 26.1, Duration `7.1 ± 0.6`; Norway Duration `7.5 ± 0.1` | Canadian ME totals and HC BMI (25.3) equal unweighted `(F+M)/2` (weighted 48.57, 26.03, 6.90, 25.23) and clash with Table S1; true pooled SEMs 0.34 and 0.27 vs printed 0.6 and 0.1; male MFI-20 subscale sum 70.7 vs 65.8; Fig 3d `5 + 22 = 27` females in a 22 F + 5 M subset; Fig 4h caption still mismatches text post-Correction |
+| Gliptins (100 µM) & genetics | 100 µM rescue in patient PBMCs | 100 µM is 121× vildagliptin `Cmax`, 1,314× saxagliptin parent (444× with active metabolite), and ~10,054× linagliptin `Cmax`; Open Targets shows 0 ME/CFS genetic links for `SMPDL3B` or `PLCXD1` |
 
 ## What holds up and limits
 
@@ -26,7 +26,7 @@ The authors disclose female predominance, cross-sectional design, predominantly 
 ## Questions for the authors
 
 1. What are the sex- and age-adjusted Canadian case-control `SMPDL3B` estimates, and what is the strictly nested out-of-sample AUC for predicting `>= 30 ng/mL` among ME/CFS patients alone (excluding controls)?
-2. Why do Table 1 averages match unweighted `(Female + Male)/2` midpoints while conflicting with Table S1 and pooled SEMs (`0.6` vs `0.34`, `0.1` vs `0.27`), and why do male MFI-20 subscales sum to `70.7` versus printed `65.8`?
+2. Why do Table 1 averages match unweighted `(Female + Male)/2` midpoints while conflicting with Table S1 and pooled SEMs (0.6 vs 0.34, 0.1 vs 0.27), and why do male MFI-20 subscales sum to 70.7 versus printed 65.8?
 3. How do `Fig 3d` (`5 + 22 = 27` females in a `22 F + 5 M` subset) and `Fig 4h` (membrane-bound caption vs soluble text) reconcile, and could the de-identified dataset be shared under controlled access?
 
 ## Reproduce

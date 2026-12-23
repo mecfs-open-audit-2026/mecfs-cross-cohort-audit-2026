@@ -4,7 +4,7 @@ Paper: Durán-González, Ramírez-Tejero, Pérez-Sánchez, Morales-Torres, Góme
 Public data: [PRIDE `PXD059894`](https://www.ebi.ac.uk/pride/archive/projects/PXD059894) (`raw_data_proteomics.xlsx` and `checksum.txt`; 250 plasma mass-spectrometry runs from 206 fibromyalgia patients and 44 healthy controls).  
 Research use only; not clinical advice.
 
-**Verdict:** Partial (protein classifier affected) — the proteins appear to have been selected on all participants before cross-validation, and that non-nested procedure scores well above 0.50 on shuffled labels (mean AUC 0.66 to 0.80 depending on unstated details), so the paper's 0.77 overstates discrimination by an unknown amount. With selection inside each training fold we get about 0.62 (weak signal; p = 0.04). Controls appear at regular intervals in the spreadsheet column order (the deposit does not link samples to plate wells or confirm run order); no technical cause of the underlying group protein difference has been demonstrated (not that there is none), and the stool and combined models were not tested.
+**Verdict:** **Partial** (protein classifier affected) — the proteins appear to have been selected on all participants before cross-validation, and that non-nested procedure scores well above 0.50 on shuffled labels (mean AUC 0.66 to 0.80 depending on unstated details), so the paper's 0.77 overstates discrimination by an unknown amount. With selection inside each training fold we get about 0.62 (weak signal; p = 0.04). Controls appear at regular intervals in the spreadsheet column order (the deposit does not link samples to plate wells or confirm run order); no technical cause of the underlying group protein difference has been demonstrated (not that there is none), and the stool and combined models were not tested.
 
 ## Summary
 
@@ -18,12 +18,12 @@ Our re-implementation of the classifier workflow differs from the paper in sampl
 
 | Audit check (`PXD059894`, 206 fibromyalgia vs 44 controls) | Observed result | Context |
 |---|---|---|
-| Overall group difference (`319` proteins, Student t `p < 0.05`) | 46 / 319 nominal vs median 15 on shuffled labels (p <= 0.001) | Groups differ overall, though few single proteins pass FDR |
+| Overall group difference (319 proteins, Student t p < 0.05) | 46 / 319 nominal vs median 15 on shuffled labels (p <= 0.001) | Groups differ overall, though few single proteins pass FDR |
 | Multiple testing across 319 proteins (5% BH-FDR) | 4/319 Student t, 3/319 MWU, 0/319 Welch (`min q = 0.182`) | Sensitive to test choice; `PRG4` median-matched; `PSB3` 65% zero in FM |
-| Non-nested pre-CV selection on shuffled labels | Mean AUC 0.66–0.80 across readings* (`0.76–0.81` here) vs paper's 0.77 | 14%–38% of shuffles reach real-label AUC*; paper's 0.77 overstates discrimination |
+| Non-nested pre-CV selection on shuffled labels | Mean AUC 0.66–0.80 across readings* (0.76–0.81 here) vs paper's 0.77 | 14%–38% of shuffles reach real-label AUC*; paper's 0.77 overstates discrimination |
 | Clean nested CV (selection inside each training fold) | ~0.62 (5-fold L2 perm p = 0.045); 0.55–0.66 raw/in-fold (0.65–0.69 Perseus) | Weak residual signal when selection is nested inside training folds |
 | Mass-spec trays (`T1–T3`) & spreadsheet order (`checksum.txt`) | 250 runs across 3 trays (`T1–T3`); controls appear 4 in every 24 spreadsheet columns (first nine blocks) | Deposit does not link samples to wells (earlier plate-well point withdrawn) |
-| Sample numeric code (`1–300`) & protein alignment | Higher in controls (AUC 0.76, 95% CI 0.67–0.84); shuffle p = 0.03 all / 0.014 ctrl / 0.17 FM* | Meaning undocumented; Table 3 keeps ~91% size & 29/30 sign after adjustment |
+| Sample numeric code (1–300) & protein alignment | Higher in controls (AUC 0.76, 95% CI 0.67–0.84); shuffle p = 0.03 all / 0.014 ctrl / 0.17 FM* | Meaning undocumented; Table 3 keeps ~91% size & 29/30 sign after adjustment |
 | Table 3 skin, platelet, or blood-cell proteins | 8–10 of 30 also found in skin, platelets, or blood cells | Skin proteins do not co-vary (mean rank corr ~0.0); contamination not established |
 
 *\*Separate re-derivation checks outside `reproduce.py` report 0.66–0.80 across non-nested reading variants (14%–38% reaching real labels) and within-group shuffle p-values 0.03, 0.014, and 0.17 (`reproduce.py` computes closely matching values).*

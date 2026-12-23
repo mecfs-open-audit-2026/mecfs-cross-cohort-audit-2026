@@ -7,7 +7,7 @@ data: open supplements (`MOESM1_ESM.docx`, `MOESM2_ESM.xlsx`), NCBI RefSeq
 GRCh38.p14 gene spans (18,970 autosomal protein-coding genes), and Gene
 Ontology annotations. Research use only; not medical advice.
 
-**Verdict:** Main claim affected (pathway enrichment and cross-disease gene overlap) — core genes are about five times longer than average (the chance of being listed rises 27-fold from the shortest to the longest tenth), accounting for all 259-gene pathway enrichments (neurological OR drops from 1.81 to 0.90) and most Long COVID overlap; individual DecodeME GWAS loci and a test-set count score remain.
+**Verdict:** **Confounded** (pathway enrichment and cross-disease gene overlap) — core genes are about five times longer than average (the chance of being listed rises 27-fold from the shortest to the longest tenth), accounting for all 259-gene pathway enrichments (neurological OR drops from 1.81 to 0.90) and most Long COVID overlap; individual DecodeME GWAS loci and a test-set count score remain.
 
 ## Summary
 

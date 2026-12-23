@@ -7,7 +7,7 @@ Public deposit: NCBI BioProject / ENA
 ME/CFS Biobank; 302 sorted CD8/CD4 libraries from 159 women, 1.48B read pairs).
 Research use only; not medical advice.
 
-**Verdict:** Data-reuse caution — no evidence that carry-over differs by diagnosis, and other diversity measures after cleaning also show no difference (the paper's own analysis was not rerun); 10.9% of public reads carry Ion Torrent adapter sequences, serving primarily as a caution for secondary shared-clonotype scans.
+**Verdict:** **Main result holds** (data-reuse caution) — no evidence that carry-over differs by diagnosis, and other diversity measures after cleaning also show no difference (the paper's own analysis was not rerun); 10.9% of public reads carry Ion Torrent adapter sequences, serving primarily as a caution for secondary shared-clonotype scans.
 
 ## Summary
 

@@ -10,7 +10,7 @@ Public data: [Zenodo 20821345](https://zenodo.org/records/20821345) (`Figure 4
 and 3 scrambled negative-control peptides). Research use only; not clinical
 advice.
 
-**Verdict:** Main claim affected (early `HHV-6` IgA and individual peptide
+**Verdict:** **Confounded** (early `HHV-6` IgA and individual peptide
 associations with Long COVID) — Long COVID sera bind scrambled negative-control
 peptides more strongly for IgA (p = 0.019), minimum-scrambled subtraction leaves
 background correlated with `HHV-6` and rare `HHV-8` (rho = 0.530), median
@@ -75,7 +75,7 @@ virus family, and `HHV-4` IgA (2-sided `median_IRR` FDR = 0.039) and
 `HHV-1/2/3` IgG (FDR = 0.048; 0.094 under `min_IRR`) remain borderline in the
 upper tail. Because RECOVER age, sex, and total serum IgA sit under controlled
 access, we cannot run age- or IgA-adjusted models, and modest antibody shifts in
-a patient subset are not ruled out. Counts between 1 and 4 are masked as `<5`.
+a patient subset are not ruled out. Counts between 1 and 4 are masked as <5.
 
 ## Questions for the authors
 

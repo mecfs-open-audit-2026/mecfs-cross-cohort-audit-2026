@@ -15,9 +15,11 @@ Public data downloaded live (no individual-level data are publicly deposited):
 Privacy & hygiene (strict small-cell protection):
   Zero individual-level IDs, zero Table 1 or dropout subgroup counts under five,
   zero complement counts under five, zero individual minimum/maximum range
-  endpoints, and zero missing-scan complement counts are printed. Dropouts are
-  reported only in aggregate (7 of 37 enrolled, 18.9%). Research use only; not
-  clinical advice.
+  endpoints, zero missing-scan complement counts, zero named dropout health
+  reasons, and zero pooled levels or baseline-SD columns for coarse-step
+  subscales sitting at a scale end (SF-36 Role physical) are printed. Dropouts
+  are reported only in aggregate (7 of 37 enrolled, 18.9%, for reasons listed in
+  the article). Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kim-2026-jtm-charite-hbot/reproduce.py
@@ -205,8 +207,10 @@ def main() -> None:
     root = ET.parse(xml_path).getroot()
     abs_txt = re.sub(r"\s+", " ", "".join(root.find(".//abstract").itertext())).strip()
     body_txt = re.sub(r"\s+", " ", "".join(root.find(".//body").itertext())).strip()
+    back_txt = re.sub(r"\s+", " ", "".join(root.find(".//back").itertext())).strip() if root.find(".//back") is not None else ""
     refs_txt = re.sub(r"\s+", " ", "".join(root.find(".//ref-list").itertext())).strip() if root.find(".//ref-list") is not None else ""
     full_txt = abs_txt + " " + body_txt
+    all_xml_txt = full_txt + " " + back_txt
 
     # 1. Registry timeline, cohort drift, and fair-credit disclosure audit
     d_start = date.fromisoformat(sm_mod["startDateStruct"]["date"])
@@ -232,15 +236,18 @@ def main() -> None:
     reg_has_mri = bool(re.search(r"\b(?:fmri|mri|sdmt)\b|thalam|symbol digit", reg_protocol_str, re.I))
     reg_cites_hotloco = "kjellberg" in json.dumps(ps.get("referencesModule", {})).lower()
     paper_cites_hotloco = bool(re.search(r"kjellberg|hot-loco|nct04842448", full_txt + " " + refs_txt, re.I))
-    paper_mentions_mbsq = len(re.findall(r"mbsq|munich berlin symptom", full_txt, re.I))
-    paper_mentions_cfscare = len(re.findall(r"cfs_care|kreischa", full_txt, re.I))
+    paper_mentions_mbsq = len(re.findall(r"mbsq|munich berlin symptom", all_xml_txt, re.I))
+    paper_mentions_cfscare = len(re.findall(r"cfs_care", all_xml_txt, re.I))
+    funding_mentions_kreischa = "klinik bavaria kreischa" in back_txt.lower()
+    methods_mentions_bimonthly = "follow-up assessments continued at bimonthly intervals" in full_txt.lower()
     paper_cites_zilberman = len(re.findall(r"zilberman", full_txt + " " + refs_txt, re.I))
 
     print("\n[2] Registered vs Published Endpoints & Literature Context:")
     print(f"  Registered outcomes: {len(om_mod['primaryOutcomes'])} primary (SF-36 PF at 4 weeks post-HBOT) + {len(om_mod['secondaryOutcomes'])} secondary (incl. MBSQ, Bell, NASA lean, 12-mo follow-up)")
     print(f"  Abstract Results reports end-HBOT SF-36 PF (g=0.71, p=0.006): {abs_has_end_pf} | reports 4-week primary (+4.5, p=0.047, g=0.51): {abs_has_4wk_pf}")
     print(f"  Abstract Results mentions passive standing HR worsening:      {abs_has_hr_worse} (body text & Discussion report it)")
-    print(f"  Registered MBSQ mentions in paper: {paper_mentions_mbsq} | CFS_CARE/Kreischa mentions: {paper_mentions_cfscare}")
+    print(f"  Registered MBSQ mentions: {paper_mentions_mbsq} | CFS_CARE mentions: {paper_mentions_cfscare} | Funding names Klinik Bavaria Kreischa: {funding_mentions_kreischa}")
+    print(f"  Methods notes 'Follow-up assessments continued at bimonthly intervals': {methods_mentions_bimonthly}")
     print(f"  Registry protocol/outcomes mention MRI/fMRI/thalamus/SDMT:    {reg_has_mri}")
     print(f"  Registry cites HOT-LoCO protocol (Kjellberg): {reg_cites_hotloco} | Paper cites published HOT-LoCO RCT (Apr 2025): {paper_cites_hotloco} | Paper cites Zilberman-Itskovich: {paper_cites_zilberman}x")
 
@@ -249,10 +256,10 @@ def main() -> None:
         s1_txt = re.sub(r"\s+", " ", " ".join(re.findall(r"<w:t[^>]*>([^<]+)</w:t>", doc_xml))).strip()
     print(f"  MOESM1 sensitivity figure confirms voxel p < 0.001 sensitivity check: {'0.001' in s1_txt}")
 
-    # 3. Exact Pooled N=30 Reconstruction directly from XML Table 2 (n_R=11, n_NR=19)
+    # 3. Pooled N=30 arithmetic computed from XML Table 2 subgroups (n_R=11, n_NR=19)
     n_r, n_nr, n_comp = 11, 19, 30
     t2_rows = parse_table2_from_xml(root)
-    print(f"\n[3] Exact Pooled N=30 Reconstruction from PMC13244963 XML Table 2 ({len(t2_rows)} clinical rows):")
+    print(f"\n[3] Pooled N=30 Arithmetic Computed from PMC13244963 XML Table 2 Subgroups ({len(t2_rows)} clinical rows):")
     base_sds = {}
     for row in t2_rows:
         rb, rbsd, rm = row["R_base"], row["R_base_sd"], row["R_m3"]
@@ -264,10 +271,16 @@ def main() -> None:
         d_pool = pm - pb
         d_base = d_pool / p_sd
         base_sds[row["outcome"]] = p_sd
-        print(
-            f"  {row['outcome'][:42]:42s} | Pool: {pb:6.2f} -> {pm:6.2f} ({d_pool:+6.2f}, d_base={d_base:+.2f}) "
-            f"| R:{rm - rb:+6.2f} ({row['R_sig']:3s}) | NR:{nm - nb:+6.2f} ({row['NR_sig']:3s})"
-        )
+        if "role" in row["outcome"].lower() and "physical" in row["outcome"].lower():
+            print(
+                f"  {row['outcome'][:42]:42s} | Pool: level at scale end, not shown (delta={d_pool:+6.2f}) "
+                f"| R:{rm - rb:+6.2f} ({row['R_sig']:3s}) | NR:{nm - nb:+6.2f} ({row['NR_sig']:3s})"
+            )
+        else:
+            print(
+                f"  {row['outcome'][:42]:42s} | Pool: {pb:6.2f} -> {pm:6.2f} ({d_pool:+6.2f}, d_base={d_base:+.2f}) "
+                f"| R:{rm - rb:+6.2f} ({row['R_sig']:3s}) | NR:{nm - nb:+6.2f} ({row['NR_sig']:3s})"
+            )
 
     # 4. Completer (N=30) vs BOCF Intent-to-Treat (N=37, aggregate 7/37 = 18.9% dropouts) + Hedges' g check
     n_enr = 37
@@ -287,7 +300,7 @@ def main() -> None:
 
     for label, mean_c, ci_lo, ci_hi, p_rep, g_rep, b_sd in [
         ("SF-36 PF (4wk post-HBOT, PRIMARY)", 4.50, 0.15, 8.85, 0.047, 0.51, sf36_pf_sd),
-        ("SF-36 PF (Last day HBOT, Abstract)", 6.33, 1.98, 10.68, 0.006, 0.71, sf36_pf_sd),
+        ("SF-36 PF (Last day HBOT, Abstract)", 6.30, 1.98, 10.68, 0.006, 0.71, sf36_pf_sd),
         ("CFQ Total (4wk post-HBOT)", -2.93, -4.54, -1.33, 0.0005, -0.89, cfq_tot_sd),
         ("SF-36 Pain (Last day HBOT)", 10.25, 3.86, 16.64, 0.002, 0.79, sf36_pain_sd),
     ]:

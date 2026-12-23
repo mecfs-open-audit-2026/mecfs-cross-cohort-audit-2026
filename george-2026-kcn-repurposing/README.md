@@ -9,7 +9,7 @@ Secondary check:
 [`uab-cgds-worthey/mecfs-cohort-analysis`](https://github.com/uab-cgds-worthey/mecfs-cohort-analysis)
 (N = 29, Zenodo 17612946). Methodological audit only; not medical advice.
 
-**Verdict:** Main claim affected — genes and pathways were filtered on unadjusted p-values (only 33 of 715 genes, 0 of 18 ion channels, and 2 of 970 pathways pass adjusted columns) and co-expression testing reused selected genes circularly; the 33 surviving adjusted genes remain open to study.
+**Verdict:** **Not supported** — genes and pathways were filtered on unadjusted p-values (only 33 of 715 genes, 0 of 18 ion channels, and 2 of 970 pathways pass adjusted columns) and co-expression testing reused selected genes circularly; the 33 surviving adjusted genes remain open to study.
 
 ## Summary
 
@@ -36,7 +36,7 @@ The first main statistical problem is the lack of multiple-testing control
 (`Table1.xlsx`), 33 of 715 listed genes and 0 of 18 ion channels have
 `padj < 0.05`. All seven potassium-channel genes have blank `padj` due to low
 counts; applying Benjamini–Hochberg across all non-null p-values in `Table1.xlsx`
-leaves `KCNH4` alone passing (`q = 0.0065`), while the other six sit at q = 0.124
+leaves `KCNH4` alone passing (q = 0.0065), while the other six sit at q = 0.124
 to 0.523. In `Functional_enrichment_analysis_041026.R`, both `gseGO` and `gseKEGG`
 set `pAdjustMethod = "none"`, yet Figure 3's caption labels dot colors as
 "p-adjusted values." In Supplementary File 2 (`Table2.xlsx`), 2 of 970 terms pass
@@ -65,8 +65,8 @@ likewise has 13 to 33 signatures with only 1 significant negative signature each
 
 | Audit check (`PMC13790015` + GitHub + Public Counts) | Recomputed result |
 |---|---|
-| Supplementary File 1 (`padj < 0.05`) | 33/715 DEGs; 0/18 ion channels; BH-all leaves `KCNH4` (`q = 0.0065`) |
-| Supplementary File 2 (`q < 0.05`) | 2/970 GO/KEGG terms; 0/29 KEGG pathways (Fig. 3 mislabels as `p-adjusted`) |
+| Supplementary File 1 (`padj < 0.05`) | 33/715 DEGs; 0/18 ion channels; BH-all leaves `KCNH4` (q = 0.0065) |
+| Supplementary File 2 (q < 0.05) | 2/970 GO/KEGG terms; 0/29 KEGG pathways (Fig. 3 mislabels as `p-adjusted`) |
 | 119-sample shuffles & circular WGCNA | Median 674 shuffled genes (528–936 vs 988 real); 172/180 (95.6%) modules p < 0.05 |
 | Batch step (`ComBat_seq` + `DESeq2(~condition)`) | Documented default; cohort balance chi2 p = 0.395 (minor impact) |
 | Supplementary File 5 (cMAP) & Table 2 | Dalfampridine q = 0.803 (disclosed twice), 1/7 neg; other 8 drugs 1 sig neg / 13–33 |

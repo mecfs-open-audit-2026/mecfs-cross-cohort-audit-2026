@@ -11,7 +11,7 @@ and a separate 2-trial Fibromyalgia companion benchmark (N = 520). Companion
 audit: [`aer002-2026-natcommun-rct`](../aer002-2026-natcommun-rct/). Research use
 only; not clinical advice.
 
-**Verdict:** Cross-study reference — across 39 chronic Long COVID blinded efficacy
+**Verdict:** **Reference** (cross-study reference) — across 39 chronic Long COVID blinded efficacy
 trials, 35 found no significant primary advantage and 36 of 39 (92.3%) are null or
 fail multiplicity adjustment across co-primary tests (37 of 40, or 92.5%, including
 the ME/CFS solriamfetol trial), with 0 replicated above-threshold clinical wins;

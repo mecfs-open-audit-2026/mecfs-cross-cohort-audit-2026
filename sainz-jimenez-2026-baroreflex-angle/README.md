@@ -4,7 +4,7 @@ Paper: Sáinz-Jiménez, Romero Fragoso, Salazar Calderon, ..., Estañol & Aceves
 Public data: OSF project [`hb6mn`](https://osf.io/hb6mn/) (50 paired supine and active-standing Finapres beat-to-beat recordings analysed: 36 Long COVID patients and 14 controls).  
 Research use only; not clinical advice.
 
-**Verdict:** Partial — `θ` is a gain index for which the paper states no coherence requirement, set mostly by the ratio of interval to pressure variability; its group separation survives loss of beat-to-beat pairing only in part (standing, with folded angles); export format differs by group; the patients' lower variability and lower regression slope are present in the recordings.
+**Verdict:** **Partial** — `θ` is a gain index for which the paper states no coherence requirement, set mostly by the ratio of interval to pressure variability; its group separation survives loss of beat-to-beat pairing only in part (standing, with folded angles); export format differs by group; the patients' lower variability and lower regression slope are present in the recordings.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Sáinz-Jiménez et al. defined baroreflex sensitivity as "the change in inter-be
 
 ## Main findings
 
-The published conic formula `cot(2θ) = (A* - C*) / B*` reproduces the leading principal-component eigenvector angle of `Cov(ΔSBP, ΔIBI / 10)` to machine precision (1.3e-13° when covariance is positive), with group `θ` means within about 5° of Table 1 (controls 77.28° supine and 55.75° standing vs published 76.71° and 57.32°; `< 40°` patient group 19.17° vs 19.81°; `RMSSD` correlation 0.921 vs 0.90). Algebraically, with variability ratio `γ = SD(ΔIBI) / [10 × SD(ΔSBP)]` and beat-to-beat correlation `r`, `tan(2θ) = 2rγ / (1 - γ²)`. For `r > 0`, `θ < 45°` holds exactly when `γ < 1`, and at `r = 0` the principal axis is simply the axis of larger variance (exact at 45°, nearly so at 40°). In the deposited traces, the variance gap dominates covariance in most supine recordings (median `|2·Cov| / |Var(ΔIBI/10) - Var(ΔSBP)|` = 0.765; below 1.0 in 34 of 50 supine and 23 of 50 standing recordings). As a result, `γ` closely tracks `θ` (`ρ = 0.958` supine, `0.968` standing), matches all 50 of 50 supine `< 45°` and `< 40°` classifications, and gives standing AUC 0.921 versus `θ` 0.901 (difference 0.020, 95% CI 0.00 to 0.06*: no difference resolved).
+The published conic formula `cot(2θ) = (A* - C*) / B*` reproduces the leading principal-component eigenvector angle of `Cov(ΔSBP, ΔIBI / 10)` to machine precision (1.3e-13° when covariance is positive), with group `θ` means within about 5° of Table 1 (controls 77.28° supine and 55.75° standing vs published 76.71° and 57.32°; `< 40°` patient group 19.17° vs 19.81°; `RMSSD` correlation 0.921 vs 0.90). Algebraically, with variability ratio `γ = SD(ΔIBI) / [10 × SD(ΔSBP)]` and beat-to-beat correlation `r`, `tan(2θ) = 2rγ / (1 - γ²)`. For r > 0, `θ < 45°` holds exactly when `γ < 1`, and at r = 0 the principal axis is simply the axis of larger variance (exact at 45°, nearly so at 40°). In the deposited traces, the variance gap dominates covariance in most supine recordings (median `|2·Cov| / |Var(ΔIBI/10) - Var(ΔSBP)|` = 0.765; below 1.0 in 34 of 50 supine and 23 of 50 standing recordings). As a result, `γ` closely tracks `θ` (ρ = 0.958 supine, 0.968 standing), matches all 50 of 50 supine `< 45°` and `< 40°` classifications, and gives standing AUC 0.921 versus `θ` 0.901 (difference 0.020, 95% CI 0.00 to 0.06*: no difference resolved).
 
 Beat-to-beat coupling is present in these recordings: lag-0 correlation averages 0.51 supine and 0.42 standing, exceeding its own shift distribution in more than 45 of 50 recordings in each posture*, and low-frequency coherence is at least 0.5 in 29 of 50 supine and 32 of 50 standing recordings* (breathing could contribute). Between groups, no difference is detected in unshifted supine lag-0 `r(ΔSBP, ΔIBI)` (0.50 in patients vs 0.53 in controls, p = 0.991, AUC 0.498, 95% CI 0.34 to 0.66*: wide interval), and no difference is detected at lag-1 (p = 0.133).
 
@@ -20,13 +20,13 @@ To test how much `θ` depends on beat-to-beat pairing, we shifted or shuffled `I
 
 | Audit check (`OSF:hb6mn`, 36 paired patients vs 14 controls) | Observed result | Context |
 |---|---|---|
-| Formula & Table 1 reproduction | Conic = PCA to 1.3e-13° (Cov > 0); `θ` means within ~5° | Controls 77.28° / 55.75° vs 76.71° / 57.32°; `RMSSD` `ρ = 0.921` |
-| Variability ratio `γ` vs `θ` | `ρ = 0.958` sup / `0.968` ortho; `γ < 1` matches `50/50` sup `< 45°` & `< 40°` | Standing AUC 0.921 vs `θ` 0.901 (diff 0.020, 0.00 to 0.06*: no difference resolved) |
+| Formula & Table 1 reproduction | Conic = PCA to 1.3e-13° (Cov > 0); `θ` means within ~5° | Controls 77.28° / 55.75° vs 76.71° / 57.32°; `RMSSD` ρ = 0.921 |
+| Variability ratio `γ` vs `θ` | ρ = 0.958 sup / 0.968 ortho; `γ < 1` matches 50/50 sup `< 45°` & `< 40°` | Standing AUC 0.921 vs `θ` 0.901 (diff 0.020, 0.00 to 0.06*: no difference resolved) |
 | Beat-to-beat coupling in recordings | Lag-0 `r` avg 0.51 sup, 0.42 ortho (> shift null in > 45/50 each*) | LF coherence >= 0.5 in 29/50 sup & 32/50 ortho* (breathing may contribute); group `r` AUC 0.498 (0.34–0.66*: no difference detected) |
 | Circular shifts — folded `[0°, 90°]` vs unfolded `(-45°, 135°]` | Folded: sup 0.929 -> 0.831 (0.846*), ortho 0.901 -> 0.897 (0.901*); Unfolded: sup 0.911 -> 0.688 (0.694*), ortho 0.901 -> 0.865 (0.816*) | Standing AUC about unchanged with folded angles; supine falls; `< 40°` avg agreement 100% sup, ~96% ortho (~93% beat shuffles) follows algebra |
-| Other BRS indices under shifts | OLS BRS 9.12 -> -0.01 (AUC 0.869 -> 0.500); LF alpha* `ρ = 0.96` (AUC 0.871 -> 0.871*); Seq BRS AUC 0.954 -> 0.927 (0.929*) | Covariance-based metrics go to zero as they must; alpha-type indices require adequate coherence by convention (paper states none for `θ`) |
-| Bimodality check (`n = 36` paired patients) | `log(γ)` Shapiro-Wilk p = 0.512; `θ` dip p = 0.51*, Silverman 0.17*, mixture 0.08* (0.006* folded) | Bimodality of `θ` not established at n = 36; unimodal `log(γ)` draws look bimodal in 2% / 11% / 31%* (angle map role not shown) |
-| Export format & quantization (`50` paired CSVs) | All 14 controls: 2-col seconds CSV; all 36 paired patients: multi-col ms CSV | Control median step 7.5 ms (9/14 at 5–10 ms) vs patient 1.0 ms (88.9% at 1 ms); cause unknown |
+| Other BRS indices under shifts | OLS BRS 9.12 -> -0.01 (AUC 0.869 -> 0.500); LF alpha* ρ = 0.96 (AUC 0.871 -> 0.871*); Seq BRS AUC 0.954 -> 0.927 (0.929*) | Covariance-based metrics go to zero as they must; alpha-type indices require adequate coherence by convention (paper states none for `θ`) |
+| Bimodality check (n = 36 paired patients) | `log(γ)` Shapiro-Wilk p = 0.512; `θ` dip p = 0.51*, Silverman 0.17*, mixture 0.08* (0.006* folded) | Bimodality of `θ` not established at n = 36; unimodal `log(γ)` draws look bimodal in 2% / 11% / 31%* (angle map role not shown) |
+| Export format & quantization (50 paired CSVs) | All 14 controls: 2-col seconds CSV; all 36 paired patients: multi-col ms CSV | Control median step 7.5 ms (9/14 at 5–10 ms) vs patient 1.0 ms (88.9% at 1 ms); cause unknown |
 
 *\*Figures marked with an asterisk come from a separate independent re-derivation on `OSF:hb6mn` outside `reproduce.py`; all other figures are computed directly by `reproduce.py`.*
 
@@ -41,7 +41,7 @@ The authors openly released the raw beat-to-beat recordings and noted in *Future
 ## Questions for the authors
 
 1. Because `θ` is a variability-ratio gain index with no stated coherence requirement whose standing AUC stays near 0.90 with folded angles even after circular shifts, should a coherence threshold be specified before interpreting `θ` as baroreflex sensitivity, and were angles folded into 0–90° or left unfolded in the paper's calculations?
-2. Given that formal bimodality tests on supine `θ` disagree at n = 36 (dip p = 0.51*, Silverman p = 0.17*, mixture p = 0.08*) and the 45° transition is set by `k = 10`, does the 40.65° subgroup boundary hold in larger cohorts or when `k` changes?
+2. Given that formal bimodality tests on supine `θ` disagree at n = 36 (dip p = 0.51*, Silverman p = 0.17*, mixture p = 0.08*) and the 45° transition is set by k = 10, does the 40.65° subgroup boundary hold in larger cohorts or when `k` changes?
 3. Why do all 14 control sequence CSVs use a two-column seconds-formatted export (median step 7.5 ms) whereas all 36 paired patient CSVs use multi-column millisecond exports (median 1.0 ms), and could age, sex, and BMI summaries by group be shared?
 
 ## Reproduce

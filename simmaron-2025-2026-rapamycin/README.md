@@ -9,7 +9,7 @@ al. (Phase II, *J Transl Med* 2026,
 [`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3)). Research use
 only; not clinical advice.
 
-**Verdict:** Uncontrolled — clinical benefit not established (missing control arm is the primary limit); authors noted no significant step-count change in a subset of unknown size (unreported in deposit), plasma purine spike validation failed, and repeat wells were counted as people, while `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
+**Verdict:** **Partial** (uncontrolled open-label trials) — clinical benefit not established (missing control arm is the primary limit); authors noted no significant step-count change in a subset of unknown size (unreported in deposit), plasma purine spike validation failed, and repeat wells were counted as people, while `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
 
 ## Summary
 

@@ -8,7 +8,7 @@ Public data: NCBI GEO
 (7 raw BD Rhapsody `.h5mu` archives covering 8 runs; 44 outpatient Long COVID patients vs 44 controls recruited from a monitored healthcare-worker cohort; 132,402 cells).
 Research use only; not clinical advice.
 
-**Verdict:** Partial — the main classical-monocyte result reproduces at the donor level, though its cause cannot be separated from the control source. The deposited file for Runs 7 and 8 is merged without a run field (a deposit-reuse caveat, since the paper's figures show eight separate runs), and smaller shifts also appear across other blood cell types.
+**Verdict:** **Partial** — the main classical-monocyte result reproduces at the donor level, though its cause cannot be separated from the control source. The deposited file for Runs 7 and 8 is merged without a run field (a deposit-reuse caveat, since the paper's figures show eight separate runs), and smaller shifts also appear across other blood cell types.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Restricting strictly to clean single cells in Runs 1–6 (33 Long COVID vs 33 co
 | Raw vs QC-pass cell count (`WTA1–6` + `WTA78`) | 132,402 raw; 118,955 QC incl. multiplets vs 97,836 singlets | Paper's 118,843 requires some multiplet-labelled cells (untagged, so no group bias shown) |
 | Merged Run 7 + Run 8 deposit (`WTA78.h5mu`) | 33.1% multiplet-flagged (14,815/44,801); cross-group tag mixing | Deposit merges both runs per tag without a run field, though paper's figures show 8 separate runs |
 | Donor pseudobulk DE (Runs 1–6, 33 vs 33) | `T_all` 2,613; `Mono_classical` 2,145; `NK` 1,034; `B` 749 | Shifts span lineages, though monocytes lead once cell counts are equalised or at >3-fold |
-| Heat-shock `HSPA1A` (HSP70) & `SPIKE` controls | T-cell `HSPA1A` -0.923 (p = 1.5e-8); T-vs-Mono `rho = +0.819` | 2× higher in controls while `SPIKE` stays flat; handling or biology both remain possible |
+| Heat-shock `HSPA1A` (HSP70) & `SPIKE` controls | T-cell `HSPA1A` -0.923 (p = 1.5e-8); T-vs-Mono rho = +0.819 | 2× higher in controls while `SPIKE` stays flat; handling or biology both remain possible |
 | `HSPA1A` sensitivity check (classical monocytes) | T-cell `HSPA1A`: -47% hits (1,147); Mono `HSPA1A`: -61% (827) | Core genes (`IL1B`, `CCL3`, `CCL4`, `CXCL2`, `CXCL8`) hold; other group-differing genes shorten lists similarly |
 
 The paper states that controls were recruited from a monitored healthcare-worker cohort and that cell aliquots were stored at −80 °C until processing, with no storage difference reported by group. In the raw counts, heat-shock gene `HSPA1A` (HSP70) and several other heat-shock genes are roughly twice as high in controls in both T cells (-0.923 log2-CPM, 95% CI -1.21 to -0.64, p = 1.5e-8) and classical monocytes (donor-by-donor rank correlation +0.819, p = 8.2e-17; +0.554 inside Long COVID and +0.666 inside controls), while internal `CD3+` T-cell spike-in aliquots run on the same cartridges stay flat (5.91 to 6.27, SD = 0.147). In controls, classical-monocyte medians are several-fold higher than in patients (`IL1B` median 2,736 vs 327 CPM, `CCL3` 2,268 vs 163 CPM, `CXCL8` 2,353 vs 392 CPM, `NFKBIA` 6,461 vs 1,452 CPM; single-gene separation AUROC 0.87 to 0.96).

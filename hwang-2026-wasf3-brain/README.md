@@ -7,7 +7,7 @@ Figshare `34050537`
 ([`figshare.com/s/40162a666abbe33b0a6b`](https://figshare.com/s/40162a666abbe33b0a6b);
 14 workbooks + 980-metabolite hippocampal dataset).
 
-**Verdict:** Secondary claim affected — the paper's core respiration, tone-cued fear conditioning, and knockout upper-glycolysis results reproduce; overexpression hippocampal metabolomics sits at chance (42 of 980 nominal hits), and the Figure 3 summary sheet has four cell discrepancies (whether those cells were used in the published figure is unknown).
+**Verdict:** **Main result holds** (secondary claim affected) — the paper's core respiration, tone-cued fear conditioning, and knockout upper-glycolysis results reproduce; overexpression hippocampal metabolomics sits at chance (42 of 980 nominal hits), and the Figure 3 summary sheet has four cell discrepancies (whether those cells were used in the published figure is unknown).
 
 ## Summary
 

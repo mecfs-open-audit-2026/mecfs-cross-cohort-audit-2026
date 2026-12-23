@@ -8,7 +8,7 @@ Public data: SciLifeLab Data Repository (Klar, Fineschi & Dahl, 2026),
 (`XL-4180_raw_data.csv`; 92 Swedish 34-month PASC patients vs 73 recovered COVID controls; 358 passing Olink Explore Inflammation proteins).
 Research use only; not clinical advice.
 
-**Verdict:** Main result holds — the reported protein list reproduces from the deposit; BMI is not in the deposit (the paper's supplementary table holds it; a BMI-adjusted analysis was not done here), and several printed Table 1 p-values do not match the underlying values.
+**Verdict:** **Main result holds** — the reported protein list reproduces from the deposit; BMI is not in the deposit (the paper's supplementary table holds it; a BMI-adjusted analysis was not done here), and several printed Table 1 p-values do not match the underlying values.
 
 ## Summary
 
@@ -23,12 +23,12 @@ The largest global axis of variation (`PC1`, 24.7% of variance) correlates tight
 | Audit check (`scilifelab.31316779`, 92 PASC vs 73 controls) | Recomputed result | Context |
 |---|---|---|
 | Main 358-protein Welch BH-FDR < 0.05 | 26 / 26 match (23 up, 3 down; padj exact to 4 decimals) | Means and p-values match at printed precision |
-| Plate & well balance / across-plate check | Plate p = 0.157, well p = 0.480; 22–24/26 cross-plate sign, 6–7 p < 0.05 | All 26 same sign on both plates as expected for pooled selection (pooled `rho = +0.441`, shuffled p = 0.10*) |
+| Plate & well balance / across-plate check | Plate p = 0.157, well p = 0.480; 22–24/26 cross-plate sign, 6–7 p < 0.05 | All 26 same sign on both plates as expected for pooled selection (pooled rho = +0.441, shuffled p = 0.10*) |
 | Global `PC1` (24.7% var, r = 0.978 with 13 intracellular and platelet markers) | Balanced (p = 0.659); `PC1`-adjusted OLS keeps 26/26 (61 total) | Varies with sample number in both groups; no period column in CSV |
 | Table 1 BMI (26.3 ± 5.4 vs 24.3 ± 3.6 kg/m²) | Printed p = 0.96 vs ~0.008 equal-var (0.005–0.006 Welch; 0.015 rank)* | Printed p = 0.96 does not match (~2-unit gap); BMI not in CSV |
 | Table 1 categorical rows (Fisher's exact test) | High ed 0.47 vs 0.085; Secondary 0.18 vs 0.080; Wave 1 0.09 vs 0.045 | 4 rows match replacing non-events with group totals (one explanation); Wave 1 matches neither |
 
-*\*Separate checks outside `reproduce.py`: independent re-derivation on the paper's supplementary table for BMI p-values and shuffled-label calibration of `rho = +0.441`.*
+*\*Separate checks outside `reproduce.py`: independent re-derivation on the paper's supplementary table for BMI p-values and shuffled-label calibration of rho = +0.441.*
 
 Two secondary inconsistencies appear in Table 1. First, Table 1 prints mean body mass index as 26.3 ± 5.4 in PASC versus 24.3 ± 3.6 in controls with p = 0.96. Recomputed from the paper's supplementary table in a separate check, BMI gives about 0.008 under the paper's stated equal-variance t-test (0.005–0.006 with unequal variances; 0.015 by rank test; a difference of about 2 units), matching the printed summary values (equal-variance p = 0.0072, unequal-variance p = 0.0050), so the printed p = 0.96 does not match. In Results and Supplementary Table S3, the authors note that 15 of the 26 altered proteins correlate with body mass index inside PASC (14 positively and `SCGB3A2` negatively) and discuss BMI as a possible confounder. All 15 of 15 BMI-linked proteins lie in the direction BMI predicts — since 23 of the 26 are higher in patients anyway, high agreement is expected (15 of 15 would arise about 2% of the time by chance). BMI is not in the deposit; the paper's supplementary table holds it; a BMI-adjusted analysis was not done here.
 

@@ -11,7 +11,7 @@ Public data: Springer Nature workbooks
 (PCR training n = 104 and external test n = 127). Research use only; not
 clinical advice.
 
-**Verdict:** Main result holds — both ratios are lower in Long COVID across both
+**Verdict:** **Main result holds** — both ratios are lower in Long COVID across both
 PCR cohorts as the abstract reports; however, the deposited RNA-seq counts
 contradict the Discussion's statement that `miR-484/miR-126-3p` was consistently
 lower across both platforms (+0.96 log2 higher in RNA-seq vs -0.58 and -0.34

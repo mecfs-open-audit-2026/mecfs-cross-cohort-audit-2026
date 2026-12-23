@@ -8,7 +8,7 @@ Public data: Supplementary workbook (`mmc2.xlsx`, Data S1–S8), Supplemental Ta
 ([`doi:10.17632/ch3mb4x8jk.1`](https://doi.org/10.17632/ch3mb4x8jk.1)). Research use
 only; not clinical advice.
 
-**Verdict:** Main claim affected (ME/CFS-specific genetic differences) — ordinary regression on the authors' Mendeley summary statistics yields 0 of 65 (and 0 of 4,050) gene-by-disease hits; shared population metabolite genes (104 of 112) and raw unadjusted metabolite shifts (87 of 135) reproduce, and differences below ~0.27 SD remain open.
+**Verdict:** **Not supported** (ME/CFS-specific genetic differences) — ordinary regression on the authors' Mendeley summary statistics yields 0 of 65 (and 0 of 4,050) gene-by-disease hits; shared population metabolite genes (104 of 112) and raw unadjusted metabolite shifts (87 of 135) reproduce, and differences below ~0.27 SD remain open.
 
 ## Summary
 
@@ -38,7 +38,7 @@ p-value is 9.78e-5 at `HSD11B1` (`SCGN` p = 0.093, `LINC01701` p = 0.068).
 | Ordinary-regression heterogeneity (`_betaMA`) | 0 of 65 hits and 0 of 4,050 pairs pass P < 1.23e-5 | Min P = 9.78e-5 (`HSD11B1`); 80% power requires ~0.27 SD |
 | Exact `METAL` heterogeneity (`Data S6`) | 4,050 of 4,050 rows match to 3 decimals (r = 1.000000) | Inverse-variance `METAL` on CMS gives 499–534 hits (more, not fewer) |
 | Unequal CMS proxy conditioning | Proxies absorb 87.1% variance in ME/CFS vs 0.6% in controls | Shrinks p-values in 38 ME-only pairs; removes patient effects in 26 control-only pairs (slope +0.73 -> -0.07) |
-| Zero-p underflow (`c2_pval = 0`) | 4 of 65 hits enter `METAL` capped at `1e-300` (`CPS1`, 3 `TMEM258`) | `CPS1 rs1047891–Gly` shows no difference in any version (P = 0.034–0.939) |
+| Zero-p underflow (`c2_pval = 0`) | 4 of 65 hits enter `METAL` capped at 1e-300 (`CPS1`, 3 `TMEM258`) | `CPS1 rs1047891–Gly` shows no difference in any version (P = 0.034–0.939) |
 | Shared mQTLs & raw shifts (`Data S2`/`S3`) | 104 of 112 population mQTLs and 87 of 135 raw NMR shifts reproduce | Table 1 baseline gaps: sex (75% vs 53% F), meds (19%–40% vs <1%), comorbidities (7%–26% vs 0%) |
 
 Switching `METAL`'s weighting formula alone would not remove the 65 hits:

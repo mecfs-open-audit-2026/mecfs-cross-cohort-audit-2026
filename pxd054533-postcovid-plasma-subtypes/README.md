@@ -7,7 +7,7 @@ Public data: PMC supplementary workbooks (`JMV-97-e70203-s010.xlsx`, `s011.xlsx`
 `s013.xlsx`, `s014.xlsx`: 442 draws x 663 proteins). Methodological audit only;
 not medical advice.
 
-**Verdict:** Main claim affected — individual plasma subtypes barely persist from 6 to 12 months (kappa = 0.12) and closely track platelet-related proteins and floor-value imputation; whether transient platelet/complement states reflect biology or blood handling remains open.
+**Verdict:** **Confounded** — individual plasma subtypes barely persist from 6 to 12 months (kappa = 0.12) and closely track platelet-related proteins and floor-value imputation; whether transient platelet/complement states reflect biology or blood handling remains open.
 
 ## Summary
 
@@ -31,7 +31,7 @@ The 442 draws come from 226 donors inferred from sample names (there is no donor
 column, though all 160 paired 6- and 12-month `JYT` donors agree on sex and on
 age within one year), plus 44 longitudinal `SC` donors and 22 healthy controls.
 Exactly 37,351 of 293,046 cells (12.75%, across 424 of 663 proteins) equal the
-global minimum `1.781140` — a step the paper discloses as imputing with the
+global minimum 1.781140 — a step the paper discloses as imputing with the
 lowest matrix values — sitting 8.9 to 22.5 log2 units below measured medians
 (typically 11.8; 5th to 95th percentile 10.1 to 15.7).
 

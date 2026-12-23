@@ -9,7 +9,7 @@ Public data: Springer Nature Source Data
 (372 KB; the paper also cites Figshare deposit `10.6084/m9.figshare.30245398`).
 Research use only; not clinical advice.
 
-**Verdict:** Upper diagnostic figure affected (0.91 AUC inflated by about
+**Verdict:** **Partial** — upper diagnostic figure affected (0.91 AUC inflated by about
 0.14–0.15; at most about 0.74–0.75 with selection inside folds) — corneal
 dendritic-cell and nerve findings hold, a clinical-only model with selection
 inside folds gives about 0.75–0.78, and tear-protein and pupil findings are

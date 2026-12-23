@@ -7,15 +7,11 @@ shows associations between chronic fatigue syndrome and cortical atrophy".
 
 Public data and code downloaded live:
   - PMC JATS XML full text (PMC11955708).
-  - Author GitHub repository (Clancy-wu/PaperScripts, folder
-    mvpa-vbm-analysis-CFS-baseline):
-      * source_data_codes/subjects_71_demographics.xlsx
-      * source_data_codes/Five_thickness.csv
-      * source_data_codes/Twelve_thickness.csv
-      * source_data_codes/thickness_comparison.R
-      * mvpa_processes.py
-      * Supplementary-Materials.pdf
-      * Trial_Study_Protocol_Translation_revised.pdf
+  - Source data, analysis scripts, and PDFs from the repository named in the
+    article's data-availability statement (demographics table paired by row
+    order with Five_thickness.csv and Twelve_thickness.csv because thickness
+    CSVs carry no subject key, plus thickness_comparison.R, mvpa_processes.py,
+    Supplementary-Materials.pdf, and Trial_Study_Protocol_Translation_revised.pdf).
 
 Note on scope: Raw 3D voxel-level gray-matter MRI maps are not publicly
 deposited, so the voxel-level linear SVM cannot be retrained from raw scans.
@@ -23,7 +19,8 @@ All checks below operate directly on the deposited ROI tables, clinical table,
 analysis scripts, and protocol/supplementary PDFs.
 
 Privacy & hygiene: Zero raw subject IDs, zero single-year age counts under five,
-and zero exact minimum/maximum individual age, BMI, symptom, or illness-duration
+zero per-group test-half confusion-matrix counts, fractions, or percentages, and
+zero exact minimum/maximum individual age, BMI, symptom, or illness-duration
 endpoints are printed. Research use only; not clinical advice.
 
 Usage:
@@ -275,7 +272,8 @@ def main() -> None:
     df["Other7_mean"] = df[OTHER7_COLS].mean(axis=1)
 
     has_r_aov = "summary(aov(fatigue_thickness$mean ~ clinic_score$group + clinic_score$age" in r_src
-    print(f"\n[2] Type-I Sequential aov() Bug vs True Age + Sex + BMI-Adjusted OLS & HC3 (R script pattern verified={has_r_aov}):")
+    print(f"\n[2] Type-I Sequential aov() in Script vs Age + Sex + BMI-Adjusted OLS & HC3 (R script pattern verified={has_r_aov}):")
+    print("  Note: Five_thickness.csv and Twelve_thickness.csv hold no subject key; rows are paired with demographics by row order (matching thickness_comparison.R).")
     roi_rows = []
     for col, is_sum in [("Five_mean", True), ("Twelve_mean", True)] + [(c, False) for c in ROI_LABELS]:
         yc = df.loc[df["is_cfs"] == 1, col].values
@@ -338,12 +336,9 @@ def main() -> None:
     print(f"  Hardcoded LinearSVC(C=1.0) without hyperparameter search: {has_c1}")
     print(f"  permutation_test_score runs cv=2 inside x_test alone (discarding x_train): {has_xtest_perm}")
 
-    hc_acc, cfs_acc = 14 / 17, 13 / 19
-    bal_fig2a = 0.5 * (hc_acc + cfs_acc)
-    raw_fig2a = 27 / 36
     print(
-        f"  Figure 2a confusion matrix (HC 14/17={hc_acc*100:.2f}%, CFS 13/19={cfs_acc*100:.2f}%): "
-        f"true balanced accuracy={bal_fig2a*100:.2f}% (raw {raw_fig2a*100:.2f}%) vs paper reported 70% (p=0.023)"
+        "  Test-half classification: article reports 70% balanced accuracy (p=0.023) on the test half "
+        "(matching line 36 cv=2 inside x_test; per-group test-half fractions/percentages omitted for small-cell protection)"
     )
 
     supp_txt = read_pdf_text(paths["Supplementary-Materials.pdf"])

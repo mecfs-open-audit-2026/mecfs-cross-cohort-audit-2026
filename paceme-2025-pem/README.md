@@ -6,7 +6,7 @@ Public workbook: Figshare DOI
 [`10.6084/m9.figshare.30053614`](https://doi.org/10.6084/m9.figshare.30053614)
 (`PEM_stacked_FOR_SHARING.xlsx`). Research use only; not medical advice.
 
-**Verdict:** Data-recording note (trial efficacy is not inferred) — about four in ten apparent recoveries on the screening item (41.9%, 13 of 31) rest on a severity of 0 beside a frequent symptom, equally in both arms; month-to-month swings do not differ between arms once the first month is included (-0.95, 95% CI -3.09 to +1.17).
+**Verdict:** **Main result holds** (data-recording note; trial efficacy is not inferred) — about four in ten apparent recoveries on the screening item (41.9%, 13 of 31) rest on a severity of 0 beside a frequent symptom, equally in both arms; month-to-month swings do not differ between arms once the first month is included (-0.95, 95% CI -3.09 to +1.17).
 
 ## Summary
 

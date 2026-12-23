@@ -8,7 +8,7 @@ and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
 parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
 features or code. Research use only; not clinical advice.
 
-**Verdict:** Partial (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only AUC 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
+**Verdict:** **Partial** (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only AUC 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
 
 ## Summary
 

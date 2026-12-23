@@ -11,7 +11,7 @@ Public data: Full-text XMLs (`PMC12506310`, `PMC13540934`), 2025 Figure 2 and
 spans. Raw intensities, sample-level split labels, code, and the 200-marker list
 were not released.
 
-**Verdict:** Main claim affected — all 47 cases came from one biobank while 41 of 61 controls came from the company's archive (with a 47-point sex gap), and the 2026 follow-up adds no new samples or ME/CFS-specific hubs; raw intensities were not released.
+**Verdict:** **Confounded** — all 47 cases came from one biobank while 41 of 61 controls came from the company's archive (with a 47-point sex gap), and the 2026 follow-up adds no new samples or ME/CFS-specific hubs; raw intensities were not released.
 
 ## Summary
 

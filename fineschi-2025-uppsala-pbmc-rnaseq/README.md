@@ -8,7 +8,7 @@ Public data: SciLifeLab Data Repository (Klar, Fineschi & Dahl, 2025),
 (`salmon.merged.gene_counts.tsv`, `SamplesPC.txt`; 60 post-COVID patients vs 50 controls at median 28 months; TruSeq Stranded mRNA poly-A libraries).
 Research use only; not clinical advice.
 
-**Verdict:** Partial — small non-poly-A RNAs, which vary about a hundred-fold between libraries (this fits a technical origin; site, handling, or biology cannot be told apart from these files), lead the gene list and account for about 16–28% of the average difference. The `JAK/STAT` genes are borderline before adjustment and are not specifically explained by it, lower nuclear respiration genes hold across every model, and group and recruitment route cannot be separated.
+**Verdict:** **Partial** — small non-poly-A RNAs, which vary about a hundred-fold between libraries (this fits a technical origin; site, handling, or biology cannot be told apart from these files), lead the gene list and account for about 16–28% of the average difference. The `JAK/STAT` genes are borderline before adjustment and are not specifically explained by it, lower nuclear respiration genes hold across every model, and group and recruitment route cannot be separated.
 
 ## Summary
 

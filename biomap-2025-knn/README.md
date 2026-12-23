@@ -9,7 +9,7 @@ Public data:
 Insight's 2023 corrected Germain et al. supplement (`jci.insight.157621.sdd1.xlsx`,
 [DOI 10.1172/jci.insight.157621](https://doi.org/10.1172/jci.insight.157621)).
 
-**Verdict:** Symptom-score prediction not supported (classifier accuracy not tested here) — 213 of 257 follow-up standing-test scores equal the mean of the 6 participants with the closest baseline survey answers, 12 predicted scores mostly reflect diagnosis (with a weak overall-severity signal in 3 of 6 models), and the external sheet shifts 591 labels; cross-sectional immune and microbiome shifts were not audited here.
+**Verdict:** **Not supported** (symptom-score prediction; classifier accuracy not tested here) — 213 of 257 follow-up standing-test scores equal the mean of the 6 participants with the closest baseline survey answers, 12 predicted scores mostly reflect diagnosis (with a weak overall-severity signal in 3 of 6 models), and the external sheet shifts 591 labels; cross-sectional immune and microbiome shifts were not audited here.
 
 ## Summary
 
@@ -33,13 +33,13 @@ metabolite labels relative to JCI Insight's 2023 corrected file, altering over h
 Using an unweighted average of the 6 nearest neighbors on the eight RAND-36 scales
 recovers 213 of 257 follow-up standing scores and 167 of 257 joint
 cognitive-and-standing scores in `score.csv` to floating-point precision (maximum
-error 2.2e-16), whereas `k = 5` and `k = 7` recover zero. Every off-grid follow-up
+error 2.2e-16), whereas k = 5 and k = 7 recover zero. Every off-grid follow-up
 standing value (232 of 232) equals an exact unweighted mean of 6 observed entry
 values.
 
 | BioMapAI audit check | Published data file | Direct verification finding |
 |---|---|---|
-| Follow-up outcome imputation (`k = 6` RAND-36) | `codes/AI/input/score.csv` | Recovers 213 of 257 standing and 167 of 257 joint scores to 2.2e-16 (`k = 5` or `7`: 0 of 257) |
+| Follow-up outcome imputation (k = 6 RAND-36) | `codes/AI/input/score.csv` | Recovers 213 of 257 standing and 167 of 257 joint scores to 2.2e-16 (k = 5 or 7: 0 of 257) |
 | Symptom specificity across 12 predicted scores | `score_pred.csv` (all 6 models) | Predicted scores correlate at \|r\| = 0.93–0.95 among patients (real clinical scores: 0.19–0.20) |
 | Within-patient prediction accuracy | `score_pred.csv` (all 6 models) | 0 of 12 scores beat group-mean error; within-patient skill is negative on 12 of 12 (-0.53 to -1.12) |
 | Single-visit vs multi-visit entry diagnosis AUC | `score_pred.csv` | `immune` 0.61 vs 0.90; `metabolome` 0.70 vs 0.85; `quest` 0.60 vs 0.76 |
@@ -58,7 +58,7 @@ has 591 shifted compound names.
 The authors made their input tables, cross-validation predictions, and external
 spreadsheets public on GitHub, which makes these pipeline checks directly
 verifiable. This audit does not establish intent, identify which preprocessing
-script created the `k = 6` follow-up values, or evaluate the underlying biological
+script created the k = 6 follow-up values, or evaluate the underlying biological
 cohorts once cleaned. An unmatched follow-up row is not proof that it was directly
 measured, the online supplement was not searched for imputation notes beyond the
 main text, and differences between single-visit and returning patients could reflect
@@ -67,7 +67,7 @@ clinical differences alongside visit-level splitting.
 ## Questions for the authors
 
 1. Were missing follow-up NASA Lean Test (standing) and DANA (cognitive) outcomes in
-   `score.csv` imputed by `k = 6` nearest-neighbor averaging on RAND-36 scores, and
+   `score.csv` imputed by k = 6 nearest-neighbor averaging on RAND-36 scores, and
    what are model metrics on directly measured visits alone?
 2. Were cross-validation folds split by visit rather than by participant, and under
    participant-grouped splits do any of the 12 predicted symptom scores beat the
