@@ -1,6 +1,6 @@
 # Fricke, Mai, Müller-Hilke et al. (2025, Rostock PBMC scRNA-Seq) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every figure below is streamed directly by `reproduce.py` from the 7 public raw `.h5mu` archives of NCBI GEO `GSE286325` (`PMC12634634`) in 4,000-cell chunks (`OMP_NUM_THREADS=1`, peak RSS `< 1.0 GiB`). Zero `GSM` accessions, individual sample tags, single-sample cell counts, or small-cell donor or sex counts are printed.
+Companion technical notes for [README.md](README.md). Every figure below is streamed directly by `reproduce.py` from the 7 public raw `.h5mu` archives of NCBI GEO `GSE286325` (`PMC12634634`) in 4,000-cell chunks (`OMP_NUM_THREADS=1`, peak memory < 1.0 GiB). Zero `GSM` accessions, individual sample tags, single-sample cell counts, or small-cell donor or sex counts are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
