@@ -1,10 +1,10 @@
 # Chalder et al. (2026) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). All `cg19803194` tables, sample-matching (`73/73`), sex-chromosome agreement (`75/75`), and within-case correlation checks below are computed directly by `reproduce.py` from `GSE327255` (NCBI GEO) and open-access supplement Table S3 (`12967_2026_8162_MOESM1_ESM.docx`); Section 4 summarizes complementary full-array (710,267 released probes) verification results on the same deposit.
+Companion technical notes for [README.md](README.md). All `cg19803194` tables, sample-matching (all testable arrays), sex-chromosome agreement (`75/75`), and within-case correlation checks below are computed directly by `reproduce.py` from `GSE327255` (NCBI GEO) and open-access supplement Table S3 (`12967_2026_8162_MOESM1_ESM.docx`); Section 4 summarizes complementary full-array (710,267 released probes) verification results on the same deposit.
 
 ## 1. Released GEO Matrix vs. Direct Raw Scanner Files (IDAT)
 
-`reproduce.py` downloads the public GEO series matrix, released beta matrix, `GPL21145` MethylationEPIC probe manifest, and Table S3 cell fractions, then streams the 150-file `GSE327255_RAW.tar` archive (about 1.3 GB) and parses the 75 green-channel `.idat.gz` files (`cg19803194` is a Type I Green probe) without saving the archive to disk. We checked that each released column matches its annotated raw file (73 of 73 testable arrays after centring within slide and group) and that sex-chromosome signals agree with the recorded sex (75 of 75).
+`reproduce.py` downloads the public GEO series matrix, released beta matrix, `GPL21145` MethylationEPIC probe manifest, and Table S3 cell fractions, then streams the 150-file `GSE327255_RAW.tar` archive (about 1.3 GB) and parses the 75 green-channel `.idat.gz` files (`cg19803194` is a Type I Green probe) without saving the archive to disk. We checked that each released column matches its annotated raw file (all testable arrays after centring within slide and group) and that sex-chromosome signals agree with the recorded sex (75 of 75).
 
 | ME/CFS minus controls at `cg19803194` | Released GEO matrix | Direct raw IDAT (`offset = 100`) |
 |---|---|---|

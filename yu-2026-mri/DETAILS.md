@@ -4,7 +4,7 @@ Companion technical notes for [README.md](README.md). Every number below is comp
 
 ## 1. Non-Circular NIfTI Header-Only Classification
 
-Fitting two groups to the NIfTI header's 2nd-axis pitch angle alone — before reading any image voxels, diagnosis labels, or covariates — yields a cutoff of 15.59 degrees that agrees with 131 of 134 anatomy-based orientation labels (28 of 67 ME/CFS cases vs 15 of 67 controls in the high-tilt header group).
+Fitting two groups to the NIfTI header's 2nd-axis pitch angle alone — before reading any image voxels, diagnosis labels, or covariates — yields a cutoff of 15.59 degrees that agrees with almost all (97.8%) of the 134 anatomy-based orientation labels (28 of 67 ME/CFS cases vs 15 of 67 controls in the high-tilt header group).
 
 ## 2. Six-Covariate OLS Across Orientation Specifications
 
@@ -22,7 +22,7 @@ Global white-matter mean Restricted Fraction (`RF`; mask `0.35 < FA < 1` and `0.
 
 ## 3. Exact Geometry: Voxel Array vs. NIfTI Header vs. Scanner World Coordinates
 
-- **White-matter principal axis relative to voxel array** (`0.35 < FA < 1` and `0.00012 < MD < 0.0025`): two non-overlapping clusters, -22.23 to -3.35 degrees (mean -14.26 degrees; 29 of 67 ME/CFS vs 15 of 67 controls) vs +2.85 to +30.38 degrees (mean +14.41 degrees), a 28.67-degree mean separation with a 6.20-degree empty gap.
+- **White-matter principal axis relative to voxel array** (`0.35 < FA < 1` and `0.00012 < MD < 0.0025`): two non-overlapping clusters, -22.23 to -3.35 degrees (mean -14.26 degrees) vs +2.85 to +30.38 degrees (mean +14.41 degrees), a 28.67-degree mean separation with a 6.20-degree empty gap.
 - **NIfTI header 2nd-axis angle:** overlaps between those two groups from 12.04 to 19.03 degrees (full ranges -11.32 to 19.03 vs 12.04 to 48.92 degrees).
 - **Scanner world coordinates:** transforming the same white-matter mask axis into scanner world coordinates gives a 0.68-degree mean difference between orientation groups (+17.26 vs +16.58 degrees), an estimate from the mask rather than an independent head-position measurement.
 
@@ -30,11 +30,11 @@ Global white-matter mean Restricted Fraction (`RF`; mask `0.35 < FA < 1` and `0.
 
 Whole-brain white-matter `RF` (`0.35 < FA < 1` and `0.00012 < MD < 0.0025`):
 
-| Anatomy-to-array orientation | ME/CFS mean (n) | Controls mean (n) |
+| Anatomy-to-array orientation | ME/CFS mean | Controls mean |
 |---|---:|---:|
-| Negative (high-tilt batch) | 0.081570 (29) | 0.081192 (15) |
-| Positive (low-tilt batch) | 0.084268 (38) | 0.084245 (52) |
-| Combined (unadjusted) | 0.083101 (67) | 0.083562 (67) |
+| Negative (high-tilt batch) | 0.081570 | 0.081192 |
+| Positive (low-tilt batch) | 0.084268 | 0.084245 |
+| Combined (unadjusted, n = 67 each) | 0.083101 | 0.083562 |
 
 - Exact decomposition: raw difference -0.000461 equals within-orientation term +0.000140 plus group-composition term -0.000601 (the two small positive within-group differences are descriptive).
 - In controls alone, the orientation shift on white-matter `RF` is -1.3 SD.

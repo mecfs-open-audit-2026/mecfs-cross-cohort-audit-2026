@@ -37,12 +37,12 @@ Research use only; not clinical advice.
 2. **Silent LOCF copy-paste (`PCS` / `MCS`):** 5 T3 dropouts with `NaN` on
    `PF` have exact T2 values duplicated into T3 (`PCS` 5 of 5, `MCS` 5 of 5),
    increasing T3 N from 40 to 45.
-3. **Four incompatible responder breakdowns (n = 40 completers):** 38/40
+3. **Four incompatible responder breakdowns (n = 40 completers):** 95%
    (Introduction), 10/24/6 (Results), 17/18/5 (Discussion), and
-   "Twenty (17)/Nine (18)/eleven (5)" (Supp Fig 3) — versus recomputed MCID
-   counts (18 >=2R, 11 undefined 1R gap, 8 partial, <5 non-responders).
+   "Twenty (17)/Nine (18)/eleven (5)" (Supp Fig 3) — alongside an undefined
+   intermediate MCID zone in recomputed responder tiers.
 4. **Biomarker split (`pSer258-ATG13` vs `BECLIN-1`):**
-   - `pSer258-ATG13`: target engagement confirmed (28 of 32 = 87.5% dropped,
+   - `pSer258-ATG13`: target engagement confirmed (87.5% dropped,
      `Δlog2 = -2.58`, p = 2.86e-6), while 0 of 21 clinical scales survive
      BH-FDR (min q = 0.6955; `sss_pem` LOO max p = 0.0920), and `ΔBECLIN-1` vs
      `ΔpSer258-ATG13` is null (rho = +0.168, p = 0.3584).
@@ -74,8 +74,8 @@ Research use only; not clinical advice.
    - `SF-36 MCS`: p = 0.084 -> BKY q = 0.0360
    - `SF-36 RP`: p = 0.069 -> BKY q = 0.0290
    - `Emotional Well-being`: p = 0.069 -> BKY q = 0.0376
-   Responder counts sum to 26 + 31 + 5 = 62 rather than 65 claimed completers
-   (raw Prism T3 n = 59 `BAS`, 60 `SF-36`, 63 `FACIT`).
+   Responder counts sum to fewer than the stated 65 completers, and raw Prism
+   T3 sample sizes vary across questionnaires (`BAS`, `SF-36`, `FACIT`).
 4. **Plasma purine LC-MS validation (`Purine Metabolites Analysis.pdf` and
    `Purine LCMS data.prism`):**
    - 0 of 6 spike recoveries (250 ppb) fall within FDA 85–115% (individual
@@ -86,12 +86,12 @@ Research use only; not clinical advice.
      written in the PDF as 1035.1645, turning 249.7% into published 49.7%.
    - Validation PDF concludes *"Recovery is not reliable"*, whereas published
      Table 3 labels >100% recoveries `"reliable (> 100%)"`.
-   - Raw Prism `HXMP+bar` has N = 7 (not 9; paired p = 0.047015, LOO max
-     p = 0.1116, unpaired p = 0.2593, 4 of 14 values > 1,000 ppb ceiling), and
-     `IMP`/`XMP` have N = 8 (not 9). Methods confirm unspun `K2EDTA`
-     whole-blood tubes were shipped overnight via FedEx (12–24 h), causing
-     ex-vivo red-cell hypoxanthine/IMP leakage (cited in the paper's own Ref
-     [45]).
+   - Raw Prism holds fewer paired samples for `HXMP+bar` (paired p = 0.047015,
+     LOO max p = 0.1116, unpaired p = 0.2593, 28.6% of readings above the
+     1,000 ppb ceiling) and `IMP`/`XMP` than the stated N = 9. Methods confirm
+     unspun `K2EDTA` whole-blood tubes were shipped overnight via FedEx
+     (12–24 h), causing ex-vivo red-cell hypoxanthine/IMP leakage (cited in
+     the paper's own Ref [45]).
 5. **Multi-assay pseudoreplication (`Fig 3` Seahorse and `Fig 4N` `IMPDH`):**
    - **Seahorse `Fig 3B-C`:** Enters 269–270 technical plate wells (`HC` = 90,
      `BSL` = 108–109, `T1` = 32, `T3` = 39) into ANOVA instead of 48
@@ -103,8 +103,8 @@ Research use only; not clinical advice.
      38 longitudinal observations in 25 subjects attenuates 4 of 5 testable
      clinical correlations to null (`SSS PEM` p = 0.0019 -> 0.661, `Fatigue`
      p = 0.291, `Sleep` p = 0.340, `OI` p = 0.153; `MFI` p = 0.0433).
-   - **`IMPDH` `Fig 4N`:** Contains <5 subjects/group (not N = 6) with repeated
-     kinetic reads (60–81 min) entered as independent observations. True
-     subject-level ANOVA is non-significant (F = 2.87, p = 0.1333; `BSL` vs `HC`
-     p = 0.2639), compared to the pseudoreplicated repeated-reads ANOVA
-     (F = 26.51, p = 2.87e-9).
+   - **`IMPDH` `Fig 4N`:** Contains fewer subjects per group than the stated
+     N = 6, with repeated kinetic reads (60–81 min) entered as independent
+     observations. True subject-level ANOVA is non-significant (F = 2.87,
+     p = 0.1333; `BSL` vs `HC` p = 0.2639), compared to the pseudoreplicated
+     repeated-reads ANOVA (F = 26.51, p = 2.87e-9).

@@ -28,7 +28,7 @@ shrinks the apparent white-matter gap from -0.387 SD to -0.085 SD (95% CI [-0.41
 
 Classifying all 134 scans strictly from the NIfTI header's 2nd-axis pitch angle,
 before reading a single brain voxel or diagnosis label, yields a 15.59-degree split
-that matches 131 of 134 anatomy-based orientation labels. Ordered by participant
+that matches almost all (97.8%) of the 134 anatomy-based orientation labels. Ordered by participant
 number, 38 of the first 45 scans sit in the high-tilt batch compared with almost
 none of the last 67 scans, suggesting an acquisition-protocol change partway through the study.
 

@@ -7,10 +7,10 @@ AlphaScreen wells, `S12_CombinedAUC`/`Pred`, and `S13_All correlations`).
 
 ## 1. Four-Step Sensitivity Across All 60 Pairwise AlphaScreen Tests (5 Groups x 6 Markers)
 
-Duplicate-well `ICC_log10` across n = 49–50 patients is low across all six markers
+Duplicate-well `ICC_log10` across patients with duplicate wells is low across all six markers
 (`CD74` = 0.047, `CD13` = 0.153, `CX3CR1` = 0.208, `ACE1` = 0.210, `CD41/61` = 0.334,
-`CD63` = 0.341). Outlier removal deleted 75 of 600 wells (12.5%), including 4 of 20
-(20%) HC wells vs 0 of 20 (0%) `LC-19` wells in `CD41/61`.
+`CD63` = 0.341). Outlier removal deleted 75 of 600 wells (12.5%), including 20% of
+HC wells vs 0% of `LC-19` wells in `CD41/61`.
 
 | Statistical regime (60 pairwise MWU tests; 50 for `CD63` ratio) | Total hits (p < 0.05) | `ME/CFS` vs `HC` | `LC-19` vs `HC` | `CD41/61` `ME/CFS` vs `HC` |
 |---|---:|---:|---:|---:|
@@ -22,7 +22,7 @@ Duplicate-well `ICC_log10` across n = 49–50 patients is low across all six mar
 | Patient-level `Marker / CD63` (NTA cancelled, BH-FDR) | 0 / 50 (min q = 0.234) | 0 / 5 | 0 / 5 (p = 0.308–0.850) | q = 0.234 |
 
 - **NTA pseudoreplication and shared `1 / NTA_conc` denominator:** NTA treated 5 video
-  captures per sample as n = 40–50 per group (`LC-19` had 40 / 5 = 8 samples). Mean
+  captures per sample as n = 40–50 per group. Mean
   `LC-19` NTA concentration (`2.86 x 10^7`) is 7.04-fold lower than HC (4.91- to
   25.22-fold lower than ME/CFS, COD, and FM). Dividing all 6 AlphaScreen markers by
   `NTA_conc` produces median off-diagonal patient-level Spearman rho = 0.763 (range
@@ -38,7 +38,7 @@ Duplicate-well `ICC_log10` across n = 49–50 patients is low across all six mar
 | Patient-level (n = 50) linear 6-marker logistic (exact `S12` scale) | 0.7325 | 0.4316 +/- 0.0838 | 0.0825 |
 | Patient-level (n = 50) `log1p` 6-marker logistic | 0.7600 | 0.6372 +/- 0.0595 | 0.5950 |
 | Patient-level (n = 50) `log2` 5-marker `CD63`-ratio (NTA cancelled) | 0.7500 | 0.6115 +/- 0.0656 | 0.5700 |
-| Age alone (`LC-19` youngest, n = 47) | 0.7554 (MWU p = 0.0144) | 0.7554 | 0.7554 |
+| Age alone (`LC-19` youngest, complete-age subset) | 0.7554 (MWU p = 0.0144) | 0.7554 | 0.7554 |
 
 - **Demographics and `S13` clinical correlations:** `LC-19` BMI is 100% missing
   (10 of 10), and ME/CFS BMI is +5.17 kg/m² higher than HC (29.47 vs 24.30, Welch

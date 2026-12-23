@@ -18,7 +18,7 @@ controls. When we read the raw Illumina microarray scanner files directly from N
 GEO, before any downstream data-processing software is run, that difference is
 absent: patients average 74.97% methylation and controls average 75.07% (-0.10
 percentage points, 95% CI -2.5 to +2.3). We checked that each released column
-matches its annotated raw file (73 of 73 testable arrays) and that
+matches its annotated raw file (all testable arrays) and that
 sex-chromosome signals agree with the recorded sex (75 of 75). Comparing each
 person's published value against their own raw scanner reading shows that data
 preprocessing shifted patients downward relative to controls by 21.52
@@ -61,7 +61,7 @@ of released probes shift between -2.3 and +3.2 points). Re-running a standard
 version of the slide correction on the 75 deposited arrays yields only -1.3 to
 -2.5 points rather than -22, so the exact cause remains open. We also verified
 sample identity across the array: each released column matches its annotated raw
-file (73 of 73 testable arrays after centring within slide and group), and
+file (all testable arrays after centring within slide and group), and
 sex-chromosome signals agree with the recorded sex (75 of 75).
 
 ## What holds up and limits

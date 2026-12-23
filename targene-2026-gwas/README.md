@@ -31,11 +31,10 @@ rare-variant methods.
 Testing the authors' own published genotype counts with exact Fisher and Score tests
 removes all 15 UKB1 discovery hits (0 of 176 reach p < 5e-8) and all 7 claimed
 replications (0 of 168 in UKB2 and 0 of 173 in *All of Us* pass a 5% false-discovery
-rate). At the strongest claimed replication, CSMD1 `rs73175505` (6 heterozygous
-cases versus 1,217 controls), the exact Fisher p-value is 0.0348 rather than the
-reported 3.33e-7 (a 104,474-fold gap). In addition, while 174 of 176 discovery
-variants had fewer minor alleles in cases than controls, only 89 of 168 (53.0%) kept
-that direction in independent UKB2.
+rate). At the strongest claimed replication, CSMD1 `rs73175505`, the exact Fisher
+p-value is 0.0348 rather than the reported 3.33e-7 (a 104,474-fold gap). In addition,
+while 98.9% of discovery variants had fewer minor alleles in cases than controls,
+only 89 of 168 (53.0%) kept that direction in independent UKB2.
 
 | Claimed replicated locus (cohort) | TarGene p-value | Exact Fisher p-value | Ratio (Fisher / TarGene) |
 |---|---:|---:|---:|
@@ -47,11 +46,9 @@ that direction in independent UKB2.
 | `rs74963073`, GRIN2A (AoU) | 2.52e-4 | 0.1195 | 474x |
 | `rs72741654`, RORA (AoU) | 1.25e-3 | 0.1433 | 114x |
 
-*(Small-cell genotype counts from the preprint's controlled-access biobank tables are omitted here; all exact Fisher tests are recomputed live from the preprint's supplementary workbook.)*
-
 Two code-level mechanisms produce this gap. First, `TMLE.jl` tests significance
 using a Wald standard error evaluated at observed cell proportions; when a rare
-variant happens to have fewer cases than expected (say 6 instead of 13.6), that
+variant happens to have fewer carrier cases than expected under the null, that
 standard error shrinks sharply and produces false positives only on the protective
 side. Second, all 176 rows in `UKB1_Downsampled_Results.csv` used
 `WTMLE_TUNEDXGBOOST_TUNEDXGBOOST` without cross-fitting (`resampling = nothing`),
@@ -81,7 +78,7 @@ saddlepoint-approximated Score tests (`SAIGE` or `REGENIE`).
 2. Why did the published pipeline run `WTMLE_TUNEDXGBOOST_TUNEDXGBOOST` without
    cross-fitting (`resampling = nothing`), and what does the Table S9 null check
    show when evaluated at p < 1e-5 and p < 5e-8 instead of p < 0.05?
-3. How do the authors explain that 174 of 176 discovery hits had rarer minor alleles
+3. How do the authors explain that 98.9% of discovery hits had rarer minor alleles
    in cases while independent UKB2 showed near-chance directional agreement (89 of
    168, 53.0%)?
 

@@ -25,10 +25,10 @@ on the sheet's linear scale, and participant age alone (AUC = 0.755) outperforms
 
 Both assays count technical repeats from the same person as independent participants.
 Nanoparticle tracking (`S3`) treated 5 video captures per sample as n = 40–50 per
-group (Long COVID had 8 samples), and AlphaScreen (`S12`) treated 2 duplicate wells
+group, and AlphaScreen (`S12`) treated 2 duplicate wells
 per person as n = 20 per group despite low replicate agreement (ICC 0.047–0.341),
-while deleting 75 of 600 wells (12.5%) asymmetrically as outliers (4/20 healthy vs
-0/20 Long COVID wells in `CD41/61`). Across 60 pairwise tests, moving to patient
+while deleting 75 of 600 wells (12.5%) asymmetrically as outliers (20% of healthy-control
+wells vs 0% of Long COVID wells in `CD41/61`). Across 60 pairwise tests, moving to patient
 averages (n = 10/group) drops hits from 18 to 7 (0/6 ME/CFS vs HC; 2/6 Long COVID vs
 HC); skipping outlier deletion drops hits to 8 (0/6 on both); fixing both leaves 1 of
 60 unadjusted hits (< 3.0 chance) and 0 of 60 passing 5% FDR (min q = 0.980).
@@ -52,13 +52,13 @@ cross-validation gives AUC = 0.432 on the sheet's linear scale (0.637 `log1p`, 0
 | 60 pairwise AlphaScreen tests | 18/60 (pseudorep + post-outlier) | 1/60 pre-outlier patient-level (0/60 FDR, min q = 0.980) |
 | Shared `1 / NTA_conc` denominator | Median cross-marker rho = 0.763 | `Marker / CD63`: 0/50 FDR (min q = 0.234) |
 | Long COVID classifier AUC | Abstract/Fig 4B: 0.914 | Own Table S12: 0.7253 / 0.6957; patient CV 0.432 linear, 0.637 `log1p` |
-| Age-only baseline (n = 47) | Not reported | Age alone: AUC = 0.7554 (p = 0.0144) |
+| Age-only baseline (complete-age subset) | Not reported | Age alone: AUC = 0.7554 (p = 0.0144) |
 | `S13` clinical correlations | 1,296 tests unadjusted | 69/1,296 (5.32%) nominal; 0/1,296 global FDR |
 
 ## What holds up and limits
 
 The authors openly posted raw wells, post-outlier wells, and prediction tables in
-`media-1.xlsx`. With 10 participants per group (8 Long COVID samples in NTA; 100%
+`media-1.xlsx`. With 10 participants per group (and 100%
 missing BMI in Long COVID), power for modest differences is low; the data simply do
 not support the reported group separation or 0.914 AUC.
 

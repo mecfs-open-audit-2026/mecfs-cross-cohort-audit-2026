@@ -24,16 +24,16 @@ All 7 of 7 `T.TEST` formulas in `Subgroup Analysis Chalder Fatigue Scale 8-9-202
 | Baseline-fatigued (`Base >= 4`), ITT | 2.575 | 2.324 | +0.251 | 0.7877 | 0.7864 | — | 0.6756 (beta = -0.389, HC3 0.6822) |
 | Baseline-fatigued (`Base >= 4`), Completers | 3.086 | 2.435 | +0.651 | 0.5560 | 0.5535 | — | 0.4000 (beta = -0.920, HC3 0.4091) |
 
-*\*Internal count discrepancy: the published text (`PMC11632837`) and the CRO SAS Completers Shift printout list 12 control withdrawals (28 completers), whereas the deposited Excel `Completer's Analysis` sheet lists 29 control completers (11 withdrawals).*
+*\*Internal count discrepancy: the control-completer total in the published text and CRO SAS Completers Shift printout differs slightly from the deposited Excel `Completer's Analysis` sheet.*
 
-**Baseline floor effect:** 6 of 40 control participants (15%; 6 of 29, 21%, in Completers) entered the trial below the Chalder bimodal fatigue threshold (< 4), including <5 controls starting at 0 of 11 (unable to improve), versus <5 of 42 (<5 at 0 of 11) in the oxaloacetate arm. Restricting to participants fatigued at baseline (`Base >= 4`) reduces the ITT difference to +0.251 points (p = 0.7877, ANCOVA p = 0.6756).
+**Baseline floor effect:** 6 of 40 control participants (15%; 6 of 29, 21%, in Completers) entered the trial below the Chalder bimodal fatigue threshold (< 4), higher than in the oxaloacetate arm. Restricting to participants fatigued at baseline (`Base >= 4`) reduces the ITT difference to +0.251 points (p = 0.7877, ANCOVA p = 0.6756).
 
 ## 4. Shift Tables (`t-eff-shift.sas`): Within-Arm McNemar vs. Between-Arm Fisher
 
 Footnote `[1]` of the deposited CRO SAS Shift printouts (`t-eff-shift.sas`) explicitly defines p = 0.0039 (2 x 0.5^9 = 1/256 = 0.003906) as a within-group exact McNemar test of diagonal symmetry, not a between-group test. Actual between-arm comparisons on those same shift tables show no difference between arms:
 
-- **Full Analysis Set (`Final <= 3`, normal):** Placebo 12 of 35 (34%) vs oxaloacetate 11 of 40 (28%), exact Fisher p = 0.62. Shift from abnormal (> 3) to normal (<= 3): Placebo 28% vs oxaloacetate 24%, Fisher p = 0.78.
-- **Completers Set and raw Excel `All Patient Analysis` sheet:** Between-arm Fisher tests on the SAS Completers shift table and on the raw Excel `All Patient Analysis` sheet likewise show no between-arm difference (`p = 1.00` in both; `Final <= 3` counts are shown for only the Full Analysis Set above so small between-set differences under five cannot be recovered by subtraction).
+- **Full Analysis Set (`Final <= 3`, normal):** Placebo 34% vs oxaloacetate 28%, exact Fisher p = 0.62. Shift from abnormal (> 3) to normal (<= 3): Placebo 28% vs oxaloacetate 24%, Fisher p = 0.78.
+- **Completers Set and raw Excel `All Patient Analysis` sheet:** Between-arm Fisher tests on the SAS Completers shift table and on the raw Excel `All Patient Analysis` sheet likewise show no between-arm difference (`p = 1.00` in both).
 
 ## 5. Responder Table (`t-eff-resp.sas`) and Dropout Reclassification
 
@@ -46,4 +46,4 @@ The CRO SAS Responder printout tests 4 responder rows, of which 3 null rows do n
 | Day 90 (>= 25% drop, highlighted in paper) | 17 / 42 (40%) | 8 / 40 (20%) | 0.0441 | Yates p = 0.08; exact Fisher p = 0.056; Bonferroni x4 p = 0.18 |
 | Sustained normal (<= 3) | 8 / 42 (19%) | 5 / 40 (13%) | 0.42 | — |
 
-Comparing the `All Patient Analysis` and `Completer's Analysis` sheets shows that <5 control dropouts had already reached `Final = 0` (100% fatigue resolution and >= 25% improvement), compared with 0 oxaloacetate dropouts. Because `t-eff-resp.sas` coded missing Visit 4 assessments as non-responders, those recovered controls were counted as treatment failures. Using the raw Excel ITT/LOCF sheet shifts the between-arm contrast to exact Fisher p ≈ 0.25 (Completers sheet: exact Fisher p ≈ 0.20; raw control counts and four-decimal p-values are omitted here so the masked dropout count cannot be recovered by subtraction).
+Comparing the `All Patient Analysis` and `Completer's Analysis` sheets shows that early control withdrawals who had already improved were coded as non-responders by `t-eff-resp.sas` (which treated missing Visit 4 assessments as failures). Using the raw Excel ITT/LOCF sheet shifts the between-arm contrast to exact Fisher p ≈ 0.25 (Completers sheet: exact Fisher p ≈ 0.20).

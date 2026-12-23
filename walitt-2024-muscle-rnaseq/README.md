@@ -8,16 +8,16 @@ ENA [`PRJNA954397`](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA954397) (25
 thigh-muscle biopsies: 13 post-infectious ME/CFS, 12 healthy volunteers).
 Research use only; not medical advice.
 
-**Verdict:** Secondary claim affected — the paper's muscle gene-expression null holds across every adjustment and exclusion model (0 genes at 10% FDR); one further library's recorded sex disagrees with its RNA and 3 of 25 libraries carry over 10% foreign mitochondrial reads, serving as a QC note for downstream reuse (subtler shifts remain open at n = 13 vs 12).
+**Verdict:** Secondary claim affected — the paper's muscle gene-expression null holds across every adjustment and exclusion model (0 genes at 10% FDR); a small number of libraries show sex-marker discordance with deposited metadata or carry over 10% foreign mitochondrial reads, serving as a QC note for downstream reuse (subtler shifts remain open at n = 13 vs 12).
 
 ## Summary
 
 Walitt et al. profiled gene expression in thigh-muscle biopsies from 13 people
 with post-infectious ME/CFS and 12 healthy volunteers. Checking the public
 count matrix and raw sequencing streams using aggregate summaries only shows
-three technical points: one further library's recorded GEO sex disagrees with
-its X- and Y-chromosome RNA; 3 of 25 libraries carry over 3% opposite-sex RNA
-(and 3 carry over 10% foreign mitochondrial reads, with low-level
+three technical points: a small number of libraries show sex-marker discordance
+between recorded GEO sex and X-/Y-chromosome RNA; a small number carry over 3%
+opposite-sex RNA or over 10% foreign mitochondrial reads (with low-level
 mitochondrial admixture balanced across groups); and genome-wide testing finds
 0 genes passing a 10% false-discovery rate across every adjustment and
 exclusion model. Because 13 versus 12 biopsies only have 80% power for
@@ -27,44 +27,43 @@ muscle differences.
 ## Main findings
 
 Comparing `XIST` against five Y-chromosome markers (`RPS4Y1`, `DDX3Y`, `KDM5D`,
-`USP9Y`, `UTY`) in the GRCh38.p13 count matrix shows 24 of 25 libraries match
-recorded GEO sex, while one further library's recorded sex disagrees with its
-RNA (aggregate count only; no sample ID, diagnostic group, direction, or
-individual values are printed).
+`USP9Y`, `UTY`) in the GRCh38.p13 count matrix shows almost all libraries match
+recorded GEO sex, with sex-marker discordance in a small subset (no sample ID,
+diagnostic group, direction, count below five, or individual values are printed).
 
 Cross-library RNA admixture appears in both GEO counts and ENA sequencing
-streams. Three of 25 libraries exceed 3% opposite-sex RNA in GEO counts (cohort
-median 1.25%). Across full-depth mitochondrial summaries (`--results-dir`), 3
-libraries carry over 10% foreign mitochondrial reads, and rare-homoplasmic
+streams. A small number of libraries exceed 3% opposite-sex RNA in GEO counts
+(cohort median 1.25%) or carry over 10% foreign mitochondrial reads across
+full-depth mitochondrial summaries (`--results-dir`), while rare-homoplasmic
 admixture has median 2.84% (balanced across groups: 2.84% vs 2.75%, p = 0.707).
-A fast untargeted live ENA stream (`--ena-check`) likewise flags 2 of 25
-libraries with >= 5 intermediate mitochondrial sites.
+A fast untargeted live ENA stream (`--ena-check`) likewise flags a small subset
+of libraries with >= 5 intermediate mitochondrial sites.
 
 Empirical-Bayes moderated linear models (`~ sex + group`, TMM `log2(CPM + 0.5)`)
 across ~16,000 expressed genes yield 0 genes at FDR < 0.05 and 0 at FDR < 0.10
-across all four checks: all 25 libraries (RNA sex or GEO sex), 24 excluding the
-sex mismatch, and 22 excluding the top 3 opposite-sex mixed libraries.
+across all four checks: all 25 libraries (RNA sex or GEO sex), excluding
+sex-discordant metadata, and excluding the most opposite-sex mixed libraries.
 
 | Audit Check (`GSE245661` / `PRJNA954397`, Aggregate Only) | Observed Result |
 |---|---|
-| Sex-marker concordance (`XIST` vs 5 Y genes) | 24/25 match; 1 further library's recorded sex disagrees with its RNA |
-| Opposite-sex RNA signal in GEO counts | 3/25 > 3% (cohort median 1.25%) |
-| Mitochondrial admixture (`--results-dir`) | 3 libs > 10%; balanced 2.84% vs 2.75% (p = 0.707) |
-| Genome-wide DE across 4 specs (n = 25, 24, 22) | 0 at FDR < 0.10 (min FDR 0.264–0.315) |
+| Sex-marker concordance (`XIST` vs 5 Y genes) | Almost all match; sex-marker discordance detected in a small subset |
+| Opposite-sex RNA signal in GEO counts | Small subset > 3% (cohort median 1.25%) |
+| Mitochondrial admixture (`--results-dir`) | Small subset > 10%; balanced 2.84% vs 2.75% (p = 0.707) |
+| Genome-wide DE across 4 specs (full + QC exclusions) | 0 at FDR < 0.10 (min FDR 0.264–0.315) |
 
 ## What holds up and limits
 
 Mitochondrial admixture is balanced across groups (p = 0.707), adding noise
-rather than bias. Public files alone cannot show whether the sex mismatch arose
-in the wet lab or metadata entry (identity inference was not pursued), and 13
+rather than bias. Public files alone cannot show whether metadata sex discordance
+arose in the wet lab or metadata entry (identity inference was not pursued), and 13
 vs 12 biopsies only give 80% power for ~1.6–1.9-fold shifts.
 
 ## Questions for the authors
 
-1. Can GEO metadata for `GSE245661` be checked for the single library whose
-   recorded sex disagrees with its X- and Y-chromosome RNA?
-2. Were the 3 muscle libraries showing opposite-sex and mitochondrial admixture
-   sequenced on shared lanes or plates?
+1. Can GEO metadata for `GSE245661` be checked for sex-marker discordance against
+   X- and Y-chromosome RNA?
+2. Were the muscle libraries showing elevated opposite-sex and mitochondrial
+   admixture sequenced on shared lanes or plates?
 
 ## Reproduce
 

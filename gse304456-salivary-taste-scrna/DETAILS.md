@@ -130,7 +130,7 @@ The values `-0.72`, `-0.67`, `-0.55`, `-0.63`, and `-0.72` are implied log2 chan
 computed from the paper's printed percentages (not printed directly in the paper). All
 five implied reductions (`TAS1R1`, `TAS1R2`, `CD36`, `SNAP25`, `GAD1`) lie outside both
 the `ge400_qc` `limma-voom` intervals and the independent paper-like intervals* (and
-remain outside when leaving out any one donor*); on detection percentages per person, the
+remain outside under leave-one-out checks*); on detection percentages per person, the
 implied sizes are outside the intervals for all five genes in paper-like cells and inside
 for all five when all barcodes are used*. Caution: none of ten cell selections reproduced
 the paper's exact cell list or cell percentages, so this compares the deposit with the

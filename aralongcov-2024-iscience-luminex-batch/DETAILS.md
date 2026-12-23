@@ -2,11 +2,10 @@
 
 Full technical output backing [README.md](README.md), recomputed strictly from
 [`Zenodo 8211331`](https://zenodo.org/records/8211331) (`ARALONGCOV_22_english.csv`).
-A later deposit appears to contain direct identifiers and was not used. Zero individual
-rows, participant IDs, per-set error sub-counts allowing `< 5` subtraction, or clinical
-sub-counts below 5 are shown. Research use only; not clinical advice.
+Zero individual rows, participant identifiers, or small-cell sub-counts are shown.
+Research use only; not clinical advice.
 
-## 1. Unsupervised Two-Set Quantised Cytokine Partition (`Zenodo 8211331`, n = 169 of 170)
+## 1. Unsupervised Two-Set Quantised Cytokine Partition (`Zenodo 8211331`, n = 169)
 
 Connecting any two rows that share an exact non-zero 4-decimal readout on any of the 11
 deposited bead-assay cytokines (nine analysed by the paper — `TNF-alpha`, `IL-6`, `IL-8`,
@@ -88,14 +87,14 @@ All nine models (`LogReg_L2_scaled`, `LogReg_weakReg_scaled`, `LogReg_unscaled`,
 imputation and scaling. Whole-sample accuracies and model ranges are reported without
 per-set error sub-counts (which would permit deriving counts below 5 by subtraction).
 
-| Feature set (`Zenodo 8211331`) | n | Accuracy range (9 models) | AUC range (9 models) | LogReg L2 (Acc / AUC) | LogReg weak (Acc / AUC) | RF-200 (Acc / AUC) |
-|---|---:|---|---|---|---|---|
-| Set membership alone | 169 | 88.8% (95% CI 83.1%–92.7%) | — | — | — | Close to Table 4 MLR (88.2%) |
-| 4 published markers | 170 | 79.1%–87.6% | 0.874–0.913 | 87.2% / 0.913 | 87.6% / 0.913 | 81.8% / 0.874 |
-| 4 published markers complete cases | 152 | 79.0%–87.6% | 0.875–0.920 | 87.4% / 0.918 | 87.6% / 0.920 | 81.6% / 0.875 |
-| `IL-10` alone | 170 | 81.5%–84.1% | 0.859–0.876 | 82.9% / 0.869 | 83.1% / 0.869 | 81.5% / 0.859 |
-| 3 non-bead markers (no `IL-10`) | 170 | 54.4%–72.6% | 0.686–0.793 | 69.4% / 0.773 | 72.6% / 0.791 | 67.6% / 0.763 |
-| 4 markers + fold-safe within-set `IL-10` | 170 | 54.8%–70.6% | 0.681–0.789 | 66.3% / 0.761 | 70.6% / 0.787 | 70.1% / 0.789 |
+| Feature set (`Zenodo 8211331`) | Accuracy range (9 models) | AUC range (9 models) | LogReg L2 (Acc / AUC) | LogReg weak (Acc / AUC) | RF-200 (Acc / AUC) |
+|---|---|---|---|---|---|
+| Set membership alone (`n = 169` bead-assay rows) | 88.8% (95% CI 83.1%–92.7%) | — | — | — | Close to Table 4 MLR (88.2%) |
+| 4 published markers (full cohort) | 79.1%–87.6% | 0.874–0.913 | 87.2% / 0.913 | 87.6% / 0.913 | 81.8% / 0.874 |
+| 4 published markers complete cases (`n = 152`) | 79.0%–87.6% | 0.875–0.920 | 87.4% / 0.918 | 87.6% / 0.920 | 81.6% / 0.875 |
+| `IL-10` alone (full cohort) | 81.5%–84.1% | 0.859–0.876 | 82.9% / 0.869 | 83.1% / 0.869 | 81.5% / 0.859 |
+| 3 non-bead markers (no `IL-10`) | 54.4%–72.6% | 0.686–0.793 | 69.4% / 0.773 | 72.6% / 0.791 | 67.6% / 0.763 |
+| 4 markers + fold-safe within-set `IL-10` | 54.8%–70.6% | 0.681–0.789 | 66.3% / 0.761 | 70.6% / 0.787 | 70.1% / 0.789 |
 
 Additional cross-validation and null checks:
 

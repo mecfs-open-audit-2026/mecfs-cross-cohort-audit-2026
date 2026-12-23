@@ -14,7 +14,7 @@ independent GEO ME/CFS vesicle cohort
 Eguchi et al. reported 30- to 65-fold elevations across 114 microRNAs inside blood
 extracellular vesicles in 6 ME/CFS patients versus 6 idiopathic chronic fatigue and 8
 depression controls in the deposited microarray matrix (`MOESM6`, N = 20; the paper's
-text also describes a separate healthy-control subset with n < 5). Auditing the published count matrix (`MOESM6`) shows that almost
+text also mentions a small separate healthy-control subset not included in `MOESM6`). Auditing the published count matrix (`MOESM6`) shows that almost
 all of this separation comes from one shared axis of total microRNA abundance: a
 single component captures 74.7% of all variance across 550 microRNAs, and 62 markers
 individually separate the groups perfectly. Adjusting for two general plasma-vesicle
@@ -45,9 +45,8 @@ of 7 tested non-covariate headline biomarkers below 5% FDR, whereas adjusting fo
 Blondal hemolysis index barely changes hits (485 to 481).
 
 Study demographics and feature-selection leakage also affect the classifier. The
-comparison groups differ in sex and age (the separate healthy-control subset
-described in the paper's text has n < 5, so no sex share or age is shown for that
-group), and depression illness duration is much shorter (0.5 vs 14.2 years). Selecting the top 114
+comparison groups differ in sex and age, and depression illness duration is much shorter
+(0.5 vs 14.2 years). Selecting the top 114
 features on all 20 samples before cross-validation inflates pure random noise (20
 samples, 2,565 features) to an L2 logistic AUC of 1.0000 across 30 of 30 runs, versus
 0.405 when nested inside cross-validation.

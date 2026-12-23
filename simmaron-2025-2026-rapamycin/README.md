@@ -33,7 +33,7 @@ arm (21 of 23 scales p < 0.05 unadjusted or plain BH-FDR; 13 of 23 under Holm).
 Two-stage BKY marked 8 items with raw p > 0.05 as q < 0.05 (0 of 8 pass plain
 BH-FDR). Five T3 dropouts had T2 `PCS`/`MCS` silently copied forward (40 -> 45),
 and four conflicting responder breakdowns appear for the same 40 completers.
-While `pSer258-ATG13` dropped in 28 of 32 patients (87.5%, p = 2.86e-6), it
+While `pSer258-ATG13` dropped in 87.5% of tested patients (p = 2.86e-6), it
 tracked 0 of 21 clinical scales after FDR (min q = 0.6955) and did not track
 `BECLIN-1` (p = 0.358). By contrast, `Δlog2(BECLIN-1)` passed BH-FDR and
 leave-one-out checks across 6 of 21 scales (led by orthostatic intolerance,
@@ -44,20 +44,21 @@ no silent T3 carry-forward. However, `JTM Review Response_Final_6.2.26.docx`
 notes that daily step counts submitted by a subset of participants showed no
 significant change — omitted from the paper and absent from the deposit. Six
 scales with p = 0.069–0.160 were marked q < 0.05 under BKY (0 of 6 pass plain
-BH-FDR), and responder counts sum to 62 rather than 65.
+BH-FDR), and responder counts sum to fewer than the stated completer total.
 
 Phase II lab files show two technical failures. In `Purine Metabolites
 Analysis.pdf`, 0 of 6 spike recoveries fell within FDA 85–115% (-257.5% to
 +2,641.7%), a +500 ppb error turned baseline `IMP` recovery from 249.7% into
 49.7%, and the validation PDF stated "Recovery is not reliable" while Table 3
 labeled >100% "reliable (> 100%)". Overnight FedEx shipping of unspun `K2EDTA`
-blood causes red-cell hypoxanthine leakage, and raw Prism holds N = 7 for
-hypoxanthine (LOO max p = 0.1116) and N = 8 for `IMP`/`XMP` rather than N = 9.
-Separately, Seahorse `Fig 3B-C` entered 269–270 wells instead of 48
+blood causes red-cell hypoxanthine leakage, and raw Prism holds fewer paired
+samples for hypoxanthine (LOO max p = 0.1116) and `IMP`/`XMP` than the stated
+N = 9. Separately, Seahorse `Fig 3B-C` entered 269–270 wells instead of 48
 subject-timepoints (subject Reserve Capacity still rose, p = 0.0006, while
 timepoint-demeaning made 4 of 5 clinical links null), and `IMPDH` `Fig 4N`
-entered repeated kinetic reads from <5 subjects per group as independent
-observations (true subject ANOVA F = 2.87, p = 0.1333 vs pseudoreplicated p = 2.87e-9).
+entered repeated kinetic reads from a small handful of subjects per group
+(fewer than the stated N = 6) as independent observations (true subject ANOVA
+F = 2.87, p = 0.1333 vs pseudoreplicated p = 2.87e-9).
 
 ### Key raw-file checks across Phase I and Phase II
 
@@ -70,7 +71,7 @@ observations (true subject ANOVA F = 2.87, p = 0.1333 vs pseudoreplicated p = 2.
 | Phase II BKY (32 scales) | 6 scales (p = 0.069–0.160) q < 0.05 | 0/6 pass plain BH-FDR (q = 0.088–0.177) |
 | Phase II purine LC-MS | Table 3: >100% "reliable (> 100%)" | 0/6 in 85–115%; PDF "not reliable"; +500 ppb bug |
 | Phase II Seahorse | Well-level ANOVA & pooled correlations | Subject Reserve p = 0.0006; demeaned 4/5 null |
-| Phase II `IMPDH` (`Fig 4N`) | N = 6/group, p = 2.87e-9 | <5 subjects/group with repeated kinetic reads; subject ANOVA p = 0.1333 |
+| Phase II `IMPDH` (`Fig 4N`) | N = 6/group, p = 2.87e-9 | Fewer subjects/group than stated with repeated kinetic reads; subject ANOVA p = 0.1333 |
 
 ## What holds up and limits
 
@@ -86,8 +87,8 @@ activity effects remain unestablished.
 1. Will the authors deposit the omitted Phase II daily step-count data so
    within-person change can be bounded?
 2. Will they correct Phase II purine validation errors (0 of 6 in 85–115%,
-   +500 ppb error, N = 7/8 vs 9) and re-report `IMPDH` at the true subject-level
-   sample size (<5/group)?
+   +500 ppb error, and smaller Prism sample sizes than the stated N = 9) and
+   re-report `IMPDH` at the true subject-level sample size?
 3. Can Phase I reconcile its four responder counts and report T3 `PCS`/`MCS`
    without carried-forward dropouts?
 

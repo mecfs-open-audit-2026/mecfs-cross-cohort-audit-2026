@@ -4,9 +4,8 @@ Paper: Oliván-Blázquez et al., *iScience* (Aug 30, 2024),
 [DOI 10.1016/j.isci.2024.110839](https://doi.org/10.1016/j.isci.2024.110839)
 (`PMC11420445`, PMID `39318534`).  
 Public data: Zenodo [`8211331`](https://zenodo.org/records/8211331)
-(`ARALONGCOV_22_english.csv`, primary dataset cited in *iScience*; 85 Long COVID
-patients and 85 recovered controls; a later deposit appears to contain direct
-identifiers and was not used).  
+(`ARALONGCOV_22_english.csv`, primary dataset cited in *iScience*; bead-assay cohort
+n = 169).  
 Research use only; not clinical advice.
 
 **Verdict:** Confounded (IL-10 and the classifiers using it) — in the
@@ -17,7 +16,7 @@ keep modest separation.
 
 ## Summary
 
-Oliván-Blázquez et al. compared 85 Long COVID patients with 85 recovered controls and
+Oliván-Blázquez et al. compared Long COVID patients with recovered controls and
 reported an 88.2%-accurate four-marker blood classifier led by interleukin-10 (`IL-10`),
 alongside anti-GAD antibodies (`αGAD`), serum potassium (`K+`), and a natural-killer cell
 subset (`CD56-CD16bright`). Inspecting the cited dataset (`Zenodo 8211331`) without using
@@ -66,7 +65,7 @@ slightly lower (p = 0.025 uncorrected). Six of the nine cytokines analysed by th
 already have unadjusted p > 0.05 in `Zenodo 8211331` (not seen in the deposit rather than
 confounded).
 
-| Audit check (`Zenodo 8211331`, n = 170) | Observed result | Context |
+| Audit check (`Zenodo 8211331`) | Observed result | Context |
 |---|---|---|
 | Unsupervised 11-cytokine split | Two sets: n = 82 (74 P / 8 R) & n = 87 (11 P / 76 R) | Leave-one-out invariant; OR = 63.9 (22.4–190.2); random splits share ~180/591 values |
 | Within-set `IL-10` & 11 bead cytokines | Crude +2.43 pg/mL -> pooled within-set 0.00 (-0.24 to +0.27) | None higher in patients; `IL-8` lower in both sets (pooled AUC 0.26); 6/9 analysed unadj p > 0.05 |
@@ -131,8 +130,8 @@ checked from printed tables only) are documented in [DETAILS.md](DETAILS.md).
 
 ## Reproduce
 
-Runs cold in about 1.5 minutes (~259 MiB peak RSS; downloads only `Zenodo 8211331`
-automatically; zero personal identifiers or derivable small sub-counts printed). Full
+Runs cold in about 1.5 minutes (~259 MiB peak RSS; downloads `Zenodo 8211331`
+automatically; zero personal identifiers or small-cell sub-counts printed). Full
 16-marker tables, step-size ratios, 9-model CV results, and printed-table companion notes
 are in [DETAILS.md](DETAILS.md).
 

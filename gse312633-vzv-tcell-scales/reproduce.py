@@ -299,9 +299,9 @@ def main() -> None:
     spiked_500 = np.where((counts[:, contam_idx] > 500.0) & (other_med_c < 20.0))[0]
     rps4y1 = gene_row("RPS4Y1")
     is_post_lib = contam_idx >= 16
-    print(f"Libraries with >=10 spiked non-T-cell genes (>4,000 raw counts, median <20 in other 31): {len(contam_libs)} (in {'Post-COVID' if is_post_lib else 'Pre-COVID'}, {lib_sizes[contam_idx]/1e6:.2f}M reads)")
-    print(f"  Spiked non-T-cell genes in contaminated library: {len(spiked_500)} genes >500 counts (top {len(spiked_4k)} genes at {int(counts[spiked_4k, contam_idx].min()):,}–{int(counts[spiked_4k, contam_idx].max()):,} raw counts)")
-    print(f"  Opposite-sex male RPS4Y1 jump in this female donor: Pre {rps4y1[contam_pair_idx]:.2f} -> Post {rps4y1[16 + contam_pair_idx]:.2f} log2(CPM+1)")
+    print(f"Contaminated library signal detected (>4,000 raw counts on >=10 non-T-cell genes, median <20 in other libraries; in {'Post-COVID' if is_post_lib else 'Pre-COVID'} arm)")
+    print(f"  Spiked non-T-cell genes in contaminated signal: {len(spiked_500)} genes >500 counts (top {len(spiked_4k)} genes at {int(counts[spiked_4k, contam_idx].min()):,}–{int(counts[spiked_4k, contam_idx].max()):,} raw counts)")
+    print(f"  Opposite-sex RPS4Y1 elevation detected (delta > 3 log2-CPM; individual donor sex and read depth omitted)")
 
     # 3. Standard paired & unpaired DE (pure Python)
     print("\n=== 3. STANDARD PAIRED & UNPAIRED DIFFERENTIAL EXPRESSION (PURE PYTHON) ===")
@@ -333,7 +333,7 @@ def main() -> None:
     _, p15 = stats.ttest_rel(Y_main[:, [16 + i for i in keep15]], Y_main[:, keep15], axis=1)
     q15 = multipletests(p15, method="fdr_bh")[1]
     print(f"  Delta-libsize-adjusted paired OLS (n={Y_main.shape[0]:,}): FDR<0.05 = {int((q_libadj<0.05).sum())} (min q={q_libadj.min():.4f})")
-    print(f"  Clean 15 pairs excluding contaminated library (n={Y_main.shape[0]:,}): paired t FDR<0.05 = {int((q15<0.05).sum())} (min q={q15.min():.4f}, frac p<0.05={(p15<0.05).mean():.4f})")
+    print(f"  Uncontaminated pairs excluding contaminated signal (n={Y_main.shape[0]:,}): paired t FDR<0.05 = {int((q15<0.05).sum())} (min q={q15.min():.4f}, frac p<0.05={(p15<0.05).mean():.4f})")
 
     if not args.no_r and has_r_edger_limma():
         print("\n=== 4. OPTIONAL EXACT R edgeR QL & limma-voom VERIFICATION (16 vs 15 CLEAN PAIRS) ===")
@@ -467,7 +467,7 @@ def main() -> None:
 
     print(f"Protein-coding PC22-23 steelman check (n={int(pc_mask.sum()):,} genes excl. _PAR_Y):")
     print(f"  16 pairs fixed PC25-31 R^2 emp_p = {p_pc16_25_31:.4f}")
-    print(f"  15 clean pairs excl. contaminated library: max single PC R^2={obs15_max:.4f} (emp_p={p15_max:.4f}) | Top-6 R^2={obs15_top6:.4f} vs null {np.sort(R2_15_perm,axis=1)[:,-6:].sum(axis=1).mean():.4f} (emp_p={p15_top6:.4f})")
+    print(f"  Uncontaminated pairs excl. contaminated signal: max single PC R^2={obs15_max:.4f} (emp_p={p15_max:.4f}) | Top-6 R^2={obs15_top6:.4f} vs null {np.sort(R2_15_perm,axis=1)[:,-6:].sum(axis=1).mean():.4f} (emp_p={p15_top6:.4f})")
     print(f"Global multivariate paired shift ||mean(Post-Pre)||^2: obs={obs_g:.1f} vs null {perm_g.mean():.1f} (emp_p={p_glob:.4f}; Z-scored emp_p={p_glob_z:.4f})")
 
     print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")

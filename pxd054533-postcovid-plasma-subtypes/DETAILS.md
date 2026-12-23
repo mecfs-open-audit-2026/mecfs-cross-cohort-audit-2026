@@ -17,7 +17,7 @@ identifiers are printed. Methodological audit only; not medical advice.
   across `HO`/`F1`/`F2` (100 draws), and 22 `HC` donors. Both `JYT` and `SC` are
   sub-cohorts from one hospital.
 - **Disclosed demographics and handling:** Paper Table 1 summarizes the 22 healthy
-  controls as 9 men and 13 women, age 36.5 +/- 14.9, and the Limitations note that
+  controls' aggregate demographics (mean age 36.5 +/- 14.9), and the Limitations note that
   controls were younger; only the per-sample workbook (`s013.xlsx`) omits control
   age and sex. The paper reports heating plasma at 56 C for 30 min and storage at
   -80 C, and never mentions platelets.
@@ -87,9 +87,9 @@ identifiers are printed. Methodological audit only; not medical advice.
     ranked symptom counts (0/663, `HBA1;` p = 0.00115, q = 0.7280)
   - `F2_SymCount` (raw): 0/663, min q = 0.9984 (`CORO1C`, p = 0.0067)
 - **Audit-screen imputation artifact (`CSF1R`, never mentioned in the paper):**
-  In `F2_Fatigue`, `CSF1R` has 0/51 vs 21/130 floor cells (present/absent Fisher
-  p = 0.0012; none pass FDR), whereas on observed non-imputed values MWU p = 0.9883
-  and FullQC OLS p = 0.9585.
+  In `F2_Fatigue`, `CSF1R` shows differential floor-value missingness (present/absent
+  Fisher p = 0.0012; none pass FDR), whereas on observed non-imputed values MWU
+  p = 0.9883 and FullQC OLS p = 0.9585.
 - **12-month complement/coagulation proteins and sub-cohort offsets (`F2` vs `HC`
   proteome-wide descriptive alignment: rho = -0.770 with `PLT_score`, +0.704 with
   `frac_imputed`):**

@@ -35,8 +35,7 @@ and a benefit up to 3 points of 11 is not excluded.
 Reading the Dataverse workbook with formulas intact shows every `T.TEST` call sets
 `tails = 1`, including cell `H55` (0.0569 one-tailed, 0.1138 two-tailed). Baseline
 imbalance also diluted the control arm's room to improve: 6 of 40 controls started
-below the bimodal fatigue threshold (<5 at 0 of 11), versus <5 of 42 in the
-oxaloacetate arm. Adjusting for baseline score or restricting to participants
+below the bimodal fatigue threshold (higher than in the oxaloacetate arm). Adjusting for baseline score or restricting to participants
 fatigued at entry removes most of the numerical gap.
 
 | Analysis (Dataverse workbook and SAS printouts) | Oxaloacetate | Control | Published p-value | Two-sided between-arm p-value |
@@ -44,15 +43,15 @@ fatigued at entry removes most of the numerical gap.
 | Completers mean change (0–11 scale, 37 vs 29) | +2.95 pts | +1.14 pts | 0.057 (one-tailed) | 0.1138 (ANCOVA 0.2497) |
 | All patients ITT/LOCF (42 vs 40) | +2.48 pts | +1.40 pts | Not reported | 0.2690 (ANCOVA 0.4172) |
 | Baseline-fatigued ITT (`Base >= 4`, fatigued subset) | +2.58 pts | +2.32 pts | Not reported | 0.7877 (ANCOVA 0.6756) |
-| Normal fatigue at Day 90 (`Final <= 3`, SAS Full Set) | 11 / 40 (28%) | 12 / 35 (34%) | 0.0039 (within-arm McNemar) | 0.62 (no between-arm difference) |
+| Normal fatigue at Day 90 (`Final <= 3`, SAS Full Set) | 28% | 34% | 0.0039 (within-arm McNemar) | 0.62 (no between-arm difference) |
 | Day-90 responder (>= 25% drop, SAS) | 17 / 42 (40%) | 8 / 40 (20%) | 0.0441 (1 of 4 rows) | 0.056 Fisher (p ≈ 0.25 raw LOCF) |
 
 Footnote `[1]` of the deposited CRO SAS shift printout explicitly labels p = 0.0039
 as a within-group McNemar test rather than a comparison between arms. On the
 responder table (`t-eff-resp.sas`), the Day-90 row (uncorrected chi-square p =
 0.0441; exact Fisher p = 0.0564; Bonferroni over 4 rows p = 0.1763) was one of four
-tested rows, and it depended on coding <5 control dropouts who had already scored
-0 of 11 fatigue as non-responders. In addition, the trial's pre-registered 0–33 Likert
+tested rows, and it depended on coding early control withdrawals who had already
+improved as non-responders. In addition, the trial's pre-registered 0–33 Likert
 fatigue scale, Patient Global Impression of Change (PGIC), and 7-day ankle-wearable
 activity data were omitted from the published paper.
 
@@ -63,8 +62,8 @@ openly on Dataverse. Because the intention-to-treat confidence interval is wide
 (-0.85 to +3.00 points on the 0–11 scale), this audit shows that efficacy was not
 established rather than showing oxaloacetate is biologically inert in every
 subgroup. Unposted outcomes (0–33 Likert scores, PGIC, and wearable activity) cannot
-be evaluated here, and mid-study unblinding following a control-arm death (disclosed
-in Methods) further limits interpretation of self-reported endpoints.
+be evaluated here, and mid-study unblinding (disclosed in Methods) further limits
+interpretation of self-reported endpoints.
 
 ## Questions for the authors
 
@@ -74,10 +73,9 @@ in Methods) further limits interpretation of self-reported endpoints.
 2. Should the manuscript be corrected to report standard two-sided between-arm tests
    and clarify that p = 0.0039 was a within-arm McNemar test rather than an
    intergroup comparison?
-3. Why do the paper and SAS shift table list 28 control completers (12 withdrawals)
-   while the Dataverse `Completer's Analysis` sheet lists 29 (11 withdrawals), and
-   how do responder results change when the <5 control dropouts who reached 0 of 11
-   fatigue are kept via LOCF?
+3. Why does the reported control-completer count differ between the SAS shift
+   printout and the Dataverse `Completer's Analysis` sheet, and how do responder
+   results change when early control withdrawals are carried forward via LOCF?
 4. Why were 6 of 40 controls enrolled below the bimodal fatigue threshold (< 4), and
    what is the baseline-adjusted ANCOVA on the registered 0–33 Likert scale?
 

@@ -15,7 +15,7 @@ were not released.
 
 ## Summary
 
-Oxford BioDynamics published a 2025 study claiming a 95.7% accurate (66 of 69)
+Oxford BioDynamics published a 2025 study claiming a 95.7% accurate
 3D-genome blood test (`EpiSwitch`) for ME/CFS, followed in August 2026 by a
 five-disease `Orion` paper proposing shared genetic hubs across ME/CFS, Long COVID,
 PTSD, multiple sclerosis, and rheumatoid arthritis. Checking the published tables
@@ -24,7 +24,7 @@ the LSHTM Biobank whereas two-thirds of healthy controls (41 of 61) came from Ox
 BioDynamics' own repository, alongside a sharp sex imbalance (83.0% vs 36.1% female)
 and five markers on the X chromosome. Under the split implied by the published
 sample counts, a zero-biology rule ("sample from LSHTM = patient") matches the blood
-test's accuracy at 94.2% (65 of 69, p = 1.000). The 2026 follow-up adds no new
+test's accuracy at 94.2% (p = 1.000). The 2026 follow-up adds no new
 clinical samples, double-counts the 2025 validation subset (108 counted as 177),
 re-uploads an earlier supplement verbatim (861 of 861 identical cells), finds no
 cross-disease overlaps above chance, and names 10 headline "shared hubs" of which
@@ -36,16 +36,16 @@ In the 2025 paper, biobank source and diagnosis are tightly linked (exact Fisher
 8.28e-15). Even without assuming which controls entered training versus validation,
 simple arithmetic forces at least 25 of the 45 validation controls (55.6%) to come
 from the zero-case OBD repository (worst-case Fisher p = 8.50e-7). If the 20 LSHTM
-controls went to training/internal testing (16 + 4) and the 41 OBD controls went to
+controls went to training and internal testing and the 41 OBD controls went to
 validation, validation cannot separate illness from biobank origin; if OBD controls
 entered training instead, the model could learn biobank source directly. Rebalancing
-sex in training pushes validation cases to 91.7%–100.0% female and validation
-controls to 68.9%–86.7% male, while Figure 2 shows 5 red marker clusters on
+sex in training pushes validation cases to be overwhelmingly female and validation
+controls to be predominantly male, while Figure 2 shows 5 red marker clusters on
 chromosome X.
 
 | Check across both papers | Published claim | Direct audit from public files |
 |---|---|---|
-| 2025 biobank source (Table 1) | Independent ME/CFS blood test (66 of 69, 95.7%) | 47 of 47 cases from LSHTM vs 41 of 61 controls from OBD (p = 8.28e-15); `"from LSHTM"` scores 65 of 69 (94.2%) |
+| 2025 biobank source (Table 1) | Independent ME/CFS blood test (95.7% accuracy) | 47 of 47 cases from LSHTM vs 41 of 61 controls from OBD (p = 8.28e-15); `"from LSHTM"` scores 94.2% |
 | 2025 sex balance and `chrX` | Sex-rebalanced training | 83.0% vs 36.1% female overall (OR = 8.64, p = 8.74e-7); 5 marker clusters on `chrX` |
 | 2026 sample accounting and supplement | Separate validation cohort and new supplement | Double-counts 69 validation samples inside 108 (108 -> 177); `2026 MOESM3` matches `2025 MOESM4` on 861 of 861 cells |
 | 2026 five-disease overlaps (`Orion`) | Shared 3D-genome network across 5 diseases | 0 of 10 disease pairs exceed random overlap (min p = 0.237); ME/CFS shares 4 genes with Long COVID vs 6.2 expected |
@@ -71,7 +71,7 @@ five-disease hub network.
 ## Questions for the authors
 
 1. Which specific controls (LSHTM vs OBD, male vs female) went into the 2025
-   training (n = 16), internal test (n < 5), and validation (n = 41) sets, and what
+   training, internal test, and independent validation sets, and what
    is the accuracy when trained and tested within same-biobank, sex-matched samples
    excluding `chrX` markers?
 2. Were quantile normalization and `ComBat` applied across all samples before

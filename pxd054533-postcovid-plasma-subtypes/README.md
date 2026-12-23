@@ -71,8 +71,8 @@ Treating floor entries as missing leaves 0 of 663 proteins passing 5%
 false-discovery control across seven convalescent symptom screens, and one
 unstable hit for 6-month symptom count (`HBA1;`, q = 0.040; gone with ranked
 counts, q = 0.728). An apparent 12-month fatigue hit in our own imputed screen
-(`CSF1R`, never mentioned in the paper) comes from floor imputation (0 of 51 vs
-21 of 130 floor cells; non-imputed p = 0.988).
+(`CSF1R`, never mentioned in the paper) comes from differential floor-value
+imputation (non-imputed p = 0.988).
 
 | Audit check (`PXD054533`, 442 draws / 663 proteins) | Recomputed result |
 |---|---|
@@ -87,8 +87,8 @@ counts, q = 0.728). An apparent 12-month fatigue hit in our own imputed screen
 
 The authors disclosed matrix-minimum imputation, unadjusted subtype symptom
 tests, heating plasma at 56 C for 30 min and storage at -80 C, and younger
-healthy controls (Table 1 gives 9 men, 13 women, age 36.5 +/- 14.9; only
-`s013.xlsx` lacks per-sample values). Both `JYT` and `SC` are sub-cohorts from
+healthy controls (Table 1 summarizes control demographics, mean age 36.5 +/- 14.9;
+only `s013.xlsx` lacks per-sample values). Both `JYT` and `SC` are sub-cohorts from
 one hospital (symptoms were not recorded during hospitalization). For the six
 complement and clotting proteins, the paper claims persistence vs controls rather
 than a symptom link; within 12-month convalescents no symptom difference was

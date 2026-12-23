@@ -428,9 +428,6 @@ def main() -> None:
         "rsID",
         "reported_source",
         "MAF",
-        "c1",
-        "c2",
-        "n1",
         "b1_tg",
         "se1_tg",
         "se_wald1",
@@ -448,8 +445,8 @@ def main() -> None:
     )
     top_ukb1 = df_s1.sort_values("p_tg").iloc[0]
     print(
-        f"  KEY CHECK — #1 UKB1 discovery hit {top_ukb1['rsID']}: case het={int(top_ukb1['c1'])}, "
-        f"ctrl het={int(top_ukb1['n1'])} | TarGene p={top_ukb1['p_tg']:.2e} vs Exact Fisher "
+        f"  KEY CHECK — #1 UKB1 discovery hit {top_ukb1['rsID']}: "
+        f"TarGene p={top_ukb1['p_tg']:.2e} vs Exact Fisher "
         f"p={top_ukb1['p_exact']:.4e} (reported p is {top_ukb1['infl_exact']:,.0f}x smaller than exact Fisher p)"
     )
 

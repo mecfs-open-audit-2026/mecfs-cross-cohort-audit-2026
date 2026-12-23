@@ -41,10 +41,10 @@ hemolysis-insensitive comparator `hsa-miR-23a-3p`.
 
 | Abundant plasma EV miRNA | `MOESM6` ME/CFS median rank (n = 6, of 550) | `MOESM6` comparison median rank (n = 14, of 550) | `GSE141770` median rank (15 ME / 15 HC, of 798) |
 |---|---:|---:|---:|
-| `hsa-miR-451a` | 27.0 | 436.0 (top 100 in 1/14) | #1.0 / #1.0 |
-| `hsa-miR-223-3p` | 33.5 | 428.5 (top 100 in 0/14) | #4.0 / #5.0 |
-| `hsa-miR-16-5p` | 136.0 | 509.0 (top 100 in 0/14) | #18.0 / #20.0 |
-| `hsa-miR-21-5p` | 130.5 | 509.0 (top 100 in 0/14) | #109.0 / #302.0 |
+| `hsa-miR-451a` | 27.0 | 436.0 (rarely top 100) | #1.0 / #1.0 |
+| `hsa-miR-223-3p` | 33.5 | 428.5 (0 in top 100) | #4.0 / #5.0 |
+| `hsa-miR-16-5p` | 136.0 | 509.0 (0 in top 100) | #18.0 / #20.0 |
+| `hsa-miR-21-5p` | 130.5 | 509.0 (0 in top 100) | #109.0 / #302.0 |
 
 ## 2. Within-Controls Check and Abundance-Proxy Adjustment
 
@@ -74,10 +74,9 @@ hemolysis-insensitive comparator `hsa-miR-23a-3p`.
 ## 3. Demographic Imbalances and Pre-Split Selection Leakage
 
 - **Demographic and duration imbalance (`PMC13425937` Table 1):** The comparison
-  groups differ in sex distribution and age (the healthy-control subset is very
-  small, n < 5, and older than the ME/CFS group; overall non-ME sex split 9M /
-  9F vs all-female ME/CFS, Fisher p = 0.0519), and Depression illness duration
-  is 28.4x shorter (0.50 vs 14.20 years).
+  groups differ in sex distribution and age (Fisher p = 0.0519 across non-ME vs
+  all-female ME/CFS), and Depression illness duration is 28.4x shorter (0.50 vs 14.20
+  years).
 - **Pre-split top-114 leakage simulation (30x pure Gaussian white noise, N = 20,
   P = 2,565):** Selecting the top 114 features on all 20 samples before LOOCV gives
   L2-LR AUC = 1.0000 +/- 0.0000 (30 of 30 runs >= 0.95) versus properly nested

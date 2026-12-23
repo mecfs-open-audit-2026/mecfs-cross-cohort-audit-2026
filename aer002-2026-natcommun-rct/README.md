@@ -37,14 +37,14 @@ random allocations, all 11 lean toward placebo in 5.5% (~1 in 18; 10.7% either a
 |---|---|---|
 | Table 2 clinical outcomes (N = 36) | Null primary and secondary endpoints | REML reproduces Table 2 (`WHO-DAS` +3.99, p = 0.051); 11 of 11 placebo lean occurs ~1 in 18 by chance |
 | Fig. 5 Olink proteomics (1,034 proteins) | 3 proteins flagged at q < 0.05 (`RET`, `PTPN14`, `GBP2`) | Exact Storey fit over 6,204 pooled p-values (6 terms x 1,034); 0 of 1,034 pass per contrast (min q = 0.559–0.998) |
-| Fig. 7 `[18F]F-AraG` PET (6 vs 4) | Possible blunting in submandibular gland | Spinal-cord change scores flat (+/-35% CIs); baseline-adjusted ANCOVA lower in all 4 regions (p = 0.028–0.114, 0 of 4 corrected; 37%–57% MDE80) |
-| Fig. 8b low-Ab drug exposure (`AUCinf`) | Exposure linked to response in low-Ab group | Active-only p = 0.085–0.310 (n = 13–15); deposited `AUCinf` gives Hi-v-Lo OR 40.8 vs printed 116.14; placebo coded 6 of 12 vs 8 of 12 / 9 of 12 |
+| Fig. 7 `[18F]F-AraG` PET (10-person sub-study) | Possible blunting in submandibular gland | Spinal-cord change scores flat (+/-35% CIs); baseline-adjusted ANCOVA lower in all 4 regions (p = 0.028–0.114, 0 of 4 corrected; 37%–57% MDE80) |
+| Fig. 8b low-Ab drug exposure (`AUCinf`) | Exposure linked to response in low-Ab group | Active-only p = 0.085–0.310 (n = 13–15); deposited `AUCinf` gives Hi-v-Lo OR 40.8 vs printed 116.14; placebo responder rate coded as 50% in Fig. 8 vs 67% (Fig. 2f) and 75% (text) |
 
 In Figure 5, recomputing integer ranks from the deposited `p` and `q` columns
 reconstructs one Storey calculation over 6,204 p-values (`pi0 = 0.7614`, matching
 723 ranks within 1.8e-12), placing `PTPN14` at pooled rank #534 and `RET` at #567;
-testing each contrast alone gives 0 of 1,034 hits. In Figure 7 (6 active vs 4
-placebo), change comparisons need 37%–57% baseline shifts for 80% power: paired
+testing each contrast alone gives 0 of 1,034 hits. In Figure 7 (10-person PET
+sub-study), change comparisons need 37%–57% baseline shifts for 80% power: paired
 `Post - Pre` change scores are flat in both spinal regions where pre-infusion gaps
 already existed (-33.5% and -38.3%; p = 0.815 and 0.999), while baseline-adjusted
 ANCOVA points downward in all four regions (p = 0.028–0.114, 0 of 4 after 4-region
@@ -55,21 +55,21 @@ patients and rising in most placebo patients.
 
 The authors deserve real credit for transparent null clinical reporting, open Source
 Data, a Transparent Peer Review file, disclosure of baseline antibody and Cauda
-Equina PET imbalances, and explicit underpowered framing. At N = 36 (and 6 vs 4 in
+Equina PET imbalances, and explicit underpowered framing. At N = 36 (and n = 10 in
 PET), the primary `PROMIS-29 PHSS` 95% interval spans -8.6 to +0.5 points (80% power
 needs 6.36 points), leaving modest or subgroup effects, repeated dosing, and
 next-generation antibodies open. Because Day-180 `PGIC` scores are absent from
-`MOESM4`, the reason for 6 of 12 vs 9 of 12 placebo responders in Figure 8 remains
-open.
+`MOESM4`, the reason for the 50% vs 75% placebo responder discrepancy in Figure 8
+remains open.
 
 ## Questions for the authors
 
 1. Because Figure 5 q-values match one Storey call over 6,204 p-values while 0 of
    1,034 interaction tests pass per contrast, which p-values entered `qvalue()`, and
    should the Figure 5 highlights be updated?
-2. Why does Placebo have 8 of 12 responders at Day 90 (Fig. 2f) and 9 of 12 in the
-   text (`"D90 and/or D180"`), yet 6 of 12 in Fig. 8 (`"both time points"`), while
-   Active remains 10 of 24?
+2. Why does Placebo show 67% responders at Day 90 (Fig. 2f) and 75% in the
+   text (`"D90 and/or D180"`), yet 50% in Fig. 8 (`"both time points"`), while
+   Active stays 42% (10 of 24)?
 3. Why does fitting on the deposited Fig. 8b `AUCinf` column yield different odds
    ratios and p-values than Supplementary Table 8 (High-vs-Low OR 40.8 vs printed
    116.14)?

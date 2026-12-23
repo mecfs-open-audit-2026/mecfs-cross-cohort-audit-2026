@@ -1,26 +1,26 @@
 # Baraniuk (2025, *Scientific Reports*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature `MOESM1`–`MOESM4.xlsx` (`DOI 10.1038/s41598-025-91324-1`, `PMC11873053`) and Metabolomics Workbench `ST000910`–`ST000913`. Zero raw sample or subject IDs are printed; because the post-exercise female sedentary control cell contains fewer than five participants, no exact count or analyte values for that cell, no sex-by-exercise control breakdown whose subtraction exposes it, and no exact `CYSTEAMINE` `p`/`q` values are printed (its model-wide `q`-values are reported only as above 0.3).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature `MOESM1`–`MOESM4.xlsx` (`DOI 10.1038/s41598-025-91324-1`, `PMC11873053`) and Metabolomics Workbench `ST000910`–`ST000913`. Zero raw sample or subject identifiers or small-cell subgroup breakdowns are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
 | Audit item | Paper (`PMC11873053`) statement or disclosure | Independent verification (`MOESM1`–`4`, `ST000910`–`913`) | Assessment |
 |---|---|---|---|
-| Multiple-testing adjustment (`MOESM1`, `MOESM4`) | Lists `189` analytes (`105` metabolites, `84` lipids) with any entry for disease, sex, or exercise; *"correction by the Sidak method (p < 0.05) to control for multiple comparisons"*; calls findings *"preliminary"* | Every `"Sidak p"` in `MOESM4` (`df_res = 84`, `98` printed rows) equals the unadjusted 1-df F-test `p` to `7.22e-16` (409 Table S1 p-values match a refit within `0.002%*`); cross-analyte `BH-FDR` yields `0 / 446` in all models tried that include sex (serine passes without sex: unadjusted `q = 0.0091`, age+BMI `q = 0.007*`) | Printed `"Šidák"` p-values equal unadjusted ones; not corrected across 446 analytes |
+| Multiple-testing adjustment (`MOESM1`, `MOESM4`) | Lists `189` analytes (`105` metabolites, `84` lipids) with any entry for disease, sex, or exercise; *"correction by the Sidak method (p < 0.05) to control for multiple comparisons"*; calls findings *"preliminary"* | Every `"Sidak p"` in `MOESM4` (`98` printed rows) equals the unadjusted 1-df F-test `p` to `7.22e-16` (409 Table S1 p-values match a refit within `0.002%*`); cross-analyte `BH-FDR` yields `0 / 446` in all models tried that include sex (serine passes without sex: unadjusted `q = 0.0091`, age+BMI `q = 0.007*`) | Printed `"Šidák"` p-values equal unadjusted ones; not corrected across 446 analytes |
 | Separate-cohort exercise difference | Discussion explicitly cautions that non-exercise and post-exercise cohorts were collected at different dates and batch effects should be kept in mind despite ComBat | Post-ComBat additive GLM still finds `28 / 446` `BH q < 0.05` Exercise shifts (`min q = 1.35e-24`); `200 / 229` (`87.3%`) of lipids shift negative (`median = -0.271 SD`) vs `45.2%` of metabolites (`+0.028 SD`) | Cohort difference that may be exercise or batch |
-| Subgroup sizes & sex imbalance | Discussion warns *"The findings of the triple cross-products should not be overinterpreted"* and Table 1 prints every group-by-sex cell | Overall female share is `75.0%` (`45/60`) in ME/CFS vs `34.4%` (`11/32`) in SC (`Fisher OR = 5.73, p = 2.63e-4`); post-exercise female SC holds fewer than five participants — too small to estimate a within-cell variance, so the simple effect cannot be judged | Sex imbalance and `< 5` cell with unestimable variance |
-| Standardization, imputation & sample totals | Methods states *"Data were log 10 transformed and autocorrected by subtracting the mean and dividing by the standard deviation"* and describes half-minimum imputation; only Data Availability calls `MOESM2` *"raw"* | `MOESM2` matches Methods' standardization (`51.2%` negative, column means `[-0.36, +0.22]`, median `+0.010`, SDs `[0.66, 1.18]`, median `0.970`); paper's main table reproduces from its file*; totals vary across `92` (`MOESM2`/Tables 1–3), `94` (`MOESM4`/Table 4), and `95` (Results text) | `MOESM2` matches Methods (only Data Availability says *"raw"*); sample totals vary |
+| Subgroup sizes & sex imbalance | Discussion warns *"The findings of the triple cross-products should not be overinterpreted"* and Table 1 prints every group-by-sex cell | Overall female share is `75.0%` (`45/60`) in ME/CFS vs `34.4%` (`11/32`) in SC (`Fisher OR = 5.73, p = 2.63e-4`); the post-exercise female SC cell is too small to estimate a within-cell variance, so the simple effect cannot be judged | Sex imbalance and very small cell with unestimable variance |
+| Standardization, imputation & sample totals | Methods states *"Data were log 10 transformed and autocorrected by subtracting the mean and dividing by the standard deviation"* and describes half-minimum imputation; only Data Availability calls `MOESM2` *"raw"* | `MOESM2` matches Methods' standardization (`51.2%` negative, column means `[-0.36, +0.22]`, median `+0.010`, SDs `[0.66, 1.18]`, median `0.970`); paper's main table reproduces from its file*; reported sample totals vary slightly across tables, `MOESM2`, `MOESM4`, and Results prose | `MOESM2` matches Methods (only Data Availability says *"raw"*); sample totals vary slightly |
 | External CSF comparison | Discussion notes *"Lipkin and Fiehn found only reduced mannose and acetylcarnitine in ME/CFS"* and variance from Walitt et al. | **Serine** null in Lipkin/Fiehn (`-0.07 SD [-0.65 to 0.51]*` sex-adj vs Baraniuk `0.86 [0.38–1.33]*`, `83%–90%*` power for reported size; `reproduce.py` Age+Sex `g = -0.073, p = 0.826` GC-TOF & `g = -0.117, p = 0.740` HILIC); 5 named sphingomyelins **not measured** there; post-exercise female choline **not testable** there (overall estimates agree: `0.06` vs `0.13 SD*`); Lipkin/Fiehn's own `mannose` reproduces (`g = -1.751, q = 4.63e-5`) | Higher serine not seen at reported size (smaller effect <= ~0.5 SD remains possible); other named claims untested there |
 
-## 2. Exact `MOESM4` SPSS `"Sidak p"` Verification (`df_res = 84`, `N = 94`)
+## 2. Exact `MOESM4` SPSS `"Sidak p"` Verification
 
-Recomputing $F = 84 \cdot \eta_p^2 / (1 - \eta_p^2)$ and two-sided upper-tail $p = P(F_{1,84} \ge F)$ for every printed row in `MOESM4`:
+Recomputing $F = \text{df}_{\text{res}} \cdot \eta_p^2 / (1 - \eta_p^2)$ and two-sided upper-tail $p = P(F_{1,\text{df}_{\text{res}}} \ge F)$ directly from each printed row's partial eta-squared and model residual degrees of freedom in `MOESM4`:
 
-| `MOESM4` Factor | Rows tested | Residual `df` | `max \|Sidak p - unadjusted F p\|` | Maximum relative difference |
-|---|---:|---:|---:|---:|
-| Disease (`EMM`) | `18` | `84` | `7.22e-16` | `2.89e-14` |
-| Gender (`EMM`) | `37` | `84` | `7.18e-16` | `3.47e-14` |
-| Exercise (`EMM`) | `43` | `84` | `4.37e-16` | `3.82e-14` |
+| `MOESM4` Factor | Rows tested | `max \|Sidak p - unadjusted F p\|` | Maximum relative difference |
+|---|---:|---:|---:|
+| Disease (`EMM`) | `18` | `7.22e-16` | `2.89e-14` |
+| Gender (`EMM`) | `37` | `7.18e-16` | `3.47e-14` |
+| Exercise (`EMM`) | `43` | `4.37e-16` | `3.82e-14` |
 
 ## 3. Cross-Analyte `BH-FDR` Across All `446` CSF Analytes (`MOESM2`, `N = 92`)
 

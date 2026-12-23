@@ -12,24 +12,22 @@ within-mode hit lists). Zero participant IDs or individual extreme values are em
 
 - **Global multivariate separation (PERMANOVA):** One-way PERMANOVA across all 750
   genes reproduces the paper's published result (F = 2.337, R² = 0.0626, p = 0.0170;
-  paper reports F = 2.337, R² = 0.063, p = 0.016). Leaving out one extreme record
-  shifts PERMANOVA to p = 0.0949 (versus at most p = 0.0412 when leaving out any other
-  Long COVID record), and capping BMI does not remove this sensitivity. Excluding the
-  222 genes sitting at the per-sample background floor in >= 50% of samples restores
-  multivariate significance both overall (F = 2.666, p = 0.0013) and without that
-  record (F = 2.124, p = 0.0107).
+  paper reports F = 2.337, R² = 0.063, p = 0.016). Under leave-one-out checks, the
+  maximum leave-one-out p-value rises to 0.0949 (and capping BMI does not remove this
+  sensitivity). Excluding the 222 genes sitting at the per-sample background floor in
+  >= 50% of samples restores multivariate significance both overall (F = 2.666,
+  p = 0.0013) and across leave-one-out fits (maximum leave-one-out p = 0.0107).
 - **Differentially expressed genes (DEGs):** The paper's own unadjusted `limma`
   result — 63 genes at FDR < 0.10 (35 at FDR < 0.05) — reproduces exactly from
   `DifferentialExpression_Cohen.csv`. In a covariate-adjusted model (`M1b`: Age + Sex
   + `BMI_winsor<=50`, HC3 normal reference), 34 of 750 genes pass BH q < 0.05 (44 at
   q < 0.10), including `ATF2`, `RPS6`, `S100A8`, `ANXA1`, and `ITGA2B`. Sensitivity
-  checks show this list depends heavily on model specification and single records:
-  4 genes pass with a t reference (df = 32), 49 with ordinary least squares, 8 (6 OLS;
-  1 `limma` < 0.05 and 8 < 0.10) without the one extreme record, and 4–60 (median
-  14.5; 4 of 34 stable across all 37 leave-one-out fits) when dropping one Long COVID
-  record at a time. Freedman–Lane permutations (B = 1,000) estimate an empirical FDR
-  near 9.4% at our cutoff (mean 3.19 false positives), while >= 34 hits occur in only
-  1.3% of permutations.
+  checks show this list depends heavily on model specification and leave-one-out
+  stability: 4 genes pass with a t reference (df = 32), 49 with ordinary least squares,
+  and leave-one-out counts range from 4 to 60 (median 14.5; 4 of 34 stable across all
+  37 leave-one-out fits). Freedman–Lane permutations (B = 1,000) estimate an empirical
+  FDR near 9.4% at our cutoff (mean 3.19 false positives), while >= 34 hits occur in
+  only 1.3% of permutations.
 - **External replication and cell-proportion context:** As the authors reported,
   external transcriptomic cohorts (`GSE224615`, `GSE275334`) did not reach FDR
   significance (54% and 46% directional agreement; correlations r = 0.05 and -0.12).
@@ -37,10 +35,9 @@ within-mode hit lists). Zero participant IDs or individual extreme values are em
   g = -0.89, 95% CI -1.69 to -0.08, p = 0.0855; `Monocyte` score from 6 of 7 markers:
   g = -0.70, 95% CI -1.50 to +0.09, p = 0.1161) cannot be separated without CBC or
   flow-cytometry counts.
-- **Implausible BMI entry:** One record in `Joined_BMI.csv` holds an implausible
-  body-mass index value. Because Table 1 uses medians and a rank test, excluding that
-  record shifts the Long COVID median from 31.1 to 29.0 (controls 29.4; Mann–Whitney
-  p = 0.495 -> 0.873), and the paper's `limma` gene analysis does not use BMI.
+- **Out-of-range BMI entry:** `Joined_BMI.csv` contains an out-of-range body-mass index
+  value; winsorizing BMI at 50 handles it in covariate models, and the paper's `limma`
+  gene analysis does not use BMI.
 - **Viral probes (5 probes):** All 5 viral probes (`SARS-CoV-2 N/M/S`, `EBV LMP2`,
   `CMV UL83`) sit at the per-sample background floor in 95%–100% of samples; any group
   test merely compares per-sample normalization scaling factors, and the paper does
