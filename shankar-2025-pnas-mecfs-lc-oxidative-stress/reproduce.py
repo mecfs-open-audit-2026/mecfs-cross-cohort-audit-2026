@@ -16,14 +16,16 @@ Primary flow-cytometry, sorted T-cell mass-spectrometry, and metformin drug-assa
 matrices were not publicly deposited and are NOT re-tested here.
 
 Independently recomputes directly from live public endpoints:
-  1. Full-text XML audit: 121 printed P-values with 0 multiplicity corrections,
-     Fig. 4E n = 1 donor per arm pseudoreplication, and Fig. 7E metformin
+  1. Full-text main-body XML audit: 119 printed P-values with no multiplicity
+     correction mentioned in main text (SI Appendix not audited), Fig. 4E
+     n = 1 donor per arm (as stated in legend), and Fig. 7E metformin
      Bonferroni checks (1 / 18 patient tests; 6 female ME/CFS drug x subset
      tests -> Bonf p = 0.246).
   2. GSE224615 genome-wide donor-level DE (18,708 genes, linear and log2(E+1),
-     ALL, MALE, FEMALE, Dx x Sex): 0 / 18,708 pass BH-FDR everywhere; PLA2G6
-     overall padj = 0.9997, male BH q = 0.966, Dx x Sex q = 0.401; female GPX4
-     trends opposite (-0.236, p = 0.134).
+     ALL, MALE, FEMALE, Dx x Sex): nominal male PLA2G6 decrease is recovered
+     (p = 0.0093, matching Fig. 5D's unadjusted t-test direction), while
+     0 / 18,708 pass genome-wide BH-FDR (PLA2G6 overall padj = 0.9997, male
+     BH q = 0.966, Dx x Sex q = 0.401); female GPX4 trends opposite (-0.236).
   3. GSE262861 streamed pool-by-pool inside a temporary directory (peak RSS
      < 500 MiB; all archives deleted immediately): confirms 20 unique donors
      (5F/5M LC vs 5F/5M Ctrl), verifies corruption of the 4-month Pool 1
@@ -155,7 +157,7 @@ def audit_pmc_xml(xml_path: Path) -> None:
     mult_hits = {t: len(re.findall(t, body_text, re.I)) for t in mult_terms}
     lim_hits = len(re.findall(r"\blimitation", body_text, re.I))
     print(f"Printed P-values in main text/captions: {len(p_matches)}")
-    print(f"Multiplicity-correction keyword mentions: {sum(mult_hits.values())} (details: {mult_hits})")
+    print(f"Multiplicity-correction mentions in main text (SI Appendix not audited): {sum(mult_hits.values())} (details: {mult_hits})")
     print(f"Mentions of 'limitation': {lim_hits}")
     print(f"Fig. 7E metformin female ME/CFS CD4 (P = 0.041): Bonf(6 female ME/CFS tests) = {6*0.041:.3f}, Bonf(18 patient tests) = {18*0.041:.3f}")
 
@@ -556,7 +558,7 @@ def audit_gse262861(cache: Path, pools: list[dict], sym_list: list[str], skip_rd
     donors_sorted = sorted(valid_donors)
     d_to_k = {d: k for k, d in enumerate(donors_sorted)}
 
-    print(f"The public deposit lists fewer donors ({len(ind_df)} unique donors total) than the figure legend:")
+    print(f"Public deposit lists {len(ind_df)} unique donors total (fewer than our reading of the Fig. 5A legend):")
     print(pd.crosstab(ind_df["long.COVID"], ind_df["Sex"]).to_string())
 
     n_genes = len(sym_list)

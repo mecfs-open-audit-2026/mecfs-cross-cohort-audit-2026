@@ -9,14 +9,14 @@ Public data:
   - `DataSheet_2.xlsx`: dansyl-chloride CIL-LC-MS plasma metabolomics matrix
     (2,075 peak pairs [171 Tier-1, 300 Tier-2, 1,365 Tier-3, 239 unidentified] x
     75 biological samples [30 LC, 15 R, 15 HC, 15 Acute ICU] + 6 pooled QCs).
-  - `DataSheet_1.pdf`: participant demographics, hospitalization status, and
-    sampling schedule (used internally for covariate adjustment and mild-only
-    checks; zero raw IDs, exact dates, or < 5 clinical counts are printed).
-  (Primary cytokine, ATP, anti-CaSR, and symptom correlation data in Figures 6-7
-  are not deposited and are not tested here.)
+  (Because `DataSheet_1.pdf` states no join key linking person-level rows to
+  `DataSheet_2.xlsx` sample columns, this script does NOT join `DataSheet_1.pdf`
+  onto `DataSheet_2.xlsx`; all covariate models adjust strictly for analytical
+  Plate and Injection Order recorded directly in `DataSheet_2.xlsx`. Primary
+  cytokine, ATP, anti-CaSR, and symptom correlation data in Figures 6-7 are not
+  deposited and are not tested here.)
 
-Independently downloads and recomputes directly from `DataSheet_2.xlsx` and
-`DataSheet_1.pdf`:
+Independently downloads and recomputes directly from `DataSheet_2.xlsx` and XML:
   1. Fair-credit analytical QC & run balance: median QC CV = 6.62% across all
      2,075 features (4.98% across 171 Tier-1); balanced plates (p = 1.000) and
      injection order (p = 0.992), yet non-acute PC1 (20.1% variance) tracks Plate
@@ -27,10 +27,9 @@ Independently downloads and recomputes directly from `DataSheet_2.xlsx` and
      (139/12), with r = 0.865 Tier-1 concordance between R vs HC and LC vs HC
      (97.1% same sign), 6.2x Glutamine loss (p = 8.09e-4), 26/110 dipeptides at
      FDR < 0.05 (7-10x higher in HC), and 4.3x Thymine excess (p = 1.0e-6).
-  3. Headline Serine failure in LC vs R (log2FC = -0.218, p = 0.153, q = 0.361;
-     mild-only adjusted p = 0.490) vs pre-pandemic HC (p = 5.7e-4), plus Results
-     vs Discussion inversions on taurine/glutathione/methionine/thymine and
-     absent Tier-1 ornithine.
+  3. Headline Serine failure in LC vs R (log2FC = -0.218, p = 0.153, q = 0.361)
+     vs pre-pandemic HC (p = 5.7e-4), plus Results vs Discussion inversions on
+     taurine/glutathione/methionine/thymine and absent Tier-1 ornithine.
   4. Unrecorded collection-tube / pre-analytical factor audit: apparent LC vs R
      survivors Aspartic Acid (No=231, RTErr = 23.6 s) and Sarcosine (No=562)
      correlate at r = 0.73-0.97 within every cohort separately (including HC
@@ -41,13 +40,13 @@ Independently downloads and recomputes directly from `DataSheet_2.xlsx` and
      Aspartic Acid is flat at p = 0.848), cuts Sarcosine by 60%, and lowers
      5-fold OOF LC vs R LogReg AUROC from 0.913 -> 0.802 -> 0.682; only
      orthogonal Xanthine (r = -0.014 with IDA in LC; LC vs R q = 0.010, LC vs HC
-     q = 0.030, R vs HC p = 0.560; RTErr = 28.9 s, adjusted q = 0.077) remains
-     open to tube-matched MS/MS verification.
+     q = 0.030, R vs HC p = 0.560; RTErr = 28.9 s) remains open to tube-matched
+     MS/MS verification.
 
-Privacy & scope: Zero raw participant IDs (`LC1..`, `R1..`, `HC1..`, `A1..`),
-zero exact sampling dates, zero < 5 comorbidity or ICU counts (including omitting
-the exact mild-R count whose complement is < 5), and zero individual min-max
-ranges are printed. Research use only; not clinical advice.
+Privacy & scope: Operates strictly on `DataSheet_2.xlsx` and article XML; never
+reads or attaches person-level demographics, hospital stays, or sampling dates
+from `DataSheet_1.pdf`. Zero raw participant IDs or small-cell counts are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python saito-2024-front-immunol-lc-mecfs-metabolomics/reproduce.py
@@ -74,7 +73,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pdfplumber
 from scipy import optimize, stats
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.decomposition import PCA
@@ -94,9 +92,6 @@ XML_URLS = [
     "https://pmc-oa-opendata.s3.amazonaws.com/PMC10830702.1/PMC10830702.1.xml",
     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10830702&retmode=xml",
     "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10830702/fullTextXML",
-]
-DS1_URLS = [
-    "https://pmc-oa-opendata.s3.amazonaws.com/PMC10830702.1/DataSheet_1.pdf",
 ]
 DS2_URLS = [
     "https://pmc-oa-opendata.s3.amazonaws.com/PMC10830702.1/DataSheet_2.xlsx",
@@ -137,23 +132,19 @@ def download_with_fallback(urls: list[str], dest: Path, magic: bytes | None = No
     raise RuntimeError(f"Failed to download {dest.name}: {last_err}")
 
 
-def ensure_datasheets(cache: Path) -> tuple[Path, Path]:
-    ds1 = cache / "DataSheet_1.pdf"
+def ensure_datasheet2(cache: Path) -> Path:
     ds2 = cache / "DataSheet_2.xlsx"
     try:
-        download_with_fallback(DS1_URLS, ds1, magic=b"%PDF")
         download_with_fallback(DS2_URLS, ds2, magic=b"PK")
-        return ds1, ds2
+        return ds2
     except Exception:
         # Fallback: EuropePMC supplementaryFiles zip bundle
         zpath = download_with_fallback([EPMC_SUPP_ZIP], cache / "PMC10830702_supp.zip", magic=b"PK", timeout=120)
         with zipfile.ZipFile(zpath) as zf:
             for nm in zf.namelist():
-                if nm.endswith("DataSheet_1.pdf"):
-                    ds1.write_bytes(zf.read(nm))
-                elif nm.endswith("DataSheet_2.xlsx"):
+                if nm.endswith("DataSheet_2.xlsx"):
                     ds2.write_bytes(zf.read(nm))
-        return ds1, ds2
+        return ds2
 
 
 def exact_mde80(n1: int, n2: int, alpha: float = 0.05, power: float = 0.80) -> float:
@@ -171,35 +162,6 @@ def exact_mde80(n1: int, n2: int, alpha: float = 0.05, power: float = 0.80) -> f
         return (pos + neg) - power
 
     return float(optimize.brentq(obj, 1e-6, 50.0))
-
-
-def parse_datasheet1(pdf_path: Path) -> pd.DataFrame:
-    rows = []
-    with pdfplumber.open(pdf_path) as pdf:
-        for pg in pdf.pages:
-            for tbl in pg.extract_tables():
-                for tr in tbl:
-                    joined = " ".join((c or "").replace("\n", " ").strip() for c in tr).strip()
-                    m = re.match(r"^(LC|R|HC|A)(\d+)\s+(\d+)\s+([MF])\s+(No|Hospital ward|ICU|NA)\b(.*)$", joined)
-                    if not m:
-                        continue
-                    pfx, num, age, sex, hosp, rest = m.groups()
-                    dates = re.findall(r"(\d{1,2}/\d{1,2}/202\d)", rest)
-                    samp_day = np.nan
-                    if pfx in ("LC", "R") and len(dates) >= 2:
-                        dt = pd.to_datetime(dates[1], dayfirst=True)
-                        samp_day = float((dt - pd.Timestamp("2021-01-01")).days)
-                    rows.append({
-                        "grp": pfx,
-                        "num": int(num),
-                        "age": int(age),
-                        "female": 1 if sex == "F" else 0,
-                        "mild": hosp == "No",
-                        "samp_day": samp_day,
-                    })
-    df_out = pd.DataFrame(rows)
-    assert len(df_out) == 75, f"Expected 75 DataSheet_1 rows, got {len(df_out)}"
-    return df_out
 
 
 def load_datasheet2(xlsx_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -268,12 +230,11 @@ def main() -> None:
     cache = args.cache_dir
     cache.mkdir(parents=True, exist_ok=True)
 
-    print("Downloading/verifying PMC10830702 XML, DataSheet_1.pdf, and DataSheet_2.xlsx...")
+    print("Downloading/verifying PMC10830702 XML and DataSheet_2.xlsx...")
     xml_path = download_with_fallback(XML_URLS, cache / "PMC10830702.xml")
-    ds1_path, ds2_path = ensure_datasheets(cache)
+    ds2_path = ensure_datasheet2(cache)
 
     xml_text = re.sub(r"\s+", " ", "".join(ET.parse(xml_path).getroot().itertext()))
-    df_m = parse_datasheet1(ds1_path)
     data, df_s = load_datasheet2(ds2_path)
 
     t1_mask = (data["Tier"].astype(str).str.strip() == "Tier 1").values
@@ -285,12 +246,6 @@ def main() -> None:
     qc_cv = np.nanstd(X_qc, axis=1, ddof=1) / np.nanmean(X_qc, axis=1) * 100.0
     X_raw = data[bio_cols].values.astype(float)
     X_log = np.log2(np.where(X_raw > 0, X_raw, np.nan))
-
-    # Attach sequential demographics from DataSheet_1 (matching LC/R/HC/A rows cleanly)
-    ds1_by_grp = {g: df_m[df_m["grp"] == g].reset_index(drop=True) for g in ["A", "HC", "R", "LC"]}
-    bio_s["age"] = [ds1_by_grp[r["group"]].iloc[r["num"] - 1]["age"] for _, r in bio_s.iterrows()]
-    bio_s["female"] = [ds1_by_grp[r["group"]].iloc[r["num"] - 1]["female"] for _, r in bio_s.iterrows()]
-    bio_s["mild"] = [ds1_by_grp[r["group"]].iloc[r["num"] - 1]["mild"] for _, r in bio_s.iterrows()]
 
     # =========================================================================
     # 1. Analytical QC, Run Balance & Non-Acute PCA (Plate/Injection Order PC1)
@@ -366,9 +321,9 @@ def main() -> None:
         print(f"  {lbl:15s} (No={no_val}): R vs HC log2FC={lfc_rh:+.3f} ({2**abs(lfc_rh):.1f}x), Welch p={p_rh:.2e}, Tier-1 q={q_rh:.4f}")
 
     # =========================================================================
-    # 3. Headline Serine Failure, Text Inversions & Covariate-Adjusted Candidates
+    # 3. Headline Serine Failure, Text Inversions & Plate/Inj-Adjusted Candidates
     # =========================================================================
-    print("\n=== 3. Headline Serine, Text Inversions & Covariate-Adjusted Tier-1 Candidates ===")
+    print("\n=== 3. Headline Serine, Text Inversions & Plate/Injection-Order-Adjusted Tier-1 Candidates ===")
     orn_in_t1 = bool(data.loc[t1_mask, "T1_Compound"].fillna("").str.contains("ornithine", case=False).any())
     print(f"  Ornithine present in Tier 1: {orn_in_t1} | Methods mentions EDTA/heparin/citrate tube: {bool(re.search(r'edta|heparin|citrate', xml_text, re.I))}")
 
@@ -377,12 +332,12 @@ def main() -> None:
     df_lcr["is_LC"] = (df_lcr["group"] == "LC").astype(float)
     df_lcr["inj_z"] = (df_lcr["inj_order"] - df_lcr["inj_order"].mean()) / df_lcr["inj_order"].std()
 
-    # Tier-1-wide adjusted p-values (Age + Sex + Plate + InjOrder) for LC vs R
+    # Tier-1-wide adjusted p-values (Plate + InjOrder recorded directly in DataSheet_2.xlsx) for LC vs R
     t1_indices = np.where(t1_mask)[0]
     p_adj_t1 = []
     b_adj_t1 = []
     for j in t1_indices:
-        fit = sm.OLS(X_log[j, m_lcr], sm.add_constant(df_lcr[["is_LC", "age", "female", "plate", "inj_z"]])).fit()
+        fit = sm.OLS(X_log[j, m_lcr], sm.add_constant(df_lcr[["is_LC", "plate", "inj_z"]])).fit()
         p_adj_t1.append(float(fit.pvalues["is_LC"]))
         b_adj_t1.append(float(fit.params["is_LC"]))
     q_adj_t1 = multipletests(p_adj_t1, method="fdr_bh")[1]
@@ -394,22 +349,12 @@ def main() -> None:
         lchc_lfc, lchc_p, lchc_q = pair_res[("LC", "HC")]["lfc"][j], pair_res[("LC", "HC")]["pw"][j], pair_res[("LC", "HC")]["q_t1"][j]
         rhc_lfc, rhc_p = pair_res[("R", "HC")]["lfc"][j], pair_res[("R", "HC")]["pw"][j]
         b_adj, p_adj, q_adj = adj_lookup[no_val]
-        # Mild non-hospitalized subset (no <5 complement count printed)
-        df_mild = df_lcr[df_lcr["mild"]].copy()
-        y_mild = X_log[j, m_lcr][df_lcr["mild"].values]
-        fit_m = sm.OLS(y_mild, sm.add_constant(df_mild[["is_LC", "age", "female", "plate", "inj_z"]])).fit()
         rterr = data.loc[j, "T1_RTErr_s"]
         print(
             f"  {lbl:17s} (No={no_val:3d}, RTErr={rterr:4.1f}s): LCvR={lcr_lfc:+.3f} (p={lcr_p:.3g}, q={lcr_q:.3g}; "
-            f"adj b={b_adj:+.3f}, p={p_adj:.3g}, q={q_adj:.3g}; mild adj p={fit_m.pvalues['is_LC']:.3g}) | "
+            f"Plate+Inj b={b_adj:+.3f}, p={p_adj:.3g}, q={q_adj:.3g}) | "
             f"LCvHC={lchc_lfc:+.3f} (p={lchc_p:.3g}, q={lchc_q:.3g}) | RvHC={rhc_lfc:+.3f} (p={rhc_p:.3g})"
         )
-
-    # Sampling-date check (aggregate p & within-group Spearman only; zero dates printed)
-    lc_days = df_m.loc[df_m["grp"] == "LC", "samp_day"].dropna().values
-    r_days = df_m.loc[df_m["grp"] == "R", "samp_day"].dropna().values
-    _, p_date = stats.mannwhitneyu(lc_days, r_days)
-    print(f"  2021 LC vs R sampling-date balance (n={len(lc_days)} vs {len(r_days)}): MWU p={p_date:.3f} (no collection-date shift between LC and R)")
 
     # =========================================================================
     # 4. Iminodiacetic Acid (IDA) / 5-Hydroxyectoine Cluster & Conditional Tests

@@ -16,23 +16,24 @@ Independently recomputes directly from live public endpoints:
   1. Exact PRJNA1257454 deposit inventory (8 runs, 994.50M read pairs, 298.35 Gb,
      123.03 GB, 0 linked GEO records, no count matrix, and 0 Round-1
      well-to-donor barcode mapping across all 8 pooled BioSamples -> external
-     case-vs-control demultiplexing is mathematically impossible).
+     case-vs-control demultiplexing is not possible without the table that
+     assigns samples to donors).
   2. Sequencing depth and QC-attrition arithmetic: 322,000 input cells x 35,000
      reads/cell = 11.27B vs 994.50M read pairs (11.33x shortfall; 84.21% QC
      attrition to 50,856 retained cells -> 19,555 read pairs / 39,111 individual
      R1+R2 reads per retained cell, explicitly noting the benign interpretation).
-  3. Exact noncentral-t donor-level MDE80 power bounds for n = 5 vs 5 females
-     (2.02 SD nominal, 2.74 SD at alpha=0.01, 4.60 SD at alpha=3.33e-4, 8.50 SD
-     Bonferroni-15,000; exact two-sided Mann-Whitney U minimum p = 2/252 =
-     0.00794).
-  4. Automated verification of the three conflicting DE pipelines described in
-     PMC12975919 Methods/Results (Seurat::FindAllMarkers cell-level 227 DEGs,
-     edgeR-QL pseudobulk padj<0.25, and DESeq2 R v4.2.0 |log2FC|>1 matching
-     PMC12711683 vs QC R v4.4.2 and Fig. 2A log2FC>0.25).
-  5. Cross-check of the carried-over bulk genes in GSE270045 (ultra-sparse read
-     counts near zero) and binomial concordance test against PMC12975919's own
-     PBMC detection table (0/25 olfactory receptors; 5/8 detected top
-     bulk-downregulated genes reversing sign; 7/13 overall = 53.8%, p = 1.00).
+  3. Exact noncentral-t donor-level MDE80 power bounds for the n = 5 vs 5 female
+     single-cell subset (2.02 SD nominal, 2.74 SD at alpha=0.01, 4.60 SD at
+     alpha=3.33e-4, 8.50 SD Bonferroni-15,000; exact two-sided Mann-Whitney U
+     minimum p = 2/252 = 0.00794).
+  4. Automated verification of the three DE pipelines described in PMC12975919
+     Methods/Results (Seurat::FindAllMarkers cell-level 227 DEGs, edgeR-QL
+     pseudobulk padj<0.25, and DESeq2 R v4.2.0 |log2FC|>1 matching PMC12711683
+     vs QC R v4.4.2 and Fig. 2A log2FC>0.25; unclear which produced each figure).
+  5. Cross-check of the carried-over bulk genes in GSE270045 (sparsity across
+     libraries) alongside the authors' own PBMC comparison in PMC12975919
+     Results (0/25 olfactory receptors; 5/8 detected top bulk-downregulated
+     genes moving in the opposite direction; 7/13 overall = 53.8%, p = 1.00).
 
 Privacy: Zero raw sequencing-run, BioSample, GEO sample, or participant IDs are
 hardcoded or printed, and no per-group zero-read shares or per-group mean read
@@ -273,9 +274,9 @@ def main() -> None:
     print(f"  Exact two-sided Mann-Whitney U minimum p = 2 / C(10,5) = 2 / 252 = {min_mwu_p:.5f} (cannot pass BH<0.05 across >6 tests)")
 
     # =========================================================================
-    # 4. Three Conflicting DE Pipelines in PMC12975919 Text
+    # 4. Three DE Pipelines Mentioned in PMC12975919 Text
     # =========================================================================
-    print("\n=== 4. Conflicting DE Pipelines Verified in PMC12975919 JATS XML ===")
+    print("\n=== 4. DE Pipelines Verified in PMC12975919 JATS XML (Unclear Which Produced Each Figure) ===")
     for label, pat in [
         ("Seurat::FindAllMarkers (cell-level Wilcoxon)", r"FindAllMarkers"),
         ("227 DEGs reported from FindAllMarkers", r"227\s+DEGs"),
@@ -288,9 +289,9 @@ def main() -> None:
         print(f"  {label:50s}: {cnt} matches")
 
     # =========================================================================
-    # 5. Companion Bulk RNA-seq (GSE270045) Carryover & Bulk-vs-sc Discordance
+    # 5. Companion Bulk RNA-seq (GSE270045) Carryover & Authors' Bulk-vs-sc Results
     # =========================================================================
-    print("\n=== 5. Bulk RNA-seq (GSE270045) Carryover Genes & Bulk-vs-scRNA-seq Discordance ===")
+    print("\n=== 5. Bulk RNA-seq (GSE270045) Carryover Sparsity & Authors' Bulk-vs-scRNA-seq Results ===")
     s_titles, s_ids = [], []
     with gzip.open(gse27_m, "rt", encoding="utf-8", errors="replace") as f:
         for ln in f:

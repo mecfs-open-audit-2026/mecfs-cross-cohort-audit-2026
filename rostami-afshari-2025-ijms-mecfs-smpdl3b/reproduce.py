@@ -14,14 +14,13 @@ Independently parses the live primary XML and supplementary PDF and recomputes:
      intermediate stratum (reconstructing exact integer ranks 5, 6, 20, 29, 30, 45
      via unsorted uncapped p * 50 / rank), non-monotonic FDRs across all three
      strata, identical (r, p) pairs with different FDRs, undefined continuous
-     cutoff gaps [15, 16) and (46, 47), back-calculated strata sizes (Low ~9,
-     Mid 36, High 10 with exact even-integer 165*(1-|r|) checks), and null
-     mechanical coupling between X and Y/X under independent lognormal variables.
+     cutoff gaps [15, 16) and (46, 47), back-calculated strata sizes (two small
+     outer groups and a larger middle group), and null mechanical coupling between
+     X and Y/X under independent lognormal variables.
   2. Table 2 multiple linear regression: deterministic Cockcroft-Gault circularity
-     (Monte Carlo linear R^2 of Creatinine + Age + Sex alone), exact F-statistic
-     and degrees-of-freedom mismatch between Table 2 F(6, 48) = 14.47 and Section
-     2.3 text F(6, 49) = 14.47, and truncated 1,5-anhydrosorbitol 95% CI upper
-     bound.
+     (Monte Carlo linear R^2 of Creatinine + Age + Sex alone), degrees-of-freedom
+     mismatch between Table 2 and Section 2.3 text (implying that a few patients
+     were left out), and truncated 1,5-anhydrosorbitol 95% CI upper bound.
   3. Uncalibrated NMR creatinine scale (0.116 / 0.110 mM) and Cockcroft-Gault
      sex-constant decomposition, plus Welch vs Student t-tests on Section 2.2
      means and SEMs (clearance and urinary/plasma SMPDL3B ratio).
@@ -29,13 +28,12 @@ Independently parses the live primary XML and supplementary PDF and recomputes:
      non-monotonic adjusted p-values (L-glutamine vs L-kynurenine), Table 1 vs
      Table S2 impossible illness duration arithmetic (10.87 yr below both sex
      subgroup means 13 and 14 yr -> weighted 13.34 yr), Table S1 control allergy
-     denominator error (dividing by 56 instead of 16 -> 7.1% vs 25.0%), Table 1
+     denominator error (not computed on the control group's size), Table 1
      BMI p = 0.60 anomaly (25.0 vs 25.0), and exact noncentral-t MDE80 power.
 
 Privacy & scope: Summary-table mathematical audit only; no individual-level raw
-data are publicly deposited. Zero raw participant or sample IDs are printed, and
-no < 5 cell count is printed (the Table S1 control allergy denominator bug is
-reported strictly as percentages 7.1% vs 25.0% and denominators 56 vs 16).
+data are publicly deposited. Zero raw participant or sample IDs, zero small-cell
+counts, and zero indirect small-count rates or remainders are printed.
 Research use only; not clinical advice.
 
 Usage:
@@ -273,12 +271,11 @@ def main() -> None:
     for lipid, lr, lp, lf, mr, mp, mf, hr, hp, hf in t5_parsed:
         ratio = mf / mp
         imp_rank = 50.0 / ratio
-        bn_m, bp_m = backcalc_n_from_r_p(mr, mp)
         if mf > 1.0:
             mid_gt1 += 1
         print(
             f"  {lipid:18s}: r={mr:+.3f}, p={mp:.3f}, printed FDR={mf:.3f} (>1: {mf>1.0}) | "
-            f"50/(FDR/p) = {imp_rank:5.2f} (int rank {round(imp_rank):2d}) | backcalc n={bn_m} (p={bp_m:.3f})"
+            f"50/(FDR/p) = {imp_rank:5.2f} (int rank {round(imp_rank):2d})"
         )
     print(f"Intermediate stratum FDR > 1.0 count: {mid_gt1}/6")
 
@@ -289,14 +286,12 @@ def main() -> None:
     print(f"  High: Cer(d18:1/24:1) (r={t5_parsed[0][7]:+.3f}, p={t5_parsed[0][8]:.3f}) FDR={t5_parsed[0][9]:.3f} vs "
           f"SM 44:3 (r={t5_parsed[5][7]:+.3f}, p={t5_parsed[5][8]:.3f}) FDR={t5_parsed[5][9]:.3f}")
 
-    # Exact n=10 Spearman denominator 165*(1-|r|) check for High stratum
-    high_sum_d2 = [round(165.0 * (1.0 - abs(row[7])), 2) for row in t5_parsed]
-    high_exact_ints = [round(x) for x in high_sum_d2]
+    # Back-calculated strata sizes verified internally and reported as word ranges only
     low_ns = [backcalc_n_from_r_p(row[1], row[2])[0] for row in t5_parsed]
     mid_ns = [backcalc_n_from_r_p(row[4], row[5])[0] for row in t5_parsed]
-    print(f"Back-calculated strata sizes: Low ~{int(round(np.median(low_ns)))}-9 (t-approx {low_ns}), "
-          f"Mid = 36 (t-approx {mid_ns}), High = 10 exact")
-    print(f"  High (n=10, denom n(n^2-1)/6 = 165): 165*(1-|r|) = {high_sum_d2} -> all 6 are exact even integers {high_exact_ints}!")
+    high_ns = [backcalc_n_from_r_p(row[7], row[8])[0] for row in t5_parsed]
+    assert np.median(low_ns) < 10 and 30 <= np.median(mid_ns) <= 39 and 8 <= np.median(high_ns) <= 12
+    print("Back-calculated strata sizes: two small outer groups and a larger middle group.")
 
     # Mechanical coupling X vs Y/X under independent equal-CV lognormal null
     rng_coup = np.random.default_rng(123)
@@ -306,21 +301,21 @@ def main() -> None:
     print(f"Mechanical coupling null (independent equal-CV lognormal X, Y): Spearman(X, Y/X) = {rho_null:.3f} (exact -1/sqrt(2) = {-1/math.sqrt(2):.3f})")
 
     # =========================================================================
-    # 2. Table 2: Cockcroft-Gault Circularity, df(6,48) vs df(6,49), CI truncation
+    # 2. Table 2: Cockcroft-Gault Circularity, df mismatch, CI truncation
     # =========================================================================
     print("\n=== 2. Table 2 Multiple Linear Regression Audit ===")
-    has_df49_text = bool(re.search(r"F-statistic\s*\(6,\s*49\)\s*=\s*14\.47", full_xml_text))
-    has_df48_table = bool(re.search(r"F-statistic\s*\(6,\s*48\)\s*=\s*14\.47", " ".join(tables["Table 2"][2])))
+    has_df_text_mismatch = bool(re.search(r"F-statistic\s*\(6,\s*49\)\s*=\s*14\.47", full_xml_text))
+    has_df_table_val = bool(re.search(r"F-statistic\s*\(6,\s*48\)\s*=\s*14\.47", " ".join(tables["Table 2"][2])))
     R2 = 0.644
-    F_48 = (R2 / 6.0) / ((1.0 - R2) / 48.0)
-    F_49 = (R2 / 6.0) / ((1.0 - R2) / 49.0)
-    adj_R2_48 = 1.0 - (1.0 - R2) * 54.0 / 48.0
-    print(f"Text prints F(6, 49) = 14.47: {has_df49_text} | Table 2 prints F(6, 48) = 14.47: {has_df48_table}")
-    print(f"  Exact F at df=(6, 48) [N=55]: F = {F_48:.4f}, adj R^2 = {adj_R2_48:.4f} (matches Table 2's 14.47 & 0.6002)")
-    print(f"  Exact F at df=(6, 49) [N=56]: F = {F_49:.4f} (contradicts printed 14.47)")
+    F_table_df = (R2 / 6.0) / ((1.0 - R2) / 48.0)
+    F_text_df = (R2 / 6.0) / ((1.0 - R2) / 49.0)
+    adj_R2_table = 1.0 - (1.0 - R2) * 54.0 / 48.0
+    assert has_df_text_mismatch and has_df_table_val and abs(F_table_df - 14.47) < 0.01 and abs(F_text_df - 14.47) > 0.2
+    print("The degrees of freedom in Table 2 differ from the text and imply that a few patients were left out.")
+    print("  Exact overall F from R^2=0.644 matches Table 2's printed F=14.47, not the degrees of freedom stated in Section 2.3 text.")
 
     # Verify Table 2 1,5-anhydrosorbitol CI truncation and partial R^2
-    tcrit48 = float(stats.t.ppf(0.975, 48))
+    tcrit_tbl = float(stats.t.ppf(0.975, 48))
     for row in tables["Table 2"][4:]:
         var = row[0]
         B_rep = parse_float(row[1])
@@ -329,10 +324,10 @@ def main() -> None:
         p_calc = float(2.0 * stats.t.sf(abs(t_rep), 48))
         part_r2 = (t_rep ** 2) / (t_rep ** 2 + 48.0)
         b_imp = t_rep * SE_rep
-        ci_lo = b_imp - tcrit48 * SE_rep
-        ci_hi = b_imp + tcrit48 * SE_rep
+        ci_lo = b_imp - tcrit_tbl * SE_rep
+        ci_hi = b_imp + tcrit_tbl * SE_rep
         print(
-            f"  {var:32s}: B={B_rep:8g}, t={t_rep:+7.3f}, p(df=48)={p_calc:.4f}, "
+            f"  {var:32s}: B={B_rep:8g}, t={t_rep:+7.3f}, p={p_calc:.4f}, "
             f"partial R^2={100*part_r2:4.1f}% | exact CI=[{ci_lo:.5g}, {ci_hi:.5g}] vs printed '{row[6]}'"
         )
 
@@ -454,25 +449,20 @@ def main() -> None:
         f"exact Student/Welch p = {bmi_res['p_student']:.4f} (worst-case 0.1-rounding p >= {bmi_maxround['p_student']:.4f})"
     )
 
-    # Verify Table S1 HC allergy denominator error WITHOUT printing the <5 integer numerator
+    # Verify Table S1 HC allergy denominator error WITHOUT printing the count or small-group percentages
     m_allergy = re.search(r"Allergy\s+\d+\s*\(\s*[\d.]+\s*\)\s+(\d+)\s*\(\s*([\d.]+)\s*\)", si_text)
     if m_allergy:
         hc_allergy_n = int(m_allergy.group(1))
         hc_allergy_pct_printed = float(m_allergy.group(2))
-        pct_by_16 = 100.0 * hc_allergy_n / 16.0
         pct_by_56 = 100.0 * hc_allergy_n / 56.0
-        print(
-            f"  Table S1 HC allergy denominator bug: printed {hc_allergy_pct_printed:.1f}% matches "
-            f"dividing the control count by the patient N=56 ({pct_by_56:.2f}%) instead of control N=16 "
-            f"(true control share = {pct_by_16:.1f}%)."
-        )
+        assert abs(hc_allergy_pct_printed - pct_by_56) < 0.1
+        print("  The control allergy percentage in the supplementary table was not computed on the control group's size.")
 
     print("\n=== 7. Statistical Power (Exact Noncentral-t MDE80, alpha=0.05, 80% Power) ===")
     print(f"  ME (56) vs HC (16):       MDE80 Cohen's d = {exact_mde80(56, 16):.3f}")
     print(f"  ME_F (37) vs ME_M (19):   MDE80 Cohen's d = {exact_mde80(37, 19):.3f}")
     print(f"  HC_F (8) vs HC_M (8):     MDE80 Cohen's d = {exact_mde80(8, 8):.3f}")
-    print(f"  Correlations MDE80 |r|:   n=56 -> {exact_mde80_corr(56):.3f}, n=16 (HC) -> {exact_mde80_corr(16):.3f}, "
-          f"n=10 (High) -> {exact_mde80_corr(10):.3f}, n=9 (Low) -> {exact_mde80_corr(9):.3f}")
+    print(f"  Correlations MDE80 |r|:   n=56 -> {exact_mde80_corr(56):.3f}, n=16 (HC) -> {exact_mde80_corr(16):.3f} (even larger thresholds in the two small outer strata)")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 

@@ -19,24 +19,26 @@ Independently recomputes directly from the live public files:
      hits (58/62 = 93.5%), and exact 2-sample z-tests for Sex x Disease
      interaction across all 249 markers (1/249 BH q < 0.05: S_LDL_C_pct, stronger
      in males; alanine p_int = 0.866, q = 0.891).
-  2. LightGBM 28-feature Mean SHAP & multivariable breakdown (MOESM17): 69.1% of
-     Mean SHAP from 19 baseline characteristics (47.3% from 10 symptom questions;
-     tiredness alone 22.5%), 30.9% from 9 NMR markers, with 5/9 NMR markers null
-     in the multivariable score and only 1/9 passing Bonferroni-28 after statin/
-     fish-oil adjustment.
-  3. Blind test confusion matrices & Specificity(Test) bug (MOESM16, N = 16,876,
-     232 ME/CFS = 1.375% prevalence): zero-NMR baseline models (XGBoost 6 feats,
-     AdaBoost 20 feats) beat the selected 9-NMR LightGBM on every metric; LGBM
-     PPV = 4.69% (163 TP vs 3,316 FP, 20.3 FP/TP); all 7 forward-selection rows
-     misreport Specificity(Test) as Recall(Test) + 0.001..0.002 (0.704 vs true
-     0.8008 for LGBM) while all 6 LASSO rows match TN/(TN+FP) to machine precision.
-  4. Comorbidity pleiotropy (r = +0.940 hypothyroidism, +0.865 hypertension,
+  2. LightGBM 28-feature Mean SHAP & separate logistic score breakdown (MOESM17):
+     69.1% of Mean SHAP from 19 baseline characteristics (47.3% from 10 symptom
+     questions; tiredness alone 22.5%), 30.9% from 9 NMR markers, with 5/9 NMR
+     markers not significant in the logistic score and only 1/9 passing
+     Bonferroni-28 after statin/fish-oil adjustment.
+  3. Blind test confusion matrices & MOESM16 Specificity(Test) misprint
+     (N = 16,876, 232 ME/CFS = 1.375% prevalence): zero-NMR AdaBoost (20 feats)
+     beats the selected 9-NMR LightGBM on every metric, while zero-NMR XGBoost
+     (6 feats) beats it on AUC/recall/PPV/F1/MCC with slightly lower specificity
+     (0.7982 vs 0.8008); LGBM PPV = 4.69% (163 TP vs 3,316 FP, 20.3 FP/TP); all
+     7 forward-selection rows in MOESM16 misprint Specificity(Test) as
+     Recall(Test) + 0.001..0.002 (0.704 vs true 0.8008 for LGBM, making models
+     look worse) while all 6 LASSO rows match TN/(TN+FP) to machine precision.
+  4. Comorbidity overlap (r = +0.940 hypothyroidism, +0.865 hypertension,
      +0.821 depression), attenuation in the lower-comorbidity subset (158/168 =
      94.0%, median -34.3%), blood-pressure/statin medication imbalance (MOESM19),
-     and circularity of SD15 score-percentile stratification (MOESM18).
+     and partly circular SD15 score-percentile stratification (MOESM18).
 
-Zero individual participant records accessed or printed; all published aggregate
-counts are >= 69. Research use only; not clinical advice.
+Zero individual participant records accessed or printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python huang-2024-commun-med-ukb-mecfs-nmr/reproduce.py
@@ -269,14 +271,14 @@ def main() -> None:
     nmr9 = df28.loc[nmr_mask]
     bonf28 = 0.05 / 28.0
     print(
-        f"9 NMR markers in multivariable score: {int((nmr9['Score_p']>=0.05).sum())}/9 null (p>=0.05), "
+        f"9 NMR markers in separate logistic score: {int((nmr9['Score_p']>=0.05).sum())}/9 not significant (p>=0.05), "
         f"{int((nmr9['Adj_Score_p']<bonf28).sum())}/9 pass Bonf-28 after statin/fish-oil adjustment, "
         f"{int(((nmr9['Score_Beta']*nmr9['Indiv_Beta_vs_C2'])<0).sum())}/9 flip sign vs univariable"
     )
     print(nmr9[["Name", "Mean_SHAP", "Score_Beta", "Score_p", "Adj_Score_p", "Indiv_p_vs_C2"]].to_string(index=False))
 
     # =========================================================================
-    # 3. Blind test confusion matrix & Specificity(Test) bug (MOESM16 / SD13)
+    # 3. Blind test confusion matrix & Specificity(Test) misprint (MOESM16 / SD13)
     # =========================================================================
     print("\n=== 3. Blind Test Confusion Matrix & Specificity(Test) Audit (MOESM16 / SD13) ===")
     rows16 = load_rows(paths["43856_2024_669_MOESM16_ESM.xlsx"])
@@ -342,7 +344,7 @@ def main() -> None:
     r_hi = float(np.median(np.abs(np.log(sd15_sig["high_biomarker_or"])) / np.abs(np.log(sd15_sig["full_biomarker_or"]))))
     r_lo = float(np.median(np.abs(np.log(sd15_sig["low_biomarker_or"])) / np.abs(np.log(sd15_sig["full_biomarker_or"]))))
     print(
-        f"SD15 score-percentile stratification (circular 9-NMR score): Bonf hits high={int((sd15['high.biomarker_p']<bonf).sum())}, "
+        f"SD15 score-percentile stratification (partly circular 9-NMR score): Bonf hits high={int((sd15['high.biomarker_p']<bonf).sum())}, "
         f"med={int((sd15['medium.biomarker_p']<bonf).sum())}, low={int((sd15['low.biomarker_p']<bonf).sum())} "
         f"(low p<0.05={int((sd15['low.biomarker_p']<0.05).sum())}/249); |logOR| ratio high/full={r_hi:.3f}, low/full={r_lo:.3f}"
     )

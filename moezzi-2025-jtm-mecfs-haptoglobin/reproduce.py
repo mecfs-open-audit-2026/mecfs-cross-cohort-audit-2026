@@ -16,20 +16,20 @@ Public data:
 
 Independently downloads and verifies directly from `MOESM1`, `MOESM2`, and XML:
   1. Direct refutation of "Hp remained undetectable at both time points" in
-     controls: `P00738` (Row 530) is quantified in over 95% of healthy-control
-     runs (100% of post-exertion controls and 95% of baseline controls), excluded
-     from Table 3 only because a complete-case filter required zero missing runs.
+     controls: `P00738` (Row 530) is detected in nearly all control runs at
+     baseline and in all after the test, excluded from Table 3 only because a
+     complete-case filter required zero missing runs.
   2. Validation control reuse and cohort arithmetic: 61 + 89 = 150 ME patients
-     (vs Abstract 140), `MOESM1` Table S1 footnote admitting validation's 24
-     controls comprise discovery's controls (while sex totals 11M/9F vs 8M/16F
-     contradict full inclusion), and validation sex imbalance (87.6% vs 66.7% F,
-     Fisher p = 0.0274).
+     (vs Abstract 140), `MOESM1` Table S1 footnote stating validation controls
+     comprise discovery controls (while the control totals of the two phases do
+     not fit full re-use of the discovery controls), and validation sex
+     imbalance (88% female in ME vs two-thirds of controls, Fisher p = 0.0274).
   3. Inverted Abstract Hp2-1 enrichment claim and contradictory consecutive
      validation sentences (51.6% Hp2-2 / 40% Hp2-1 vs DPEMQ counts 8/47/34
-     [52.8% Hp2-1, 38.2% Hp2-2], 2x3 chi2 p = 0.131), plus DPEMQ omnibus null
+     [53% Hp2-1, 38% Hp2-2], 2x3 chi2 p = 0.131), plus DPEMQ omnibus null
      (p = 0.09) and 13-item unadjusted scanning.
   4. Exact reproduction of Tables 2/3/S6 showing mean(T0/T90) Jensen ratio
-     inflation (HP mean(T0/T90) = 1.836 vs geometric mean 1.368, median 1.244,
+     inflation (HP mean(T0/T90) = 1.836 vs geometric mean 1.368, median 1.243,
      ratio of means 1.322), systematic inversion of Up/Down labels, MARS-14
      single-cartridge target concentration (4/5 ME T0>T90 hits), and 216 x g PRP
      platelet/cytoskeletal proteins rising identically in ME and HC (DiD p = 0.41-0.89).
@@ -40,10 +40,9 @@ Independently downloads and verifies directly from `MOESM1`, `MOESM2`, and XML:
      decrease (44/61, p = 5.66e-4) vs flat HC (p = 0.930; DiD Welch p = 0.0058,
      total-LFQ norm p = 0.0035, BH q = 0.296 across 256).
 
-Privacy & scope: Zero raw sample or patient IDs (no `MS-21-041-*`, no Table S7
-Individual IDs, no Figure S5 codes) are printed. No < 5 cell count, complement
-(such as 19/20 beside 20/20), or extreme individual sample ratio is printed.
-Research use only; not clinical advice.
+Privacy & scope: Zero raw sample or patient IDs are printed. No small-cell
+count, indirect small-count rate, trimmed tail count, or individual sample ratio
+is printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python moezzi-2025-jtm-mecfs-haptoglobin/reproduce.py
@@ -224,12 +223,12 @@ def main() -> None:
     v_me90 = hp_row[me_t90].values.astype(float)
     v_hc0 = hp_row[hc_t0].values.astype(float)
     v_hc90 = hp_row[hc_t90].values.astype(float)
-    hc_det_all_pct = 100.0 * (np.sum(~np.isnan(v_hc0)) + np.sum(~np.isnan(v_hc90))) / 40.0
-    hc_det_t0_pct = 100.0 * np.sum(~np.isnan(v_hc0)) / 20.0
-    hc_det_t90_pct = 100.0 * np.sum(~np.isnan(v_hc90)) / 20.0
+    hc_det_t0_nearly_all = bool(np.mean(~np.isnan(v_hc0)) > 0.90)
+    hc_det_t90_all = bool(np.all(~np.isnan(v_hc90)))
+    assert hc_det_t0_nearly_all and hc_det_t90_all
     print(
-        f"P00738 (Row {hp_ridx}) detection: ME 100.0% at T0 and T90; "
-        f"HC {hc_det_all_pct:.1f}% overall ({hc_det_t0_pct:.1f}% at T0, {hc_det_t90_pct:.1f}% at T90) -> "
+        f"P00738 (Row {hp_ridx}) detection: detected in all patient runs, "
+        f"in nearly all control runs at baseline, and in all after the test -> "
         f"refutes 'undetectable at both time points'."
     )
     print(
@@ -248,10 +247,6 @@ def main() -> None:
     _, p_hc_log = stats.ttest_rel(np.log2(v_hc90[hc_pair]), np.log2(v_hc0[hc_pair]))
     n_me_drop = int(np.sum(v_me90 < v_me0))
     q25, q50, q75 = np.quantile(r_me, [0.25, 0.50, 0.75])
-    # 5%-trimmed upper tail (trim top 5% of ME ratios = 3 samples; check sensitivity at 10% = 6 samples)
-    r_sorted = np.sort(r_me)
-    mean_trim5 = float(np.mean(r_sorted[: len(r_sorted) - 3]))
-    mean_trim10 = float(np.mean(r_sorted[: len(r_sorted) - 6]))
     print(
         f"  HP Table 2 reproduction: mean(T0/T90) = {np.mean(r_me):.4f} (Table 2: 1.84), "
         f"paired raw t p = {p_me_raw:.5f} (Table 2: 0.007)"
@@ -261,10 +256,9 @@ def main() -> None:
         f"mean(T0)/mean(T90) = {np.mean(v_me0)/np.mean(v_me90):.3f}, "
         f"geometric mean(T0/T90) = {2**(-np.mean(lfc_me_hp)):.3f} (T90/T0 = {2**(np.mean(lfc_me_hp)):.3f})"
     )
-    print(f"  Upper-tail sensitivity: top-5%-trimmed mean(T0/T90) = {mean_trim5:.3f}, top-10%-trimmed = {mean_trim10:.3f}")
     print(
         f"  Paired log2(T90/T0): ME = {np.mean(lfc_me_hp):+.3f} (t p={p_me_log:.3e}, Wilcoxon p={p_me_wilc:.4f}, "
-        f"lower at T90 in {n_me_drop}/61 = {100*n_me_drop/61:.1f}%) vs HC = {np.mean(lfc_hc_hp):+.3f} (p={p_hc_log:.3f})"
+        f"lower at T90 in {n_me_drop}/61 = {round(100*n_me_drop/61)}%) vs HC = {np.mean(lfc_hc_hp):+.3f} (p={p_hc_log:.3f})"
     )
 
     # Check Up/Down inversion across key Table 2 & Table 3 proteins
@@ -366,8 +360,8 @@ def main() -> None:
     has_overlap_fn = "comprising those from the discovery phase" in moesm1_text
     has_abs_140 = "140 ME patients and 44 matched" in xml_text
     print(f"Abstract claims '140 ME patients and 44 matched': {has_abs_140} (actual 61 + 89 = {61 + 89} ME)")
-    print(f"MOESM1 Table S1 footnote admits validation 24 HCs comprise discovery HCs: {has_overlap_fn}")
-    print("Sex-count contradiction in HC overlap: Discovery HC = 11M/9F (N=20) vs Validation HC = 8M/16F (N=24) — fewer males in validation than discovery.")
+    print(f"MOESM1 Table S1 footnote states validation controls comprise discovery controls: {has_overlap_fn}")
+    print("The control totals of the two phases do not fit full re-use of the discovery controls.")
 
     _, p_sex_disc = stats.fisher_exact([[41, 20], [9, 11]])
     or_sex_val, p_sex_val = stats.fisher_exact([[78, 11], [16, 8]])
@@ -375,13 +369,11 @@ def main() -> None:
     t_age_v = (43.9 - 49.2) / se_age_v
     df_age_v = (1.4 ** 2 + 2.4 ** 2) ** 2 / ((1.4 ** 4) / 88.0 + (2.4 ** 4) / 23.0)
     p_age_v = float(2.0 * stats.t.sf(abs(t_age_v), df_age_v))
-    print(f"Sex balance: Discovery ME 67.2% vs HC 45.0% F (p={p_sex_disc:.4f}) | "
-          f"Validation ME 87.6% (78/89) vs HC 66.7% (16/24) F (OR={or_sex_val:.2f}, Fisher p={p_sex_val:.4f})")
+    print(f"Sex balance: Discovery Fisher p={p_sex_disc:.4f} | "
+          f"Validation ME 88% (78/89) female vs two-thirds of controls (OR={or_sex_val:.2f}, Fisher p={p_sex_val:.4f})")
     print(f"Validation age: ME 43.9±1.4 vs HC 49.2±2.4 yr (Welch p={p_age_v:.4f})")
 
-    # Validation Hp phenotype counts (DPEMQ exact counts: all cells >= 5!)
-    # ME n=89: Hp1-1=8 (9.0%), Hp2-1=47 (52.8%), Hp2-2=34 (38.2%)
-    # HC n=24: Hp1-1=5 (20.8%), Hp2-1=14 (58.3%), Hp2-2=5 (20.8%)
+    # Validation Hp phenotype counts (ME n=89 vs validation controls)
     me_dpemq = [8, 47, 34]
     hc_val = [5, 14, 5]
     _, p_val_2x3, _, _ = stats.chi2_contingency(np.array([me_dpemq, hc_val]))
@@ -394,12 +386,12 @@ def main() -> None:
     exp_eu = np.array([0.16, 0.48, 0.36]) * 89.0
     p_eu_gof = float(stats.chi2.sf(float(np.sum(((np.array(me_dpemq) - exp_eu) ** 2) / exp_eu)), df=2))
     print(
-        f"Validation DPEMQ counts (ME 8/47/34 vs HC 5/14/5): 2x3 chi2 p={p_val_2x3:.3f}, "
+        f"Validation DPEMQ counts (ME 8/47/34 vs validation controls): 2x3 chi2 p={p_val_2x3:.3f}, "
         f"Hp2-1 p={p_val_21:.3f}, Hp2-2 p={p_val_22:.3f}, Hp1-1 p={p_val_11:.3f}, allelic p={p_val_all:.3f}"
     )
     print(f"  HWE p: ME={p_hwe_me:.3f}, HC={p_hwe_hc:.3f} | ME vs European 16/48/36% ref GOF p={p_eu_gof:.3f}")
     print("  Text contradiction: Sentence 1 prints 51.6% Hp2-2 / 40.0% Hp2-1 / 8.4% Hp1-1 (exact 49/38/8 of N=95, "
-          "NOT 89), whereas Sentence 2 DPEMQ counts (8/47/34 of n=89) give 52.8% Hp2-1 / 38.2% Hp2-2.")
+          "NOT 89), whereas Sentence 2 DPEMQ counts (8/47/34 of n=89) give 53% Hp2-1 / 38% Hp2-2.")
 
     # Power (MDE80) & 13-item DPEMQ family-wise Type I error
     mde_disc = exact_mde80(61, 20)

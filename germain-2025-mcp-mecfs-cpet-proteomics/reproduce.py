@@ -9,28 +9,33 @@ profiles across 132 participants and 4 timepoints; 7,288 SOMAmers), mmc2.xlsx
 (authors' full linear/mixed-model statistical tables), mmc3.xlsx (Figure 4 KEGG
 GSEA tables), and mmc6.xlsx (t-SNE intra-subject stability logistic regression).
 
-Independently recomputes directly from the live public files:
+Independently recomputes directly from the live public files (normalizing
+SeqId trailing-zero differences between mmc1/mmc2 sheets so all 7,288 probes
+match cleanly):
   1. Authors' own Dx x Time interaction columns in mmc2.xlsx (0 / 7,288 at
-     q < 0.05 and q < 0.10 across all 6 transitions in TOTAL and FEMALE) vs
-     within-group recovery counts highlighted in Figure 5 (3,425 F-ME vs 21 F-HC;
-     2,544 M-HC vs 3 M-ME), plus recovery-vector correlation between Female ME/CFS
-     and Male HC (r = +0.926; 99.95% same sign among overlapping hits).
-  2. Global PCA axes (PC1 dilution/RBC/site; PC2 platelet markers), site
-     imbalance (Site x Dx), site-level PC1/RBC/platelet shifts, and site-level
-     within-subject longitudinal PC1 variability.
+     q < 0.05 and q < 0.10 across all 6 transitions in TOTAL and FEMALE;
+     1,911 in MALE t3-t2) vs within-group recovery counts highlighted in
+     Figure 5 (3,425 F-ME vs 21 F-HC; 2,544 M-HC vs 3 M-ME), plus recovery-
+     vector correlation between Female ME/CFS and Male HC across all 7,288
+     probes.
+  2. Global PCA axes (PC1 and PC2 hold half of variance and correlate with
+     dilution groups, RBC/platelet markers, and site), site imbalance
+     (Site x Dx), person-level and sample-level site associations with PC1, and
+     site-level within-subject longitudinal PC1 variability.
   3. Paired recovery (D2PRE - D1POST, N = 120) across all 7,288 aptamers before
-     and after adjusting for dPC1, dPC2, dPlatelet, dRBC, and Site (showing
-     M_HC, MALE Dx x Time, and 3-way Dx x Time x Sex drop to 0 / 7,288 while
-     shared physiological exercise recovery remains strong).
+     and after adjusting for Site, dPlt4 + dRBC, dPC1, and dPC2 (noting that
+     dPC1/dPC2 adjustment removes the male/3-way counts while leaving shared
+     recovery hits, though PCA built from the same proteins cannot separate
+     technical confounding from a real biological shift along PC1).
   4. Five headline D2PRE proteins (AHSG, CBLN4, MYBPC1, KLHL41, MYL3) plus the
-     sibling PASS AHSG aptamer (10966-1): authors' equal-sex emmeans vs
+     sibling PASS AHSG aptamer (10966-1): equal-sex marginal means vs
      cohort-weighted OLS and PC1+PC2 adjustment, plus baseline muscle/unloading
      context at D1PRE.
   5. Figure 4 KEGG GSEA (mmc3.xlsx): correlation of NES across all 47
      significant pathways with mean leading-edge PC1 loadings, unadjusted median
      log2FC tracking of PC1, and multi-aptamer max-|log2FC| probe selection.
   6. t-SNE intra-subject stability regression (mmc6.xlsx: null Phenotype vs
-     significant LA vs Ithaca site effect) and exact noncentral-t MDE80 bounds.
+     LA vs Ithaca site association) and exact noncentral-t MDE80 bounds.
 
 Privacy & scope: Zero raw participant or sample IDs are printed. Some three-way
 diagnosis-by-sex-by-site cells are under five, so none are shown (two-way
@@ -120,6 +125,15 @@ def download_file(url: str, dest: Path, timeout: int = 180) -> Path:
     return dest
 
 
+def norm_seq_id(val: object) -> str:
+    """Normalize SomaScan SeqId trailing zeros stripped in mmc1 codebook and mmc2 MALE."""
+    s = str(val).strip()
+    parts = s.split("-")
+    if len(parts) == 2:
+        return f"{parts[0]}-{parts[1].rstrip('0') or '0'}"
+    return s
+
+
 def load_xlsx_sheet(path: Path, sheet_name: str) -> pd.DataFrame:
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb[sheet_name]
@@ -172,6 +186,7 @@ def main() -> None:
         if df.columns[0] is None or str(df.columns[0]).strip() == "":
             df = df.iloc[:, 1:].copy()
         df["SOMAmer"] = df["SOMAmer"].astype(str).str.strip()
+        df["norm_id"] = df["SOMAmer"].map(norm_seq_id)
         mmc2_dfs[sheet] = df
         print(f"\n[{sheet}] N aptamers = {len(df)}")
         for qc in [
@@ -191,10 +206,11 @@ def main() -> None:
             lam = float(np.median(stats.chi2.isf(p_t32, 1)) / stats.chi2.ppf(0.5, 1))
             print(f"  TOTAL t3-t2 Dx*Time raw p<0.05={int((p_t32 < 0.05).sum())} (expected 364.4), lambda={lam:.3f}")
 
-    df_f = mmc2_dfs["FEMALE"].set_index("SOMAmer")
-    df_m = mmc2_dfs["MALE"].set_index("SOMAmer")
-    df_t = mmc2_dfs["TOTAL"].set_index("SOMAmer")
+    df_f = mmc2_dfs["FEMALE"].set_index("norm_id")
+    df_m = mmc2_dfs["MALE"].set_index("norm_id")
+    df_t = mmc2_dfs["TOTAL"].set_index("norm_id")
     common = df_f.index.intersection(df_m.index)
+    assert len(common) == 7288
 
     f_cfs_rec = pd.to_numeric(df_f.loc[common, "CFSt3_mean"]) - pd.to_numeric(df_f.loc[common, "CFSt2_mean"])
     f_hc_rec = pd.to_numeric(df_f.loc[common, "Controlt3_mean"]) - pd.to_numeric(df_f.loc[common, "Controlt2_mean"])
@@ -209,7 +225,7 @@ def main() -> None:
     m_sig = pd.to_numeric(df_m.loc[common, "Control_t2vst3_q"]) < 0.05
     both_sig = f_sig & m_sig
     n_same = int(((f_cfs_rec[both_sig] * m_hc_rec[both_sig]) > 0).sum())
-    print("\nRecovery vector correlations (D2PRE - D1POST, mmc2 means):")
+    print(f"\nRecovery vector correlations (D2PRE - D1POST, mmc2 means across all {len(common):,} probes):")
     print(f"  Female ME/CFS vs Male HC:   Pearson r = {r_f_mhc:+.4f}, Spearman rho = {rho_f_mhc:+.4f}")
     print(f"  Overlapping significant hits: {int(both_sig.sum())} (same direction: {n_same}/{int(both_sig.sum())} = {100.0 * n_same / int(both_sig.sum()):.2f}%)")
     print(f"  Female ME/CFS vs Female HC: Pearson r = {r_f_fhc:+.4f}, Spearman rho = {rho_f_fhc:+.4f}")
@@ -220,6 +236,7 @@ def main() -> None:
     print("\n=== 2. Cohort Structure, Global PCA, Dilution, Blood-Cell & Site Structure ===")
     codebook = load_xlsx_sheet(paths["mmc1.xlsx"], "Somalogic_codebook")
     codebook["SeqId"] = codebook["SeqId"].astype(str).str.strip()
+    codebook["norm_id"] = codebook["SeqId"].map(norm_seq_id)
     codebook["Dilution_f"] = pd.to_numeric(codebook["Dilution"], errors="coerce")
 
     demo = load_xlsx_sheet(paths["mmc1.xlsx"], "Demographics")
@@ -248,6 +265,7 @@ def main() -> None:
     it = ws.iter_rows(values_only=True)
     header = list(next(it))
     seq_ids = [str(x).strip() for x in header[2:]]
+    norm_ids = [norm_seq_id(s) for s in seq_ids]
     sample_meta, expr_rows = [], []
     for row in it:
         if row[0] is None:
@@ -260,8 +278,9 @@ def main() -> None:
     gc.collect()
 
     smeta = pd.DataFrame(sample_meta, columns=["subj_key", "timepoint"]).merge(demo, on="subj_key", how="left")
-    cb = codebook.set_index("SeqId").reindex(seq_ids)
-    print(f"Expression matrix: {X.shape[0]} plasma samples x {X.shape[1]} SOMAmers")
+    cb = codebook.set_index("norm_id").reindex(norm_ids)
+    assert cb["Dilution_f"].notna().all()
+    print(f"Expression matrix: {X.shape[0]} plasma samples x {X.shape[1]} SOMAmers (all {len(cb)} matched in codebook)")
 
     # Centered SVD (exact PCA on 500 x 7288)
     Xc = X - X.mean(axis=0, keepdims=True)
@@ -321,6 +340,15 @@ def main() -> None:
             f"Site means: 1(Ithaca)={smeans.get('1', np.nan):+.2f}, 2(LA)={smeans.get('2', np.nan):+.2f}, 3(NYC)={smeans.get('3', np.nan):+.2f}"
         )
 
+    subj_pc1_mean = smeta.groupby(["subj_key", "site", "phenotype", "sex"])["PC1"].mean().reset_index()
+    mod_p_site = smf.ols("PC1 ~ C(site) + C(phenotype) + C(sex)", data=subj_pc1_mean).fit()
+    aov_p_site = sm.stats.anova_lm(mod_p_site, typ=2)
+    mod_s_only = smf.ols("PC1 ~ C(site)", data=smeta).fit()
+    print(
+        f"  Person-level mean PC1 vs Site (N={len(subj_pc1_mean)}): Site p={aov_p_site.loc['C(site)','PR(>F)']:.2e} "
+        f"(sample-level Site R^2={100*mod_s_only.rsquared:.1f}%)"
+    )
+
     subj_pc1_sd = smeta.groupby(["subj_key", "site"])["PC1"].std().reset_index()
     kw_stat, kw_p = stats.kruskal(*[g["PC1"].dropna() for _, g in subj_pc1_sd.groupby("site")])
     med_sd = subj_pc1_sd.groupby("site")["PC1"].median()
@@ -330,7 +358,7 @@ def main() -> None:
         f"({med_sd.get('2', np.nan)/med_sd.get('1', np.nan):.2f}x Ithaca), NYC={med_sd.get('3', np.nan):.2f}"
     )
 
-    seq_to_idx = {s: i for i, s in enumerate(seq_ids)}
+    seq_to_idx = {s: i for i, s in enumerate(norm_ids)}
     idx_common = [seq_to_idx[s] for s in common]
     print("  Recovery vector correlations with PC1 / RBC / Platelet loadings:")
     print(
@@ -472,11 +500,12 @@ def main() -> None:
     print("\nSeqId      Gene    Dil(%) ColCheck  mmc2_D1p  mmc2_D2q  mmc2_t3-t1q  re_em_q  re_cw_q  em_PC12q  cw_PC12q")
     for _, r in sub_hl.iterrows():
         sid = r["SeqId"]
-        j = seq_to_idx[sid]
+        nid = r["norm_id"]
+        j = seq_to_idx[nid]
         print(
             f"{sid:10s} {r['EntrezGeneSymbol']:7s} {str(r['Dilution']):6s} {str(r['ColCheck']):8s}  "
-            f"{float(df_t.loc[sid, 't1_CFSvsControl_p']):8.2e}  {float(df_t.loc[sid, 't3_CFSvsControl_q']):8.4f}  "
-            f"{float(df_t.loc[sid, 't3minust1_CFSvsControl_q']):11.4f}  "
+            f"{float(df_t.loc[nid, 't1_CFSvsControl_p']):8.2e}  {float(df_t.loc[nid, 't3_CFSvsControl_q']):8.4f}  "
+            f"{float(df_t.loc[nid, 't3minust1_CFSvsControl_q']):11.4f}  "
             f"{float(d2_models['emmeans_eq']['q'][j]):7.4f}  {float(d2_models['cohort_wt']['q'][j]):7.4f}  "
             f"{float(d2_models['emmeans_PC12']['q'][j]):8.5f}  {float(d2_models['cohort_PC12']['q'][j]):8.4f}"
         )
@@ -496,10 +525,11 @@ def main() -> None:
     sd_d1 = Y_d1.std(axis=0, ddof=1)
     print("\nBaseline (D1PRE) cross-sectional muscle/unloading markers (cohort-weighted OLS):")
     for g in ["ANTXR2", "COMP", "MYOC", "NOTCH3", "MYL3", "MYBPC1", "KLHL41"]:
-        hits = codebook[codebook["EntrezGeneSymbol"] == g]["SeqId"].tolist()
-        if hits:
-            j = seq_to_idx[hits[0]]
-            print(f"  {g:8s} ({hits[0]}): beta_SD={b_d1[j]/sd_d1[j]:+.3f}, p={p_d1[j]:.4f}")
+        hits = codebook[codebook["EntrezGeneSymbol"] == g]
+        if len(hits) > 0:
+            r0 = hits.iloc[0]
+            j = seq_to_idx[r0["norm_id"]]
+            print(f"  {g:8s} ({r0['SeqId']}): beta_SD={b_d1[j]/sd_d1[j]:+.3f}, p={p_d1[j]:.4f}")
 
     # =========================================================================
     # 5. Figure 4 KEGG GSEA (mmc3.xlsx) vs PC1 loadings & multi-aptamer collapse

@@ -13,19 +13,19 @@ Public data:
     non-neurological disease controls, 40 MS).
 
 Independently recomputes directly from the live public files:
-  1. Exact verification in MOESM4 (df_res = 84) that every printed "Sidak p"
-     equals the raw unadjusted 1-df F-test p-value reconstructed from Partial
-     Eta Squared to machine precision (max |diff| <= 7.22e-16), confirming zero
-     cross-analyte adjustment across the 446 analytes.
+  1. Exact verification in MOESM4 (Table S3, df_res = 84) that all 98 printed
+     "Sidak p" values equal the raw unadjusted 1-df F-test p-values reconstructed
+     from Partial Eta Squared (max |diff| <= 7.22e-16), confirming they are not
+     corrected across the 446 analytes.
   2. Cross-analyte BH-FDR across all 446 analytes in MOESM2 (additive GLM,
      full-factorial EMM, Dx x Exercise, Dx x Sex, 3-way interaction, and
-     separate non-exercise and post-exercise cohorts), plus residual ComBat
-     separate-cohort exercise batch shift, z-score check, sex imbalance, and
-     MOESM3 Spearman correlation null check.
-  3. External CSF replication of headline Baraniuk claims (serine, 6
-     sphingomyelins, choline, acetylcarnitine) alongside positive control
-     mannose and exploratory threonic acid in Lipkin/Fiehn ST000910-ST000913,
-     with exact noncentral-t MDE80 power bounds.
+     separate non-exercise and post-exercise cohorts), plus the separate-cohort
+     exercise-or-batch difference after ComBat, z-score check (matching Methods'
+     standardization, though Data Availability calls it "raw"), and sex imbalance.
+  3. External CSF comparison in Lipkin/Fiehn ST000910-ST000913 (scoped to
+     serine; Baraniuk's five named sphingomyelins are absent there and post-
+     exercise female choline cannot be tested there; mannose and acetylcarnitine
+     are Lipkin/Fiehn's own findings), with exact noncentral-t MDE80 power bounds.
 
 Privacy & scope: Zero raw sample or subject IDs are printed. Because the
 post-exercise female sedentary control cell contains fewer than five
@@ -66,7 +66,7 @@ from statsmodels.stats.multitest import multipletests
 warnings.filterwarnings("ignore")
 
 ESM_BASE = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-025-91324-1/MediaObjects"
-MOESM_FILES = [f"41598_2025_91324_MOESM{i}_ESM.xlsx" for i in range(1, 5)]
+MOESM_FILES = ["41598_2025_91324_MOESM1_ESM.xlsx", "41598_2025_91324_MOESM2_ESM.xlsx", "41598_2025_91324_MOESM4_ESM.xlsx"]
 MW_STUDIES = ["ST000910", "ST000911", "ST000912", "ST000913"]
 HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "baraniuk-2025-scirep-mecfs-csf-metabolomics"
@@ -157,7 +157,7 @@ def main() -> None:
     cache = args.cache_dir
     cache.mkdir(parents=True, exist_ok=True)
 
-    print("Downloading/verifying Baraniuk MOESM1-4 and Lipkin/Fiehn ST000910-ST000913...")
+    print("Downloading/verifying Baraniuk MOESM1/2/4 and Lipkin/Fiehn ST000910-ST000913...")
     moesm_paths = {}
     for fn in MOESM_FILES:
         moesm_paths[fn] = download_file(f"{ESM_BASE}/{fn}", cache / fn)
@@ -176,7 +176,7 @@ def main() -> None:
     m1_types = [str(r[0]).strip().lower() for r in rows1[1:] if r[0] is not None]
     n_m1_met = sum(1 for x in m1_types if "metabol" in x)
     n_m1_lip = sum(1 for x in m1_types if "lipid" in x)
-    print(f"MOESM1 listed 'significant' analytes: total={len(m1_types)} (metabolites={n_m1_met}, lipids={n_m1_lip})")
+    print(f"MOESM1 analytes listed with any entry for disease, sex, or exercise: total={len(m1_types)} (metabolites={n_m1_met}, lipids={n_m1_lip})")
 
     rows4 = load_xlsx_rows(moesm_paths["41598_2025_91324_MOESM4_ESM.xlsx"])
     hdr4 = list(rows4[0])
@@ -243,7 +243,7 @@ def main() -> None:
     print(f"Overall female share: ME/CFS {100*f_me/n_me:.1f}% ({f_me}/{n_me}) vs SC {100*f_sc/n_sc:.1f}% ({f_sc}/{n_sc}); Fisher OR = {or_sex:.2f}, p = {p_sex:.2e}")
     print(f"Analytes: {len(an_names)} total ({int((~is_lipid).sum())} metabolites + {int(is_lipid.sum())} lipids)")
     print(
-        f"Z-score verification (Methods claimed unstandardized raw abundances): "
+        f"Standardization check (matches Methods; only Data Availability calls MOESM2 'raw'): "
         f"{100*frac_neg:.1f}% negative; col means [{col_means.min():.2f}, {col_means.max():.2f}] (med {np.median(col_means):+.3f}); "
         f"col SDs [{col_sds.min():.2f}, {col_sds.max():.2f}] (med {np.median(col_sds):.3f})"
     )
@@ -299,7 +299,7 @@ def main() -> None:
         ("Full-factorial Dx x Exercise", res_ff["Dx_x_Exercise"]),
         ("Full-factorial Dx x Sex", res_ff["Dx_x_Sex"]),
         ("Full-factorial 3-way interaction", res_ff["Dx_x_Ex_x_Sex"]),
-        ("Additive GLM - Exercise (batch)", res_add["Exercise"]),
+        ("Additive GLM - Exercise (cohort/batch)", res_add["Exercise"]),
         ("Additive GLM - Sex", res_add["Sex"]),
     ]:
         print(
@@ -346,21 +346,10 @@ def main() -> None:
                 f"{res_ff['EMM_Disease']['p_vec'][j]:10.6f} {res_ff['EMM_Disease']['q_vec'][j]:7.3f}"
             )
 
-    # MOESM3 Spearman correlation check (direct count of numeric cells with |R| > 0.3)
-    rows3 = load_xlsx_rows(moesm_paths["41598_2025_91324_MOESM3_ESM.xlsx"])
-    n_corr_gt03 = sum(
-        1
-        for r in rows3[1:]
-        for v in r[4:]
-        if isinstance(v, (int, float)) and abs(v) > 0.3
-    )
-    n_pairs_m3 = 446 * 55
-    print(f"\nMOESM3 Spearman |R| > 0.3 count: {n_corr_gt03} across {n_pairs_m3:,} pairs ({100*n_corr_gt03/n_pairs_m3:.2f}%; ~368 expected at p<0.015)")
-
     # =========================================================================
-    # 4. External CSF replication in Lipkin & Fiehn (ST000910-ST000913)
+    # 4. External CSF comparison in Lipkin & Fiehn (ST000910-ST000913)
     # =========================================================================
-    print("\n=== 4. External CSF Replication: Lipkin & Fiehn (ST000910-ST000913) ===")
+    print("\n=== 4. External CSF Comparison: Lipkin & Fiehn (ST000910-ST000913; Serine Check + Context) ===")
     target_regexes = {
         "serine": r"^serine$|l-serine|d-serine",
         "sphingomyelin": r"^sm\s*\(|sphingomyelin|sphingenyl-1-o-phosphorylcholine",
@@ -445,9 +434,9 @@ def main() -> None:
 
     if sm_gs:
         print(
-            f"\nLipkin/Fiehn Sphingomyelin summary ({len(sm_gs)} features): "
-            f"median g = {np.median(sm_gs):+.3f}, {sum(1 for g in sm_gs if g < 0)}/{len(sm_gs)} negative, "
-            f"{sum(1 for p in sm_ps if p < 0.05)}/{len(sm_gs)} p < 0.05"
+            f"\nContext note: Baraniuk's 5 named sphingomyelins are not measured in Lipkin/Fiehn "
+            f"(the {len(sm_gs)} Lipkin/Fiehn SM entries cover <=5 species; median g = {np.median(sm_gs):+.3f}), "
+            f"and Baraniuk's post-exercise female choline finding cannot be tested there."
         )
     print(f"Baraniuk MOESM2 MDE80 (60 ME vs 32 SC): nominal = {exact_mde80(60, 32, 0.05):.2f} SD, Bonf-446 = {exact_mde80(60, 32, 0.05/446):.2f} SD")
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")

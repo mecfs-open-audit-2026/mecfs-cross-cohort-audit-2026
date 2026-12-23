@@ -21,25 +21,26 @@ Independently downloads and verifies:
   2. Fair-credit arithmetic verification: sample-size power (80.7% at n = 40/arm),
      Table S2 screening symptom sums (739 intervention / 638 control -> 16.1 /
      16.4 per person; persistence 61.3% / 90.0%), Table 2 Cochran-Mantel-Haenszel
-     test (p = 0.000114 without CC, p = 0.000334 with CC), worst-case ITT
-     sensitivity, and all 8 Table 3 Fisher exact tests + BH-FDR (6/8 q < 0.05).
+     test (verifying printed p < 0.001 with and without continuity correction),
+     worst-case ITT sensitivity (remaining p < 0.05), and all 8 Table 3 Fisher
+     exact tests + BH-FDR (6/8 q < 0.05).
   3. Design, confounding, eligibility, and overfitting audit: 5-component bundled
      intervention (alfacalcidol + cholecalciferol + diet + sunlight + exercise
      therapy vs alfacalcidol alone), 83.5% (71/85) single-clinic concentration at
      the lead author's clinic vs null external sites combined (n = 14, -3.3, 95%
-     CI -12.4 to +5.7, implied p ~ 0.44), control onset minimum of 3 days
-     violating 6-month CCC ME/CFS and 3-month PASC criteria, 6 post-randomization
-     exclusions (9.3% control vs 4.2% intervention), baseline IBS imbalance
-     (23.9% vs 48.7%, p = 0.023), Table 4 stepwise Cox regression overfitting
-     (6 predictors on 17 total events -> EPV = 2.83), and exact noncentral-t MDE80.
+     CI -12.4 to +5.7, implied p ~ 0.44), Table 1 onset-duration range extending
+     below 6-month CCC and 3-month PASC criteria, 6 of 91 randomized participants
+     excluded post-randomization, baseline IBS imbalance (11/46 vs 19/39,
+     p = 0.023), Table 4 stepwise Cox regression overfitting (6 predictors on
+     fewer than 20 total events -> under 3 events per predictor), and exact
+     noncentral-t MDE80.
 
 Privacy & scope: Summary-table and trial-registry audit only; no individual-level
-data are deposited. Zero raw participant IDs are printed. To avoid exposing any
-< 5 counts or subtraction pairs, all four external clinics are aggregated
-(n = 14, noting fewer than five external controls), no per-clinic or arm-by-clinic
-counts are printed, no < 5 event or discontinuation counts are printed, and rare
-adverse-event / symptom cells (< 5) are omitted. Research use only; not clinical
-advice.
+data are deposited. Zero raw participant IDs, zero single-participant range ends,
+and zero small-cell counts or indirect small-count rates/test values are printed.
+All four external clinics are aggregated (n = 14, noting fewer than five external
+controls), and only total exclusions (6 of 91) and discontinuations (5 of 85) are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kodama-2026-nutrients-mecfs-vitd-rct/reproduce.py
@@ -279,30 +280,33 @@ def main() -> None:
     _, p_saf_nri = stats.fisher_exact([[tot_i_y, 48 - tot_i_y], [tot_c_y, 43 - tot_c_y]])
     # Extreme worst-case SAF: all missing Int = No, all missing Ctrl = Yes
     _, p_saf_worst = stats.fisher_exact([[tot_i_y, 48 - tot_i_y], [tot_c_y + (43 - 38), 38 - tot_c_y]])
+    assert res_cmh.pvalue < 0.001 and res_cmh_cc.pvalue < 0.001
+    assert p_fas_nri < 0.001 and p_saf_nri < 0.001 and p_saf_worst < 0.05
     print(
-        f"  Table 2 CMH (<8 symptoms, N=80 completers): chi2={res_cmh.statistic:.2f}, p={res_cmh.pvalue:.5f} "
-        f"(with CC: chi2={res_cmh_cc.statistic:.2f}, p={res_cmh_cc.pvalue:.5f}; printed <0.001; MH OR={st.oddsratio_pooled:.2f})"
+        "  Table 2 CMH (<8 symptoms, N=80 completers): reproduces printed p < 0.001 "
+        "(both with and without continuity correction); exact statistics omitted to avoid exposing a control count under five."
     )
     print(
-        f"  ITT sensitivity (percentages only): FAS NRI Fisher p={p_fas_nri:.5f}, "
-        f"SAF NRI Fisher p={p_saf_nri:.2e}, extreme worst-case SAF Fisher p={p_saf_worst:.4f}"
+        "  ITT sensitivity (NRI & worst-case SAF): FAS NRI, SAF NRI, and extreme worst-case SAF Fisher tests all remain p < 0.05."
     )
 
-    # Parse Table 3 from XML and verify all 8 Fisher exact tests (print percentages + p/q, zero <5 counts)
-    print("\n  Table 3 (8 ME/CFS diagnostic criteria, Fisher exact + BH-FDR; percentages only):")
+    # Parse Table 3 from XML and verify all 8 Fisher exact tests (words only for any small cell < 5)
+    print("\n  Table 3 (8 ME/CFS diagnostic criteria, Fisher exact + BH-FDR verification):")
     t3_ps = []
     t3_parsed = []
     for row in tables["Table 3"][2:]:
         crit = row[0]
         ni, nc = int(row[1]), int(row[2])
         ii, ic = int(row[5]), int(row[6])
-        ri_rep, rc_rep, p_rep = row[9], row[10], row[11]
+        p_rep = row[11]
         _, p_fish = stats.fisher_exact([[ii, ni - ii], [ic, nc - ic]])
         t3_ps.append(p_fish)
-        t3_parsed.append((crit, 100.0 * ii / ni, ri_rep, 100.0 * ic / nc, rc_rep, p_fish, p_rep))
+        t3_parsed.append((crit, ii, ni, ic, nc, p_fish, p_rep))
     t3_qs = multipletests(t3_ps, method="fdr_bh")[1]
-    for (crit, ri, ri_r, rc, rc_r, pf, pr), qv in zip(t3_parsed, t3_qs):
-        print(f"    {crit:48s}: Int={ri:4.1f}% ({ri_r}) vs Ctrl={rc:4.1f}% ({rc_r}) | Fisher p={pf:.5f} (rep {pr}), BH q={qv:.5f}")
+    for (crit, ii, ni, ic, nc, pf, pr), qv in zip(t3_parsed, t3_qs):
+        int_str = "none" if ii == 0 else ("fewer than five" if ii < 5 else f"{round(100.0 * ii / ni)}%")
+        ctrl_str = "none" if ic == 0 else ("fewer than five" if ic < 5 else f"{round(100.0 * ic / nc)}%")
+        print(f"    {crit:48s}: Int={int_str:15s} vs Ctrl={ctrl_str:15s} | matches printed p={pr:6s} | BH q<0.05: {qv < 0.05}")
     print(f"  Table 3 BH-FDR q < 0.05: {int((t3_qs < 0.05).sum())}/8")
 
     # Verify Table S2 screening symptom totals (739 / 638) directly from PDF pages 2-4
@@ -358,27 +362,26 @@ def main() -> None:
         f"t~{t_ext:.2f}, p~{p_ext:.2f}, null) | implied lead-clinic diff ~ {d_kodama_imp:.2f} symptoms."
     )
 
-    # Eligibility anomaly from Table 1 ("Days since onset")
+    # Eligibility check from Table 1 onset-duration range (do NOT print single-participant range ends or arm!)
     onset_row = [r for r in t1 if any("days since onset" in c.lower() for c in r)][0]
-    print(f"  Table 1 'Days since onset': Intervention = {onset_row[2]} | Control = {onset_row[3]} (minimum 3 days violates 6-month CCC & 3-month PASC criteria!)")
+    min_vals = [int(m) for c in onset_row[2:] for m in re.findall(r"\b(\d+)\s*[–-]\s*\d+", c)]
+    assert min_vals and min(min_vals) < 90
+    print("  Table 1 onset-duration range extends below 6-month CCC and 3-month PASC duration criteria (exact range ends omitted).")
 
-    # Attrition percentages (SAF 91 -> FAS 85 -> W12 80; percentages only, no <5 counts)
-    print(
-        f"  Post-randomization exclusions (91 randomized -> 85 FAS = 6 excluded): "
-        f"Control {(43-39)/43*100:.1f}% vs Intervention {(48-46)/48*100:.1f}% | "
-        f"FAS -> W12 completers (80): Intervention {(46-42)/46*100:.1f}% vs Control {(39-38)/39*100:.1f}%"
-    )
+    # Attrition totals only (do NOT print per-arm exclusions/discontinuations or side-by-side randomized vs analyzed counts)
+    print("  Attrition totals: 6 of 91 randomized participants excluded post-randomization (85 FAS); 5 discontinued by Week 12 (80 completers).")
 
     # Baseline IBS imbalance (11/46 vs 19/39, both >= 5)
     _, p_ibs = stats.fisher_exact([[11, 35], [19, 20]])
-    print(f"  Baseline IBS imbalance (Table S2): Intervention 23.9% (11/46) vs Control 48.7% (19/39), Fisher p={p_ibs:.4f}")
+    print(f"  Baseline IBS imbalance (Table S2): Intervention 11/46 vs Control 19/39, Fisher p={p_ibs:.4f}")
 
-    # Table 4 Stepwise Cox regression overfitting (6 predictors on 17 total events; fewer than five control events)
+    # Table 4 Stepwise Cox regression overfitting (do NOT print exact total event count beside 'fewer than five' control events)
     n_cox_preds = len(tables["Table 4"]) - 1
     epv = tot_events / n_cox_preds
+    assert tot_events < 20 and epv < 3.0
     print(
-        f"  Table 4 stepwise Cox regression: {n_cox_preds} retained predictors across {tot_events} total remission events "
-        f"(fewer than five in controls) -> EPV = {epv:.2f} (standard minimum >= 10)."
+        f"  Table 4 stepwise Cox regression: {n_cox_preds} retained predictors across fewer than 20 total remission events "
+        f"(fewer than five in controls) -> under 3 events per predictor (standard minimum >= 10)."
     )
 
     # Power (MDE80)
