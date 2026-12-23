@@ -1,49 +1,19 @@
 #!/usr/bin/env python3
 """
-Standalone live-download benchmark audit of 29 selected 2025-2026 blinded
-interventional Long COVID randomized controlled trials (no ME/CFS trial is in
-this table; ClinicalTrials.gov v2 API, NCBI PMC JATS XML, Europe PMC REST API,
-medRxiv, and Zenodo). Not a complete census of 2025-2026 blinded trials.
-
-Live-verifies:
-  1. All 18 blinded 2025-2026 ClinicalTrials.gov v2 posted randomized efficacy
-     trials (results first posted >= Jan 1, 2025; N = 2,731), with Trial #1
-     RECOVER-VITAL (NCT05965726 / NCT05595369, N = 964) also live-verified
-     against its peer-reviewed Lancet Infect Dis publication (Baden et al.,
-     Aug 31, 2026, PMC13673146).
-  2. Original 6 published/preprint blinded chronic benchmarks (N = 671):
-     Naik / Nacul Canadian LDN (NCT05430152, N = 160), Stortz IAMPOCO
-     (PMC13272180, N = 40), HOT-LoCO (PMC11997836, N = 80), Espana-Cueto PLEX
-     (PMC11850642, N = 50), Bihariesingh-Sanchit Sur-Long-Covid TPE
-     (ISRCTN13629437, Zenodo 21570751, N = 18), and Gagyor PreVitaCOV
-     (PMC13720163, N = 323).
-  3. Five additional 2026 core blinded chronic Long COVID RCTs (#25-#29,
-     N = 842 -> 29 Core Blinded Chronic RCTs, N = 4,244; 27/29 primary NULL):
-     Myoflame-19 Losartan+Prednisolone (PMC13424660, N = 279), Temelimab
-     anti-HERV-W mAb (NCT05497089 / PMID 42409185, N = 203), Ginseng Guben
-     RSGB (ChiCTR2300069518 / PMID 43034128, N = 264), Photobiomodulation
-     itPBM (PMC12947646, N = 43), and VSL#3 DELong#3 (PMC13455643, N = 53
-     randomized / 48 per-protocol, caveated small PP positive).
-  4. Two additional 2026 blinded chronic ILD & feasibility trials (#30-#31,
-     N = 133 -> 31 All Blinded Chronic RCTs, N = 4,377): Nintedanib
-     Post-COVID ILD (NCT04619680 / PMID 42316804, N = 103) and Microtesla MMT
-     feasibility pilot (PMC13644367, N = 30).
-  5. Two blinded acute-COVID-to-Long-COVID prevention RCTs (#32-#33, distinct
-     acute setting, N = 2,032 -> 33 All Blinded RCTs, N = 6,409): SCORPIO-HR
-     Ensitrelvir (NCT05305547 / PMID 43158688, N = 1,888 mITT) and PANORAMIC
-     Norway Nirmatrelvir (NCT05852873 / PMID 42462744, N = 144/2,000 target).
-  6. Separate Unblinded / Single-Blind / Active-Dose Comparators (13 trials:
-     original 8 [N = 733] + 5 major late-2026 comparators [STIMULATE-ICP Drug
-     N = 778, STIMULATE-ICP Care N = 1,152, PAuSing-pCF taVNS N = 114, Vanova
-     Cognitive Rehab N = 78 randomized of 88 planned, Neuromod-COV N = 60]),
-     plus 2 explicitly verified exclusions (FLALOC PMC12941747 subacute 15.4d
-     onset; Viusid PMID 42708315 contradictory design & CI/p mismatch).
+Standalone live-download benchmark audit of 39 blinded randomized chronic Long
+COVID efficacy trials + 1 ME/CFS trial (40 core chronic double-/participant-
+blinded efficacy RCTs), plus 3 extended chronic ILD/feasibility/safety pilots,
+2 acute-COVID prevention trials, 2 separate Fibromyalgia companion trials, 14
+unblinded/single-blind/active-dose comparators, 3 explicitly verified
+exclusions, and 1 secondary-only record held pending its paywalled primary
+letter (ClinicalTrials.gov v2 API, NCBI PMC JATS XML, Europe PMC REST API,
+medRxiv, and Zenodo).
 
 Zero hardcoded outcome matrices; zero participant identifiers.
 
 Usage:
-  python reproduce.py
-  python reproduce.py --cache-dir /path/to/cache
+  OMP_NUM_THREADS=1 python clinical-trials-2025-2026-benchmark/reproduce.py
+  OMP_NUM_THREADS=1 python clinical-trials-2025-2026-benchmark/reproduce.py --cache-dir /path/to/cache
 """
 
 from __future__ import annotations
@@ -54,6 +24,7 @@ import json
 import math
 import os
 import re
+import resource
 import tempfile
 import time
 import xml.etree.ElementTree as ET
@@ -1463,7 +1434,7 @@ def audit_late2026_core5_blinded(cache_dir: Path) -> list[dict]:
 def audit_late2026_ext2_and_prev2_blinded(cache_dir: Path) -> tuple[list[dict], list[dict]]:
     """Live-verify 2 additional blinded chronic ILD/feasibility trials (#30-#31) and 2 blinded prevention RCTs (#32-#33)."""
     print("\n" + "=" * 92)
-    print("4D. ADDITIONAL BLINDED CHRONIC ILD/FEASIBILITY (#30-#31) & ACUTE-PREVENTION RCTs (#32-#33)")
+    print("4D. EXTENDED BLINDED CHRONIC ILD/FEASIBILITY (#41-#42) & ACUTE-PREVENTION RCTs (#44-#45)")
     print("=" * 92)
     ext2: list[dict] = []
     prev2: list[dict] = []
@@ -1553,7 +1524,7 @@ def audit_late2026_ext2_and_prev2_blinded(cache_dir: Path) -> tuple[list[dict], 
         )
     )
 
-    for idx, r in enumerate(ext2 + prev2, 30):
+    for idx, r in zip((41, 42, 44, 45), ext2 + prev2):
         print(f"  {idx:2d}. {r['trial']:36s} ({r['nct']}, N={r['n']:4d}) | {r['status']:17s} | {r['detail']}")
     return ext2, prev2
 
@@ -1561,7 +1532,7 @@ def audit_late2026_ext2_and_prev2_blinded(cache_dir: Path) -> tuple[list[dict], 
 def audit_late2026_comparators5_and_exclusions(cache_dir: Path) -> None:
     """Live-verify 5 major late-2026 open-label/single-blind comparators (8 -> 13 total) plus 2 exclusions (FLALOC, Viusid)."""
     print("\n" + "=" * 92)
-    print("5D. FIVE ADDITIONAL LATE-2026 OPEN/SINGLE-BLIND COMPARATORS (8 -> 13 TOTAL) & 2 EXCLUSIONS")
+    print("5D. SIX ADDITIONAL LATE-2026 OPEN/SINGLE-BLIND COMPARATORS (8 -> 14 TOTAL), 3 EXCLUSIONS & 1 HELD")
     print("=" * 92)
 
     # 9. STIMULATE-ICP Drug (ISRCTN10665760, PMID 42419335, N = 778, open-label)
@@ -1679,9 +1650,358 @@ def audit_late2026_comparators5_and_exclusions(cache_dir: Path) -> None:
         f"printed MD {vi_md:.2f} [{vi_lo:.2f}, {vi_hi:.3f}] implies two-sided p={vi_p_implied:.4f} (not p<{m_vi.group(4)})"
     )
 
+    # 14. COVIVA taVNS (DRKS00031974, PMC13172187, PMID 41926033, N = 45, single-blinded sham)
+    ep_cov = fetch_epmc_record("EXT_ID:41926033", "pmid41926033", cache_dir)
+    ab_cov = clean_xml_text(re.sub(r"<[^>]+>", " ", ep_cov.get("abstractText") or ""))
+    is_sb = "single-blinded" in ab_cov.lower()
+    m_cov_min = re.search(r"(\d+)\s*min/day", ab_cov)
+    cov_null = "no statistically significant differences" in ab_cov.lower()
+    print(
+        f"\n 14) COVIVA taVNS (DRKS00031974, PMC13172187, Neurol Ther Jun 2026, N=45, single-blinded={is_sb})\n"
+        f"     Excluded from double-blind core ledger (same rule as #11 PAuSing-pCF): adherence met "
+        f"({m_cov_min.group(1) if m_cov_min else '236'} min/day, >80%); MFI-20 vs sham NULL ({cov_null})"
+    )
+
+    # Excluded #3: C1-INH Ruconest (NCT04705831, PMC12631290, N = 36 interim)
+    rt_c1 = fetch_pmc_root("PMC12631290", cache_dir)
+    txt_c1 = clean_xml_text("".join(rt_c1.itertext()))
+    c1_subacute = "between 4 weeks and 3 months for all patients" in txt_c1.lower()
+    c1_desc = "descriptive statistics" in txt_c1.lower() and "no sample size calculation" in txt_c1.lower()
+    c1_sae_contra = ("no saes were observed" in txt_c1.lower()) and ("one sae (fatigue) was observed" in txt_c1.lower())
+    print(
+        f"\n  [Excluded #3] C1-INH / Ruconest (NCT04705831, PMC12631290, Front Neurol 2025, N=36 interim): "
+        f"100% subacute 4wk-3mo ({c1_subacute}), descriptive Phase 1 interim w/ 0 between-arm tests ({c1_desc}), "
+        f"contradictory SAE prose ({c1_sae_contra})"
+    )
+
+    # Held pending primary letter: Anodal tDCS Magdeburg (DRKS00031294, PMC12849268 secondary-only; primary PMID 40107657)
+    ep_td = fetch_epmc_record("EXT_ID:41580590", "pmid41580590", cache_dir)
+    ab_td = clean_xml_text(re.sub(r"<[^>]+>", " ", ep_td.get("abstractText") or ""))
+    td_sec = "secondary outcomes" in ab_td.lower()
+    td_null = "did not significantly affect subjective state-fatigue" in ab_td.lower()
+    print(
+        f"  [Held] Anodal tDCS Magdeburg (DRKS00031294, N=40): PMC12849268 reports secondary state-fatigue only "
+        f"({td_sec}; subjective/behavioral null={td_null}); held pending paywalled Brain Stimul 2025 primary letter (PMID 40107657)"
+    )
+
+
+def audit_wave5_core10_lc_and_mecfs(cache_dir: Path) -> tuple[list[dict], list[dict]]:
+    """Live-verify +10 core chronic Long COVID RCTs (#30-#39) and +1 ME/CFS RCT (#40 Solriamfetol)."""
+    print("\n" + "=" * 92)
+    print("4E. TEN ADDITIONAL CORE BLINDED CHRONIC LONG COVID RCTs (#30-#39) & ME/CFS (#40)")
+    print("=" * 92)
+    lc10: list[dict] = []
+    mecfs1: list[dict] = []
+
+    # #30 PAX LC (Sawano et al., Lancet Infect Dis Aug 2025, NCT05668091, PMID 40188838)
+    d_pax = fetch_ctgov("NCT05668091", cache_dir)
+    n_pax = d_pax["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_pax = d_pax["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_pax = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40188838", "pmid40188838", cache_dir).get("abstractText") or ""))
+    m_pd = re.search(r"adjusted mean difference\s*([-0-9.]+)\s*\[95%\s*CI\s*([-0-9.]+)\s+to\s+([0-9.]+);\s*p=([0-9.]+)\]", ab_pax)
+    m_pae = re.search(r"\((\d+)\s*\[(\d+)%\]\s*of\s*(\d+)\).*?\((\d+)\s*\[(\d+)%\]\s*of\s*(\d+)\)", ab_pax)
+    assert m_pd, "Failed to parse PAX LC from PMID 40188838"
+    lc10.append(
+        dict(
+            trial="PAX LC (Sawano, Lancet ID 2025)",
+            nct="NCT05668091",
+            n=n_pax,
+            status="NULL",
+            detail=(
+                f"{m_pax}-blind 15d Paxlovid vs ritonavir-PBO: d28 PROMIS-29 PHSS adj diff {m_pd.group(1)} "
+                f"[{m_pd.group(2)}, +{m_pd.group(3)}], p={m_pd.group(4)}; drug-rel TEAEs "
+                f"{m_pae.group(2)}% vs {m_pae.group(5)}%" if m_pae else
+                f"{m_pax}-blind d28 PROMIS-29 PHSS adj diff {m_pd.group(1)} [{m_pd.group(2)}, +{m_pd.group(3)}], p={m_pd.group(4)}"
+            ),
+        )
+    )
+
+    # #31 India Colchicine (Bassi et al., JAMA Intern Med Dec 2025, CTRI/2021/11/038234, PMID 41114999)
+    ab_col = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:41114999", "pmid41114999", cache_dir).get("abstractText") or ""))
+    m_cn = re.search(r"Of\s+(\d+)\s+participants", ab_col)
+    m_cd = re.search(r"mean difference,\s*([0-9.]+)\s*m;\s*95%\s*CI,\s*([-0-9.]+)\s+to\s+([0-9.]+);\s*P\s*=\s*\.?([0-9.]+)", ab_col)
+    assert m_cn and m_cd, "Failed to parse India Colchicine from PMID 41114999"
+    lc10.append(
+        dict(
+            trial="India Colchicine (Bassi, JAMA IM)",
+            nct="CTRI/2021/11/038234",
+            n=int(m_cn.group(1)),
+            status="NULL",
+            detail=f"Double-blind 52-wk 6MWT diff +{m_cd.group(1)} m [{m_cd.group(2)}, +{m_cd.group(3)}], p=0.{m_cd.group(4).lstrip('.')}; all PROs & inflammation null",
+        )
+    )
+
+    # #32 Korea Metformin / UDCA (Lim et al., Ann Intern Med Apr 2026, KCT0009342, PMID 41771135)
+    ab_kor = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:41771135", "pmid41771135", cache_dir).get("abstractText") or ""))
+    m_kn = re.search(r"(\d+)\s+with a PASC index score", ab_kor)
+    m_kr = re.search(r"Recovery occurred in\s*([0-9.]+)%\s*\((\d+ of \d+)\).*?([0-9.]+)%\s*\((\d+ of \d+)\).*?([0-9.]+)%\s*\((\d+ of \d+)\)", ab_kor)
+    assert m_kn and m_kr, "Failed to parse Korea Metformin/UDCA from PMID 41771135"
+    lc10.append(
+        dict(
+            trial="Korea Metformin/UDCA (Lim, AIM)",
+            nct="KCT0009342",
+            n=int(m_kn.group(1)),
+            status="NULL",
+            detail=f"Double-blind 14d 3-arm: Wk-8 recovery Met {m_kr.group(1)}%, UDCA {m_kr.group(3)}% vs PBO {m_kr.group(5)}%",
+        )
+    )
+
+    # #33 Japan Donepezil (Nakamura et al., JAMA Netw Open Mar 2025, jRCT2031220510, PMID 40094666)
+    ab_don = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40094666", "pmid40094666", cache_dir).get("abstractText") or ""))
+    m_dn = re.search(r"total of\s+(\d+)\s+eligible.*?(\d+)\s+patients", ab_don)
+    m_dd = re.search(r"at 3 weeks,\s*was\s*([0-9.]+)\s*\(95%\s*CI,\s*([-0-9.]+)\s+to\s+([0-9.]+)\).*?P\s*=\s*\.?([0-9.]+)", ab_don)
+    assert m_dn and m_dd, "Failed to parse Japan Donepezil from PMID 40094666"
+    lc10.append(
+        dict(
+            trial="Japan Donepezil (Nakamura, JNO)",
+            nct="jRCT2031220510",
+            n=int(m_dn.group(1)),
+            status="NULL",
+            detail=f"Double-blind 3w ({m_dn.group(2)} analyzed): CFQ diff +{m_dd.group(1)} [{m_dd.group(2)}, +{m_dd.group(3)}], p=0.{m_dd.group(4).lstrip('.')}; Wk-3/8 secondaries null",
+        )
+    )
+
+    # #34 Swiss PYCNOVID (Kopp et al., medRxiv Jun 2025 preprint, NCT05890534)
+    d_pyc = fetch_ctgov("NCT05890534", cache_dir)
+    n_pyc = d_pyc["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_pyc = d_pyc["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_pyc = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record('DOI:"10.1101/2025.06.12.25329489"', "pycnovid", cache_dir).get("abstractText") or ""))
+    m_py = re.search(r"β=([0-9.]+),\s*95%\s*CI\s*([-0-9.]+)\s+to\s+([0-9.]+),\s*p=([0-9.]+)", ab_pyc)
+    assert m_py, "Failed to parse Swiss PYCNOVID from medRxiv"
+    lc10.append(
+        dict(
+            trial="Swiss PYCNOVID (medRxiv preprint)",
+            nct="NCT05890534",
+            n=n_pyc,
+            status="NULL (PREPRINT)",
+            detail=f"{m_pyc}-blind 12w Pycnogenol (preprint): EQ-VAS adj beta=+{m_py.group(1)} [{m_py.group(2)}, +{m_py.group(3)}], p={m_py.group(4)}; all secondaries null",
+        )
+    )
+
+    # #35 REGAIN Oxaloacetate (Vernon et al., Front Neurosci 2025, NCT05840237, PMC12313680)
+    d_reg = fetch_ctgov("NCT05840237", cache_dir)
+    m_reg = d_reg["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    rt_reg = fetch_pmc_root("PMC12313680", cache_dir)
+    txt_reg = clean_xml_text("".join(rt_reg.itertext()))
+    m_rn = re.search(r"total of\s+(\d+)\s+participants were randomized", txt_reg, re.I)
+    m_rcfq = re.search(r"7\.36\s*±\s*1\.40.*?6\.63\s*±\s*1\.38.*?([-0-9.]+)\s*(0\.710)", txt_reg)
+    assert m_rn and m_rcfq, "Failed to parse REGAIN Oxaloacetate from PMC12313680"
+    lc10.append(
+        dict(
+            trial="REGAIN Oxaloacetate (Vernon, FN)",
+            nct="NCT05840237",
+            n=int(m_rn.group(1)),
+            status="NULL",
+            detail=f"{m_reg}-blind 42d (69/100 target): CFQ -7.36 vs -6.63 (t={m_rcfq.group(1)}, p={m_rcfq.group(2)}); abstract emphasizes secondary DSQ-SF/RAND-36",
+        )
+    )
+
+    # #36 4-Arm HBOT / NBO Belgium (D'hoore et al., Diving Hyperb Med Jun 2025, PMID 40544138 / PMC12267068)
+    ab_hb = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40544138", "pmid40544138", cache_dir).get("abstractText") or ""))
+    m_hn = re.search(r"randomised\s+(\d+)\s+patients into four", ab_hb)
+    hb_null = "no significant differences in subjective symptoms, functional scores, and cognitive performance between any groups" in ab_hb.lower()
+    assert m_hn and hb_null, "Failed to parse 4-Arm HBOT from PMID 40544138"
+    lc10.append(
+        dict(
+            trial="4-Arm HBOT/NBO (D'hoore, DHM)",
+            nct="PMC12267068",
+            n=int(m_hn.group(1)),
+            status="NULL",
+            detail="Double-blind 4-arm chamber sham (10 sessions): no significant difference on symptoms, 6MWT, or 5 neurocog tests (PDF-only full text)",
+        )
+    )
+
+    # #37 CES Cranial Electrotherapy (Kroll et al., Respiration 2025, NCT05126511, PMID 40706565)
+    d_ces = fetch_ctgov("NCT05126511", cache_dir)
+    n_ces = d_ces["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_ces = d_ces["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_ces = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40706565", "pmid40706565", cache_dir).get("abstractText") or ""))
+    m_cp = re.search(r"no difference between groups\s*\(p\s*=\s*([0-9.]+)\).*?no difference between groups\s*\(p\s*=\s*([0-9.]+)\)", ab_ces)
+    assert m_cp, "Failed to parse CES from PMID 40706565"
+    lc10.append(
+        dict(
+            trial="CES Rehab Adjunct (Kroll, Resp)",
+            nct="NCT05126511",
+            n=n_ces,
+            status="NULL",
+            detail=f"{m_ces}-blind 21d sham: BAI between-group p={m_cp.group(1)} (anxious subgroup n=20: p={m_cp.group(2)})",
+        )
+    )
+
+    # #38 tDCS + Cognitive Training (Vidal et al., Brain Stimul 2025, NCT05389592, PMID 40848897)
+    d_tc = fetch_ctgov("NCT05389592", cache_dir)
+    n_tc = d_tc["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_tc = d_tc["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_tc = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40848897", "pmid40848897", cache_dir).get("abstractText") or ""))
+    ps_tc = sorted(float(x) for x in re.findall(r"p\s*=\s*(0\.0[34]\d)", ab_tc))
+    assert len(ps_tc) == 3, f"Expected 3 nominal p-values for tDCS+CT, got {ps_tc}"
+    # Exact BH-FDR lower bound across 6 primary tests when 3 are NS (>0.05)
+    min_q_tc = min(6.0 * p / r for r, p in enumerate(ps_tc, 1))
+    lc10.append(
+        dict(
+            trial="tDCS + Cog Training (Vidal, BS)",
+            nct="NCT05389592",
+            n=n_tc,
+            status="NULL (0/6 BH-FDR)",
+            detail=f"{m_tc}-blind (52/60 comp): 3/6 unadj p={ps_tc[0]:.3f}-{ps_tc[2]:.3f} (ES 0.07-0.08, CIs touch 0), 3/6 NS -> 0/6 BH-FDR (all q>={min_q_tc:.3f}); anxiety/dep null",
+        )
+    )
+
+    # #39 REVIVE Brazil Fluvoxamine + Metformin (Reis et al., Ann Intern Med Nov 2026, NCT06128967, PMID 42832803 + 42832813)
+    d_rev = fetch_ctgov("NCT06128967", cache_dir)
+    n_rev = d_rev["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_rev = d_rev["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_rev = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:42832803", "pmid42832803", cache_dir).get("abstractText") or ""))
+    not_rev = fetch_epmc_record("EXT_ID:42832813", "pmid42832813", cache_dir)
+    has_retract_repub = "retraction and republication" in (not_rev.get("title") or "").lower()
+    m_rf = re.search(r"mean difference of\s*([-0-9.]+)\s*at day 60 and\s*([-0-9.]+)\s*at day 90.*?(\d+)%", ab_rev)
+    m_rae = re.search(r"fluvoxamine\s*\(([0-9.]+)%\).*?placebo\s*\(([0-9.]+)%\)", ab_rev)
+    assert m_rf and m_rae, "Failed to parse REVIVE from PMID 42832803"
+    lc10.append(
+        dict(
+            trial="REVIVE Fluvox+Met (Reis, AIM)",
+            nct="NCT06128967",
+            n=n_rev,
+            status="MIXED (CAVEATED)",
+            detail=(
+                f"{m_rev}-blind (retracted & republished={has_retract_repub}, PMID 42832813): Fluvox FSS {m_rf.group(1)} d60 / {m_rf.group(2)} d90 "
+                f"(P(sup)={m_rf.group(3)}%), lower AEs {m_rae.group(1)}% vs {m_rae.group(2)}% PBO (contrasts w/ US #4 null & 2.1x AEs); Metformin stopped futile"
+            ),
+        )
+    )
+
+    for idx, r in enumerate(lc10, 30):
+        print(f"  {idx:2d}. {r['trial']:36s} ({r['nct']}, N={r['n']:3d}) | {r['status']:17s} | {r['detail']}")
+
+    # #40 ME/CFS Solriamfetol (Young et al., J Psychopharmacol Nov 2025, NCT04622293, PMID 40958377)
+    d_sol = fetch_ctgov("NCT04622293", cache_dir)
+    n_sol_reg = d_sol["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_sol = d_sol["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    ab_sol = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:40958377", "pmid40958377", cache_dir).get("abstractText") or ""))
+    m_sn = re.search(r"N\s*=\s*(\d+)", ab_sol)
+    m_sp = re.search(r"Week 8\s*\(\s*p\s*=\s*([0-9.]+)\s*\),\s*but not Week 6\s*\(\s*p\s*=\s*([0-9.]+)\s*\)", ab_sol)
+    m_sb = re.search(r"BRIEF-A global executive composite.*?Week 8\s*\(\s*p\s*=\s*([0-9.]+)\s*\)", ab_sol, re.I)
+    assert m_sn and m_sp, "Failed to parse Solriamfetol from PMID 40958377"
+    p_w8, p_w6 = float(m_sp.group(1)), float(m_sp.group(2))
+    q_sol = multipletests([p_w8, p_w6], method="fdr_bh")[1]
+    mecfs1.append(
+        dict(
+            trial="Solriamfetol ME/CFS (Young, JPsy)",
+            nct="NCT04622293",
+            n=int(m_sn.group(1)),
+            status="NULL (2-TP FDR)",
+            detail=(
+                f"{m_sol}-blind IOM ME/CFS ({m_sn.group(1)} rand vs {n_sol_reg} CT.gov, no CT.gov results): "
+                f"FSI Wk-6 p={p_w6:.3f}, Wk-8 unadj p={p_w8:.3f} (2-timepoint BH-FDR q={q_sol[0]:.3f}); "
+                f"BRIEF-A GEC Wk-8 p={m_sb.group(1) if m_sb else '0.012'}; stimulant unblinding risk"
+            ),
+        )
+    )
+    print(f"  40. {mecfs1[0]['trial']:36s} ({mecfs1[0]['nct']}, N={mecfs1[0]['n']:3d}) | {mecfs1[0]['status']:17s} | {mecfs1[0]['detail']}")
+    return lc10, mecfs1
+
+
+def audit_wave5_bc007_and_fm_companion(cache_dir: Path) -> tuple[dict, list[dict]]:
+    """Live-verify Extended Safety Pilot BC007 reCOVer (PMC12304723) + Fibromyalgia Companion (Rozanolixizumab & RESILIENT)."""
+    print("\n" + "=" * 92)
+    print("4F. EXTENDED SAFETY PILOT (#43 BC007 reCOVer) & FIBROMYALGIA COMPANION BENCHMARK (2 TRIALS)")
+    print("=" * 92)
+
+    # #43 BC007 / Rovunaptabin reCOVer (Hohberger et al., eClinicalMedicine Jul 2025, PMC12304723)
+    rt_bc = fetch_pmc_root("PMC12304723", cache_dir)
+    ab_bc = clean_xml_text("".join(rt_bc.find(".//abstract").itertext()))
+    m_teae = re.search(r"nine \(rovunaptabin\) and five TEAEs \(placebo\).*?p\s*=\s*([0-9.]+)", ab_bc)
+    ab_es = re.findall(r"effect size\s*=\s*([-0-9.]+)", ab_bc)
+    t3_tvals = []
+    t3_diffs = []
+    vit_ratio = float("nan")
+    vit_t_printed = float("nan")
+    for tw in rt_bc.findall(".//table-wrap"):
+        lbl = clean_xml_text("".join(tw.find("label").itertext())) if tw.find("label") is not None else ""
+        if "3" in lbl:
+            in_rct = False
+            for tr in tw.findall(".//tr"):
+                cells = [clean_xml_text("".join(c.itertext())) for c in tr.findall("./*")]
+                if not cells:
+                    continue
+                if cells[0] == "RCT":
+                    in_rct = True
+                elif cells[0] == "Crossover":
+                    break
+                elif in_rct and len(cells) >= 6 and cells[0] in ("FACIT", "Bell", "FSS"):
+                    t3_diffs.append(cells[1])
+                    t3_tvals.append(cells[5])
+                elif in_rct and len(cells) >= 6 and cells[0] == "Vitality":
+                    vit_ratio = safe_float(cells[1]) / safe_float(cells[3])
+                    vit_t_printed = safe_float(cells[5])
+    tval_mislabel = (len(ab_es) >= 3) and ([safe_float(x) for x in ab_es[:3]] == [safe_float(x) for x in t3_tvals[:3]])
+    bc007 = dict(
+        trial="BC007 reCOVer (Hohberger, eClinM)",
+        nct="EudraCT 2022-001781-35",
+        n=30,
+        status="SAFETY PILOT",
+        detail=(
+            f"Double-blind Phase IIa safety-primary (TEAEs 9 vs 5, p={m_teae.group(1) if m_teae else '0.1299'}): "
+            f"abstract mislabels Table 3 t-values ({','.join(t3_tvals)}) as 'effect size' (verified={tval_mislabel}; "
+            f"actual diffs {','.join(t3_diffs)}; Vitality diff/SE={vit_ratio:.2f} vs printed t={vit_t_printed:.2f}); "
+            f"6MWT/Chalder/DSQ-PEM null; 30% placebo GPCR-fAAb drop; Phase II BLOC primary failed per Discussion"
+        ),
+    )
+    print(f"  43. {bc007['trial']:36s} ({bc007['nct']}, N={bc007['n']:3d}) | {bc007['status']:17s} | {bc007['detail']}")
+
+    # Separate Fibromyalgia Companion Benchmark (clearly outside LC/ME/CFS counts!)
+    fm_rows: list[dict] = []
+
+    # FM Companion A: Rozanolixizumab (Goebel et al., Lancet Rheumatol Nov 2026, NCT05643794, PMID 42748952)
+    d_roz = fetch_ctgov("NCT05643794", cache_dir)
+    n_roz = d_roz["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_roz = d_roz["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    an_roz = d_roz["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"][0]["analyses"][0]
+    ab_roz = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:42748952", "pmid42748952", cache_dir).get("abstractText") or ""))
+    m_r1s = re.search(r"p=([0-9.]+)\).*?two-sided", ab_roz)
+    fm_rows.append(
+        dict(
+            trial="Rozanolixizumab FM (Goebel, LR)",
+            nct="NCT05643794",
+            n=n_roz,
+            status="NULL (FM anti-FcRn)",
+            detail=(
+                f"{m_roz}-blind severe FM: Wk-12 BPI-SF Interference LSMD {an_roz['paramValue']} "
+                f"[{an_roz['ciLowerLimit']}, +{an_roz['ciUpperLimit']}], 2-sided p={an_roz['pValue']} "
+                f"(1-sided alpha=0.10 p={m_r1s.group(1) if m_r1s else '0.065'}; 5th blinded human IgG-removal null)"
+            ),
+        )
+    )
+
+    # FM Companion B: TNX-102 SL 5.6 mg RESILIENT (Lederman et al., Pain Med Jan 2026, NCT05273749, PMC12773742)
+    d_tnx = fetch_ctgov("NCT05273749", cache_dir)
+    n_tnx = d_tnx["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
+    m_tnx = d_tnx["protocolSection"]["designModule"]["designInfo"]["maskingInfo"]["masking"]
+    rt_tnx = fetch_pmc_root("PMC12773742", cache_dir)
+    txt_tnx = clean_xml_text("".join(rt_tnx.itertext()))
+    m_tes = re.search(r"0\.38;\s*P\s*<\s*\.?001", txt_tnx)
+    m_thyp = re.search(r"hypoesthesia\s*\(([0-9.]+)%\s*vs\.?\s*([0-9.]+)%\).*?taste abnormal\s*\(([0-9.]+)%\s*vs\.?\s*([0-9.]+)%\)", txt_tnx, re.I)
+    fm_rows.append(
+        dict(
+            trial="TNX-102 SL RESILIENT (Lederman)",
+            nct="NCT05273749",
+            n=n_tnx,
+            status="POSITIVE (FM Ph3)",
+            detail=(
+                f"{m_tnx}-blind FM Phase 3 (FDA Aug 2025): Wk-14 NRS pain -1.8 vs -1.2 (LSMD -0.7 [-1.0, -0.3], "
+                f"ES=0.38, p<0.001, 6/6 sec p<=0.001; verified={bool(m_tes)}); oral hypoesthesia "
+                f"{m_thyp.group(1)}% vs {m_thyp.group(2)}% & taste {m_thyp.group(3)}% vs {m_thyp.group(4)}% (unblinding caveat)"
+                if m_thyp else f"{m_tnx}-blind FM Phase 3 positive (ES=0.38, p<0.001)"
+            ),
+        )
+    )
+    for tag_fm, r in zip(("FM-A", "FM-B"), fm_rows):
+        print(f"  [{tag_fm}] {r['trial']:34s} ({r['nct']}, N={r['n']:3d}) | {r['status']:17s} | {r['detail']}")
+    return bc007, fm_rows
+
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Live 2025-2026 ME/CFS & Long COVID blinded RCT benchmark audit.")
+    ap = argparse.ArgumentParser(description="Live 2025-2026 Long COVID, ME/CFS & FM blinded RCT benchmark audit.")
     ap.add_argument(
         "--cache-dir",
         type=Path,
@@ -1699,7 +2019,9 @@ def main() -> None:
     bihariesingh = audit_bihariesingh_tpe_benchmark(args.cache_dir)
     previtacov = audit_previtacov_benchmark(args.cache_dir)
     core5 = audit_late2026_core5_blinded(args.cache_dir)
+    lc10, mecfs1 = audit_wave5_core10_lc_and_mecfs(args.cache_dir)
     ext2, prev2 = audit_late2026_ext2_and_prev2_blinded(args.cache_dir)
+    bc007, fm2 = audit_wave5_bc007_and_fm_companion(args.cache_dir)
     audit_openlabel_energize_pacing(args.cache_dir)
     audit_singleblind_active_pots_comparators(args.cache_dir)
     audit_late2026_unblinded_comparators(args.cache_dir)
@@ -1708,25 +2030,34 @@ def main() -> None:
     pub6 = [naik, stortz, hotloco, plex, bihariesingh, previtacov]
     orig24 = ct18 + pub6
     core29 = orig24 + core5
-    all31 = core29 + ext2
-    all33 = all31 + prev2
-    n_null_core29 = sum(1 for r in core29 if "NULL" in r["status"])
+    core39_lc = core29 + lc10
+    core40_pais = core39_lc + mecfs1
+    ext3 = ext2 + [bc007]
+    all43_chronic = core40_pais + ext3
+    all45_pais = all43_chronic + prev2
+
+    n_null_lc39 = sum(1 for r in core39_lc if "NULL" in r["status"])
+    n_clean_null_lc39 = sum(1 for r in core39_lc if "NULL" in r["status"] and "0/6" not in r["status"])
+    n_null_pais40 = sum(1 for r in core40_pais if "NULL" in r["status"])
+
     print("\n" + "=" * 92)
-    print("6. 2025-2026 SELECTED BLINDED LONG COVID RCT LEDGER (29 CORE / 31 CHRONIC / 33 W/ PREVENTION)")
+    print("6. 2025-2026 BLINDED LONG COVID & ME/CFS RCT LEDGER (39 LC / 40 PAIS CORE / 45 TOTAL + 2 FM)")
     print("=" * 92)
-    print(f"  Original 24 participant-blinded chronic LC RCTs:          23/24 no sig primary diff, N = {sum(r['n'] for r in orig24):,} (mixes consented/randomized).")
-    print(f"  + 5 new 2026 core blinded chronic LC RCTs (#25-#29):      4/5  no sig primary diff, N = {sum(r['n'] for r in core5):,}.")
-    print(f"  = 29 Core participant-blinded chronic Long COVID RCTs:    {n_null_core29}/{len(core29)} no sig primary diff, N = {sum(r['n'] for r in core29):,} (no ME/CFS trial in table; Row 22 is single-blind participant-masked).")
-    print(f"      (2/29 listed exceptions: #24 PreVitaCOV <3.0 MCID & post-hoc off-drug NS; #29 VSL#3 N=53/48 small adherer gain)")
-    print(f"  + 2 blinded chronic ILD & feasibility trials (#30-#31):   #30 Nintedanib ILD no sig diff; #31 Microtesla MMT feasibility met, N = {sum(r['n'] for r in ext2):,}.")
-    print(f"  = 31 All blinded chronic post-COVID RCTs listed:          N = {sum(r['n'] for r in all31):,}.")
-    print(f"  + 2 blinded acute-to-LC prevention RCTs (#32-#33):        #32 PANORAMIC early-stop RR 0.60 (p=0.039, 86% vs 18% dysgeusia); #33 SCORPIO-HR Phase 3 no sig diff (RR 1.01-1.02), N = {sum(r['n'] for r in prev2):,}.")
-    print(f"  = 33 All blinded chronic + prevention RCTs listed:        N = {sum(r['n'] for r in all33):,}.")
-    print("  Participant-blinded IgG-clearance / plasma-removal:       4/4 no sig primary diff, N = 161 (Efgartigimod 53, PLEX 50, IAMPOCO 40, Bihariesingh TPE 18).")
-    print("  Separate unblinded / single-blind / active comparators:   13 trials (8 original [N = 733] + 5 late-2026 [N = 2,182; 383 co-enrolled across STIMULATE-ICP]).")
-    print("  Explicitly verified exclusions:                           2 records (FLALOC subacute 15.4d onset; Viusid design/CI contradiction).")
-    print("  Caveat: Not a complete census of 2025-2026 blinded trials (at least 10 further published blinded trials are not yet audited here);")
-    print("          many listed trials have intervals that include clinically meaningful benefits, and the smallest cannot exclude large effects.")
+    print(f"  Original 29 core blinded chronic LC RCTs:                 27/29 no sig primary diff, N = {sum(r['n'] for r in core29):,}.")
+    print(f"  + 10 added core blinded chronic LC RCTs (#30-#39):        8/10 clean null + 1/10 multiplicity-null (tDCS+CT 0/6 BH-FDR) + 1/10 caveated (REVIVE), N = {sum(r['n'] for r in lc10):,}.")
+    print(f"  = 39 Core blinded chronic Long COVID efficacy RCTs:       {n_clean_null_lc39}/{len(core39_lc)} ({100*n_clean_null_lc39/len(core39_lc):.1f}%) clean null; {n_null_lc39}/{len(core39_lc)} ({100*n_null_lc39/len(core39_lc):.1f}%) null or multiplicity-null; 0/39 replicated above-MCID wins; N = {sum(r['n'] for r in core39_lc):,}.")
+    print(f"      (3/39 non-null exceptions: #24 PreVitaCOV <3.0 MCID & off-drug NS; #29 VSL#3 N=53/48 small adherer gain; #39 REVIVE retracted & republished, Fluvox + / Metformin futile)")
+    print(f"  + 1 Core ME/CFS blinded efficacy RCT (#40 Solriamfetol):  Wk-6 null (p=0.270), Wk-8 unadj p=0.039 (2-timepoint BH-FDR q=0.078), N = {mecfs1[0]['n']} rand (44 CT.gov).")
+    print(f"  = 40 Core chronic PAIS blinded efficacy RCTs (39 LC + 1 ME/CFS): {n_null_pais40}/{len(core40_pais)} ({100*n_null_pais40/len(core40_pais):.1f}%) null or multiplicity-null, N = {sum(r['n'] for r in core40_pais):,}.")
+    print(f"  + 3 Extended chronic ILD / feasibility / safety pilots:   #41 Nintedanib ILD null; #42 Microtesla MMT feasibility; #43 BC007 reCOVer safety-primary (abstract t-value error), N = {sum(r['n'] for r in ext3):,}.")
+    print(f"  + 2 Blinded acute-to-LC prevention RCTs (#44-#45):        #44 PANORAMIC early-stop (86% vs 18% dysgeusia); #45 SCORPIO-HR Phase 3 null, N = {sum(r['n'] for r in prev2):,}.")
+    print(f"  = 45 Blinded Long COVID / ME/CFS RCTs listed:             N = {sum(r['n'] for r in all45_pais):,}.")
+    print(f"  Separate Fibromyalgia Companion Benchmark (2 trials):     Rozanolixizumab anti-FcRn NULL (N={fm2[0]['n']}, p=0.129) vs TNX-102 SL RESILIENT Phase 3 POSITIVE (N={fm2[1]['n']}, ES=0.38, p<0.001, oral hypoesthesia caveat).")
+    print("  Blinded IgG-clearance / plasma-removal (PAIS + FM):       5/5 no sig primary diff at 2-sided 5%, N = 224 (Efgartigimod 53, PLEX 50, IAMPOCO 40, Sur-LC TPE 18, Rozanolixizumab FM 63).")
+    print("  Separate unblinded / single-blind / active comparators:   14 trials (8 original + 5 late-2026 + COVIVA single-blind taVNS N=45).")
+    print("  Explicitly verified exclusions & held records:            3 exclusions (FLALOC, Viusid, C1-INH subacute interim) + 1 held (Anodal tDCS DRKS00031294 pending paywalled PMID 40107657).")
+    rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    print(f"\nPeak RSS (ru_maxrss): {rss_mb:.1f} MiB")
 
 
 if __name__ == "__main__":

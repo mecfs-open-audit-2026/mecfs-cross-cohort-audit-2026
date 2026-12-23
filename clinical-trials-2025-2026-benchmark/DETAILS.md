@@ -1,12 +1,12 @@
-# Detailed Verification Notes: 2025–2026 Blinded Long COVID RCT Benchmark
+# Detailed Verification Notes: 2025–2026 Blinded Long COVID & ME/CFS RCT Benchmark
 
-This document holds the full inclusion rules, the list of at least ten further
-published 2025–2026 blinded trials not yet audited here, upstream source links,
-expanded trial verification notes (29 listed core chronic / 31 all chronic / 33
-with acute-prevention), all 13 separate unblinded or assessor-blinded comparator
-trials, and explicitly verified exclusions summarized in [README.md](README.md).
-No ME/CFS trial is in the 29-trial table. Research use only; not clinical
-advice.
+This document holds the full inclusion rules, upstream source links, expanded trial
+verification notes (39 core chronic Long COVID + 1 ME/CFS = 40 core PAIS trials; 43
+all chronic PAIS; 45 including acute-prevention; plus a separate 2-trial Fibromyalgia
+companion benchmark), all 14 separate unblinded or single-blind comparator trials,
+3 explicitly verified exclusions, and 1 secondary-only record held pending its
+paywalled primary letter, backing [README.md](README.md). Research use only; not
+clinical advice.
 
 ## Inclusion Rules, Coverage Limits, and Upstream Sources
 
@@ -16,82 +16,42 @@ advice.
   and randomized counts):** Interventional, randomized, double-, triple-, or
   quadruple-masked efficacy trials targeting Long COVID or PASC whose primary
   results were first posted to ClinicalTrials.gov from January 1, 2025 onward.
-  None of the 27 ClinicalTrials.gov records behind this table lists ME/CFS or
-  chronic fatigue syndrome in its conditions field (Row 19 lists "post-viral
-  fatigue syndrome" in a post-COVID trial; the registry's automated subject
-  tagging adds "Fatigue Syndrome, Chronic" to Rows 19 and 24; Row 29 excluded
-  people with an ME/CFS diagnosis). Excludes feasibility-only `NCT05946551`,
-  platform master records `NCT05595369` and `NCT06305780`, non-target POTS
-  trials, non-randomized or single-arm studies, and unblinded, assessor-blinded,
-  or active-dose comparator trials audited separately below. Trial #1
-  (`RECOVER-VITAL`, `NCT05965726`) is also checked against its peer-reviewed
-  *Lancet Infectious Diseases* publication (`PMC13673146`, Baden et al., Aug 31,
-  2026; erratum `PMID 42962684` Dec 2026 indexed, not yet read).
-- **Published or preprint core participant-blinded chronic benchmarks (11
-  trials, N = 1,513; total 29 listed core chronic trials, N = 4,244):** Six
-  original 2025–2026 benchmarks (`#19–#24`, N = 671; note Row 22, Stortz
-  `IAMPOCO`, `NCT05841498`, is single-blind participant-masked crossover) plus
-  five 2026 double-, triple-, or quadruple-blind chronic Long COVID RCTs
-  (`#25–#29`, N = 842). Zero trials are double-counted (`#14 AER002` is in the
-  18 CT.gov records; `#19 Naik LDN` *medRxiv* Oct 26, 2026 is already Trial
-  #19). Published journal rows were not selected by a systematic census; see the
-  known unaudited trials below.
-- **Extended blinded chronic ILD and feasibility pilots (2 trials, `#30–#31`,
-  N = 133; total 31 listed chronic trials, N = 4,377):** Post-COVID interstitial
-  lung disease (`Nintedanib`, `NCT04619680`, N = 103, no significant difference)
-  and feasibility-primary home radiofrequency magnetic therapy (`Microtesla
-  MMT`, `NCT06739668`, N = 30, feasibility primary met).
-- **Blinded acute-COVID-to-Long-COVID prevention trials (2 trials, `#32–#33`,
-  N = 2,032; total 33 listed blinded trials, N = 6,409):** Distinct
-  acute-infection (`<= 5` days from onset) prevention setting (`PANORAMIC
-  Norway` N = 144, early stop with RR = 0.60, p = 0.039 amid 86% vs 18%
-  taste/smell disturbance; `SCORPIO-HR` N = 1,888 mITT, no significant
-  difference).
-
-### Published 2025–2026 Blinded Trials Not Yet Audited Here (Minimum 10)
-
-This table is not a complete census of 2025–2026 blinded trials. Screening
-PubMed and trial registries identifies at least ten further published blinded,
-placebo- or sham-controlled Long COVID or ME/CFS trials not yet in the script
-(summaries below are from abstracts and registry records only; full texts should
-be checked against the inclusion rule before adding):
-
-1. **`REVIVE` (`NCT06128967`, fluvoxamine and metformin, quadruple-masked, 399
-   adults with fatigue 90 days to 24 months post-infection):** The first *Annals
-   of Internal Medicine* report was retracted and republished (online Oct 6,
-   2026; Nov 2026 issue; republished article `PMID 42832803`, DOI
-   `10.7326/ANNALS-26-02144`; notice `PMID 42832813`, not yet read so the reason
-   for correction is not stated here). Republished abstract reports fluvoxamine
-   vs placebo Fatigue Severity Scale mean difference -0.43 at day 60 and -0.58
-   at day 90, each with "posterior probability of superiority of 99%", metformin
-   "inconclusive" (dose changed, arm stopped for futility), and conclusion
-   "shows potential".
-2. **Solriamfetol in ME/CFS (`NCT04622293`, `PMID 40958377`, *J
-   Psychopharmacol* 2025, triple-masked, 38 randomized):** Primary Fatigue
-   Symptom Inventory severity subscale p = 0.039 at week 8 and p = 0.270 at
-   week 6 (registry names the instrument without specifying subscale); the
-   authors' preprint gives the interference subscale as -1.11 (-2.59 to +0.38),
-   p = 0.138.
-3. **`PAX LC` (`NCT05668091`, `PMID 40188838`, *Lancet Infect Dis* 2025,
-   double-blind, 100 people):** -0.55 (-2.32 to +1.21), p = 0.54.
-4. **Colchicine (`CTRI/2021/11/038234`, `PMID 41114999`, *JAMA Intern Med* 2025,
-   double-blind, 346 analyzed):** 6-minute walk +5.59 m (-9.00 to +20.18),
-   p = 0.45.
-5. **Metformin or ursodeoxycholic acid (`KCT0009342`, `PMID 41771135`, *Ann
-   Intern Med* 2026, double-blind, 396 randomized):** Recovery 63.6%, 68.2%, and
-   68.2% (placebo).
-6. **Donepezil (`jRCT2031220510`, `PMID 40094666`, *JAMA Netw Open* 2025,
-   double-blind, 110 analyzed):** 0.34 (-2.23 to +2.91), p = 0.79.
-7. **Oxaloacetate (`NCT05840237`, triple-masked, 69 people):** Abstract reports
-   no significant difference on its registered primary outcome.
-8. **Brain stimulation with cognitive training (`NCT05389592`, quadruple-masked,
-   60 people):** Six primary tests; abstract reports greater improvement on
-   three test measures (p = 0.034 to 0.046), "but not in tests evaluating other
-   domains".
-9. **Four-arm hyperbaric and normobaric oxygen (`PMID 40544138`, 101 people):**
-   Abstract reports "no significant differences ... between any groups".
-10. **Cranial electrotherapy vs sham (`PMID 40706565`, 40 people):** No
-    difference, p = 0.82.
+  Excludes feasibility-only `NCT05946551`, platform master records `NCT05595369`
+  and `NCT06305780`, non-target POTS trials, non-randomized or single-arm studies,
+  and unblinded, assessor-blinded, or active-dose comparator trials audited
+  separately below. Trial #1 (`RECOVER-VITAL`, `NCT05965726`) is also checked
+  against its peer-reviewed *Lancet Infectious Diseases* publication
+  (`PMC13673146`, Baden et al., Aug 31, 2026; erratum `PMID 42962684` Dec 2026
+  indexed, not yet read).
+- **Published or preprint core participant-blinded chronic PAIS benchmarks (22
+  trials: 21 Long COVID `#19–#39`, N = 3,297 -> 39 core chronic LC, N = 6,028;
+  plus 1 ME/CFS `#40`, N = 38 randomized -> 40 core chronic PAIS, N = 6,066):**
+  Six original 2025–2026 benchmarks (`#19–#24`, N = 671; note Row 22, Stortz
+  `IAMPOCO`, `NCT05841498`, is single-blind participant-masked crossover), five
+  2026 core chronic Long COVID RCTs (`#25–#29`, N = 842), ten newly audited
+  2025–2026 chronic Long COVID RCTs (`#30–#39`, N = 1,784, zero duplicates), and
+  one IOM-2015 ME/CFS trial (`#40 Solriamfetol`, N = 38 randomized / 44 CT.gov).
+  Published journal rows outside ClinicalTrials.gov are not guaranteed to be an
+  exhaustive global census.
+- **Extended blinded chronic ILD, feasibility, and safety-primary pilots (3
+  trials, `#41–#43`, N = 163; total 43 chronic PAIS trials, N = 6,229):**
+  Post-COVID interstitial lung disease (`Nintedanib`, `NCT04619680`, N = 103,
+  null), feasibility-primary home radiofrequency magnetic therapy (`Microtesla
+  MMT`, `NCT06739668`, N = 30, feasibility met), and safety-primary Phase IIa
+  `BC007 / Rovunaptabin reCOVer` (`EudraCT 2022-001781-35`, `PMC12304723`,
+  N = 30, TEAEs primary p = 0.130, with verified abstract t-value mislabeling).
+- **Blinded acute-COVID-to-Long-COVID prevention trials (2 trials, `#44–#45`,
+  N = 2,032; total 45 listed PAIS trials, N = 8,261):** Distinct acute-infection
+  (`<= 5` days from onset) prevention setting (`PANORAMIC Norway` N = 144, early
+  stop with RR = 0.60, p = 0.039 amid 86% vs 18% dysgeusia on plain placebo;
+  `SCORPIO-HR` N = 1,888 mITT, null).
+- **Separate Fibromyalgia Companion Benchmark (2 trials, N = 520; strictly
+  excluded from PAIS denominators):** `Rozanolixizumab` (`NCT05643794`, N = 63,
+  quadruple-blind anti-FcRn, two-sided p = 0.129 null — fifth blinded human
+  IgG/plasma-removal null alongside `#10`, `#21`, `#22`, `#23`) contrasted with
+  pivotal Phase 3 `TNX-102 SL 5.6 mg` (`RESILIENT`, `NCT05273749`, N = 457,
+  quadruple-blind, ES = 0.38, p < 0.001, FDA-approved Aug 2025, with local oral
+  hypoesthesia unblinding caveat).
 
 ### Companion Deep-Audit Module
 
@@ -315,23 +275,116 @@ points higher in Fluvoxamine (Welch p = 0.0273), post-randomization dropout was
 
 ---
 
-## 5. Extended Blinded Chronic (`#30–#31`) and Acute-Prevention (`#32–#33`) Trials
+## 5. Ten Additional Core Long COVID (`#30–#39`), ME/CFS (`#40`), Extended Pilots (`#41–#43`), Acute Prevention (`#44–#45`), and Fibromyalgia Companion (`FM-A`, `FM-B`)
 
-Described individually because these four trials have distinct populations or
+### 5.1 Newly Audited Core Chronic Long COVID (`#30–#39`, N = 1,784) and ME/CFS (`#40`, N = 38)
+
+1. **#30 `PAX LC` (Sawano et al., *Lancet Infect Dis* Aug 2025, `NCT05668091`,
+   `PMID 40188838`, N = 100, quadruple-blind):** 15-day nirmatrelvir-ritonavir vs
+   ritonavir-placebo. Primary Day-28 `PROMIS-29 PHSS` adjusted difference -0.55
+   (-2.32 to +1.21, p = 0.54; drug +0.45 vs placebo +1.01). Drug-related TEAEs
+   76% (35/46) vs 55% (27/49), driven by dysgeusia; 0 SAEs.
+2. **#31 `India Colchicine` (Bassi et al., *JAMA Intern Med* Dec 2025,
+   `CTRI/2021/11/038234`, `PMC13374639`, N = 346 mITT, double-blind):** 26 weeks
+   of colchicine across 8 hospitals. Primary 52-week `6MWT` +35.5 vs +29.96 m,
+   difference +5.59 m (-9.00 to +20.18, p = 0.45). All predefined PROs and
+   inflammatory markers null; tiny non-clinical `FEV1/FVC` difference +0.04
+   (p = 0.001).
+3. **#32 `Korea Metformin / UDCA` (Lim et al., *Ann Intern Med* Apr 2026,
+   `KCT0009342`, `PMID 41771135`, N = 396, double-blind 1:1:1):** 14 days of
+   metformin (1,500 mg/d), UDCA (900 mg/d), or double placebo (mean 9.8 months
+   post-infection). Week-8 PASC recovery 63.6% (84/132) metformin, 68.2% (90/132)
+   UDCA vs 68.2% (90/132) placebo; score changes -10.05 and -10.62 vs -10.43.
+4. **#33 `Japan Donepezil` (Nakamura et al., *JAMA Netw Open* Mar 2025,
+   `jRCT2031220510`, `PMC11915061`, N = 120 enrolled / 110 analyzed,
+   double-blind):** 3 weeks of low-dose donepezil (3–5 mg/d). Primary Week-3
+   `CFQ` adjusted difference +0.34 (-2.23 to +2.91, p = 0.79); all Week-3 and
+   Week-8 secondary outcomes null; 0 SAEs. A 2026 SITH-1 subgroup report
+   (`PMC13275412`, n = 73) is post-hoc.
+5. **#34 `Swiss PYCNOVID` (Kopp et al., *medRxiv* Jun 20, 2025 preprint, DOI
+   `10.1101/2025.06.12.25329489`, `NCT05890534`, N = 153, quadruple-blind):**
+   12 weeks of Pycnogenol 200 mg/d in chronic Long COVID (median 101 weeks).
+   Primary Week-12 `EQ-VAS` unadjusted +5.4 vs +7.9 placebo; adjusted β = +0.54
+   (-3.45 to +4.54, p = 0.79); all secondaries null; AEs 31 vs 18. Tagged
+   explicitly as preprint (secondary validation papers appeared in *PLoS One* and
+   *BMJ Open* in 2026).
+6. **#35 `REGAIN Oxaloacetate` (Vernon et al., *Front Neurosci* 2025,
+   `NCT05840237`, `PMC12313680`, N = 69 randomized of 100 target [70 on CT.gov],
+   triple-blind):** Distinct from ME/CFS `RESTORE-ME`. Primary Day-42 `CFQ`
+   -7.36 ± 1.40 vs -6.63 ± 1.38 (t = -0.38, p = 0.710, d = -0.093; 0/11 items
+   significant). Terra Biological funded and co-authored; TEAEs 43% vs 29%;
+   abstract emphasizes secondary Day-21 `DSQ-SF` and baseline-imbalanced
+   `RAND-36` Energy (RM-ANOVA interaction p = 0.44).
+7. **#36 `4-Arm HBOT / NBO` (D'hoore et al., *Diving Hyperb Med* Jun 2025,
+   `PMID 40544138`, `PMC12267068`, N = 101, double-blind):** Distinct from
+   `HOT-LoCO` (#20). Four chamber pressure/O2 arms (2.5/1.0 ATA × 100%/40%/21%
+   O2, 10 sessions): no significant differences between any arms on symptom
+   scales, 6MWT, or 5 neurocognitive tests. PMC XML contains abstract only (PDF
+   full text; no trial registry ID listed in Medline metadata).
+8. **#37 `CES` (Kroll et al., *Respiration* 2025, `NCT05126511`, `PMID 40706565`,
+   N = 40, triple-blind):** 21-day sham cranial electrotherapy adjunct during
+   rehab. Primary Day-21 `BAI` between-group p = 0.82 (anxious BAI >= 16 subgroup
+   n = 20: p = 0.69). Small single-centre pilot focused on anxiety.
+9. **#38 `tDCS + Cognitive Training` (Vidal et al., *Brain Stimul* 2025,
+   `NCT05389592`, `PMID 40848897`, N = 60 randomized / 52 analyzed,
+   quadruple-blind):** 20 sessions of active vs sham prefrontal tDCS + app CT.
+   Six primary neuropsychological tests: 3 of 6 nominally p = 0.034, 0.039, 0.046
+   (ES = 0.07–0.08, CIs touch 0.00) and 3 of 6 non-significant -> exact
+   Benjamini-Hochberg lower bound across all 6 tests is `q >= 0.092` (0 of 6 pass
+   5% FDR). Anxiety and depression null; blinding intact (p > 0.20); eligibility
+   listed "within past 6 months" on CT.gov (chronicity `>= 12` weeks should be
+   confirmed in paywalled full text).
+10. **#39 `REVIVE Brazil` (Reis et al., *Ann Intern Med* Nov 2026, `NCT06128967`,
+    `PMID 42832803`, Retraction & Republication Notice `PMID 42832813`, N = 399,
+    quadruple-blind adaptive):** 90 days to 24 months post-infection. Fluvoxamine
+    100 mg BID vs extended-release metformin (750 -> 500 mg BID, stopped for
+    futility and AEs 45.1%/42.5%) vs placebo. Fluvoxamine `FSS` mean difference
+    -0.43 at Day 60 and -0.58 at Day 90 (posterior probability of superiority
+    99%). Major caveats: retracted and republished over unreported metformin dose
+    changes (`PMID 42832813`), and reported lower AEs on fluvoxamine (24.0%) than
+    placebo (35.5%) — opposite to US quadruple-blind fluvoxamine `#4 NCT05874037`
+    (null p = 0.133, 2.1x higher AEs 37.9% vs 18.3%).
+11. **#40 `Solriamfetol ME/CFS` (Young et al., *J Psychopharmacol* Nov 2025,
+    `NCT04622293`, `PMID 40958377`, N = 38 randomized [44 on CT.gov; CT.gov
+    results not posted], triple-blind Phase 4):** IOM-2015 ME/CFS adults. Primary
+    `FSI` tested at two timepoints with unadjusted t-tests: Week 6 null
+    (p = 0.270), Week 8 nominally positive (p = 0.039) -> two-timepoint BH-FDR
+    `q = 0.078`. Secondary `BRIEF-A GEC` Week 8 p = 0.012 (metacognition p = 0.004,
+    behavioral regulation p = 0.574). Stimulant/wakefulness AEs (sleep loss,
+    headache) pose unblinding risk.
+
+### 5.2 Extended Blinded Chronic (`#41–#43`) and Acute-Prevention (`#44–#45`) Trials
+
+Described individually because these five trials have distinct populations or
 primary aims:
 
-- **#30 `Nintedanib Post-COVID ILD` (`NCT04619680`, `PMID 42316804`, *Ann Am
+- **#41 `Nintedanib Post-COVID ILD` (`NCT04619680`, `PMID 42316804`, *Ann Am
   Thorac Soc* Jun 18, 2026, 103 of 170 target, triple-blind):** Stopped early;
   primary Day-180 FVC change showed no significant difference (+147.55 vs
   +167.72 mL, diff -20.17 mL [-138.54, +98.20]), as did CT fibrosis (-0.43
   [-3.34, +2.47]), 6MWD, DLCO, and PROs.
-- **#31 `Microtesla MMT Pilot` (`NCT06739668`, `PMC13644367`, *Brain Commun*
+- **#42 `Microtesla MMT Pilot` (`NCT06739668`, `PMC13644367`, *Brain Commun*
   Sep 28, 2026, N = 30, 2:1 sham, quadruple-blind):** Primary endpoint was
   feasibility/safety and was met (100% treatment adherence among completers, 0
   device AEs). Exploratory Week-8 cognitive subtests gave unadjusted p = 0.026,
   0.044, and 0.049 across a multi-test battery; between-group anxiety change
   showed no significant difference (p = 0.057).
-- **#32 `PANORAMIC Norway` (Oppegaard et al., *Lancet Infect Dis* Jul 16, 2026,
+- **#43 `BC007 / Rovunaptabin reCOVer` (Hohberger et al., *eClinicalMedicine*
+  Jul 2025, `EudraCT 2022-001781-35` / `DRKS00032237`, `PMC12304723`, N = 30,
+  double-blind Phase IIa + crossover):** Primary and co-primary endpoints were
+  **safety (TEAEs at Day 28 and Day 70)** (9 vs 5 events, 43% vs 19%, p = 0.130),
+  placing it in extended safety pilots rather than core efficacy trials. Direct
+  check of `PMC12304723` Table 3 confirms a verbatim abstract mislabeling: the
+  abstract reports `FACIT (effect size = 2.10, p = 0.0378)`, `Bell (effect size =
+  3.64, p = 0.0004)`, and `FSS (effect size = -2.66, p = 0.0088)`, whereas Table 3
+  shows 2.10, 3.64, and -2.66 are the **t-values** (actual baseline-adjusted mean
+  differences are +2.91, +7.54, and -0.43; Table 3's `"SD"` column matches SE, and
+  `SF-36 Vitality` prints `t = 2.97` despite `6.65 / 1.65 = 4.03`). Secondary
+  objective `6MWT`, `Chalder`, `DSQ-PEM`, and `Borg` were all null; 30% (9/30) of
+  placebo-first patients turned GPCR-fAAb negative by Day 7 without BC007; and the
+  Discussion notes that Berlin Cures' larger Phase II `BLOC` trial (`NCT05911009`)
+  failed its primary endpoint.
+- **#44 `PANORAMIC Norway` (Oppegaard et al., *Lancet Infect Dis* Jul 16, 2026,
   `NCT05852873`, `PMID 42462744`, 144 randomized / 143 evaluated of 2,000
   planned, triple-blind):** Acute-phase (`<= 5` days onset) 5-day Paxlovid vs
   plain placebo to prevent 3-month Long COVID. Stopped prematurely at 7.2%
@@ -340,7 +393,7 @@ primary aims:
   a plain rather than ritonavir-matched placebo produced taste/smell disturbance
   in 57 of 66 (86%) vs 14 of 78 (18%, exact Fisher p = 4.5e-17), creating
   substantial functional unblinding risk on a self-reported outcome.
-- **#33 `SCORPIO-HR / ACTIV-2d` (*Antimicrob Agents Chemother* Dec 9, 2026,
+- **#45 `SCORPIO-HR / ACTIV-2d` (*Antimicrob Agents Chemother* Dec 9, 2026,
   `NCT05305547`, `PMID 43158688`, 1,888 mITT of 2,093 randomized,
   double-blind):** Large Phase 3 acute-phase (`<= 5` days onset) 5-day
   ensitrelvir vs placebo prevention trial. Prespecified Long COVID outcomes
@@ -349,13 +402,36 @@ primary aims:
   (214/943), RR = 1.01 (0.85–1.19). A post-hoc baseline viral-culture-positive
   subgroup had Week-24 RR = 0.74 (0.57–0.97).
 
+### 5.3 Separate Fibromyalgia Companion Benchmark (2 Trials, N = 520)
+
+Kept strictly outside the Long COVID / ME/CFS counts for mechanistic comparison:
+
+- **FM-A `Rozanolixizumab` (Goebel et al., *Lancet Rheumatol* Nov 2026,
+  `NCT05643794`, `PMID 42748952`, CT.gov results posted Jul 2025, N = 63,
+  quadruple-blind Phase 2A):** Anti-FcRn IgG depletion in severe fibromyalgia.
+  Primary Week-12 `BPI-SF` Interference LSMD -0.54 (-1.24 to +0.16), two-sided
+  p = 0.129 (met exploratory one-sided α = 0.10 threshold at p = 0.065; authors
+  conclude "did not demonstrate broad efficacy"). Directly parallels the four
+  blinded Long COVID / POTS IgG- or plasma-removal trials (`#10 Efgartigimod`,
+  `#21 PLEX`, `#22 IAMPOCO`, `#23 Sur-Long-Covid TPE`), making 5 of 5 blinded
+  human IgG-removal trials null at two-sided 5% (N = 224 combined).
+- **FM-B `TNX-102 SL 5.6 mg (RESILIENT)` (Lederman et al., *Pain Med* Jan 2026,
+  `NCT05273749`, `PMC12773742`, FDA approved Aug 15, 2025, N = 457,
+  quadruple-blind Phase 3):** Bedtime sublingual cyclobenzaprine targeting
+  nonrestorative sleep. Primary Week-14 daily NRS pain -1.8 vs -1.2 (LSMD -0.7
+  [-1.0, -0.3], ES = 0.38, p < 0.001) and 6 of 6 key secondaries (PGIC, FIQR,
+  PROMIS Sleep & Fatigue) p <= 0.001. Local oral TEAEs (oral hypoesthesia 23.4%
+  vs 0.4%, abnormal taste 11.3% vs 0.9%, oral paresthesia 6.9% vs 0.9%) create
+  unblinding risk; serves as an essential positive-control comparator showing
+  that blinded symptom trials can succeed in fibromyalgia.
+
 ---
 
-## 6. Separate Unblinded, Single-Blind, and Active-Dose Comparators (13 Trials)
+## 6. Separate Unblinded, Single-Blind, and Active-Dose Comparators (14 Trials)
 
-These 13 trials are excluded from the blinded ledger because participants were
-not masked to a placebo or sham control (or, in #11 `PAuSing-pCF`, audited as a
-single-blind sham comparator alongside late-2026 trials).
+These 14 trials are excluded from the double-blind core ledger because participants
+were not masked to a placebo or sham control (or, in #11 `PAuSing-pCF` and #14
+`COVIVA taVNS`, explicitly conducted as single-blinded sham pilots).
 
 ### 6.1 Original 8 Comparators (N = 733)
 
@@ -424,10 +500,16 @@ single-blind sham comparator alongside late-2026 trials).
     working memory showed no significant difference (beta = +1.59 [-1.30,
     +4.48], p = 0.278) with zero self-report gains; secondary active vs sham
     tDCS showed nominal working memory improvement.
+14. **`COVIVA taVNS` (Gierthmuehlen et al., *Neurol Ther* Jun 2026,
+    `DRKS00031974`, `PMC13172187`, `PMID 41926033`, N = 45, explicitly
+    single-blinded sham pilot):** 1:1:1 sham vs sub-threshold vs above-threshold
+    auricular vagal stimulation for 4 weeks. Adherence met (`>80%`, 236 min/day),
+    with no statistically significant differences between active and sham groups
+    on co-primary `MFI-20` fatigue or secondary scales.
 
 ---
 
-## 7. Explicitly Verified Exclusions
+## 7. Explicitly Verified Exclusions (3 Records) and Held Record (1)
 
 - **`FLALOC` Epicatechin (`NCT06064838`, `PMC12941747`, *J Clin Med* Feb 13,
   2026, N = 46):** Excluded from the chronic Long COVID ledger because Table 1
@@ -442,6 +524,22 @@ single-blind sham comparator alongside late-2026 trials).
   mathematically inconsistent statistics (`MD -1.23; 95% CI -2.41 to -0.005;
   p < 0.001`, whereas a 95% CI ending at -0.005 implies two-sided p = 0.0450,
   not < 0.001).
+- **`C1-INH / Ruconest` (Melamed et al., *Front Neurol* 2025, `NCT04705831`,
+  `PMC12631290`, `PMID 41281561`, N = 36 interim):** Excluded because verbatim
+  Results state enrollment was "between 4 weeks and 3 months for all patients"
+  (100% subacute, failing the `>= 12`-week chronic rule) and this is an unpowered
+  Phase 1 descriptive interim analysis ("no sample size calculation was
+  conducted") with zero between-arm statistical tests (within-arm placebo FSS
+  changed 1.3 pts p = 0.066 vs C1-INH 0.6 pts p = 0.534), Pharming funding and
+  medical writing, and self-contradictory SAE prose ("No SAEs were observed...
+  One SAE (fatigue) was observed in the Arm 2 placebo group").
+- **Held pending primary letter — `Anodal tDCS Magdeburg` (Mischke et al.,
+  `DRKS00031294`, N = 40):** The open 2026 paper (`PMC12849268`, *BMC Neurosci*
+  Jan 2026) explicitly states it reports secondary state-fatigue outcomes only
+  (all null on subjective VAS and behavioral AX-CPT/Go-NoGo) and cites a
+  paywalled *Brain Stimulation* 2025 letter (`PMID 40107657`, no PubMed abstract)
+  for the primary trait-fatigue outcome. Held out of the core count until the
+  primary letter is directly verified.
 
 ---
 
