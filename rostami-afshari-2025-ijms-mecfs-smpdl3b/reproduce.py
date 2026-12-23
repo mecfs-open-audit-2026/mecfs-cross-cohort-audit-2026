@@ -10,26 +10,30 @@ Public data (no individual-level participant data deposited):
     Supplementary Tables S1-S2 and Supplementary Figure S1).
 
 Independently parses the live primary XML and supplementary PDF and recomputes:
-  1. Table 5 endophenotype lipid correlations: impossible FDR values > 1.0 in the
-     intermediate stratum (reconstructing exact integer ranks 5, 6, 20, 29, 30, 45
-     via unsorted uncapped p * 50 / rank), non-monotonic FDRs across all three
-     strata, identical (r, p) pairs with different FDRs, undefined continuous
-     cutoff gaps [15, 16) and (46, 47), back-calculated strata sizes (two small
-     outer groups and a larger middle group), and null mechanical coupling between
-     X and Y/X under independent lognormal variables.
+  1. Table 5 endophenotype lipid correlations: adjusted values > 1.0 in the
+     intermediate stratum matching the standard Benjamini-Hochberg step
+     (p * 50 / rank, ranks 5, 6, 20, 29, 30, 45) before its cap at 1.0 and
+     monotonicity step (finishing the step changes no significance call),
+     pre-monotonicity pairs in Low and High, cutoff gap around exact 15 ng/mL
+     (gap 46-47 vanishes if rounded to whole numbers), back-calculated strata
+     sizes (two small outer groups and a larger middle group), and null
+     mechanical coupling between X and Y/X under independent lognormal variables.
   2. Table 2 multiple linear regression: deterministic Cockcroft-Gault circularity
-     (Monte Carlo linear R^2 of Creatinine + Age + Sex alone), degrees-of-freedom
-     mismatch between Table 2 and Section 2.3 text (implying that a few patients
-     were left out), and truncated 1,5-anhydrosorbitol 95% CI upper bound.
-  3. Uncalibrated NMR creatinine scale (0.116 / 0.110 mM) and Cockcroft-Gault
-     sex-constant decomposition, plus Welch vs Student t-tests on Section 2.2
-     means and SEMs (clearance and urinary/plasma SMPDL3B ratio).
-  4. Table 3 multiple testing (0/18 BH-FDR), Table 4 Welch t-tests and
-     non-monotonic adjusted p-values (L-glutamine vs L-kynurenine), Table 1 vs
-     Table S2 impossible illness duration arithmetic (10.87 yr below both sex
-     subgroup means 13 and 14 yr -> weighted 13.34 yr), Table S1 control allergy
-     denominator error (not computed on the control group's size), Table 1
-     BMI p = 0.60 anomaly (25.0 vs 25.0), and exact noncentral-t MDE80 power.
+     (Monte Carlo linear R^2 of Creatinine + Age + Sex alone), minor
+     degrees-of-freedom mismatch between Table 2 and Section 2.3 text (implying
+     that a few patients were left out), and truncated 1,5-anhydrosorbitol
+     95% CI upper bound.
+  3. Plasma creatinine (0.116 / 0.110 mM; calibration not described in article
+     text) and Cockcroft-Gault sex-constant decomposition from printed group
+     figures, plus Welch vs Student t-tests on Section 2.2 means and SEMs
+     (exact test choice is not settled in the article text).
+  4. Reference Table 3 BH-FDR check (0/18; no adjustment claimed), Table 4 Welch
+     t-tests (6/7 mass-spec rows < 0.05; L-kynurenine p = 0.111; NMR citrate
+     cannot be judged from rounded values) and L-glutamine vs L-kynurenine
+     ordering slip, three small table slips (illness duration 10.87 yr vs
+     subgroup means 13 and 14 yr -> weighted 13.34 yr; Table S1 control allergy
+     rate not computed on control group size; Table 1 BMI p = 0.60 for 25.0 vs
+     25.0), and exact noncentral-t MDE80 power.
 
 Privacy & scope: Summary-table mathematical audit only; no individual-level raw
 data are publicly deposited. Zero raw participant or sample IDs, zero small-cell
@@ -251,14 +255,14 @@ def main() -> None:
     print(f"Parsed {len(tables)} XML tables ({', '.join(tables.keys())}) and {len(si_text)} chars from SI PDF.")
 
     # =========================================================================
-    # 1. Table 5: Impossible FDR > 1.0, exact unsorted rank reconstruction,
-    #    back-calculated strata n, cutoff gaps, and X vs Y/X coupling
+    # 1. Table 5: Unfinished BH step (p * 50 / rank), back-calculated strata,
+    #    cutoff gap at exact 15, and X vs Y/X coupling
     # =========================================================================
     print("\n=== 1. Table 5 SMPDL3B Endophenotype Lipid Correlations Audit ===")
     t5_rows = tables["Table 5"]
     hdr_cutoffs = " | ".join(t5_rows[0][1:])
     print(f"Published Table 5 stratum headers: {hdr_cutoffs}")
-    print("Continuous cutoff gaps left undefined: [15, 16) ng/mL and (46, 47) ng/mL.")
+    print("Cutoffs (<15, 16-46, >=47 ng/mL): gap 46-47 vanishes if rounded to whole numbers, while exact 15 stays unassigned.")
 
     t5_parsed = []
     for row in t5_rows[2:]:
@@ -266,7 +270,7 @@ def main() -> None:
         vals = [parse_float(x) for x in row[1:10]]
         t5_parsed.append((lipid, *vals))
 
-    print("\nIntermediate stratum (16-46 ng/mL) — impossible FDR > 1.0 and exact rank = 50 / (FDR / p):")
+    print("\nIntermediate stratum (16-46 ng/mL) — values matching unfinished BH step p*50/rank (rank = 50 / (FDR / p)):")
     mid_gt1 = 0
     for lipid, lr, lp, lf, mr, mp, mf, hr, hp, hf in t5_parsed:
         ratio = mf / mp
@@ -352,9 +356,9 @@ def main() -> None:
     )
 
     # =========================================================================
-    # 3. Section 2.2 NMR Creatinine, CG Decomposition & Welch vs Student Tests
+    # 3. Section 2.2 Creatinine, CG Decomposition & Welch vs Student Tests
     # =========================================================================
-    print("\n=== 3. NMR Creatinine Scale, CG Sex Constant & Section 2.2 Welch Tests ===")
+    print("\n=== 3. Creatinine Scale, CG Sex Constant & Section 2.2 Welch Tests ===")
     for name, m1, se1, m2, se2, p_rep in [
         ("Plasma Creatinine (mM)", 0.116, 0.003, 0.110, 0.010, 0.364),
         ("Urinary/Plasma SMPDL3B ratio", 2.641, 0.32, 4.552, 0.96, 0.021),
@@ -363,7 +367,7 @@ def main() -> None:
         r = welch_from_mean_sem(m1, se1, 56, m2, se2, 16)
         print(
             f"  {name:42s}: SD_HC/SD_ME={r['sd2']/r['sd1']:.2f}x | "
-            f"Student p={r['p_student']:.4f} | Welch t={r['t_welch']:.3f} (df={r['df_welch']:.1f}) p={r['p_welch']:.4f} | printed MWU p={p_rep}"
+            f"Student p={r['p_student']:.4f} | Welch t={r['t_welch']:.3f} (df={r['df_welch']:.1f}) p={r['p_welch']:.4f} | printed p={p_rep} (test not settled in text)"
         )
 
     me_f_cg = cg_bsa(51.0, 25.0 * 1.64 ** 2, 164.0, 0.116, False)
@@ -422,11 +426,14 @@ def main() -> None:
             f"Welch p={r['p_welch']:.4f} (SD_HC/SD_ME={r['sd_ratio']:.2f}x), printed adj_p={r['padj_rep']:.3f}, "
             f"BH8(Welch)={r['bh_8_welch']:.4f}"
         )
-    print(f"  Table 4 Welch p < 0.05: {int((df4['p_welch'] < 0.05).sum())}/8 (L-Kynurenine NS at p={df4.loc[df4['metabolite']=='L-Kynurenine','p_welch'].iloc[0]:.4f})")
-    print("  Non-monotonicity: L-Glutamine (p=0.035 -> adj_p=0.048) vs L-Kynurenine (p=0.042 -> adj_p=0.047); "
-          "Citrate NMR (p=0.0015 -> adj_p=0.045) mixed with LC-MS panel (1,5-AG p=0.012 -> adj_p=0.035).")
+    ms_df4 = df4[df4["metabolite"] != "Citrate"]
+    print(f"  Table 4 mass-spec Welch p < 0.05: {int((ms_df4['p_welch'] < 0.05).sum())}/7 "
+          f"(L-Kynurenine NS at p={df4.loc[df4['metabolite']=='L-Kynurenine','p_welch'].iloc[0]:.4f}; "
+          f"eighth row Citrate cannot be judged from rounded printed values)")
+    print("  Ordering slip: L-Glutamine (p=0.035 -> adj_p=0.048) vs L-Kynurenine (p=0.042 -> adj_p=0.047); "
+          "Citrate NMR (p=0.0015 -> adj_p=0.045) listed alongside LC-MS panel (1,5-AG p=0.012 -> adj_p=0.035).")
 
-    print("\n=== 6. Table 1 vs Supplementary Tables S1 & S2 Arithmetic Checks ===")
+    print("\n=== 6. Table 1 vs Supplementary Tables S1 & S2 Small Table Slips ===")
     t1_bmi_me, t1_bmi_me_se = parse_mean_sem(tables["Table 1"][5][1])
     t1_bmi_hc, t1_bmi_hc_se = parse_mean_sem(tables["Table 1"][5][2])
     t1_bmi_p_rep = parse_float(tables["Table 1"][5][3])

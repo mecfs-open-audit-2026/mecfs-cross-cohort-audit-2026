@@ -381,7 +381,7 @@ def main() -> None:
     assert tot_events < 20 and epv < 3.0
     print(
         f"  Table 4 stepwise Cox regression: {n_cox_preds} retained predictors across fewer than 20 total remission events "
-        f"(fewer than five in controls) -> under 3 events per predictor (standard minimum >= 10)."
+        f"(our sum from Table 2; Table 4 prints no event total; fewer than five in controls) -> under 3 events per predictor (standard minimum >= 10)."
     )
 
     # Power (MDE80)

@@ -17,31 +17,32 @@ Public data:
   deposited and are not tested here.)
 
 Independently downloads and recomputes directly from `DataSheet_2.xlsx` and XML:
-  1. Fair-credit analytical QC & run balance: median QC CV = 6.62% across all
-     2,075 features (4.98% across 171 Tier-1); balanced plates (p = 1.000) and
-     injection order (p = 0.992), yet non-acute PC1 (20.1% variance) tracks Plate
-     (p = 2.10e-6) and Injection Order (rho = -0.357, p = 0.0052), not disease
+  1. Analytical QC & run balance: median QC CV = 6.62% across all 2,075 features
+     (4.98% across 171 Tier-1); balanced plates (p = 1.000) and injection order
+     (p = 0.992), while non-acute PC1 (20.1% variance) is associated with Plate
+     (p = 2.10e-6) and Injection Order (rho = -0.357, p = 0.0052), not group
      (ANOVA p = 0.403).
-  2. Pre-pandemic HC storage/proteolysis artifact: R vs HC yields MORE BH-FDR
+  2. Mainly pre-pandemic HC contrast checks: R vs HC yields more log2 BH-FDR
      hits (216/2,075 all; 35/171 Tier-1) than LC vs HC (147/12) or LC vs R
      (139/12), with r = 0.865 Tier-1 concordance between R vs HC and LC vs HC
-     (97.1% same sign), 6.2x Glutamine loss (p = 8.09e-4), 26/110 dipeptides at
-     FDR < 0.05 (7-10x higher in HC), and 4.3x Thymine excess (p = 1.0e-6).
-  3. Headline Serine failure in LC vs R (log2FC = -0.218, p = 0.153, q = 0.361)
-     vs pre-pandemic HC (p = 5.7e-4), plus Results vs Discussion inversions on
-     taurine/glutathione/methionine/thymine and absent Tier-1 ornithine.
-  4. Unrecorded collection-tube / pre-analytical factor audit: apparent LC vs R
-     survivors Aspartic Acid (No=231, RTErr = 23.6 s) and Sarcosine (No=562)
-     correlate at r = 0.73-0.97 within every cohort separately (including HC
-     alone) with Tier-2 Iminodiacetic acid (IDA, EDTA-degradation structural
-     isomer of aspartate) and 5-Hydroxyectoine (r = 0.969 in HC), while clinic
-     LC and Acute ICU are indistinguishable on IDA (p = 0.522). Conditioning on
-     IDA removes Aspartic Acid (p = 0.175; whereas 0.3 s RT-error Isomer 1 of
-     Aspartic Acid is flat at p = 0.848), cuts Sarcosine by 60%, and lowers
-     5-fold OOF LC vs R LogReg AUROC from 0.913 -> 0.802 -> 0.682; only
-     orthogonal Xanthine (r = -0.014 with IDA in LC; LC vs R q = 0.010, LC vs HC
-     q = 0.030, R vs HC p = 0.560; RTErr = 28.9 s) remains open to tube-matched
-     MS/MS verification.
+     (97.1% same sign; partly built in by shared controls), 26/110 dipeptides at
+     FDR < 0.05, and computed R vs HC shifts in Glutamine (+2.625 log2),
+     Glutamic Acid (-0.622), and Thymine (-2.103) opposite to Results text.
+  3. Serine in LC vs R (log2FC = -0.218, p = 0.153, q = 0.361; Results already
+     list serine only vs HC, where p = 5.7e-4, while one Discussion sentence
+     extends it to R), plus Results vs Discussion discrepancies on taurine,
+     glutathione, methionine, and absent Tier-1 ornithine.
+  4. Within-group co-movement with putative Tier-2 Iminodiacetic acid (IDA,
+     No=261) and 5-Hydroxyectoine (No=437, matched by mass and predicted RT
+     only): Aspartic Acid (No=231, RTErr = 23.6 s) and Sarcosine (No=562)
+     correlate at r = 0.59-0.97 within every cohort separately, while clinic LC
+     and Acute ICU do not differ on IDA (p = 0.522). Conditioning on IDA leaves
+     Aspartic Acid not visible (p = 0.175; Isomer 1 at 0.3 s RT error has
+     p = 0.848), reduces Sarcosine by 60% while it remains (p = 0.0014), leaves
+     Xanthine unrelated (r = -0.014 in LC; LC vs R q = 0.010, LC vs HC q = 0.030,
+     R vs HC p = 0.560; RTErr = 28.9 s), and lowers single-split 5-fold OOF
+     LogReg AUROC from 0.913 -> 0.802 -> 0.682 (see README/DETAILS for
+     injected-effect and top-feature drop controls).
 
 Privacy & scope: Operates strictly on `DataSheet_2.xlsx` and article XML; never
 reads or attaches person-level demographics, hospital stays, or sampling dates
@@ -275,9 +276,9 @@ def main() -> None:
         )
 
     # =========================================================================
-    # 2. Pre-Pandemic HC Storage / Proteolysis Artifact & Pairwise BH-FDR
+    # 2. Mainly Pre-Pandemic HC Comparisons & Pairwise BH-FDR
     # =========================================================================
-    print("\n=== 2. Pre-Pandemic HC Storage/Proteolysis Artifact & Pairwise BH-FDR ===")
+    print("\n=== 2. Mainly Pre-Pandemic HC Comparisons & Pairwise BH-FDR ===")
     grp_idx = {g: np.where(bio_s["group"].values == g)[0] for g in ["A", "HC", "R", "LC"]}
     pair_res = {}
     for g1, g2 in [("R", "HC"), ("LC", "HC"), ("LC", "R")]:
@@ -308,7 +309,7 @@ def main() -> None:
     comp_name = data["T1_Compound"].fillna(data["T2_Compound"]).fillna("")
     is_dipep = comp_name.astype(str).apply(lambda s: bool(dipep_pat.search(s))).values
     dp_rhc = int((pair_res[("R", "HC")]["q_all"][is_dipep] < 0.05).sum())
-    print(f"  Storage proteolysis: {dp_rhc}/{int(is_dipep.sum())} Tier-1/2 dipeptides pass FDR < 0.05 in R vs HC.")
+    print(f"  Dipeptides passing FDR < 0.05 in R vs HC: {dp_rhc}/{int(is_dipep.sum())} Tier-1/2 dipeptides.")
 
     def idx_no(no_val: int) -> int:
         return int(data.index[data["No"] == no_val][0])
@@ -321,9 +322,9 @@ def main() -> None:
         print(f"  {lbl:15s} (No={no_val}): R vs HC log2FC={lfc_rh:+.3f} ({2**abs(lfc_rh):.1f}x), Welch p={p_rh:.2e}, Tier-1 q={q_rh:.4f}")
 
     # =========================================================================
-    # 3. Headline Serine Failure, Text Inversions & Plate/Inj-Adjusted Candidates
+    # 3. Serine in LC vs R, Text Discrepancies & Plate/Inj-Adjusted Candidates
     # =========================================================================
-    print("\n=== 3. Headline Serine, Text Inversions & Plate/Injection-Order-Adjusted Tier-1 Candidates ===")
+    print("\n=== 3. Serine, Text Discrepancies & Plate/Injection-Order-Adjusted Tier-1 Candidates ===")
     orn_in_t1 = bool(data.loc[t1_mask, "T1_Compound"].fillna("").str.contains("ornithine", case=False).any())
     print(f"  Ornithine present in Tier 1: {orn_in_t1} | Methods mentions EDTA/heparin/citrate tube: {bool(re.search(r'edta|heparin|citrate', xml_text, re.I))}")
 
@@ -357,9 +358,9 @@ def main() -> None:
         )
 
     # =========================================================================
-    # 4. Iminodiacetic Acid (IDA) / 5-Hydroxyectoine Cluster & Conditional Tests
+    # 4. Putative Tier-2 Iminodiacetic Acid (IDA) / 5-Hydroxyectoine Co-Movement
     # =========================================================================
-    print("\n=== 4. Within-Group Iminodiacetic Acid (No=261) / 5-Hydroxyectoine (No=437) Factor ===")
+    print("\n=== 4. Within-Group Putative Tier-2 Iminodiacetic Acid (No=261) / 5-Hydroxyectoine (No=437) Co-Movement ===")
     j_ida, j_ect, j_sarc, j_asp, j_iso1, j_xan = (idx_no(x) for x in [261, 437, 562, 231, 195, 488])
     for g in ["HC", "R", "LC", "A"]:
         m = bio_s["group"].values == g
@@ -398,10 +399,10 @@ def main() -> None:
     auc_rhc_lr = oof_logreg_auc(X_log[t1_indices][:, m_rhc].T, (bio_s.loc[m_rhc, "group"].values == "R").astype(int))
     print(
         f"\n=== 5. 5-Fold OOF Classification & Exact Noncentral-t Power (MDE80) ===\n"
-        f"  LC vs R Tier-1 OOF LogReg AUROC: all 171 = {auc_all_t1:.3f} (PLS2 = {auc_pls_t1:.3f}) -> "
+        f"  LC vs R Tier-1 OOF LogReg AUROC (single split): all 171 = {auc_all_t1:.3f} (PLS2 = {auc_pls_t1:.3f}) -> "
         f"drop |r(IDA)|>0.5 ({int((r_t1_ida > 0.5).sum())} feats) = {auc_no05:.3f} -> "
         f"drop |r(IDA)|>0.3 ({int((r_t1_ida > 0.3).sum())} feats) = {auc_no03:.3f}\n"
-        f"  R vs HC Tier-1 OOF LogReg AUROC = {auc_rhc_lr:.3f} (pre-pandemic storage separation)\n"
+        f"  R vs HC Tier-1 OOF LogReg AUROC = {auc_rhc_lr:.3f} (mainly pre-pandemic HC contrast)\n"
         f"  Exact MDE80 (alpha=0.05, 80% power): LC (30) vs R (15) nominal d={exact_mde80(30, 15):.3f} SD "
         f"(Bonf-171 d={exact_mde80(30, 15, 0.05/171):.3f} SD); R (15) vs HC (15) nominal d={exact_mde80(15, 15):.3f} SD"
     )

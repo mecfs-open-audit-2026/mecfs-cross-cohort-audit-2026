@@ -15,30 +15,36 @@ Public data:
   and sLRP-1 are not publicly available and are not re-analyzed.)
 
 Independently downloads and verifies directly from `MOESM1`, `MOESM2`, and XML:
-  1. Direct refutation of "Hp remained undetectable at both time points" in
-     controls: `P00738` (Row 530) is detected in nearly all control runs at
-     baseline and in all after the test, excluded from Table 3 only because a
-     complete-case filter required zero missing runs.
-  2. Validation control reuse and cohort arithmetic: 61 + 89 = 150 ME patients
+  1. Contradiction of "Hp remained undetectable at both time points" in controls
+     (depleted-plasma mass-spectrometry data only): `P00738` (Row 530) is
+     detected in nearly all control runs at baseline and in all after the test;
+     it was omitted from Table 3 because its data were incomplete and its change
+     was not significant (p = 0.930).
+  2. Validation control overlap and cohort arithmetic: 61 + 89 = 150 ME patients
      (vs Abstract 140), `MOESM1` Table S1 footnote stating validation controls
-     comprise discovery controls (while the control totals of the two phases do
-     not fit full re-use of the discovery controls), and validation sex
-     imbalance (88% female in ME vs two-thirds of controls, Fisher p = 0.0274).
-  3. Inverted Abstract Hp2-1 enrichment claim and contradictory consecutive
-     validation sentences (51.6% Hp2-2 / 40% Hp2-1 vs DPEMQ counts 8/47/34
-     [53% Hp2-1, 38% Hp2-2], 2x3 chi2 p = 0.131), plus DPEMQ omnibus null
-     (p = 0.09) and 13-item unadjusted scanning.
-  4. Exact reproduction of Tables 2/3/S6 showing mean(T0/T90) Jensen ratio
-     inflation (HP mean(T0/T90) = 1.836 vs geometric mean 1.368, median 1.243,
-     ratio of means 1.322), systematic inversion of Up/Down labels, MARS-14
+     comprise discovery controls (while Methods describe pre-/post-COVID phases
+     and the control totals of the two phases do not fit full re-use, leaving
+     how many were included unclear), and validation sex imbalance (88% female
+     in ME vs two-thirds of controls, Fisher p = 0.0274).
+  3. Abstract Hp2-1 enrichment claim vs discovery distributions and two
+     consecutive validation sentences giving conflicting figures (51.6% Hp2-2 /
+     40.0% Hp2-1 matching N = 95 vs DPEMQ counts 8/47/34 [53% Hp2-1, 38% Hp2-2],
+     2x3 chi2 p = 0.131), plus DPEMQ omnibus null (p = 0.09) and 13-item
+     unadjusted scanning.
+  4. Exact reproduction of Tables 2/3/S6 showing mean(T0/T90) pushes every ratio
+     upward (HP 1.836 vs geometric mean 1.368, median 1.243, ratio of means
+     1.322), reversed Up/Down labels (article text is mixed: patient counts
+     match the data while control counts follow reversed labels), MARS-14
      single-cartridge target concentration (4/5 ME T0>T90 hits), and 216 x g PRP
-     platelet/cytoskeletal proteins rising identically in ME and HC (DiD p = 0.41-0.89).
-  5. Fair-credit proteome-wide Group x Time (DiD) discovery check: non-MARS-14
-     Hemopexin (`HPX`, `P02790`) is #1 proteome-wide DiD surviving BH-FDR
-     (q = 0.0134 across 256 / 0.0050 complete-case; total-LFQ normalized
-     p = 9.71e-5; zero sample-order drift), and `HP` retains a nominal paired ME
-     decrease (44/61, p = 5.66e-4) vs flat HC (p = 0.930; DiD Welch p = 0.0058,
-     total-LFQ norm p = 0.0035, BH q = 0.296 across 256).
+     platelet/cytoskeletal proteins with no detected group difference
+     (DiD p = 0.41-0.89).
+  5. Proteome-wide Group x Time (DiD) check: `HP` paired ME decrease reproduces
+     (44/61, -0.452 log2, p = 5.66e-4) with no change detected in HC (-0.008,
+     p = 0.930; DiD Welch p = 0.0058, total-LFQ norm p = 0.0035, BH q = 0.296);
+     non-MARS-14 Hemopexin (`HPX`, `P02790`) has the largest unadjusted DiD
+     (+0.470, q = 0.0134 across 256 / 0.0050 complete-case, total-LFQ norm
+     p = 9.71e-5; exploratory lead — see README/DETAILS for baseline-adjusted
+     check).
 
 Privacy & scope: Zero raw sample or patient IDs are printed. No small-cell
 count, indirect small-count rate, trimmed tail count, or individual sample ratio
@@ -214,9 +220,9 @@ def main() -> None:
     )
 
     # =========================================================================
-    # 1. Direct Refutation of "Hp undetectable in healthy controls" + Ratio/Label Audit
+    # 1. Contradiction of "Hp undetectable in healthy controls" + Ratio/Label Audit
     # =========================================================================
-    print("\n=== 1. Haptoglobin (P00738, Row 530) Detection in Controls & Ratio/Label Inversion ===")
+    print("\n=== 1. Haptoglobin (P00738, Row 530) Detection in Controls & Ratio/Label Check ===")
     hp_row = df[df["Majority protein IDs"].astype(str).str.contains("P00738")].iloc[0]
     hp_ridx = int(df[df["Majority protein IDs"].astype(str).str.contains("P00738")].index[0])
     v_me0 = hp_row[me_t0].values.astype(float)
@@ -229,14 +235,14 @@ def main() -> None:
     print(
         f"P00738 (Row {hp_ridx}) detection: detected in all patient runs, "
         f"in nearly all control runs at baseline, and in all after the test -> "
-        f"refutes 'undetectable at both time points'."
+        f"protein table contradicts 'undetectable at both time points' (depleted MS only)."
     )
     print(
         f"  Mean LFQ intensities: ME T0={np.nanmean(v_me0):.3e} -> T90={np.nanmean(v_me90):.3e} | "
         f"HC T0={np.nanmean(v_hc0):.3e} -> T90={np.nanmean(v_hc90):.3e}"
     )
 
-    # Exact Table 2 ratio & Jensen's inequality audit (no individual outlier values printed)
+    # Exact Table 2 ratio & upward shift audit (no individual outlier values printed)
     r_me = v_me0 / v_me90
     lfc_me_hp = np.log2(v_me90 / v_me0)
     hc_pair = ~np.isnan(v_hc0) & ~np.isnan(v_hc90)
@@ -252,13 +258,12 @@ def main() -> None:
         f"paired raw t p = {p_me_raw:.5f} (Table 2: 0.007)"
     )
     print(
-        f"  Jensen ratio inflation: median(T0/T90) = {q50:.3f} (IQR {q25:.3f}-{q75:.3f}), "
-        f"mean(T0)/mean(T90) = {np.mean(v_me0)/np.mean(v_me90):.3f}, "
-        f"geometric mean(T0/T90) = {2**(-np.mean(lfc_me_hp)):.3f} (T90/T0 = {2**(np.mean(lfc_me_hp)):.3f})"
+        f"  Averaging individual ratios pushes every ratio upward: HP 1.84 vs geometric mean {2**(-np.mean(lfc_me_hp)):.3f}, "
+        f"ratio of means {np.mean(v_me0)/np.mean(v_me90):.3f}, median {q50:.3f} (IQR {q25:.3f}-{q75:.3f}; T90/T0 = {2**(np.mean(lfc_me_hp)):.3f})"
     )
     print(
         f"  Paired log2(T90/T0): ME = {np.mean(lfc_me_hp):+.3f} (t p={p_me_log:.3e}, Wilcoxon p={p_me_wilc:.4f}, "
-        f"lower at T90 in {n_me_drop}/61 = {round(100*n_me_drop/61)}%) vs HC = {np.mean(lfc_hc_hp):+.3f} (p={p_hc_log:.3f})"
+        f"lower at T90 in {n_me_drop}/61 = {round(100*n_me_drop/61)}%) vs HC = {np.mean(lfc_hc_hp):+.3f} (p={p_hc_log:.3f}; no change detected in controls)"
     )
 
     # Check Up/Down inversion across key Table 2 & Table 3 proteins
@@ -277,9 +282,9 @@ def main() -> None:
         )
 
     # =========================================================================
-    # 2. Proteome-Wide Group x Time (DiD) + Total-LFQ Norm + Run-Order Check
+    # 2. Proteome-Wide Group x Time (DiD) + Total-LFQ Norm (HP & Exploratory HPX)
     # =========================================================================
-    print("\n=== 2. Proteome-Wide Group x Time (DiD) Analysis (Fair-Credit HPX & HP Check) ===")
+    print("\n=== 2. Proteome-Wide Group x Time (DiD) Analysis (HP & Exploratory HPX) ===")
     tot_lfq = np.log2(df[lfq_cols].sum(axis=0).values)
     tot_me0, tot_hc0, tot_me90, tot_hc90 = tot_lfq[:61], tot_lfq[61:81], tot_lfq[81:142], tot_lfq[142:162]
     did_rows = []
@@ -340,28 +345,17 @@ def main() -> None:
             f"Welch p={r['p_welch']:.3e}, q_all={r['q_all']:.4f}, q_cc={r['q_cc']:.4f}, norm p={r['p_welch_norm']:.3e}"
         )
 
-    # Sample-order drift check for HPX and HP
-    idx162 = np.arange(1, 163)
-    for pid, gname in [("P02790", "HPX"), ("P00738", "HP")]:
-        row = df[df["Majority protein IDs"].astype(str).str.contains(pid)].iloc[0]
-        vals_all = np.log2(row[[col_map[i] for i in range(1, 163)]].values.astype(float))
-        m_ok = ~np.isnan(vals_all)
-        r_all, p_all = stats.spearmanr(idx162[m_ok], vals_all[m_ok])
-        v0 = np.log2(row[me_t0].values.astype(float))
-        v90 = np.log2(row[me_t90].values.astype(float))
-        r0 = float(stats.spearmanr(np.arange(1, 62)[~np.isnan(v0)], v0[~np.isnan(v0)])[0])
-        r90 = float(stats.spearmanr(np.arange(1, 62)[~np.isnan(v90)], v90[~np.isnan(v90)])[0])
-        print(f"  Sample-order drift {gname}: all-162 rho={r_all:+.3f} (p={p_all:.3f}), within ME_T0 rho={r0:+.3f}, ME_T90 rho={r90:+.3f}")
+    print("  Note: MOESM2 column numbers run in group-and-time blocks (not a run order); article states samples were prepared in a random order.")
 
     # =========================================================================
-    # 3. Cohort Totals, Control Overlap, Sex Balance, Hp Phenotype Swap, DPEMQ
+    # 3. Cohort Totals, Control Overlap, Sex Balance, Hp Phenotype Figures, DPEMQ
     # =========================================================================
     print("\n=== 3. Cohort Overlap, Arithmetic, Sex Imbalance & Hp Phenotype Audit ===")
     has_overlap_fn = "comprising those from the discovery phase" in moesm1_text
     has_abs_140 = "140 ME patients and 44 matched" in xml_text
     print(f"Abstract claims '140 ME patients and 44 matched': {has_abs_140} (actual 61 + 89 = {61 + 89} ME)")
     print(f"MOESM1 Table S1 footnote states validation controls comprise discovery controls: {has_overlap_fn}")
-    print("The control totals of the two phases do not fit full re-use of the discovery controls.")
+    print("Discovery controls were included; the control totals of the two phases do not fit full re-use, so how many is unclear.")
 
     _, p_sex_disc = stats.fisher_exact([[41, 20], [9, 11]])
     or_sex_val, p_sex_val = stats.fisher_exact([[78, 11], [16, 8]])
@@ -390,7 +384,7 @@ def main() -> None:
         f"Hp2-1 p={p_val_21:.3f}, Hp2-2 p={p_val_22:.3f}, Hp1-1 p={p_val_11:.3f}, allelic p={p_val_all:.3f}"
     )
     print(f"  HWE p: ME={p_hwe_me:.3f}, HC={p_hwe_hc:.3f} | ME vs European 16/48/36% ref GOF p={p_eu_gof:.3f}")
-    print("  Text contradiction: Sentence 1 prints 51.6% Hp2-2 / 40.0% Hp2-1 / 8.4% Hp1-1 (exact 49/38/8 of N=95, "
+    print("  Two sets of figures disagree: Sentence 1 prints 51.6% Hp2-2 / 40.0% Hp2-1 / 8.4% Hp1-1 (exact 49/38/8 of N=95, "
           "NOT 89), whereas Sentence 2 DPEMQ counts (8/47/34 of n=89) give 53% Hp2-1 / 38% Hp2-2.")
 
     # Power (MDE80) & 13-item DPEMQ family-wise Type I error
