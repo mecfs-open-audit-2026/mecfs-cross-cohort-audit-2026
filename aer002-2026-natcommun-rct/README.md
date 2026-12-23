@@ -37,7 +37,7 @@ random allocations, all 11 lean toward placebo in 5.5% (~1 in 18; 10.7% either a
 |---|---|---|
 | Table 2 clinical outcomes (N = 36) | Null primary and secondary endpoints | REML reproduces Table 2 (`WHO-DAS` +3.99, p = 0.051); 11 of 11 placebo lean occurs ~1 in 18 by chance |
 | Fig. 5 Olink proteomics (1,034 proteins) | 3 proteins flagged at q < 0.05 (`RET`, `PTPN14`, `GBP2`) | Exact Storey fit over 6,204 pooled p-values (6 terms x 1,034); 0 of 1,034 pass per contrast (min q = 0.559–0.998) |
-| Fig. 7 `[18F]F-AraG` PET (10-person sub-study) | Possible blunting in submandibular gland | Spinal-cord change scores flat (+/-35% CIs); baseline-adjusted ANCOVA lower in all 4 regions (p = 0.028–0.114, 0 of 4 corrected; 37%–57% MDE80) |
+| Fig. 7 `[18F]F-AraG` PET (10-person sub-study) | Possible blunting in submandibular gland | Spinal-cord change scores flat (+/-35% CIs); baseline-adjusted ANCOVA lower in all 4 regions (p = 0.028–0.114, 0 of 4 corrected; 37%–57% 80% minimum detectable effect, MDE80) |
 | Fig. 8b low-Ab drug exposure (`AUCinf`) | Exposure linked to response in low-Ab group | Active-only p = 0.085–0.310 (n = 13–15); deposited `AUCinf` gives Hi-v-Lo OR 40.8 vs printed 116.14; placebo responder rate coded as 50% in Fig. 8 vs 67% (Fig. 2f) and 75% (text) |
 
 In Figure 5, recomputing integer ranks from the deposited `p` and `q` columns

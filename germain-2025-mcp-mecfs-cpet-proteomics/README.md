@@ -48,7 +48,7 @@ Some shared plasma changes across recovery remain after adjusting for `PC1` and 
 
 ## Reproduce
 
-Runs cold in about 30 seconds (~456 MiB peak RSS), downloading `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` live from Elsevier and normalizing SomaScan `SeqId` trailing-zero differences between sheets so all 7,288 probes match cleanly. Zero raw participant IDs are printed. Some three-way cells are under five, so none are shown (two-way sex-by-site counts and per-arm paired counts are also omitted). Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 30 seconds (~456 MiB peak memory), downloading `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` live from Elsevier and normalizing SomaScan `SeqId` trailing-zero differences between sheets so all 7,288 probes match cleanly. Zero raw participant IDs are printed. Some three-way cells are under five, so none are shown (two-way sex-by-site counts and per-arm paired counts are also omitted). Full tables are in [DETAILS.md](DETAILS.md).
 
 *Figure from a separate independent re-derivation on the same public deposit; not printed by `reproduce.py`.
 

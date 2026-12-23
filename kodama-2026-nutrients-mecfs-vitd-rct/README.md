@@ -41,7 +41,7 @@ The authors also explicitly disclosed several core limitations in Section 5 and 
 
 ## Reproduce
 
-Runs cold in about 3 seconds (~232 MiB peak RSS), downloading `PMC12899809` XML, the MDPI supplementary PDF archive, and the live `jRCTs041240135` English registry page (with graceful fallback if the Japanese portal is slow). Zero raw participant IDs, zero single-participant range ends, and zero small-cell counts or indirect small-count rates are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 3 seconds (~232 MiB peak memory), downloading `PMC12899809` XML, the MDPI supplementary PDF archive, and the live `jRCTs041240135` English registry page (with graceful fallback if the Japanese portal is slow). Zero raw participant IDs, zero single-participant range ends, and zero small-cell counts or indirect small-count rates are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python kodama-2026-nutrients-mecfs-vitd-rct/reproduce.py

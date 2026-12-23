@@ -27,12 +27,12 @@ Adjusted TBV–Peak VO2 correlation (r = 0.43, p = 0.0018), hypervolemic Peak VO
 
 1. Why was `NCT04740736` omitted, what accounts for 106 enrolled vs 93 analyzed, and how were the 8 autocorrected patients split across arms?
 2. What explains the >2.3-fold Sham `CO max` gap between Table 5 (-0.50) and Table 6 (-1.16), and the three Saline Peak VO2 changes (+0.80, +1.10, +1.03)?
-3. Given the 4.57 percentage-point Coulter-vs-spun offset, how many controls would test anemic on Daxor `nHct` against Coulter cutoffs, and should Section 3.2's 37.3 ± 3.3% be corrected to pooled `nHct` (37.1 ± 6.7%)?
+3. Given the 4.57 percentage-point Coulter-vs-spun offset, how many controls would test anemic on Daxor `nHct` against Coulter cutoffs, and which figure is right for Section 3.2 — spun hematocrit (37.3 ± 3.3%) or pooled `nHct` (37.1 ± 6.7%)?
 4. Could the de-identified dataset be shared under controlled access?
 
 ## Reproduce
 
-Runs cold in ~1 s (~105 MiB peak memory), downloading `PMC13859084` XML and `NCT04740736` JSON. Zero small sex cells, hypovolemic complements below five, small Day-2 shifts, or zero-fraction denominators are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in ~1 s (~105 MiB peak memory), downloading `PMC13859084` XML and `NCT04740736` JSON. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python mancini-2026-jcm-blood-volume-saline-rct/reproduce.py

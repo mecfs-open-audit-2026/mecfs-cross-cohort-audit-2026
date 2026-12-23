@@ -1,6 +1,6 @@
 # Azcue et al. (2026, *Scientific Reports*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13334049` JATS XML (`DOI 10.1038/s41598-026-49131-9`) and `MOESM1` (`41598_2026_49131_MOESM1_ESM.docx`). No individual-level participant data are publicly deposited. Zero sex counts with complements below five, healthy-control `β1R` counts below five, small missingness counts below five, implied single-participant `E/I` outlier values, or email addresses are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13334049` JATS XML (`DOI 10.1038/s41598-026-49131-9`) and `MOESM1` (`41598_2026_49131_MOESM1_ESM.docx`). No individual-level participant data are publicly deposited. No small counts or range ends are printed.
 
 ## 1. Benjamini–Hochberg FDR & Skew Audit Across All 7 Continuous Autoantibodies (`df = 2, 186`)
 
@@ -26,8 +26,6 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | `α1R` | 56.3% (54/96) | 55.9% (33/59) | **58.3% (21/36)** | `0.06`, `0.9708` | Majority of healthy controls classify as "pathological" |
 | `M3R` | 19.8% (19/96) | 18.6% (11/59) | 16.7% (6/36) | `0.17`, `0.9187` | Binary positivity is null; printed `χ² = 12.48, p = 0.014` matches `df = 4` (`p = 0.0141`, 3×3 including unreported borderline counts) |
 | `β2R` | 21.5% | 27.5% | 13.9% | — | `21.5%` and `27.5%` cannot equal exact integers over `96` or `59`, indicating undisclosed per-assay missingness |
-
-*(Healthy-control `β1R` pathological positivity is omitted here because the corresponding count is below five.)*
 
 ## 3. Additional Table 1 Discrepancies & Outlier Check
 

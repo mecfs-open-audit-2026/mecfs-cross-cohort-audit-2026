@@ -27,12 +27,12 @@ Authors note *"Retrospectively registered"*, share Appendix S3 (PP) and Appendix
 
 1. How did MICE predictive mean matching (excluding baseline outcomes) impute the 14 control dropouts at 4-week `CFQ-11` 18.51 and near-constant integer `PSQI` subscales?
 2. Why is baseline Tuina `PSQI` Sleep Efficiency sum of squared deviations smaller in ITT (max SS 31.60) than in PP (SS > 39), and why do both arms print identical baseline `HADS-D` (7.49 ± 3.82)?
-3. Given 0 of 7 `PSQI` subscales pass Bonferroni (0.00714) in PP (`Sleep Duration` p = 0.010), should Results stating PP *"largely mirrored"* ITT sleep duration be corrected?
+3. Given 0 of 7 `PSQI` subscales pass Bonferroni (0.00714) in PP (`Sleep Duration` p = 0.010), which description of PP versus ITT sleep duration is right (given Results states PP *"largely mirrored"* ITT)?
 4. Could the de-identified dataset and R `mice` / ANCOVA script be shared under controlled access?
 
 ## Reproduce
 
-Runs cold in ~1 s (~110 MiB peak memory), downloading `PMC12952015` XML and `MOESM2` live. Zero Tuina dropouts below five, Tuina PP counts, back-solvable attrition p-values, implied Tuina dropout values, small Table 1 cells, small adverse events, or emails are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in ~1 s (~110 MiB peak memory), downloading `PMC12952015` XML and `MOESM2` live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python wang-2026-jtm-tuina-cfs-rct/reproduce.py

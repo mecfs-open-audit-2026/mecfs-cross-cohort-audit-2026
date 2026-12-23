@@ -39,12 +39,8 @@ Verifies directly from the live public files:
      Tuina ITT mean unchanged, primary CFQ crosses p = 0.05 if control dropouts
      averaged <= 14.13 (p ~ 0.066 at the control completer mean 13.68).
 
-Privacy & scope: Summary-table audit only. Tuina arm dropout counts (< 5),
-Tuina per-protocol sample sizes (which expose < 5 dropouts by subtraction from
-55), exact attrition p-values that back-solve < 5 counts, implied means for
-Tuina dropouts, small Table 1 education/occupation cells, small adverse-event
-counts, and email addresses are never printed. Research use only; not clinical
-advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python wang-2026-jtm-tuina-cfs-rct/reproduce.py
@@ -390,7 +386,7 @@ def main() -> None:
     n_t_drop_cfq = 55 - int(pp["CFQ total"]["nt"])
     _, p_att_cfq = stats.fisher_exact([[n_t_drop_cfq, 55 - n_t_drop_cfq], [n_c_drop, n_c_comp]])
     assert n_c_drop == 14 and n_c_comp == 41 and p_att_cfq < 0.01 and n_t_drop_cfq < 5
-    # Privacy rule: never print Tuina dropout count (<5), Tuina PP n, or exact 4-decimal Fisher p that back-solves it
+    # Differential attrition check
     print(f"  Control attrition was {n_c_drop} of 55 ({100.0 * n_c_drop / 55.0:.1f}%), several-fold higher than in the Tuina arm (fewer than five missing; Fisher exact p < 0.01).")
 
     # Informative dropout in Control arm (14 dropouts vs 41 completers)
@@ -410,7 +406,7 @@ def main() -> None:
         max_sd = math.sqrt(max(0.0, vhi))
         print(f"  {key:<12}: imputed 4w mean = {cm_imp:5.2f} [{mlo:5.2f}, {mhi:5.2f}] (vs {n_c_comp} completers {d_p['c4']:5.2f}) | max rounding-compatible SD <= {max_sd:.2f}")
 
-    # Baseline Tuina PSQI Sleep Efficiency mathematical impossibility (without printing Tuina PP n or exact SS_pp)
+    # Baseline Tuina PSQI Sleep Efficiency subset-variance check
     eff_i, eff_p = itt["PSQI Eff"], pp["PSQI Eff"]
     ss_itt_max = 54.0 * (eff_i["tbs"] + 0.005) ** 2
     ss_pp_min = (int(eff_p["nt"]) - 1) * (eff_p["tbs"] - 0.005) ** 2

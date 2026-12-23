@@ -32,7 +32,7 @@ The authors note that the sample size was *"primarily calculated to measure diff
 
 ## Reproduce
 
-Runs cold in about 16 seconds (~208 MiB peak RSS), downloading `PMC12840744` XML, the MDPI supplementary PDF, and `PMC13625321` `MOESM5` live. Only medication classes with at least five patients are printed (without per-class control counts for imbalanced classes); zero small cells and zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 16 seconds (~208 MiB peak memory), downloading `PMC12840744` XML, the MDPI supplementary PDF, and `PMC13625321` `MOESM5` live. Only medication classes with at least five patients are printed (without per-class control counts for imbalanced classes); zero small cells and zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python wyns-2026-ijms-mecfs-oprm1-methylation/reproduce.py

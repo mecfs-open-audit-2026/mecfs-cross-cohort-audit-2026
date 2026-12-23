@@ -12,7 +12,7 @@ not medical advice.
 ## Summary
 
 Cai et al. trained a neural network on chemical descriptors of literature-curated
-metabolites, reporting a classification score (AUC) of 0.983 on the training set
+metabolites, reporting a classification score (area under the curve, AUC) of 0.983 on the training set
 and 0.8991 on an independent testing set for Long COVID (`PASC`) molecules, and
 comparing call rates against ME/CFS, POTS (where the paper notes weak separation),
 Lyme disease, IBS, and fibromyalgia. Auditing the GitHub tables and scripts shows

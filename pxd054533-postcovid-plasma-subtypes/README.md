@@ -51,7 +51,7 @@ pattern on those 199 proteins recovers the published subtypes (adjusted Rand ind
 floor-imputed proteins breaks agreement (0.225).
 
 In 5-fold cross-validation, the platelet score and imputed fraction predict `S3`
-at AUC = 0.974 (95% CI 0.961 to 0.985; ungrouped 0.975; shuffled labels 0.368 to
+at area under the curve (AUC) = 0.974 (95% CI 0.961 to 0.985; ungrouped 0.975; shuffled labels 0.368 to
 0.562). Because imputed fraction is partly a clustering input, that half is close
 to circular. The platelet score is not: 12 of its 13 proteins lie outside the
 199-protein clustering set and alone give AUC = 0.975 (full platelet score 0.976),

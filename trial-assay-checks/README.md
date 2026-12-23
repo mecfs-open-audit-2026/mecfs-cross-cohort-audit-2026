@@ -80,7 +80,7 @@ men received drug, so neither contrast rules out a sex-specific effect.
 ## Questions for the authors
 
 1. Should trials retain continuous `SF-36 PF` alongside any responder cutoff?
-2. Should `Data_Sheet_3.docx`'s `DSQ-SF` SPSS syntax be corrected from `> 0` to `>= 2`?
+2. Which version of `Data_Sheet_3.docx`'s `DSQ-SF` SPSS syntax is right (`> 0` or `>= 2`)?
 3. Will future small exercise trials stratify by sex and report primary ITT contrasts
    alongside resting and peak hemodynamics?
 

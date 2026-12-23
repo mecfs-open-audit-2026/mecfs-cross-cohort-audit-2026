@@ -57,7 +57,7 @@ matched directly on length or variant count, a modest 1.2–1.3x residual excess
 remains (34 of 70 vs 25.9 expected, p = 0.013), confined to 8 short (< 100 kb)
 genes from the Fatigue Dominant cohort. Clinical subtyping in `Ext T6` is null
 (0 of 22 TLR3/rintatolimod traits p < 0.05, min p = 0.140), and the XGBoost
-model dropped from training AUROC 0.96 to test 0.57.
+model dropped from training area under the receiver operating characteristic curve (AUROC) 0.96 to test 0.57.
 
 | Gene Set / Check | Mapped n | Median Span (Fold) | Length-Adjusted / Reproducibility Result |
 |---|---:|---:|---|

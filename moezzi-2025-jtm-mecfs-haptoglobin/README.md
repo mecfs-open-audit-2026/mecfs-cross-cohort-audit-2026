@@ -4,7 +4,9 @@ Paper: Atefeh Moezzi, Anastasia Ushenkina, Andreas Widgren, Jonas Bergquist, Pei
 Public data: Springer Nature `MOESM1` (Supplementary Tables S1–S7) and `MOESM2` (846 proteins across 162 plasma proteomics runs from 61 ME/CFS patients and 20 sedentary controls before and 90 minutes after an arm-cuff provocation). Separate HPLC haptoglobin, DPEMQ item scores, BrainCheck, NIRS, and sLRP-1 datasets are not publicly deposited and are not tested here.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — the Abstract's claim that the `Hp2-1` phenotype is enriched in ME/CFS is not shown by the paper's own discovery distributions (and two consecutive validation sentences give conflicting figures), while the paired haptoglobin decline in patients reproduces (-0.45 log2, 95% CI -0.70 to `-0.20`\*). Reporting errors in the depleted-plasma mass-spectrometry section include calling haptoglobin *"undetectable"* in controls (the paper's own protein table contradicts this sentence, though the separate chromatography assay on *"the same cohort"* reports control values at both time points), reversing all 37 of 37\* Table 2–3 Up/Down labels, and pushing every printed ratio upward by averaging individual ratios; a supplement footnote also indicates that discovery controls were included in validation (how many is unclear). Hemopexin (`HPX`) had the largest group difference in change (q = 0.013), but not in an added analysis adjusted for starting level (`q = 0.29`\*): an exploratory lead.
+**Verdict:** **Partial** — the Abstract's claim that the `Hp2-1` phenotype is enriched in ME/CFS is not shown by the paper's own discovery distributions (and two consecutive validation sentences give conflicting figures), while the paired haptoglobin decline in patients reproduces (-0.45 log2, 95% CI -0.70 to `-0.20`\*).
+
+Reporting errors in the depleted-plasma mass-spectrometry section include calling haptoglobin *"undetectable"* in controls (the paper's own protein table contradicts this sentence, though the separate chromatography assay on *"the same cohort"* reports control values at both time points), reversing all 37 of 37\* Table 2–3 Up/Down labels, and pushing every printed ratio upward by averaging individual ratios; a supplement footnote also indicates that discovery controls were included in validation (how many is unclear). Hemopexin (`HPX`) had the largest group difference in change (q = 0.013), but not in an added analysis adjusted for starting level (`q = 0.29`\*): an exploratory lead.
 
 ## Summary
 
@@ -38,14 +40,14 @@ The authors candidly noted the exploratory scope, the MARS-14 depletion caveat, 
 
 ## Questions for the authors
 
-1. Because `MOESM2` row 530 (`P00738`) detects haptoglobin in nearly all control runs at baseline and in all after the test (omitted from Table 3 because its data were incomplete and its change was not significant), will the depleted-plasma mass-spectrometry statement that haptoglobin *"remained undetectable at both time points"* in controls and the reversed Up/Down labels in Tables 2, 3, and S6 be corrected?
+1. Because `MOESM2` row 530 (`P00738`) detects haptoglobin in nearly all control runs at baseline and in all after the test (omitted from Table 3 because its data were incomplete and its change was not significant), which version is right for the depleted-plasma mass-spectrometry statement that haptoglobin *"remained undetectable at both time points"* in controls and for the reversed Up/Down labels in Tables 2, 3, and S6?
 2. How do the Abstract's totals (140 ME patients and 44 controls across an independent validation cohort) and pre-/post-COVID phase descriptions reconcile with 61 + 89 = 150 patients, Table S1's footnote indicating discovery controls were included in validation, and the fact that the control totals of the two phases do not fit full re-use?
 3. Which genotype distribution is accurate for the 89 validation patients — 51.6% `Hp2-2` / 40.0% `Hp2-1` (matching 95 participants) or the DPEMQ counts of 47 `Hp2-1` (53%) and 34 `Hp2-2` (38%) — and how does the Abstract's *"Hp2-1 phenotype enriched in ME"* reconcile with the discovery distributions? Could the anonymized HPLC, phenotype, DPEMQ, and cognitive tables be shared publicly or under controlled access?
 4. Do the exploratory `HPX` (unadjusted q = 0.0134, baseline-adjusted `q = 0.29`\*) and nominal `HP` difference-in-differences trajectories replicate in non-depleted, platelet-poor plasma using fully independent controls?
 
 ## Reproduce
 
-Runs cold in about 4 seconds (~208 MiB peak RSS), downloading `PMC12395708` XML, `MOESM1`, and `MOESM2` live. Zero raw sample or patient IDs, zero small-cell counts or indirect small-count rates, and zero individual sample ratios are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 4 seconds (~208 MiB peak memory), downloading `PMC12395708` XML, `MOESM1`, and `MOESM2` live. Zero raw sample or patient IDs, zero small-cell counts or indirect small-count rates, and zero individual sample ratios are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python moezzi-2025-jtm-mecfs-haptoglobin/reproduce.py

@@ -4,7 +4,9 @@ Paper: Fatma Hilal Yagin, Yavuz Korkmaz, Cemil Colak, Sarah A. Alzakari, Amal K.
 Public data: `PMC13362375` XML (Table 2), MDPI supplementary PDF (`ijms-27-05920-s001.zip`, Table S1), authors' GitHub script (`github.com/drhilal/ME-CFS-study/blob/main/code.py`), and a public Metabolomics Workbench cohort (`ST002000`, `ST002001`, `ST002002`, and `ST002003`; 197 plasma profiles: 106 ME/CFS, 91 healthy controls) that appears to be the paper's source (22 of 22 Table S1 rows match `ST002000`, though the article itself never names Metabolomics Workbench or Columbia and states raw data are available on request). Because `'df.xlsx'` is not public, this audit evaluates that matching public table directly.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — for Table 2's accuracy, F1, sensitivity, and specificity confidence intervals as described (including the abstract's accuracy interval); **Unresolved** for the 0.940 AUC. In 11 of 12 non-AUC rows, the printed intervals match single-table formulas over all 197 people rather than what 50-repeat test percentiles would be expected to give (how they were computed is not known; AUC intervals are not excluded), and the posted GitHub script fails on Figure 2 and does not keep feature names (though Table 2 prints before the error and the paper's figures carry real names). The 0.940 AUC was not reached with untuned stand-in models on a public table that appears to be the paper's source (0.53–0.70 here; 0.54–0.70*), while the authors' input file `'df.xlsx'` is not public and their exact model was not re-run.
+**Verdict:** **Not supported** — for Table 2's accuracy, F1, sensitivity, and specificity confidence intervals as described (including the abstract's accuracy interval); **Unresolved** for the 0.940 area under the curve (AUC).
+
+In 11 of 12 non-AUC rows, the printed intervals match single-table formulas over all 197 people rather than what 50-repeat test percentiles would be expected to give (how they were computed is not known; AUC intervals are not excluded), and the posted GitHub script fails on Figure 2 and does not keep feature names (though Table 2 prints before the error and the paper's figures carry real names). The 0.940 AUC was not reached with untuned stand-in models on a public table that appears to be the paper's source (0.53–0.70 here; 0.54–0.70*), while the authors' input file `'df.xlsx'` is not public and their exact model was not re-run.
 
 ## Summary
 
@@ -42,7 +44,7 @@ Two limits keep the 0.940 AUC unresolved. First, InterpretML (`ExplainableBoosti
 
 ## Reproduce
 
-Runs cold in about 85 seconds (~326 MiB peak RSS), downloading `PMC13362375` XML, the MDPI Table S1 PDF, `github.com/drhilal/ME-CFS-study/code.py`, and Metabolomics Workbench `ST002000`–`ST002003` live. Zero sample identifiers are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 85 seconds (~326 MiB peak memory), downloading `PMC13362375` XML, the MDPI Table S1 PDF, `github.com/drhilal/ME-CFS-study/code.py`, and Metabolomics Workbench `ST002000`–`ST002003` live. Zero sample identifiers are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 *Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.
 

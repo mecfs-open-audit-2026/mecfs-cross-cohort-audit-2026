@@ -42,7 +42,7 @@ values.
 | Follow-up outcome imputation (k = 6 RAND-36) | `codes/AI/input/score.csv` | Recovers 213 of 257 standing and 167 of 257 joint scores to 2.2e-16 (k = 5 or 7: 0 of 257) |
 | Symptom specificity across 12 predicted scores | `score_pred.csv` (all 6 models) | Predicted scores correlate at \|r\| = 0.93–0.95 among patients (real clinical scores: 0.19–0.20) |
 | Within-patient prediction accuracy | `score_pred.csv` (all 6 models) | 0 of 12 scores beat group-mean error; within-patient skill is negative on 12 of 12 (-0.53 to -1.12) |
-| Single-visit vs multi-visit entry diagnosis AUC | `score_pred.csv` | `immune` 0.61 vs 0.90; `metabolome` 0.70 vs 0.85; `quest` 0.60 vs 0.76 |
+| Single-visit vs multi-visit entry diagnosis area under the curve (AUC) | `score_pred.csv` | `immune` 0.61 vs 0.90; `metabolome` 0.70 vs 0.85; `quest` 0.60 vs 0.76 |
 | Archived Cornell external metabolomics sheet | `jci.insight.2022.xlsx` vs 2023 fix | 591 shifted compound labels on processed sheet, changing 306 of 573 measured model inputs |
 
 In `score_pred.csv`, separating patients from controls at the entry visit is

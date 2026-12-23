@@ -4,7 +4,9 @@ Paper: Wenjing Song, Xinlei Hou, Minmin Wu, and Luwen Zhu, *Scientific Reports* 
 Public data: `PMC11707087` XML, Springer Nature Supplementary Data 1 (`41598_2025_85217_MOESM1_ESM.csv`), Locke et al. (2015) GIANT European body-mass-index summary statistics (`SNP_gwas_mc_merge_nogc.tbl.uniq.gz`), and Howard et al. (2019) depression top 10,000 variants (`GCST007342`). Optional external replication (`--decodeme-dir`) uses DecodeME (15,579 cases), Howard et al. (2019) genome-wide summary statistics, and Pan-UKB (`20002-1482`).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — applies to the conclusion of *"no causal relationship between MDD and ME/CFS"* and the printed odds ratio read as evidence about depression: all 57 deposited genetic variants in Supplementary Data 1 match body mass index from the 2015 GIANT consortium rather than major depressive disorder (how the table came to be used is not known), and re-running the 52 kept rows reproduces the inverse-variance-weighted and Egger estimates and both Q statistics to four decimals (the Egger-intercept p does not match: 0.088\* vs printed 0.3785). The paper's conclusion about depression is therefore untested by its own table, not shown false; three additional scale and spreadsheet-column errors affect the reported precision and deposited instrument-strength table.
+**Verdict:** **Not supported** — applies to the conclusion of *"no causal relationship between MDD and ME/CFS"* and the printed odds ratio read as evidence about depression: all 57 deposited genetic variants in Supplementary Data 1 match body mass index from the 2015 GIANT consortium rather than major depressive disorder (how the table came to be used is not known), and re-running the 52 kept rows reproduces the inverse-variance-weighted and Egger estimates and both Q statistics to four decimals (the Egger-intercept p does not match: 0.088\* vs printed 0.3785).
+
+The paper's conclusion about depression is therefore untested by its own table, not shown false; three additional scale and spreadsheet-column errors affect the reported precision and deposited instrument-strength table.
 
 ## Summary
 
@@ -18,7 +20,7 @@ Re-running standard inverse-variance-weighted and sensitivity estimators on the 
 |---|---|---|---|
 | Exposure variant identity (57 SNPs in `MOESM1_ESM.csv`) | Major depressive disorder (Howard et al. 2019) | 57 of 57 match Locke et al. 2015 GIANT EUR BMI at every printed decimal (r = 1.000000, max \|diff\| = 0.0 on beta, SE, EAF; 57/57 p < 5e-8, incl. `FTO` `rs1558902` p = 1.93e-153); 0 of 57 exact in Howard 2019 MDD (r = 0.149\*, 1 at p < 5e-8\*; 0/57 in top 10,000 clumped); GIANT waist–hip ratio control 0 exact, r = -0.07\* | Exposure columns are the BMI table's; how that came about is not known |
 | MR reproduction (52 `mr_keep == TRUE` SNPs) | IVW OR = 0.9992 [0.9974–1.0010], p = 0.3743, Q = 65.77; Egger int p = 0.3785 | Reproduces IVW (0.9992, p = 0.3742, Q = 65.7697), Egger (1.0036, p = 0.1855, Q = 62.0144), and weighted median (1.0006\*; 1.0005 in script) to 4 decimals; Egger-intercept p does not match (0.088\* vs 0.3785) | Consistent with deposited file being the analysis input (except intercept p) |
-| Outcome scale (`ukb-b-8961`, 2,076 / 462,933) | OR = 0.9992 [0.9974–1.0010] (±0.18% CI) | BOLT-LMM linear risk difference; approximate conversion via 1 / (mu*(1-mu)) = 224.0× gives about OR = 0.84 (0.56 to 1.24) for body-mass-index variants (MDE80 OR >= 1.79 per SD) | Linear-probability slope exponentiated without log-odds conversion |
+| Outcome scale (`ukb-b-8961`, 2,076 / 462,933) | OR = 0.9992 [0.9974–1.0010] (±0.18% CI) | BOLT-LMM linear risk difference; approximate conversion via 1 / (mu*(1-mu)) = 224.0× gives about OR = 0.84 (0.56 to 1.24) for body-mass-index variants (80% minimum detectable effect, MDE80, OR >= 1.79 per SD) | Linear-probability slope exponentiated without log-odds conversion |
 | Deposited table `F`-statistic columns (cols 32–34) | Article text prints *"F > 10"*; deposited table `F` column runs up to 3,179 | Col 32 header is `#VALUE!` (`R²`), col 33 is Wald `F = (b/se)²` (median 41.87), col 34 `F` (median 221.55) matches `R²*(1-R²)*(963,132-2)` (500,199 — the sum of two printed sample-size parts — plus 462,933) | Inverted `(1 - R²)` factor and summed sample sizes in deposited sheet |
 | Optional external MR (`--decodeme-dir`, different exposure & outcome studies) | Null conclusion for MDD on ME/CFS | Paper's 52 BMI SNPs stay null in DecodeME (OR = 1.008, p = 0.936); Howard 2019 MDD SNPs give OR = 2.498 (p = 2.38e-16, 39 SNPs) and 2.422 (35 SNPs) in our script, and 1.734 (p = 0.0047) in Pan-UKB; reverse MR (`DecodeME -> MDD`) also positive (p = 7.4e-4) | Optional external check on different datasets, with bidirectional overlap and heterogeneity |
 
@@ -40,7 +42,7 @@ The authors deserve credit for depositing `41598_2025_85217_MOESM1_ESM.csv` publ
 
 ## Reproduce
 
-Runs cold in about 9 seconds (~176 MiB peak RSS), downloading `PMC11707087` XML, `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI summary statistics, and Howard et al. (2019) top 10,000 depression variants live. Zero individual-level data are used. Full verification tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
+Runs cold in about 9 seconds (~176 MiB peak memory), downloading `PMC11707087` XML, `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI summary statistics, and Howard et al. (2019) top 10,000 depression variants live. Zero individual-level data are used. Full verification tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python song-2025-scirep-mdd-mecfs-mr/reproduce.py

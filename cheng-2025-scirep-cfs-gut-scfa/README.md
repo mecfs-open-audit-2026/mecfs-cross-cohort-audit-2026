@@ -33,7 +33,7 @@ The authors disclose small effect sizes, cross-sectional design, limited sample 
 
 ## Reproduce
 
-Runs cold in about 14 seconds (~195 MiB peak RSS), downloading `PMC12700865` XML and `MOESM1` live. Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 14 seconds (~195 MiB peak memory), downloading `PMC12700865` XML and `MOESM1` live. Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python cheng-2025-scirep-cfs-gut-scfa/reproduce.py

@@ -42,7 +42,7 @@ Two limits cut both ways. First, comparing PCS biopsies processed post-pandemic 
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~240 MiB peak RSS), downloading `PMC10855807` XML and `Raw data_COME_IJMS.xlsx` live. To protect participant privacy against back-solving small missing-data remainders, zero raw participant IDs, small-cell (< 5) sex or subgroup counts, raw mean ± SD pairs alongside test statistics, exact sex-test or duration p-values, or individual height endpoints are printed, and OXPHOS/EM p- and q-values are rounded to one significant digit. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~240 MiB peak memory), downloading `PMC10855807` XML and `Raw data_COME_IJMS.xlsx` live. To protect participant privacy against back-solving small missing-data remainders, zero raw participant IDs, small-cell (< 5) sex or subgroup counts, raw mean ± SD pairs alongside test statistics, exact sex-test or duration p-values, or individual height endpoints are printed, and OXPHOS/EM p- and q-values are rounded to one significant digit. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python bizjak-2024-ijms-mecfs-muscle-oxphos/reproduce.py

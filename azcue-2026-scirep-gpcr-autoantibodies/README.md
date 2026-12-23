@@ -25,14 +25,14 @@ The authors openly disclose *"no correction for multiple comparisons"*, that ELI
 
 ## Questions for the authors
 
-1. Do any continuous autoantibodies survive non-parametric testing and BH-FDR across the seven receptors, and can the `β2R` column shift and copied `M3R`/`M4R` and Supine/Tilt entries be corrected?
+1. Do any continuous autoantibodies survive non-parametric testing and BH-FDR across the seven receptors, and which version of the `β2R` post-hoc columns and copied `M3R`/`M4R` and Supine/Tilt entries is right?
 2. Why did 58.3% of HCs test "pathological" on `M4R` and `α1R`, and what were the complete normal, borderline, and pathological counts and per-assay denominators?
 3. What were the analyzed sizes and degrees of freedom behind the subgroup models (`df2 = 186`) and PCC `β2R`–`COMPASS-31`, and how does removing the extreme control `E/I` outlier change Table 1?
 4. Could the de-identified dataset be shared under controlled access?
 
 ## Reproduce
 
-Runs cold in ~1 s (~107 MiB peak memory), downloading `PMC13334049` XML and `MOESM1` live. Zero sex complements below five, healthy-control `β1R` counts below five, small missing counts, single-subject outlier estimates, or emails are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in ~1 s (~107 MiB peak memory), downloading `PMC13334049` XML and `MOESM1` live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python azcue-2026-scirep-gpcr-autoantibodies/reproduce.py

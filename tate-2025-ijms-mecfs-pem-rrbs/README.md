@@ -4,7 +4,9 @@ Paper: Sayan Sharma, Lynette D. Hodges, Katie Peppercorn, Jemma Davis, Christina
 Public data: NCBI GEO `GSE304805` processed RRBS fragment methylation matrices (`GSE304805_ME_PEM_PBMC_processed.txt.gz` and `GSE304805_Controls_PEM_PBMC_processed.txt.gz`), `PMC12429597` XML, and MDPI supplementary workbook `TatePEM manuscript supplementar tables.xlsx` (`ijms-26-08563-s001.zip`).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (for two claims of the paper) — the timepoint clusters as evidence of a post-exertional response, and statements of *"clear changes occurring in methylation at each of the timepoints"* / *"robust identification"*. The reported counts and time clusters are no greater than when each patient's time labels are shuffled (all 1,296 distinct shuffles yield separated time clusters*). Nothing passes multiple-testing adjustment, which with five patients says little about moderate changes. The raw hit counts reproduce, omitting false-discovery adjustment is openly disclosed, and these data do not show that methylation stays unchanged.
+**Verdict:** **Not supported** (for two claims of the paper) — the timepoint clusters as evidence of a post-exertional response, and statements of *"clear changes occurring in methylation at each of the timepoints"* / *"robust identification"*.
+
+The reported counts and time clusters are no greater than when each patient's time labels are shuffled (all 1,296 distinct shuffles yield separated time clusters*). Nothing passes multiple-testing adjustment, which with five patients says little about moderate changes. The raw hit counts reproduce, omitting false-discovery adjustment is openly disclosed, and these data do not show that methylation stays unchanged.
 
 ## Summary
 
@@ -40,7 +42,7 @@ With five patients, finding zero adjusted hits cannot by itself carry the verdic
 
 ## Reproduce
 
-Runs cold in about 19 seconds (~534 MiB peak RSS), downloading `PMC12429597` XML, the MDPI supplementary workbook, and both GEO `GSE304805` processed matrices live. Zero raw participant IDs or GEO sample accessions are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 19 seconds (~534 MiB peak memory), downloading `PMC12429597` XML, the MDPI supplementary workbook, and both GEO `GSE304805` processed matrices live. Zero raw participant IDs or GEO sample accessions are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 *Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.
 

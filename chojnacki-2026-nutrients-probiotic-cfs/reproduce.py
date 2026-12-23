@@ -27,10 +27,8 @@ Verifies directly from the live XML:
      soluble fiber) and lactulose/macrogol in 6 of 40 patients.
   4. Exact noncentral-t MDE80 statistical power.
 
-Privacy & scope: Summary-table audit only. Screening counts < 5, Table 6 adverse
-events < 5, Table 3 response sub-cells < 5, small-cell complements, and
-individual age endpoints are never printed. Research use only; not clinical
-advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python chojnacki-2026-nutrients-probiotic-cfs/reproduce.py

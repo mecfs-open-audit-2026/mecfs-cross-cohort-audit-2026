@@ -1,6 +1,6 @@
 # Bedard, Hallett, Nath & Walitt / NIH (2026, *NeuroImage: Clinical*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13471709` JATS XML (`DOI 10.1016/j.nicl.2026.104041`) and ClinicalTrials.gov REST API v2 records (`NCT02669212`, `NCT04573062`). Elsevier/PMC supplementary files (`mmc1–mmc4`) were not retrievable as valid documents and were not bypassed. Zero `0/N` assertions, counts below five or small-complement counts, and zero Table 1 individual min–max ranges are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13471709` JATS XML (`DOI 10.1016/j.nicl.2026.104041`) and ClinicalTrials.gov REST API v2 records (`NCT02669212`, `NCT04573062`). Elsevier/PMC supplementary files (`mmc1–mmc4`) were not retrievable as valid documents and were not bypassed. No small counts or range ends are printed.
 
 ## 1. Table 5 ROI BOLD Analysis: Uncorrected `F(1, 34)` P-Values vs BH-FDR
 

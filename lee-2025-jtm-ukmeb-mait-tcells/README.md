@@ -27,8 +27,8 @@ Core MAIT activation, cytokine (`TNF+`, interferon-gamma `IFN-γ+`), `T-bet`, an
 ## Questions for the authors
 
 1. Do the surviving MAIT (`TNF+`, `PD-1` MFI, `Prf+` double-negative, `CD4+`, `T-bet` MFI, `CD69+`, `CD38+CD69+`, `IFN-γ+`) and NK `PD-1` differences persist after adjusting for BMI, home-versus-clinic collection, and visit count?
-2. Can `Fig 8b` column D (currently matching `CD4+ CD69+` across all 87 donors) and `Fig 8f` column C be corrected, and what is the resulting ratio AUC?
-3. Can Table 1's Sex P = 0.235, the Figure 4 caption contradiction, and the Data Availability citation of `Additional File 14` be corrected, and could de-identified donor BMI and clinical scores be shared under controlled access?
+2. Which values are right for `Fig 8b` column D (currently matching `CD4+ CD69+` across all 87 donors) and `Fig 8f` column C, and what is the resulting ratio AUC?
+3. Which versions are right for Table 1's Sex P = 0.235, the Figure 4 caption contradiction, and the Data Availability citation of `Additional File 14`, and could de-identified donor BMI and clinical scores be shared under controlled access?
 
 ## Reproduce
 

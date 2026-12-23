@@ -86,7 +86,7 @@ across 275 donors (+0.0025 yr/yr, p = 0.843) show no accelerated aging.
 Authors already disclosed overnight shipping (de Vega 2014, 2017), null `FKBP5`
 (2017), case-only design (2018), age/ethnicity/BMI matching, null ELISA, and
 two-promoter pyrosequencing in 33 patients and 31 controls from Florida and Spain
-(Trivedi 2018), 27 males, 0 FDR hits (plus 133 permutation-p sites and 17 regions;
+(Trivedi 2018), 27 males, 0 false-discovery-rate (FDR) hits (plus 133 permutation-p sites and 17 regions;
 final abstract notes "significant associations"), and 10 exclusions (Herrera 2018
 preprint; full journal text not read), and pilot limits (Chalder 2026). Saliva
 clocks have 80% power only for >= 5.2–7.9 yr shifts, and `DunedinPACE` was

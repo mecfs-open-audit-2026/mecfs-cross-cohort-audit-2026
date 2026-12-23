@@ -20,7 +20,7 @@ Across `S2.1–S2.8` (8 covariates × 55 connections × 3 effects = 1,320 F-test
 | Initial-rise ANCOVAs (`S2.9–S2.12`, 168 F-tests) | **0 / 168** pooled BH-FDR (`min q = 0.067`); 0 / 1,488 all `S2` | Group main effect 30/56 p < 0.05 (15/56 Group-only BH; hits within `S2.9`/`S2.10`*); paper notes no interaction effects |
 | `S2.9–S2.12` region names vs Main `Table 3` | Numbers ordered by `F_group`, region names identical across all 4 tables | **11 / 11** overlapping `S2.10–S2.11` names do not match Table 3 (11 expected intact vs 0.79\* shuffled); authors used Table 3 |
 | `S2.1–S2.8` SEM mislabeled as `s.d.` & missing `COMPASS-31` | Median `F_if_SD/F_rep = 18.80` vs `F_if_SEM/F_rep = 1.02` | Matches Main Table 1 SEMs; `COMPASS-31` absent from `S2.9–S2.12` |
-| Age (+10.9 yr) & antidepressant/SNRI differences | Brain FM `48.8 ± 12.7` vs HC `37.9 ± 10.4` yr (p = 0.0069) | Age untested/unadjusted in article body; half on SNRIs (`10 vs 10` `MDE80 = 1.32 SD`); no medication detail for eye-tracking cohort |
+| Age (+10.9 yr) & antidepressant/SNRI differences | Brain FM `48.8 ± 12.7` vs HC `37.9 ± 10.4` yr (p = 0.0069) | Age untested/unadjusted in article body; half on SNRIs (`10 vs 10`, 80% minimum detectable effect `MDE80 = 1.32 SD`); no medication detail for eye-tracking cohort |
 | `S1` correlation `p` & `pypreprocess.py` code | One-sided p = 0.051 / 0.0018 (`two-sided p = 0.101` / 0.0039) | `ndrop = 2` (vs Discussion's `"first three volumes"`), translation-only motion, no drift in `cleandata` |
 
 Three table discrepancies appear in `S2 Appendix`. First, in `S2.9–S2.12`, the numbers are ordered in descending order of the group `F` statistic while the region names stand in the same order in every table; matching the 11 rows of Main `Table 3` that have an appendix table (`S2.10` and `S2.11`) by exact `(p_group, p_cov, p_int)` triplets shows none sits beside its named region (0 / 11 matching vs 11 expected with intact labels and 0.79\* expected with shuffled labels; for `S2.9` and `S2.12`, Table 3 has no rows so the evidence is row order alone). Fairly, the authors drew their regional conclusions from Table 3 rather than from the misnamed rows in `S2.10–S2.11`, and published every `F` and `p`. Second, `S2.1–S2.8` label group errors `"s.d."`, whereas Main Table 1 labels those identical figures standard errors (`median F_if_SD/F_rep = 18.80` vs `F_if_SEM/F_rep = 1.02`). Third, `COMPASS-31` is omitted from `S2.9–S2.12` despite appearing in Main `Table 3`.
@@ -39,7 +39,7 @@ Fair credit goes to the authors for releasing `S1–S5` and `pantheon-fMRI` open
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~233 MiB peak RSS), downloading `S1`/`S2` DOCX files from *PLOS ONE*, `PMC11759356` XML, and `pypreprocess.py` / `pysapm.py` from GitHub (zero raw IDs, individual min–max ranges, or `< 5` medication cells/complements printed). Full per-table counts, exact `S2.10–S2.11` mismatch mappings, and power bounds are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~233 MiB peak memory), downloading `S1`/`S2` DOCX files from *PLOS ONE*, `PMC11759356` XML, and `pypreprocess.py` / `pysapm.py` from GitHub (zero raw IDs, individual min–max ranges, or `< 5` medication cells/complements printed). Full per-table counts, exact `S2.10–S2.11` mismatch mappings, and power bounds are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python stroman-2025-plosone-fm-fmri/reproduce.py

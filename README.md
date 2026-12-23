@@ -1,7 +1,7 @@
 # Public Raw-Data Audits of ME/CFS and Long COVID Studies
 
 - **What this repository is:** 104 standalone Python re-checks of specific numerical, statistical, or data-handling statements in published ME/CFS, Long COVID, POTS, and fibromyalgia papers directly against their own public files. Each folder has a plain-English summary, caveats and statistical power, full tables in `DETAILS.md`, and a runnable `reproduce.py` script.
-- **How these notes were made & review status:** Analyses and drafts were produced with AI-assisted workflows and checked by runnable scripts against live public files; some newer pages also incorporate a second internal statistical check (marked `*`). **No external human domain expert has yet formally reviewed or signed off on this repository, and paper authors have not yet been contacted.**
+- **How these notes were made & review status:** Analyses and drafts were produced with AI-assisted workflows and checked by runnable scripts against live public files. AI-assisted reviews can make mistakes or overreach. Entries marked with `*` include figures from a second internal statistical check on the same public files; full records of those checks are not documented in this repository. **No external human domain expert has yet formally reviewed or signed off on this repository, and paper authors have not yet been contacted.**
 - **What a label means (and does not mean):** Each label grades the evidence in the public files for **one named statement** of a paper — it says nothing about the authors' integrity and does not dismiss the rest of a paper. Entries on clinical trials or treatments check the reported numbers and design only; **they are not medical advice or verdicts on whether a treatment works**. A null or underpowered check does not rule out a modest or subgroup effect.
 - **Corrections and author replies:** Anyone — especially study authors — can open a **GitHub Issue** on this repository to flag an error, share a missing file or script, or post a reply.
 - **Last updated:** `2026-12-23`.
@@ -130,28 +130,28 @@ Ordered by clinical and scientific importance — major immunology, multi-omics,
 
 In these ten papers, no problem was found with the authors' main conclusion (or it was not re-run where noted). Each script flags a specific secondary table, data-recording detail, or raw-file trap worth knowing before reusing the data.
 
-| Study | What the re-analysis found |
-|---|---|
-| [Walitt et al., *Nat Commun* (2024)](walitt-2024-muscle-rnaseq/) | The null muscle gene-expression result holds (0 of ~16,000 genes). For data reuse, a small number of raw libraries carry >10% foreign mitochondrial reads or show sex-marker discordance with deposited metadata. |
-| [Peluso et al. / AER002 RCT, *Nat Commun* (2026)](aer002-2026-natcommun-rct/) | The null clinical trial results reproduce cleanly. In secondary checks, pooling 6,204 protein terms created 3 hits that drop to 0 when each timepoint is adjusted on its own, and Figure 8 counts placebo responders differently than Figure 2. |
-| [UK Pace Me RCT, *Nat Commun* (2025)](paceme-2025-pem/) | Data-recording note (trial efficacy not inferred): about 4 in 10 apparent recoveries on the screening item logged zero severity alongside a frequent symptom, equally in both arms. |
-| [Syed et al. / Hwang Lab WASF3, *PNAS* (2026)](hwang-2026-wasf3-brain/) | Core mouse oxygen-use, behavior, and knockout-sugar results reproduce. Secondary hippocampal metabolomics sits at chance (42 of 980 at p <= 0.05), and Figure 3's summary sheet has four cell discrepancies. |
-| [Han et al., *Commun Med* (2026)](han-2026-postcov-mirna-ratios/) | Both microRNA ratios stay lower in Long COVID across both PCR cohorts (-0.58 and -0.34), matching the Abstract. Deposited RNA-sequencing counts move the opposite way (+0.96), contradicting one Discussion statement. |
-| [Fineschi, Klar, Dahl et al., *Front Immunol* (2026)](klar-2026-uppsala-pasc-olink/) | All 26 reported Long COVID plasma proteins reproduce cleanly with balanced plates. In Table 1, however, the printed BMI p-value (0.96) disagrees with the ~2-unit gap (~0.008 in the supplementary table), and four categorical p-values show formula errors. |
-| [Dibble et al., *BMC Res Notes* (2024)](dibble-2024-tcr/) | Data-reuse note: cleaned T-cell diversity shows no group difference (original analysis not re-run), but 10.9% of public reads still carry leftover sequencing adapters that can distort secondary clonotype scans. |
-| [Pednekar (*IEEE TBME* 2020) / Michigan HPA](michigan-hpa-2004-2020/) | A 2-hour clock-locked sawtooth pattern in cortisol appears equally in patients and controls (group impact untested), clusters estimated hormone pulses before even hours, and Figure 6 repeats the Energy plot. |
-| [Baker et al., *Brain Commun* (2023)](baker-2023-twitch/) | No sign flips appear between Tables 1 and 2, though all 31 Table 2 patient z-scores are half of Table 1's values (impact on published tests unknown). |
-| [`get_GET` package (*Sports Med - Open* 2026)](cpet-get-2026/) | The package's first exercise-threshold candidate does not depend on carbon dioxide (a mathematical property of the method; CO2 enters earlier checks) and shifts 18–35 seconds if ramp ends are trimmed. |
+| Study | Verdict | What the re-analysis found |
+|---|---|---|
+| [Walitt et al., *Nat Commun* (2024)](walitt-2024-muscle-rnaseq/) | Main result holds | The null muscle gene-expression result holds (0 of ~16,000 genes). For data reuse, a small number of raw libraries carry >10% foreign mitochondrial reads or show sex-marker discordance with deposited metadata. |
+| [Peluso et al. / AER002 RCT, *Nat Commun* (2026)](aer002-2026-natcommun-rct/) | Main result holds | The null clinical trial results reproduce cleanly. In secondary checks, pooling 6,204 protein terms created 3 hits that drop to 0 when each timepoint is adjusted on its own, and Figure 8 counts placebo responders differently than Figure 2. |
+| [UK Pace Me RCT, *Nat Commun* (2025)](paceme-2025-pem/) | Main result holds | Data-recording note (trial efficacy not inferred): about 4 in 10 apparent recoveries on the screening item logged zero severity alongside a frequent symptom, equally in both arms. |
+| [Syed et al. / Hwang Lab WASF3, *PNAS* (2026)](hwang-2026-wasf3-brain/) | Main result holds | Core mouse oxygen-use, behavior, and knockout-sugar results reproduce. Secondary hippocampal metabolomics sits at chance (42 of 980 at p <= 0.05), and Figure 3's summary sheet has four cell discrepancies. |
+| [Han et al., *Commun Med* (2026)](han-2026-postcov-mirna-ratios/) | Main result holds | Both microRNA ratios stay lower in Long COVID across both PCR cohorts (-0.58 and -0.34), matching the Abstract. Deposited RNA-sequencing counts move the opposite way (+0.96), contradicting one Discussion statement. |
+| [Fineschi, Klar, Dahl et al., *Front Immunol* (2026)](klar-2026-uppsala-pasc-olink/) | Main result holds | All 26 reported Long COVID plasma proteins reproduce cleanly with balanced plates. In Table 1, however, the printed BMI p-value (0.96) disagrees with the ~2-unit gap (~0.008 in the supplementary table), and four categorical p-values show formula errors. |
+| [Dibble et al., *BMC Res Notes* (2024)](dibble-2024-tcr/) | Main result holds | Data-reuse note: cleaned T-cell diversity shows no group difference (original analysis not re-run), but 10.9% of public reads still carry leftover sequencing adapters that can distort secondary clonotype scans. |
+| [Pednekar (*IEEE TBME* 2020) / Michigan HPA](michigan-hpa-2004-2020/) | Main result holds | A 2-hour clock-locked sawtooth pattern in cortisol appears equally in patients and controls (group impact untested), clusters estimated hormone pulses before even hours, and Figure 6 repeats the Energy plot. |
+| [Baker et al., *Brain Commun* (2023)](baker-2023-twitch/) | Main result holds | No sign flips appear between Tables 1 and 2, though all 31 Table 2 patient z-scores are half of Table 1's values (impact on published tests unknown). |
+| [`get_GET` package (*Sports Med - Open* 2026)](cpet-get-2026/) | Main result holds | The package's first exercise-threshold candidate does not depend on carbon dioxide (a mathematical property of the method; CO2 enters earlier checks) and shifts 18–35 seconds if ramp ends are trimmed. |
 
 ## Cross-study references (3 modules)
 
 Broader benchmarks summarizing clinical trials or checking commonly cited lab assays.
 
-| Reference | What it shows |
-|---|---|
-| [40 blinded Long COVID & ME/CFS RCTs (2025–2026)](clinical-trials-2025-2026-benchmark/) | Across 39 blinded chronic Long COVID efficacy trials, 35 found no primary benefit and 36 of 39 (92.3%) are null or fail multiple-test adjustment (37 of 40 including ME/CFS solriamfetol), with 0 replicated wins above clinical thresholds. |
-| [SomaScan aptamer checks (COL2A1, APC, CD27)](somascan-aptamer-checks/) | Three protein probes cited as ME/CFS biomarkers each track a different protein or show opposite biology on independent assays (`COL1A1`, `HRG`, and an opposing mortality link), warranting direct binding checks. |
-| [Trial & assay methodology checks](trial-assay-checks/) | Four short checks: dichotomizing continuous `RituxME` scores accounts for roughly half of a 23-point gap, `DSQ-SF` coding choices, all 6 men landing in placebo in one trial, and `HRG` probe correlation. |
+| Reference | Verdict | What it shows |
+|---|---|---|
+| [40 blinded Long COVID & ME/CFS RCTs (2025–2026)](clinical-trials-2025-2026-benchmark/) | Reference | Across 39 blinded chronic Long COVID efficacy trials, 35 found no primary benefit and 36 of 39 (92.3%) are null or fail multiple-test adjustment (37 of 40 including ME/CFS solriamfetol), with 0 replicated wins above clinical thresholds. |
+| [SomaScan aptamer checks (COL2A1, APC, CD27)](somascan-aptamer-checks/) | Reference | Three protein probes cited as ME/CFS biomarkers each track a different protein or show opposite biology on independent assays (`COL1A1`, `HRG`, and an opposing mortality link), warranting direct binding checks. |
+| [Trial & assay methodology checks](trial-assay-checks/) | Reference | Four short checks: dichotomizing continuous `RituxME` scores accounts for roughly half of a 23-point gap, `DSQ-SF` coding choices, all 6 men landing in placebo in one trial, and `HRG` probe correlation. |
 
 ## How to run
 

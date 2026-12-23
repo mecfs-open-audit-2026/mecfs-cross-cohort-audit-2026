@@ -4,7 +4,9 @@ Paper: Chandran, Chen, Ram, Spikes, Chalise & Dhillon, *Frontiers in Immunology*
 Public data: [Zenodo `10.5281/zenodo.21283519`](https://doi.org/10.5281/zenodo.21283519) (`d.limma.result.PASC.Pos_vs_PASC.Neg.csv`; 5,415 Olink Explore HT proteins across 13 Long COVID vs 10 recovered participants, as printed in Table 1).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows no more nominal p < 0.05 hits than expected with no group difference (268 of 5,415; 271 expected) and zero hits after false-discovery adjustment (smallest adjusted p = 0.507; the paper does not report this). At 13 versus 10, this screen does not identify individual proteins that differ, and pathway results built on its nominal list need independent support — absence of evidence at this size, not evidence of no difference; the four ELISA proteins have no deposited values and are neither supported nor refuted by the screen.
+**Verdict:** **Not supported** (scoped strictly to the 5,415-protein Olink screen) — the authors' own uploaded results table shows no more nominal p < 0.05 hits than expected with no group difference (268 of 5,415; 271 expected) and zero hits after false-discovery adjustment (smallest adjusted p = 0.507; the paper does not report this).
+
+At 13 versus 10, this screen does not identify individual proteins that differ, and pathway results built on its nominal list need independent support — absence of evidence at this size, not evidence of no difference; the four ELISA proteins have no deposited values and are neither supported nor refuted by the screen.
 
 ## Summary
 
@@ -39,7 +41,7 @@ In fairness to the authors, they explicitly stated in Methods that unadjusted p 
 
 ## Reproduce
 
-Runs live in ~1 second (`~195 MiB` peak RSS), downloading `d.limma.result.PASC.Pos_vs_PASC.Neg.csv` (733 KB) directly from Zenodo. Full mean-NPX quartile tables and highlighted protein statistics are in [DETAILS.md](DETAILS.md).
+Runs live in ~1 second (`~195 MiB` peak memory), downloading `d.limma.result.PASC.Pos_vs_PASC.Neg.csv` (733 KB) directly from Zenodo. Full mean-NPX quartile tables and highlighted protein statistics are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python chandran-2026-lc-sev-olink/reproduce.py

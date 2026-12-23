@@ -39,10 +39,8 @@ Verifies directly from the live public files:
      Table 5 prints SV in beats/min, and low-activity control Godin percentages
      (48%, 22%, 30%) cannot arise from integer counts out of n = 25.
 
-Privacy & scope: Summary-table and registry audit only. No sex counts below
-five or female complements, no hypovolemic anemia complements below five, no
-small Day-2 volume-shift counts, and no zero-fraction denominators are printed.
-Research use only; not clinical advice.
+Privacy & scope: Summary-table and registry audit only. No small counts or
+range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python mancini-2026-jcm-blood-volume-saline-rct/reproduce.py
@@ -288,14 +286,14 @@ def main() -> None:
     assert "21.5 to 22.3" in full_text
     print("  3-way Saline Peak VO2 mismatch: Abstract 21.5 -> 22.3 (+0.80) vs Table 5 21.3 -> 22.4 (+1.10) vs Table 6 (+1.03); primary p = 0.051.")
 
-    # Table 5 baseline randomization imbalances (skipping Gender row)
+    # Table 5 baseline randomization imbalances
     for k5, lbl in [("BMI (kg/m2)", "BMI"), ("CO rest (L/min)", "CO rest"), ("VO2 peak (mL/kg/min)", "Peak VO2")]:
         m1, s1 = parse_mean_sd(t5[k5][1])
         m2, s2 = parse_mean_sd(t5[k5][3])
         tv, pv, _ = two_sample_t(m1, s1, 10, m2, s2, 10)
         print(f"  Table 5 Day-1 balance ({lbl}): Sham {m1:.1f} +/- {s1:.1f} vs Saline {m2:.1f} +/- {s2:.1f} -> t = {tv:+.2f}, p = {pv:.4f}")
 
-    # Day-2 pre-infusion autocorrection (8 of 20 = 40%; without printing small remaining/unaccounted counts)
+    # Day-2 pre-infusion autocorrection (8 of 20 = 40%)
     has_autocorr = "autocorrected to normovolemia on day 2 prior to the infusion" in full_text
     assert has_autocorr and "eight" in full_text.lower()
     print(f"  Day-2 pre-infusion autocorrection: 8 of 20 (40%) Day-1 hypovolemic patients autocorrected to normovolemia before Day-2 infusion (prose confirms they drove the largest saline VO2 gains = {has_autocorr}).")

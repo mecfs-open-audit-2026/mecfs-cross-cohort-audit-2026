@@ -1,6 +1,6 @@
 # Wang et al. (2026, *Journal of Translational Medicine*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC12952015` JATS XML (`DOI 10.1186/s12967-025-07624-7`) and `MOESM2` (`12967_2025_7624_MOESM2_ESM.docx`). No individual-level participant data are publicly deposited. Zero Tuina arm dropout counts below five, Tuina per-protocol sample sizes exposing small dropouts by subtraction from 55, exact attrition p-values that uniquely back-solve counts below five, implied Tuina dropout values, small Table 1 education/occupation cells, small adverse-event counts, or email addresses are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC12952015` JATS XML (`DOI 10.1186/s12967-025-07624-7`) and `MOESM2` (`12967_2025_7624_MOESM2_ESM.docx`). No individual-level participant data are publicly deposited. No small counts or range ends are printed.
 
 ## 1. Registration Timeline & Undisclosed ITT Baseline Outcome Imbalances (`n = 55` vs `55`)
 
@@ -18,7 +18,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Informative Control Dropout & Deconvolved 4-Week Imputed Scores (`14` Control Dropouts vs `41` Completers)
 
-Control attrition was **`14 of 55` (`25.5%`)**, several-fold higher than in the Tuina arm (fewer than five missing; Fisher exact `p < 0.01`). Subtracting Appendix S3 Control completers (`n = 41`) from ITT Controls (`n = 55`) recovers the exact baseline and 4-week imputed summary statistics of the `14` Control dropouts (including worst-case `±0.005` rounding bounds on every printed mean and SD):
+Control attrition was **`14 of 55` (`25.5%`)**, several-fold higher than in the Tuina arm (Fisher exact `p < 0.01`). Subtracting Appendix S3 Control completers (`n = 41`) from ITT Controls (`n = 55`) recovers the exact baseline and 4-week imputed summary statistics of the `14` Control dropouts (including worst-case `±0.005` rounding bounds on every printed mean and SD):
 
 - **Proven informative baseline dropout in Controls:** The `14` Control dropouts had baseline `CFQ-11 = 22.79 ± 5.94` versus `19.41 ± 4.68` in the `41` Control completers (`diff = +3.38`, `t = 2.17`, **`p = 0.0342`**, `d = 0.67`) and `CFQ_PF = 14.63 ± 3.80` versus `12.39 ± 3.10` (`+2.24`, `t = 2.20`, **`p = 0.0320`**, `d = 0.68`).
 - **Collapsed 4-week imputed scores for the `14` Control dropouts:** Methods states arm-specific MICE predictive mean matching (`m = 5`) using only demographics (`age, sex, height, weight, education, occupation`), omitting baseline outcomes. Yet deconvolution reveals harsh fatigue imputation (`+4.83` points worse than completers) and near-constant integer PSQI subscales:
@@ -37,7 +37,7 @@ Control attrition was **`14 of 55` (`25.5%`)**, several-fold higher than in the 
 | `PSQI` Sleep Efficiency | `0.73 (1.10)` | `0.02` `[-0.01, 0.06]` (~`0`) | `<= 0.38` | Collapsed near `0` |
 | `PSQI` Sleep Medication | `0.29 (0.78)` | `0.02` `[-0.02, 0.05]` (~`0`) | `<= 0.34` | Collapsed near `0` |
 
-- **Baseline Tuina `PSQI` Sleep Efficiency mathematical impossibility:** In Table 3 (ITT `n = 55`), baseline Tuina `PSQI` Sleep Efficiency is `0.62 ± 0.76`, giving a maximum rounding-compatible sum of squared deviations `54 × 0.765^2 = 31.60`. In Appendix S3 (its strict per-protocol subset, fewer than five excluded), baseline Tuina `PSQI` Sleep Efficiency is `0.65 ± 0.89`, whose sum of squared deviations strictly exceeds `39` even under worst-case rounding — mathematically impossible for a strict subset (`SS_itt` must be `>= SS_pp`).
+- **Baseline Tuina `PSQI` Sleep Efficiency mathematical impossibility:** In Table 3 (ITT `n = 55`), baseline Tuina `PSQI` Sleep Efficiency is `0.62 ± 0.76`, giving a maximum rounding-compatible sum of squared deviations `54 × 0.765^2 = 31.60`. In Appendix S3 (its strict per-protocol subset), baseline Tuina `PSQI` Sleep Efficiency is `0.65 ± 0.89`, whose sum of squared deviations strictly exceeds `39` even under worst-case rounding — mathematically impossible for a strict subset (`SS_itt` must be `>= SS_pp`).
 
 ## 3. `PSQI` Bonferroni Audit, MNAR Tipping Point & Construct Checks
 

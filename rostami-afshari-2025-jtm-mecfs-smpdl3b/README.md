@@ -15,7 +15,7 @@ Rostami-Afshari and colleagues measured blood `SMPDL3B` in 249 Canadian ME/CFS p
 | Check (`PMC12236014`, `PMC12355754`, `MOESM1`, `NCT02229942`) | Paper reported | Public-file audit |
 |---|---|---|
 | Sex matching & Norwegian controls | Controls *"frequency-matched on age and sex"*; Norwegian cohort | Canadian ME 83.5% F (208/249) vs HC 52.4% F (33/63; p = 9.39e-7); `>= 30` vs `< 30` 89.4% vs 77.8% F (p = 0.0164, sex p blank in Table S1); `NCT02229942` has 0 healthy controls |
-| Random Forest (AUC = 0.84) vs Table S3 | AUC = 0.84 at `30 ng/mL` | Requires d = 1.41; Table S3 max female `|d| = 0.63` (`SF-36 Physical`, AUC = 0.672; pooled max 0.60, AUC = 0.664); female `MFI-20 Severity` 1.2-pt gap (Welch p = 0.260 vs MWU 0.0029); `Physical fatigue` Welch p = 0.159; 0 of 12 male subscales pass 5% FDR; ROC ran on full cohort including controls |
+| Random Forest (area under the curve, AUC = 0.84) vs Table S3 | AUC = 0.84 at `30 ng/mL` | Requires d = 1.41; Table S3 max female `|d| = 0.63` (`SF-36 Physical`, AUC = 0.672; pooled max 0.60, AUC = 0.664); female `MFI-20 Severity` 1.2-pt gap (Welch p = 0.260 vs MWU 0.0029); `Physical fatigue` Welch p = 0.159; 0 of 12 male subscales pass 5% false-discovery rate (FDR); ROC ran on full cohort including controls |
 | Table 1, S1, S3 & caption arithmetic | Canadian ME Age 47.9, BMI 26.1, Duration `7.1 ± 0.6`; Norway Duration `7.5 ± 0.1` | Canadian ME age and duration totals equal unweighted `(F+M)/2` (weighted 48.57, 6.90; BMI totals 26.1 and 25.3 also fit weighted means 26.03 and 25.23\*) and clash with Table S1; true pooled SEMs 0.34 and 0.27 vs printed 0.6 and 0.1; male MFI-20 subscale sum 70.7 vs 65.8; Fig 3d `5 + 22 = 27` females in a 22 F + 5 M subset; Fig 4h caption still mismatches text post-Correction |
 | Gliptins (100 µM) & genetics | 100 µM rescue in patient PBMCs | 100 µM is 121× vildagliptin `Cmax`, 1,314× saxagliptin parent (444× with active metabolite), and ~10,054× linagliptin `Cmax`; Open Targets shows 0 ME/CFS genetic links for `SMPDL3B` or `PLCXD1` |
 
@@ -31,7 +31,7 @@ The authors disclose female predominance, cross-sectional design, predominantly 
 
 ## Reproduce
 
-Runs cold in about 7 seconds (~196 MiB peak RSS), downloading `PMC12236014`, `PMC12355754`, `MOESM1`, live `NCT02229942`, and Open Targets v4 GraphQL. Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 7 seconds (~196 MiB peak memory), downloading `PMC12236014`, `PMC12355754`, `MOESM1`, live `NCT02229942`, and Open Targets v4 GraphQL. Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python rostami-afshari-2025-jtm-mecfs-smpdl3b/reproduce.py

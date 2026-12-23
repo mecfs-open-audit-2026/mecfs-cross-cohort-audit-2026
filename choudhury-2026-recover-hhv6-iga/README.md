@@ -14,7 +14,7 @@ advice.
 associations with Long COVID) — Long COVID sera bind scrambled negative-control
 peptides more strongly for IgA (p = 0.019), minimum-scrambled subtraction leaves
 background correlated with `HHV-6` and rare `HHV-8` (rho = 0.530), median
-subtraction plus two-sided adjustment drops `HHV-6` IgA to FDR = 0.057, and 0
+subtraction plus two-sided adjustment drops `HHV-6` IgA to false-discovery rate (FDR) = 0.057, and 0
 of 63 IgA peptides pass full-panel Fisher correction; virus-family clustering
 and borderline `HHV-4` IgA / `HHV-1–3` IgG shifts remain.
 
@@ -88,7 +88,7 @@ a patient subset are not ruled out. Counts between 1 and 4 are masked as <5.
 
 ## Reproduce
 
-Runs in ~4–25 seconds cold (~210 MB RSS) directly on Zenodo `20821345`. Full
+Runs in ~4–25 seconds cold (~210 MB peak memory) directly on Zenodo `20821345`. Full
 tables are in [DETAILS.md](DETAILS.md).
 
 ```bash

@@ -1,6 +1,6 @@
 # Oka, Lkhagvasuren & Yamada (2025, *BioPsychoSocial Medicine*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC12512564` JATS XML (`DOI 10.1186/s13030-025-00339-7`) and live `UMIN-CTR` registry records (`R000027039`, `R000034312`). No individual-level participant data are deposited. Zero sex counts below five, individual Performance Status (`PS`) cells below five, dropout counts or subtraction-recoverable totals, diary complements, individual age endpoints, patient vignettes, or email addresses are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC12512564` JATS XML (`DOI 10.1186/s13030-025-00339-7`) and live `UMIN-CTR` registry records (`R000027039`, `R000034312`). No individual-level participant data are deposited. No small counts or range ends are printed.
 
 ## 1. Table 3 Post-Intervention Between-Group vs Pooled Pre-by-Post Audit (`n = 24` per arm, `N = 48`)
 

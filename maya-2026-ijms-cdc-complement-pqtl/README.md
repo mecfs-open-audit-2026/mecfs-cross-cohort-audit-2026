@@ -28,7 +28,7 @@ The known `C5 rs17611` to `C5a` positive control (p = 1.61e-27, plus seven chr9 
 
 1. Do the Figure 4B–4D correlations persist when disease status is added as a covariate to the `C3` and `Bb` pQTL regressions in Section 4.3.6?
 2. Why do none of Table 3's 11 complement-cascade variants replicate in DecodeME (with all five `CFH` variants opposite), and how does `CFH rs800292`'s protective UKB OR (0.754) fit Section 2.7's statement of consistent directions?
-3. What is the cross-validated AUC of Table 4's `C3` and `CRP` models separating sex and BMI from protein levels, and can Figure 5A's `NFhet` sex counts (summing to 50 vs n = 45) be corrected?
+3. What is the cross-validated area under the curve (AUC) of Table 4's `C3` and `CRP` models separating sex and BMI from protein levels, and which version is right for Figure 5A's `NFhet` sex counts (summing to 50 vs n = 45)?
 4. Could the de-identified complement, genotype, and covariate dataset be shared under controlled access?
 
 ## Reproduce

@@ -4,7 +4,9 @@ Paper: Lincheng Duan, Jingyi Yang, Junxin Zhao, Zhuoyang Chen, Hong Yang, and Di
 Public data: `PMC12109099` XML and MDPI Supplementary Archive (`biomedicines-13-01200-s001.zip`, containing `biomedicines-3585362-supplementary.xlsx`, Sheets `S1`–`S4`, which hold exposure columns only). Optional external check (`--decodeme-dir`) evaluates all 815 harmonized exposures in DecodeME (15,579 cases / 259,909 controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — applies to the claims of *"significant causal links"* and *"establishing a causal link"* (and *"we identified 3 inflammatory cytokines and 13 immune cells that were causally associated with ME/CFS"*): those 16 findings are nominal, unadjusted p-values out of 815 to 822 tests (none of the 16 can have q below 0.05 after false-discovery adjustment in the immune family, the cytokine family, or both, provided the unprinted p-values are at least 0.05\*). The printed estimates themselves are not contradicted — the deposited sheets hold exposure columns only, so neither the 16 estimates nor the remaining tests can be recomputed on the paper's own outcome — while most selected variants miss genome-wide significance, Methods call the cases self-reported and, in the same sentence, *"confirmed using CDC criteria"*, and in a second outcome study (DecodeME) none of 16 is supported after adjustment (one at p = 0.048\*).
+**Verdict:** **Not supported** — applies to the claims of *"significant causal links"* and *"establishing a causal link"* (and *"we identified 3 inflammatory cytokines and 13 immune cells that were causally associated with ME/CFS"*): those 16 findings are nominal, unadjusted p-values out of 815 to 822 tests (none of the 16 can have q below 0.05 after false-discovery adjustment in the immune family, the cytokine family, or both, provided the unprinted p-values are at least 0.05\*).
+
+The printed estimates themselves are not contradicted — the deposited sheets hold exposure columns only, so neither the 16 estimates nor the remaining tests can be recomputed on the paper's own outcome — while most selected variants miss genome-wide significance, Methods call the cases self-reported and, in the same sentence, *"confirmed using CDC criteria"*, and in a second outcome study (DecodeME) none of 16 is supported after adjustment (one at p = 0.048\*).
 
 ## Summary
 
@@ -36,11 +38,11 @@ From a statistical power standpoint (80% power assuming an exposure explains 2% 
 
 1. Because none of the 16 reported traits can have q below 0.05 after Benjamini–Hochberg adjustment across the 815 to 822 tested traits (provided unprinted p-values are at least 0.05), do the claims of *"significant causal links"* for `TNF`, `CCL20`, `CXCL5`, and the 13 immune traits hold after multiple-testing adjustment?
 2. Could the authors share the full summary-result table (including outcome columns and p-values for all 815 to 822 tests) and state the exact rule used to select the 16 reported traits?
-3. Why does Section 2.2.2 call `ukb-b-8961` cases both self-reported and *"confirmed using CDC criteria"* (when Discussion calls them self-reported), and can the 20 `S1` rows with R² above 1 and negative `F`-statistics be corrected?
+3. Why does Section 2.2.2 call `ukb-b-8961` cases both self-reported and *"confirmed using CDC criteria"* (when Discussion calls them self-reported), and which values are right for the 20 `S1` rows with R² above 1 and negative `F`-statistics?
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~211 MiB peak RSS), downloading `PMC12109099` XML and the MDPI supplementary archive (`biomedicines-13-01200-s001.zip`) live. Zero individual-level data are used. Full trait-by-trait tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~211 MiB peak memory), downloading `PMC12109099` XML and the MDPI supplementary archive (`biomedicines-13-01200-s001.zip`) live. Zero individual-level data are used. Full trait-by-trait tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python duan-2025-biomedicines-immune-mecfs-mr/reproduce.py

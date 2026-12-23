@@ -33,7 +33,7 @@ The authors disclose younger controls, cross-sectional design, limited ME/CFS-ve
 
 ## Reproduce
 
-Runs cold in about 4 seconds (~201 MiB peak RSS), downloading `PMC12730569` XML and `Table S1` live. Zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 4 seconds (~201 MiB peak memory), downloading `PMC12730569` XML and `Table S1` live. Zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python petrov-2025-biomedicines-mecfs-lc-immune/reproduce.py

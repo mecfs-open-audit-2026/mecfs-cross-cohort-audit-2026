@@ -32,7 +32,7 @@ Chalder Fatigue Scale (FS) change arithmetic verifies: between-arm change (-5.1 
 
 ## Reproduce
 
-Runs cold in ~5 s (~155 MiB peak memory), downloading `PMC12512564` XML and live `UMIN-CTR` records (with fallback). Zero small cells below five, dropout totals, diary complements, age ranges, vignettes, or emails are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in ~5 s (~155 MiB peak memory), downloading `PMC12512564` XML and live `UMIN-CTR` records (with fallback). No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python oka-2025-bpsm-isometric-yoga-rct/reproduce.py

@@ -41,14 +41,14 @@ ME/CFS patients included: each microRNA's correlation with `hsa-miR-451a` among
 controls predicts its claimed ME/CFS effect across all 550 microRNAs (r = +0.620,
 p = 8.51e-60). Adjusting for `hsa-miR-451a` and `hsa-miR-223-3p` shrinks median effect
 sizes 4.2-fold, drops panel hits from 485 to 34 (Top-114 from 108 to 9), and leaves 0
-of 7 tested non-covariate headline biomarkers below 5% FDR, whereas adjusting for the
+of 7 tested non-covariate headline biomarkers below 5% false-discovery rate (FDR), whereas adjusting for the
 Blondal hemolysis index barely changes hits (485 to 481).
 
 Study demographics and feature-selection leakage also affect the classifier. The
 comparison groups differ in sex and age, and depression illness duration is much shorter
 (0.5 vs 14.2 years). Selecting the top 114
 features on all 20 samples before cross-validation inflates pure random noise (20
-samples, 2,565 features) to an L2 logistic AUC of 1.0000 across 30 of 30 runs, versus
+samples, 2,565 features) to an L2 logistic area under the curve (AUC) of 1.0000 across 30 of 30 runs, versus
 0.405 when nested inside cross-validation.
 
 | Check (`MOESM6` & `GSE141770`) | Recomputed result | Context |

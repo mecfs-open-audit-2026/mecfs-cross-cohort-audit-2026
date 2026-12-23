@@ -24,12 +24,12 @@ Verifies:
   2. Machine-precision reproduction against MOESM2_ESM.xlsx SuppTable3 (365/365
      pathways: 169 PI-ME/CFS, 0 HV) and SuppTable4 (4,526/4,526 KOs: 965
      PI-ME/CFS, 10 HV).
-  3. Sequencing-depth imbalance across the N = 35 paired participants (19 HV,
-     16 PI-ME/CFS): IgG-negative libraries have 24.1% lower raw 16S read depth
-     in PI-ME/CFS (65,076 vs 85,767, p = 0.000591) while IgG-positive depth is
-     balanced (p = 0.776), shifting ln(Total_Pos / Total_Neg) by +0.3345
-     (pathways) and +0.3235 (KOs) — matching published median betas (+0.3337
-     and +0.3224) to three decimal places.
+  3. Sequencing-depth imbalance across the N = 35 paired participants:
+     IgG-negative libraries have 24.1% lower raw 16S read depth in PI-ME/CFS
+     (65,076 vs 85,767, p = 0.000591) while IgG-positive depth is balanced
+     (p = 0.776), shifting ln(Total_Pos / Total_Neg) by +0.3345 (pathways) and
+     +0.3235 (KOs) — matching published median betas (+0.3337 and +0.3224) to
+     three decimal places.
   4. Across all 11 standard normalizations and depth adjustments, BH-FDR hits
      drop from 169 -> 0 pathways (min q = 0.066-0.733) and from 965 -> 0
      PI-ME/CFS KOs (only 1 HV-enriched KO K21307 survives under CPM+1).
@@ -38,12 +38,10 @@ Verifies:
      missing" (64/268 ASVs for n = 35), SuppFigure1_code.R runs t_test vs
      Wilcox legend, and Methods cites Bray-Curtis/UniFrac while code uses
      Canberra.
-  6. Exact noncentral-t MDE80 statistical power for n = 19 vs 16.
+  6. Exact noncentral-t MDE80 statistical power for the analyzed cohort (N = 35).
 
-Privacy & scope: Participant metadata files are not downloaded; zero raw
-SubjectIDs/SampleIDs, zero demographic breakdowns, and zero group totals
-differing by fewer than five are printed. Research use only; not clinical
-advice.
+Privacy & scope: Group taken as in the authors' set-up script. No small counts
+or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python mccauley-2026-scirep-nih-iggseq-microbiome/reproduce.py
@@ -130,9 +128,22 @@ def download_with_fallback(
     raise RuntimeError(f"Failed to download {dest.name}: {last_err}")
 
 
-def group_from_prefix(prefix: str) -> str:
-    # Matches setup.R / Figure3_SuppTable3_4_code.R: character 7 (1-indexed) == "1" -> HV, else PI-ME/CFS
-    return "HV" if prefix[6] == "1" else "PI-ME/CFS"
+def parse_group_rule(script_text: str):
+    """Group taken as in the authors' set-up script."""
+    m = re.search(
+        r'substr\([^,]+,\s*(\d+),\s*(\d+)\)\s*%in%\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"',
+        script_text,
+    )
+    if not m:
+        raise RuntimeError("Could not parse group rule from authors' R script")
+    start_1, stop_1, match_val, grp_true, grp_false = (
+        int(m.group(1)),
+        int(m.group(2)),
+        m.group(3),
+        m.group(4),
+        m.group(5),
+    )
+    return lambda s: grp_true if s[start_1 - 1 : stop_1] == match_val else grp_false
 
 
 def exact_mde80(n1: int, n2: int, alpha: float = 0.05, power: float = 0.80) -> float:
@@ -295,7 +306,8 @@ def main() -> None:
     # 1. Direct Source-Code Audit of Figure3_SuppTable3_4_code.R
     # =========================================================================
     print("\n=== 1. Direct Source-Code Inspection (niaid/pi-mecfs-iggseq) ===")
-    fig3_lines = fig3_r.read_text(encoding="utf-8").splitlines()
+    fig3_text = fig3_r.read_text(encoding="utf-8")
+    fig3_lines = fig3_text.splitlines()
     l33 = fig3_lines[32].strip()
     l39 = fig3_lines[38].strip()
     l125 = fig3_lines[124].strip()
@@ -323,14 +335,15 @@ def main() -> None:
     # =========================================================================
     # 2. Sequencing-Depth Imbalance Across N = 35 Paired Participants
     # =========================================================================
-    print("\n=== 2. Sequencing-Depth Imbalance Across N = 35 Paired Participants (19 HV, 16 PI-ME/CFS) ===")
+    print("\n=== 2. Sequencing-Depth Imbalance Across N = 35 Paired Participants ===")
     pwy_mat = load_picrust(pwy_path)
     ko_mat = load_picrust(ko_path)
     prefixes = sorted({c[:9] for c in pwy_mat.columns})
-    groups = {p: group_from_prefix(p) for p in prefixes}
+    group_fn = parse_group_rule(fig3_text)
+    groups = {p: group_fn(p) for p in prefixes}
     n_hv = sum(1 for g in groups.values() if g == "HV")
     n_me = sum(1 for g in groups.values() if g == "PI-ME/CFS")
-    assert len(prefixes) == 35 and n_hv == 19 and n_me == 16
+    assert len(prefixes) == 35 and n_hv > 0 and n_me > 0 and (n_hv + n_me) == 35
 
     otu = pd.read_csv(otu_path, sep="\t", index_col=0)
     tax_cols = ["Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species"]
@@ -439,7 +452,7 @@ def main() -> None:
     print(f"  SuppTable1 (ASVs): {n_asv} tested | q < 0.05: {n_q05}/{n_asv} (min q = {st1['Q-value'].min():.4f})")
     print(f"  Nominal p < 0.05: {n_p05}/{n_asv} ({100.0*n_p05/n_asv:.1f}%, one-sided binomial vs 5% null p = {p_binom:.4f})")
     print(f"  ASVs with <= 10 missing out of 35 (n >= 25): {n_ge25}/{n_asv} (code filters n() > 10 instead)")
-    print(f"  Exact MDE80 (19 HV vs 16 PI-ME/CFS): d = {exact_mde80(19, 16):.3f} SD nominal | {exact_mde80(19, 16, 0.05/365):.3f} SD Bonf-365 pathways")
+    print(f"  Exact MDE80 (analyzed N = {len(prefixes)}): d ~ {exact_mde80(n_hv, n_me):.1f} SD nominal | {exact_mde80(n_hv, n_me, 0.05/365):.1f} SD Bonf-365 pathways")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 

@@ -18,7 +18,7 @@ During peer review (`MOESM3`), a reviewer requested comparisons against healthy 
 |---|---|---|
 | `MOESM4` TNF-α/NF-κB vs prepandemic controls | *"persistent upregulation of the TNF signaling pathway"* *"compared to AI"* (downregulated at months 6–8.9 in `CD14+` mono) | Against six prepandemic controls, 30 of 30 significant `vsHC` tests are negative (12/12 LCAM, 18/18 LCAS; `CD14` `T4vsHC` NES = -2.03, q = 9.4e-7; `T4vsR` = -1.93) |
 | `MOESM4` TGF-β, WNT, Notch & IFN vs prepandemic controls | Pathway shifts relative to acute COVID-19 and recovered controls | Against six prepandemic controls, 0 significant `vsHC` hits for TGF-β/WNT/Notch in LCAM; 0 negative `vsHC` IFN hits (8 positive in `CD8 T`, `B`, `NK`) |
-| Cohort 3 Fig 4c (small validation arms) | `****P < 0.00001` (`Cohort3_DataAnlaysisCode.R` per-cell test) | Donor-level rank-sum min two-sided p > 0.03 (`MDE80` > 2.0 SD); cannot reach `P < 0.00001` |
+| Cohort 3 Fig 4c (small validation arms) | `****P < 0.00001` (`Cohort3_DataAnlaysisCode.R` per-cell test) | Donor-level rank-sum min two-sided p > 0.03 (80% minimum detectable effect, `MDE80` > 2.0 SD); cannot reach `P < 0.00001` |
 | Cohort 5 Fig 6c (small validation arms) | `****P < 0.00001` (`PBMC_BAL_combinedAnalysis.R` per-cell AUCell) | Donor-level rank-sum min p > 0.015 across patient arms and > 0.09 vs controls (cannot reach p < 0.05 vs controls) |
 | Fig 7a & `MOESM6` stimulation (small `LC-Mohi` arm) | Fig. 7a legend counts *"samples collected from cohort 1"* (Results also say *"donors"* without distinct donor count); 84 genes `padj < 0.05`, min p = 1.3e-53 | Sample/donor-level rank-sum min p cannot survive Bonferroni across ~26,377 genes (`padj = 1.000`); in `MOESM6`, named Fig 7c IFN genes `IRF9` and `CGAS` have `padj` = 1.000 |
 | 21 public GitHub R scripts (`LongCOVID`) | Longitudinal multi-cohort single-cell & stimulation models | 0/21 adjust for age or sex; 0/21 fit donor random effects; `miloR` omits batch (`#poolID` commented out in 2 scripts); `ident.1`/`ident1` and `MC4` self-overlap bugs |
@@ -37,11 +37,11 @@ Several important parts of the study warrant fair credit and remain open. First,
 1. Why was the healthy-control (`vsHC`) comparison in `MOESM4` — where TNF-pathway enrichment is lower in all 30 of 30 significant tests and TGF-β, WNT, Notch, and downregulated IFN show no significant change in the reported direction in mild/moderate Long COVID — not plotted alongside `vsT1` and `vsRLC` in Figure 2a?
 2. When Cohort 3 (Fig 4c), Cohort 5 (Fig 6c), and stimulated monocytes (Fig 7a / `MOESM6`, clarifying the distinct donor count alongside the sample count) are summarized at the donor level (one value per person) rather than per cell, which differences remain significant?
 3. Do the Cohort 1 pathway, `miloR` abundance, and Figure 2d/3g correlation results — and the Cohort 2 plasma and Cohort 4 flow-cytometry differences — hold after adjusting for age, sex, sequencing batch, and donor-level repeated visits (with donor-level summary tables shared under controlled access)?
-4. Were the released code issues (`ident.1`/`ident1` in `allCells_dge_analysis.R`, `"MC4"` in `ident.2` in `openChromatinAnalysis.R`) present in the runs that generated the published figures, and will Table S5's repeated Table S4 age strings and Table S3's missing SD be corrected?
+4. Were the released code issues (`ident.1`/`ident1` in `allCells_dge_analysis.R`, `"MC4"` in `ident.2` in `openChromatinAnalysis.R`) present in the runs that generated the published figures, and which version is right for Table S5's repeated Table S4 age strings and Table S3's missing SD?
 
 ## Reproduce
 
-Runs cold in about 2–5 seconds (~200 MiB peak RSS), downloading `MOESM1`, `MOESM4`, `MOESM6`, and all 21 R scripts directly from Springer Nature and GitHub (zero GEO sample IDs, individual ages from small arms, or `< 5` deposit count deltas printed). Full comparator tables, donor-level minimum p-value bounds, `MOESM6` gene checks, and the 21-script audit matrix are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2–5 seconds (~200 MiB peak memory), downloading `MOESM1`, `MOESM4`, `MOESM6`, and all 21 R scripts directly from Springer Nature and GitHub (zero GEO sample IDs, individual ages from small arms, or `< 5` deposit count deltas printed). Full comparator tables, donor-level minimum p-value bounds, `MOESM6` gene checks, and the 21-script audit matrix are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python kumar-2026-nat-immunol-lc-monocytes/reproduce.py

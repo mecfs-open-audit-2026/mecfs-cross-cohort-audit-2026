@@ -31,7 +31,7 @@ Analytical REML simulation verifies that MATLAB `fitlme` Satterthwaite denominat
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~195 MiB peak resident set size, RSS), downloading `PMC13471709` XML and live ClinicalTrials.gov v2 JSONs without bypassing gated supplements. Zero `0/N` assertions, counts below five, or Table 1 individual ranges are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~195 MiB peak memory), downloading `PMC13471709` XML and live ClinicalTrials.gov v2 JSONs without bypassing gated supplements. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python bedard-2026-neuroimage-clin-nih-motor-fmri/reproduce.py

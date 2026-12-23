@@ -8,7 +8,7 @@ and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
 parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
 features or code. Research use only; not clinical advice.
 
-**Verdict:** **Partial** (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only AUC 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
+**Verdict:** **Partial** (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only area under the curve, AUC, 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
 
 ## Summary
 
@@ -79,8 +79,8 @@ published tables, supplements, and matched-dimension simulations.
 
 1. For Huynh et al., what AUC results when feature selection and tuning run
    entirely inside each training fold on sex- and age-matched controls?
-2. For Singh et al., can the two impossible 95% CIs be corrected and native
-   cluster sizes reported with age, head-motion covariates, and map-level FDR?
+2. For Singh et al., which values are right for the two impossible 95% CIs, and can native
+   cluster sizes be reported with age, head-motion covariates, and map-level FDR?
 
 ## Reproduce
 

@@ -29,9 +29,8 @@ Verifies:
   5. Minor reporting statchecks (Table 1 Age, VAS physical fatigue df swap,
      CMC non-significant F-to-p mismatches).
 
-Privacy & scope: Summary-table audit only. Zero 0/N assertions, zero counts < 5
-or differences < 5 (e.g., 15 - 11 = 4), and zero Table 1 individual min-max
-ranges are printed. Research use only; not clinical advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python bedard-2026-neuroimage-clin-nih-motor-fmri/reproduce.py

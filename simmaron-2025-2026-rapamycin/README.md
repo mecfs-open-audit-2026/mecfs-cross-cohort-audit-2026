@@ -29,9 +29,9 @@ capacity gains in Phase II) and support testing rapamycin in a blinded trial.
 ## Main findings
 
 In Phase I (`PMC12538759`), open-label scores rose broadly without a control
-arm (21 of 23 scales p < 0.05 unadjusted or plain BH-FDR; 13 of 23 under Holm).
+arm (21 of 23 scales p < 0.05 unadjusted or plain Benjamini–Hochberg false-discovery rate (BH-FDR); 13 of 23 under Holm).
 Two-stage BKY marked 8 items with raw p > 0.05 as q < 0.05 (0 of 8 pass plain
-BH-FDR). Five T3 dropouts had T2 `PCS`/`MCS` silently copied forward (40 -> 45),
+BH-FDR). Five T3 dropouts had T2 `PCS`/`MCS` copied forward without note (40 -> 45),
 and four conflicting responder breakdowns appear for the same 40 completers.
 While `pSer258-ATG13` dropped in 87.5% of tested patients (p = 2.86e-6), it
 tracked 0 of 21 clinical scales after FDR (min q = 0.6955) and did not track
@@ -40,7 +40,7 @@ leave-one-out checks across 6 of 21 scales (led by orthostatic intolerance,
 rho = -0.590, q = 0.0127).
 
 In Phase II (`PMC13374298`), baseline `PCS` values verify a de novo cohort with
-no silent T3 carry-forward. However, `JTM Review Response_Final_6.2.26.docx`
+no unnoted T3 carry-forward. However, `JTM Review Response_Final_6.2.26.docx`
 notes that daily step counts submitted by a subset of participants showed no
 significant change — omitted from the paper and absent from the deposit. Six
 scales with p = 0.069–0.160 were marked q < 0.05 under BKY (0 of 6 pass plain
@@ -76,7 +76,7 @@ F = 2.87, p = 0.1333 vs pseudoreplicated p = 2.87e-9).
 ## What holds up and limits
 
 Open sharing of Prism files, validation PDFs, and reviewer replies is valuable,
-and Phase II recruited a fresh cohort without silent carry-forward. Phase I
+and Phase II recruited a fresh cohort without unnoted carry-forward. Phase I
 `pSer258-ATG13` suppression, Phase I `BECLIN-1` links (6 of 21 scales), and
 Phase II subject-level PBMC Reserve Capacity gains (p = 0.0006) hold up.
 Without a placebo group or raw step data, clinical efficacy and objective

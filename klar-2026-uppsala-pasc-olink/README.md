@@ -45,7 +45,7 @@ The authors deserve credit for an open Olink deposit whose main 26-protein resul
 
 ## Reproduce
 
-Runs in ~2–3 seconds (`~262 MiB` peak RSS). Because SciLifeLab/Figshare sometimes returns HTTP 403 to automated or cloud-server requests, download `XL-4180_raw_data.csv` from [DOI 10.17044/scilifelab.31316779](https://doi.org/10.17044/scilifelab.31316779) if needed and pass `--data-dir`. Full tables are in [DETAILS.md](DETAILS.md).
+Runs in ~2–3 seconds (`~262 MiB` peak memory). Because SciLifeLab/Figshare sometimes returns HTTP 403 to automated or cloud-server requests, download `XL-4180_raw_data.csv` from [DOI 10.17044/scilifelab.31316779](https://doi.org/10.17044/scilifelab.31316779) if needed and pass `--data-dir`. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python klar-2026-uppsala-pasc-olink/reproduce.py

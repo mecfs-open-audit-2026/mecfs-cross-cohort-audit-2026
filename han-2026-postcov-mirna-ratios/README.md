@@ -83,7 +83,7 @@ Table 2 exactly (odds ratios 0.516 and 0.600; multivariable p = 0.121 and
 ratios are correlated (r = 0.56); together they are associated with group
 (likelihood-ratio p = 0.005), and each is associated alone (p = 0.009 and
 0.008). Locked on Batch 1 and evaluated on Batch 2, the two-ratio model reaches
-an external AUC of 0.715 (95% bootstrap CI 0.60 to 0.82), compared with 0.676
+an external area under the curve (AUC) of 0.715 (95% bootstrap CI 0.60 to 0.82), compared with 0.676
 (0.564 to 0.792) reported in the paper for the model including age and sex.
 
 Between PCR Batch 1 and Batch 2, both controls and patients shifted downward by
@@ -129,7 +129,7 @@ time-matched, vaccinated post-COVID controls.
 
 ## Reproduce
 
-Runs in ~2–3 seconds cold (~230 MB RSS) directly on Springer Nature's `MOESM4`
+Runs in ~2–3 seconds cold (~230 MB peak memory) directly on Springer Nature's `MOESM4`
 and `MOESM5` workbooks. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash

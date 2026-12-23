@@ -10,7 +10,7 @@ data: bioRxiv supplementary workbook `media-1.xlsx` (462 KB).
 
 Ljungström, Oltra et al. measured six blood-vesicle surface proteins across five
 10-person groups (ME/CFS, Long COVID, fibromyalgia, comorbid, and healthy controls),
-reporting group differences and a classification score (AUC) of 0.914 for detecting
+reporting group differences and a classification score (area under the curve, AUC) of 0.914 for detecting
 Long COVID. Auditing the authors' `media-1.xlsx` workbook shows that counting
 duplicate lab wells from the same participant as separate people — alongside
 asymmetric outlier deletion — creates the reported group hits: averaging to one value
@@ -31,7 +31,7 @@ while deleting 75 of 600 wells (12.5%) asymmetrically as outliers (20% of health
 wells vs 0% of Long COVID wells in `CD41/61`). Across 60 pairwise tests, moving to patient
 averages (n = 10/group) drops hits from 18 to 7 (0/6 ME/CFS vs HC; 2/6 Long COVID vs
 HC); skipping outlier deletion drops hits to 8 (0/6 on both); fixing both leaves 1 of
-60 unadjusted hits (< 3.0 chance) and 0 of 60 passing 5% FDR (min q = 0.980).
+60 unadjusted hits (< 3.0 chance) and 0 of 60 passing 5% false-discovery rate (FDR; min q = 0.980).
 
 Mean nanoparticle concentration in Long COVID (`2.86 x 10^7`) is 7.04-fold lower than
 in healthy controls. Dividing all six AlphaScreen markers by that shared denominator

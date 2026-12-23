@@ -30,7 +30,7 @@ Finally, `Fig. 1` states verbatim that after significance screening, *"Validatio
 
 ## What holds up and limits
 
-The authors deserve clear credit for framing the work as a *"preliminary study"*, printing the Table 1–2 group demographics openly, noting that Fig. 4 pie charts are descriptive, and providing several explicit cautions in the text: on age (*"or it may be the age differences between the cohorts with the PC-POTS group being significantly younger than the controls"*), on BMI (*"This should be taken into account when interpreting differences in metabolism-related proteins between disease groups"*), on freeze–thaw (*"could induce PTM's and protein degradation, however this limitation was shared equally by all samples"*), on sex proportion (noting *"A higher proportion of female participants in the POTS groups was expected"*, though without discussing it as a confounder), and by rerunning analyses without the participants with diabetes. Because raw DIA-PASEF spectra, Skyline documents, and storage durations are not public, whether any residual signal would survive blinded chromatogram integration, parent-peptide normalization, and covariate adjustment remains open (`MDE80` = 0.92–0.96 SD at n = 18–20 per arm).
+The authors deserve clear credit for framing the work as a *"preliminary study"*, printing the Table 1–2 group demographics openly, noting that Fig. 4 pie charts are descriptive, and providing several explicit cautions in the text: on age (*"or it may be the age differences between the cohorts with the PC-POTS group being significantly younger than the controls"*), on BMI (*"This should be taken into account when interpreting differences in metabolism-related proteins between disease groups"*), on freeze–thaw (*"could induce PTM's and protein degradation, however this limitation was shared equally by all samples"*), on sex proportion (noting *"A higher proportion of female participants in the POTS groups was expected"*, though without discussing it as a confounder), and by rerunning analyses without the participants with diabetes. Because raw DIA-PASEF spectra, Skyline documents, and storage durations are not public, whether any residual signal would survive blinded chromatogram integration, parent-peptide normalization, and covariate adjustment remains open (80% minimum detectable effect, `MDE80` = 0.92–0.96 SD at n = 18–20 per arm).
 
 ## Questions for the authors
 
@@ -40,7 +40,7 @@ The authors deserve clear credit for framing the work as a *"preliminary study"*
 
 ## Reproduce
 
-Runs cold in under 1 second (~179 MiB peak RSS), downloading `12933_2026_3296_MOESM1_ESM.xlsx` (26 KB) and `PMC13679111` XML live (zero raw patient numbers, zero zero-count sex cells, and zero `< 5` clinical or medication counts hardcoded or printed). Full demographic Welch tests, PTM inventories, and `Table S4` checks are in [DETAILS.md](DETAILS.md).
+Runs cold in under 1 second (~179 MiB peak memory), downloading `12933_2026_3296_MOESM1_ESM.xlsx` (26 KB) and `PMC13679111` XML live (zero raw patient numbers, zero zero-count sex cells, and zero `< 5` clinical or medication counts hardcoded or printed). Full demographic Welch tests, PTM inventories, and `Table S4` checks are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python booyens-2026-cardiovasc-diabetol-pots-ptm/reproduce.py

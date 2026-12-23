@@ -8,7 +8,9 @@ Public data: SciLifeLab Data Repository (Klar, Fineschi & Dahl, 2025),
 (`salmon.merged.gene_counts.tsv`, `SamplesPC.txt`; 60 post-COVID patients vs 50 controls at median 28 months; TruSeq Stranded mRNA poly-A libraries).
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — small non-poly-A RNAs, which vary about a hundred-fold between libraries (this fits a technical origin; site, handling, or biology cannot be told apart from these files), lead the gene list and account for about 16–28% of the average difference. The `JAK/STAT` genes are borderline before adjustment and are not specifically explained by it, lower nuclear respiration genes hold across every model, and group and recruitment route cannot be separated.
+**Verdict:** **Partial** — small non-poly-A RNAs, which vary about a hundred-fold between libraries (this fits a technical origin; site, handling, or biology cannot be told apart from these files), lead the gene list and account for about 16–28% of the average difference.
+
+The `JAK/STAT` genes are borderline before adjustment and are not specifically explained by it, lower nuclear respiration genes hold across every model, and group and recruitment route cannot be separated.
 
 ## Summary
 
@@ -43,7 +45,7 @@ The authors openly deposited the full Salmon count table under CC-BY 4.0, descri
 
 ## Reproduce
 
-Runs in ~5–6 minutes with optional R `edgeR`/`limma-voom` verification (`~539 MiB` peak RSS), or in ~3 seconds in pure-Python mode (`--no-r`). Because SciLifeLab/Figshare sometimes returns HTTP 403 to cloud-server IPs, download `salmon.merged.gene_counts.tsv` and `SamplesPC.txt` from [DOI 10.17044/scilifelab.28832492](https://doi.org/10.17044/scilifelab.28832492) if needed and pass `--data-dir`. Full stepwise covariate-adjustment tables and all 13 dyspnea genes are in [DETAILS.md](DETAILS.md).
+Runs in ~5–6 minutes with optional R `edgeR`/`limma-voom` verification (`~539 MiB` peak memory), or in ~3 seconds in pure-Python mode (`--no-r`). Because SciLifeLab/Figshare sometimes returns HTTP 403 to cloud-server IPs, download `salmon.merged.gene_counts.tsv` and `SamplesPC.txt` from [DOI 10.17044/scilifelab.28832492](https://doi.org/10.17044/scilifelab.28832492) if needed and pass `--data-dir`. Full stepwise covariate-adjustment tables and all 13 dyspnea genes are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python fineschi-2025-uppsala-pbmc-rnaseq/reproduce.py

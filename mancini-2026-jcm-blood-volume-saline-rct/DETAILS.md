@@ -1,6 +1,6 @@
 # Mancini, Cook, Yamazaki, Norweg & Natelson (2026, *J. Clin. Med.*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13859084` JATS XML (`DOI 10.3390/jcm15239192`) and the ClinicalTrials.gov v2 API (`NCT04740736`). No individual-level participant data are publicly deposited. Zero sex counts below five or female complements, hypovolemic anemia complements below five, small Day-2 volume-transition counts, or zero-fraction denominators are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13859084` JATS XML (`DOI 10.3390/jcm15239192`) and the ClinicalTrials.gov v2 API (`NCT04740736`). No individual-level participant data are publicly deposited. No small counts or range ends are printed.
 
 ## 1. Live ClinicalTrials.gov `NCT04740736` vs Published Paper (`PMC13859084`)
 

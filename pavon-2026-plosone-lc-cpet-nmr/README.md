@@ -45,7 +45,7 @@ The authors noted the small metabolomics sample size (at n = 13 per group, 80% p
 
 ## Reproduce
 
-Runs cold in about 3.3 seconds (~182 MiB peak RSS), downloading all six files directly from CORA Dataverse (`doi:10.34810/data2900`; identifier columns are not loaded and no counts under 5 or small follow-up subsets are printed). The full 58-analyte feasibility summary, Table 1 check, and second-visit table are in [DETAILS.md](DETAILS.md).
+Runs cold in about 3.3 seconds (~182 MiB peak memory), downloading all six files directly from CORA Dataverse (`doi:10.34810/data2900`; identifier columns are not loaded and no counts under 5 or small follow-up subsets are printed). The full 58-analyte feasibility summary, Table 1 check, and second-visit table are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python pavon-2026-plosone-lc-cpet-nmr/reproduce.py

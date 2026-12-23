@@ -32,7 +32,7 @@ The authors state transparently that the trial was not prospectively registered,
 
 ## Reproduce
 
-Runs cold in about 3 seconds (~105 MiB peak resident set size, RSS), downloading `PMC12787903` XML live. Zero small screening counts, adverse-event cells below five, small-cell complements, or individual age endpoints are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 3 seconds (~105 MiB peak memory), downloading `PMC12787903` XML live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python chojnacki-2026-nutrients-probiotic-cfs/reproduce.py

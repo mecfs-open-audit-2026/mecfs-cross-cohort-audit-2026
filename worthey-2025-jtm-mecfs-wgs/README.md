@@ -43,7 +43,7 @@ At 25 probands, an individual gene requires a 6.23% carrier frequency to have an
 
 ## Reproduce
 
-Runs cold in about 10–30 seconds (~128 MiB peak RSS), downloading `PMC12888368` XML and `MOESM7/8/10/11` live and querying Ensembl, gnomAD v4, NCBI ClinVar, Open Targets, PheWeb, and GitHub live. Zero raw participant IDs, family codes, pedigrees, carrier counts, per-gene tier breakdowns, variant notations, coordinates, database accessions, single-population allele frequencies, or carrier demographics are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 10–30 seconds (~128 MiB peak memory), downloading `PMC12888368` XML and `MOESM7/8/10/11` live and querying Ensembl, gnomAD v4, NCBI ClinVar, Open Targets, PheWeb, and GitHub live. Zero raw participant IDs, family codes, pedigrees, carrier counts, per-gene tier breakdowns, variant notations, coordinates, database accessions, single-population allele frequencies, or carrier demographics are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python worthey-2025-jtm-mecfs-wgs/reproduce.py

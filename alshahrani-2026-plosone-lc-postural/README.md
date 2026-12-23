@@ -4,7 +4,9 @@ Paper: Alshahrani, Reddy, Gular, Kakaraparthi & Gautam, *PLOS ONE* (Aug 13, 2026
 Public data: [`Zenodo 17563203`](https://doi.org/10.5281/zenodo.17563203) (record `17563204`, `Raw_Data_Long_COVID.xlsx`; 64 Long COVID and 64 healthy control rows across 17 outcome columns).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — correlations and regression not reproduced from the deposited file; printed tables partly inconsistent; group means and standard deviations match the file, which does not confirm them independently. Nothing here shows who prepared the file, why, or whether it is the file that was analysed.
+**Verdict:** **Not supported** — correlations and regression not reproduced from the deposited file; printed tables partly inconsistent; group means and standard deviations match the file, which does not confirm them independently.
+
+Nothing here shows who prepared the file, why, or whether it is the file that was analysed.
 
 ## Summary
 
@@ -43,7 +45,7 @@ How `Raw_Data_Long_COVID.xlsx` was produced is not described in the article or o
 
 ## Reproduce
 
-Runs cold in under 1 second (~240 MiB peak RSS), downloading `Raw_Data_Long_COVID.xlsx` (24 KB) live from Zenodo. Zero raw IDs, individual min–max ranges, `< 5` cells, or `< 5` complements are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in under 1 second (~240 MiB peak memory), downloading `Raw_Data_Long_COVID.xlsx` (24 KB) live from Zenodo. Zero raw IDs, individual min–max ranges, `< 5` cells, or `< 5` complements are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python alshahrani-2026-plosone-lc-postural/reproduce.py

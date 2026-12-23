@@ -21,7 +21,7 @@ In Section 4.7, the Methods ("Differences in correlation coefficients between gr
 | Case–control `Chao1` & Bray-Curtis PERMANOVA | `Chao1` p = 0.036 (0.008–0.093 across 25 seeds, < 0.05 in 18/25*); Taxonomic R² = 0.057 (p = 0.008; 0.009*); KEGG R² = 0.060 (p = 0.026; 0.031*) | Direction and size reproduce; `Chao1` p straddles 0.05 across seeds; 708 species within 705–715 seed range* |
 | Section 4.7 `|rho_diff| > 1.0` in saved workbook | 48 / 74 (64.9%); 50 / 74 >= 1.0; range -1.313 to +1.312 | Methods & Fig. 5B legend describe differences; Section 4.7 prose labels 11/11 `rho_diff` values as within-group `ρ` |
 | Group labeling & `SF-36 PCS` -1 re-orientation | `pos_dir` marks group with higher correlation; lines 28–31 multiply `SF-36 PCS` by -1 | In all 33 volunteer-labeled workbook rows*, volunteers' `ρ` is positive and patients' is negative; `SF-36` signs in prose read opposite to raw scale |
-| Multiple-testing adjustment (74 saved / ~7,080–7,090 tests) | Saved Holm floor 0.708 (`708 × 0.001`); script BH-FDR min q = 0.21–0.30 across 25 seeds* (0.244 here); Fisher-z < 0.05 in 2/25 seeds* (0/25 with Spearman factor*; min q = 0.094 here) | Paper claims no adjusted hits ("defined as P < 0.005"); passing correction needs ~+0.71 vs -0.71* |
+| Multiple-testing adjustment (74 saved / ~7,080–7,090 tests) | Saved Holm floor 0.708 (`708 × 0.001`); script Benjamini–Hochberg false-discovery rate (BH-FDR) min q = 0.21–0.30 across 25 seeds* (0.244 here); Fisher-z < 0.05 in 2/25 seeds* (0/25 with Spearman factor*; min q = 0.094 here) | Paper claims no adjusted hits ("defined as P < 0.005"); passing correction needs ~+0.71 vs -0.71* |
 | Correlated-feature shuffles (total count `>= 74` at p < 0.005) | Donor-label shuffle mean 47.2, P(>= 74) = 0.096; symptom shuffle mean 43.8, P(>= 74) = 0.054 (0.03 to 0.13 across schemes*) | Total count of 74 is not clearly above chance (tests total count, not individual pairs*) |
 
 *\*Figures marked with an asterisk come from a separate independent re-derivation on `Zenodo 21302835` outside `reproduce.py`; all other figures are computed directly by `reproduce.py`.*
@@ -42,7 +42,7 @@ The authors deserve credit for releasing raw count tables, saved outputs, and fu
 
 ## Reproduce
 
-Runs cold in about 31 seconds (~274 MiB peak RSS), downloading `public_submission_archive.zip` (916 KB) directly from Zenodo (zero donor IDs printed). Full prose-by-prose tables, differential species checks, and Table 4 scaling results are in [DETAILS.md](DETAILS.md).
+Runs cold in about 31 seconds (~274 MiB peak memory), downloading `public_submission_archive.zip` (916 KB) directly from Zenodo (zero donor IDs printed). Full prose-by-prose tables, differential species checks, and Table 4 scaling results are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python vizioli-2026-nih-mecfs-metagenomics/reproduce.py

@@ -43,7 +43,7 @@ The authors deserve credit for releasing the full raw Salmon count matrix openly
 
 ## Reproduce
 
-Runs live in ~2 minutes cold (`~378 MiB` peak RSS; downloads `GSE312633_salmon_counts.csv.gz` from NCBI GEO and official HGNC symbols, and automatically runs exact R `edgeR`/`limma-voom` if R is installed or pure Python with `--no-r`). Full per-gene tables, R comparisons, and permutation details are in [DETAILS.md](DETAILS.md).
+Runs live in ~2 minutes cold (`~378 MiB` peak memory; downloads `GSE312633_salmon_counts.csv.gz` from NCBI GEO and official HGNC symbols, and automatically runs exact R `edgeR`/`limma-voom` if R is installed or pure Python with `--no-r`). Full per-gene tables, R comparisons, and permutation details are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python gse312633-vzv-tcell-scales/reproduce.py

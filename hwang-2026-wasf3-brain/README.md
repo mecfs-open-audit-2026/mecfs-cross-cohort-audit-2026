@@ -39,7 +39,7 @@ no males in `KO/HET`), overexpression ANOVA gives 42 of 980 hits at p <= 0.05 (v
 expected), and 0 of 17 Figure 3 glycolysis, TCA, or CoA metabolites reach p < 0.05 in
 either sex (`F1,6BP` in females is p = 0.135 despite text citing depletion). Inside
 the knockout line, `galactose 1-phosphate` (q = 0.020) and `cytidine` (q = 0.028) pass
-FDR while other upper-glycolytic sugars are nominal (q = 0.268–0.403). Because the two
+false-discovery rate (FDR) while other upper-glycolytic sugars are nominal (q = 0.268–0.403). Because the two
 wild-type control lines differ > 1.5-fold on 16.6% of metabolites (163 of 980) —
 reflecting different ages (~6 mo vs ~12 wk) and strains — the lines cannot be compared
 directly.

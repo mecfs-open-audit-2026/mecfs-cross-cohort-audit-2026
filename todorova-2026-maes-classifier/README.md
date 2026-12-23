@@ -5,7 +5,7 @@ Todorova, Maes, Nikolova et al. *International Journal of Molecular Sciences* (O
 [`PMC13763008`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13763008/). Public data:
 full-text NCBI PMC JATS XML (no raw individual-level CSVs deposited).
 
-**Verdict:** **Not supported** — controls are 15 to 18 years younger and age alone gives AUC 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
+**Verdict:** **Not supported** — controls are 15 to 18 years younger and age alone gives an area under the curve (AUC) of 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
 
 ## Summary
 
@@ -47,7 +47,7 @@ and BMI adjustment removes 10 of 16.
 Further discrepancies span Tables 3, 5, 7, and Results prose. In Table 3, 0 of 6
 surviving markers separate Long COVID from ME/CFS after age or BMI adjustment
 (p = 0.10–1.00), contradicting Table 7's unadjusted AUC = 0.777. In Table 5, 0 of 5
-immune–symptom correlations pass FDR (q = 0.060–0.480). The three-class random forest
+immune–symptom correlations pass false-discovery rate adjustment (FDR; q = 0.060–0.480). The three-class random forest
 classifies only 30 of 89 Long COVID patients (33.7%) correctly (Discussion misquotes
 this as 57%, confusing sensitivity with balanced accuracy 0.576), and regulatory
 T-cell/Th17 permutation importances sit at 0.000–0.008 in ME/CFS vs controls. At least

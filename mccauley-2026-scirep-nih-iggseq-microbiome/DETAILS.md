@@ -1,13 +1,13 @@
 # McCauley, Vizioli, Nath, Walitt & Barb / NIH (2026, *Sci Rep*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13796053` JATS XML (`DOI 10.1038/s41598-026-64807-y`), the authors' public GitHub repository (`niaid/pi-mecfs-iggseq`, commit `28625f8`), and Springer `41598_2026_64807_MOESM2_ESM.xlsx`. Participant demographic metadata files are not downloaded; zero raw participant identifiers, demographic breakdowns, or group totals differing by fewer than five are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13796053` JATS XML (`DOI 10.1038/s41598-026-64807-y`), the authors' public GitHub repository (`niaid/pi-mecfs-iggseq`, commit `28625f8`), and Springer `41598_2026_64807_MOESM2_ESM.xlsx`. Group labels are taken as in the authors' set-up script. No small counts or range ends are printed.
 
 ## 1. Exact Code Lines & Machine-Precision Reproduction of `MOESM2_ESM.xlsx`
 
 Direct lines from `figs_tables/Figure3_SuppTable3_4_code.R` in `niaid/pi-mecfs-iggseq`:
 - **Pathways (lines 33–49):** Line 33 computes `mymat_relabund <- data.frame(apply(mymat, 2, function(x) x / sum(x, na.rm = T)))`, and line 49 assigns `rownames(df) <- rownames(mymat_relabund)`, but line 39 subsets the raw unnormalized count matrix: `subj_dat <- mymat[, grepl(ii, names(mymat))]`.
 - **KOs (lines 125–141):** Line 125 comments out `#mymat_relabund <- data.frame(apply(mymat, 2, function(x) x/sum(x, na.rm = T)))` and line 131 computes `log((Pos + 1) / (Neg + 1))` directly on raw unnormalized `mymat`.
-- **Exact parity against `MOESM2_ESM.xlsx` (`N = 35` paired: 19 HV, 16 PI-ME/CFS; tested where `n > 30`):**
+- **Exact parity against `MOESM2_ESM.xlsx` (`N = 35` paired; tested where `n > 30`):**
   - `SuppTable3` (Pathways, 365 of 365 matched): `max |Δβ| = 6.00e-15`, `max |Δp| = 1.22e-15`, `max |Δq| = 1.39e-15` -> 169 of 365 at `q < 0.05` (169 PI-ME/CFS, 0 HV), median `β = +0.3337`.
   - `SuppTable4` (KOs, 4,526 of 4,526 matched): `max |Δβ| = 6.22e-15`, `max |Δp| = 2.22e-15`, `max |Δq| = 2.83e-15` -> 975 of 4,526 at `q < 0.05` (965 PI-ME/CFS, 10 HV), median `β = +0.3224`.
 
@@ -45,4 +45,4 @@ Because Methods states libraries were quantified by KAPA qPCR and pooled at equi
 - **ASV `SuppTable1` & filter wording:** 0 of 268 ASVs pass 5% BH-FDR (`min q = 0.2550`); 20 of 268 reach nominal `p < 0.05` (7.5%, one-sided exact binomial versus 5% null `p = 0.0500`). Methods states ASVs were removed if they had *"more than 10 missing samples"* (requiring at least 25 non-missing samples out of 35, leaving 64 of 268 ASVs), whereas `Figure2_SuppTable1_code.R` line 22 filters `filter(n() > 10)` (at least 11 non-missing samples).
 - **Method-description & control checks:** Methods lists Bray–Curtis and weighted UniFrac whereas Results and posted code use Canberra; `MOESM3` labels Supplementary Figure 1A as Wilcoxon whereas `SuppFigure1_code.R` line 24 runs `geom_pwc(method = "t_test")`; `PCRNegcntrl` contains 8 reads in `OTU_table.txt` versus Methods stating *"negative controls containing no reads."*
 - **Author disclosures credited (`PMC13796053`):** Multiple-testing correction not applied to exploratory IgG scores (*"false positives in these findings are possible"*); PICRUSt2 *"does not reflect true function of the microbiota under study"*; dietary fiber and medication differences were not included as covariates; full public code and processed matrices posted on GitHub.
-- **Exact statistical power (`80%` power, two-sided `alpha = 0.05`, noncentral-t):** 19 HV versus 16 PI-ME/CFS detects `d = 0.979 SD` nominally (`1.775 SD` Bonferroni-365 pathways).
+- **Exact statistical power (`80%` power, two-sided `alpha = 0.05`, noncentral-t):** Analyzed paired cohort (`N = 35`) detects `d ≈ 1.0 SD` nominally (`≈ 1.8 SD` Bonferroni-365 pathways).

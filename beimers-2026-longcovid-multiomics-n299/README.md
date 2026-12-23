@@ -11,7 +11,7 @@ runs), and
 [`wbeimers/2024_JaitovichLongCOVID_R_Analysis`](https://github.com/wbeimers/2024_JaitovichLongCOVID_R_Analysis).
 Research use only; not clinical advice.
 
-**Verdict:** **Confounded** (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, and its stored weights sort held-out follow-ups by batch (AUROC 0.97); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
+**Verdict:** **Confounded** (leukocyte RNA-seq and classifier) — every primary patient RNA sample ran in one sequencing batch and controls in another, and its stored weights sort held-out follow-ups by batch (area under the receiver operating characteristic curve, AUROC, 0.97); mass-spectrometry proteomics and lipidomics plates were properly randomized and are not explained by the RNA batch.
 
 ## Summary
 
@@ -48,7 +48,7 @@ fifth (0.21) of the broader transcript shift remains.
 | Leukocyte RNA-seq batch | 150/150 PASC Run 125 vs 44/44 ctrl Run 129 (p = 1.14e-44) | Cross-batch follow-ups undo 0.68 vs -0.29 (p = 0.0002) |
 | Classifier (`formula_id = 52`) | Sorts 35 held-out `PASC_fu` by batch at AUROC 0.970 (0.947 all 45) | 93.0% of gap from 4 RNAs; published recipe 0.586 w/o RNA |
 | `#1 HBE1` & `#2 RNR1` | `HBE1` omitted (2 vs 8–10 reads); `RNR1` is `MT-RNR1` (Gene 4549) | Text describes nuclear 45S `RNR1` (Gene 6052), not chrM |
-| Plasma lipids (40 hits) | 0/1,729 at 5% within-lipid FDR (min q = 0.072); 4 at 10%, 29 at 20% | Removing RNA still leaves 40 pooled; lipid FDR ~14%–23% |
+| Plasma lipids (40 hits) | 0/1,729 at 5% within-lipid false-discovery rate (FDR; min q = 0.072); 4 at 10%, 29 at 20% | Removing RNA still leaves 40 pooled; lipid FDR ~14%–23% |
 | DIA proteomics (10 plates) | Plates balanced (P = 1.000); re-tuned nested-CV AUROC 0.889 | `FCN3`/`C4B`/`NOTCH3`/`NRP1` pass both waves vs same 44 controls (12% of all proteins pass; not an independent replication; disjoint 36%–68%) |
 
 Two further details appear in the R code and tables. First, the authors corrected

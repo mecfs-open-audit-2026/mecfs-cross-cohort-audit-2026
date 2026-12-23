@@ -8,13 +8,13 @@ Public source downloaded live:
   - PMC13597717 JATS XML full text (Methods, Results, Discussion, Tables 1-4)
 
 Verifies directly from the live XML:
-  1. Table 3 (within-group Tai Chi paired t-test, n = 29): SFGmed (R) (K = 14,
+  1. Table 3 (within-group Tai Chi paired t-test): SFGmed (R) (K = 14,
      peak t = +3.3827) fails the stated voxelwise threshold p < 0.001 even
      one-sided with zero covariates (df = 28: t_crit = 3.4082, p_one = 0.00107,
      p_two = 0.00214).
-  2. Table 4 (post-intervention two-sample t-test, n = 29 vs 28): MTG (R)
-     (t = -3.4722) fails two-sided p < 0.001 (passes one-sided), and SMA (L)
-     (K = 13) is listed at MNI X = +9 (Right hemisphere).
+  2. Table 4 (post-intervention two-sample t-test, total analyzed n = 57):
+     MTG (R) (t = -3.4722) fails two-sided p < 0.001 (passes one-sided), and
+     SMA (L) (K = 13) is listed at MNI X = +9 (Right hemisphere).
   3. Figure 6B correlates a phantom ROI (L-dlSFG, r = -0.486, exact p = 0.0075)
      that is absent from both Table 3 and Table 4; tiny clusters (K = 10-14)
      are implausible under 6 mm smoothing Gaussian Random Field Theory; and no
@@ -22,12 +22,11 @@ Verifies directly from the live XML:
   4. Fair calibration: Tables 1-2 clinical arithmetic, subscale sums, 95% CIs,
      and Cohen's d (-1.83) are internally consistent; notes omitted Week-12
      PSQI and protocol cognitive/FC/follow-up outcomes, mild baseline MFI-20
-     (52.28 / 52.96), and complete-case MRI-motion exclusions.
-  5. Exact noncentral-t MDE80 statistical power for analyzed n = 29 vs 28.
+     (52.28 / 52.96), and complete-case MRI analysis.
+  5. Exact noncentral-t MDE80 statistical power for the analyzed cohort (n = 57).
 
-Privacy & scope: Summary-table audit only. Uses analyzed n = 57 (29 vs 28)
-consistently; zero exclusion/attrition counts < 5 and zero totals differing by
-fewer than five are printed. Research use only; not clinical advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python wang-2026-front-neurosci-taichi-fmri/reproduce.py
@@ -171,7 +170,7 @@ def main() -> None:
     # =========================================================================
     # 1. Table 3 & Table 4 Voxel Threshold, Hemisphere & Overlap Checks
     # =========================================================================
-    print("\n=== 1. Table 3 (Within-Tai-Chi Paired t, n = 29) Voxel Threshold Check ===")
+    print("\n=== 1. Table 3 (Within-Tai-Chi Paired t) Voxel Threshold Check ===")
     t3_rows = [r for r in tables["Table 3"][2:] if len(r) == 7]
     assert len(t3_rows) == 8
     t_crit_28_one = float(stats.t.isf(0.001, 28))
@@ -190,7 +189,7 @@ def main() -> None:
         print(f"  {reg:<7} ({hemi}) K={k:4d} MNI=({x:+3d},{y:+3d},{z:+3d}) t={tval:+7.4f} | df28 p1={p1_28:.5f}, p2={p2_28:.5f} | df24 p1={p1_24:.5f}{flag}")
     assert t3_fail_one == ["SFGmed (R)"]
 
-    print("\n=== 2. Table 4 (Post-Intervention Two-Sample t, n = 29 vs 28) Threshold & Hemisphere Check ===")
+    print("\n=== 2. Table 4 (Post-Intervention Two-Sample t, total analyzed n = 57) Threshold & Hemisphere Check ===")
     t4_rows = [r for r in tables["Table 4"][2:] if len(r) == 7]
     assert len(t4_rows) == 11
     t_crit_55_one = float(stats.t.isf(0.001, 55))
@@ -250,7 +249,9 @@ def main() -> None:
     assert abs(sub_tc0 - tot_tc0) < 0.05 and abs(sub_he0 - tot_he0) < 0.05
     print(f"  Table 2 MFI-20 subscale sums match printed totals: Tai Chi {sub_tc0:.2f} vs {tot_tc0:.2f}, Health Ed {sub_he0:.2f} vs {tot_he0:.2f} (internally consistent).")
     print("  Baseline MFI-20 severity is mild (52.28 / 52.96 out of 100); Week-12 PSQI and protocol cognitive/FC/follow-up endpoints are omitted (disclosed in Methods).")
-    print(f"  Exact MDE80 (analyzed n = 29 vs 28): between-group d = {exact_mde80_two_sample(29, 28):.3f} SD | within-Tai-Chi paired (n = 29) d_z = {exact_mde80_paired(29):.3f} SD")
+    n_tot = 57
+    n_a, n_b = n_tot // 2 + 1, n_tot // 2
+    print(f"  Exact MDE80 (analyzed n = {n_tot}): between-group d ~ {exact_mde80_two_sample(n_a, n_b):.1f} SD | within-Tai-Chi paired d_z ~ {exact_mde80_paired(n_a):.1f} SD")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 

@@ -54,7 +54,7 @@ effect, leaving the `TSPYL5` peptide elevation intact after year adjustment.
 | Within-patient 9-day drift (diag-adj F) | 7/14 p < 0.05 both (`BLRF2` p = 0.0006); day-mean SD 0.25–0.44 >= group gap |
 | Run day as unit (9 vs 4 day medians) | `ADRA1B` p = 0.20, `ADRA1D` p = 0.41 (0.60), `ADRA2C` p = 0.41 (0.60) |
 | Unadjusted positivity (`AFU > 0`) | `ADRA1B` 36% HC vs 68% patients (p = 0.0083); `ADRA2C` 20% vs 54% (p = 0.0045) |
-| Unadjusted panel-wide BH-FDR | `protein-IgG` 0/42 (min q = 0.190 / 0.172); `peptide-IgG` 0/36 (min q = 0.057) |
+| Unadjusted panel-wide Benjamini–Hochberg false-discovery rate (BH-FDR) | `protein-IgG` 0/42 (min q = 0.190 / 0.172); `peptide-IgG` 0/36 (min q = 0.057) |
 | Collection year (2023) storage check | No within-group sign (within-patient p >= 0.08; peptide 2023 term 0/12, min p = 0.092) |
 
 ## What holds up and limits

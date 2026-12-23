@@ -29,7 +29,7 @@ ratio 64), so set membership alone classifies 88.8% of participants — close to
 published 88.2%. Within either set, `IL-10` does not differ by near the crude difference
 in the file (2.4 pg/mL; none of the 11 cytokines is higher in patients, while `IL-8` is
 lower in patients in both sets). The three non-bead markers show no clear shift between sets and keep modest
-separation (AUC 0.76–0.77, dropping to 0.64–0.69 when re-selected inside folds or scored
+separation (area under the curve, AUC, 0.76–0.77, dropping to 0.64–0.69 when re-selected inside folds or scored
 within sets).
 
 ## Main findings
@@ -130,7 +130,7 @@ checked from printed tables only) are documented in [DETAILS.md](DETAILS.md).
 
 ## Reproduce
 
-Runs cold in about 1.5 minutes (~259 MiB peak RSS; downloads `Zenodo 8211331`
+Runs cold in about 1.5 minutes (~259 MiB peak memory; downloads `Zenodo 8211331`
 automatically; zero personal identifiers or small-cell sub-counts printed). Full
 16-marker tables, step-size ratios, 9-model CV results, and printed-table companion notes
 are in [DETAILS.md](DETAILS.md).

@@ -39,10 +39,8 @@ Verifies directly from the live public files:
      HADS are omitted), two-site pooling without site adjustment, and a
      6.4-year publication lag.
 
-Privacy & scope: Summary-table and registry audit only. No individual PS cell
-counts below five, sex counts below five, dropout counts or subtraction-
-recoverable totals, diary complements, individual age ranges, patient quotes,
-or email addresses are printed. Research use only; not clinical advice.
+Privacy & scope: Summary-table and registry audit only. No small counts or
+range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python oka-2025-bpsm-isometric-yoga-rct/reproduce.py
@@ -302,7 +300,7 @@ def main() -> None:
     chi2_pool, _, _, _ = stats.chi2_contingency(tab_pool, correction=False)
     cramers_v_pool = math.sqrt(chi2_pool / tab_pool.sum())
 
-    # Yoga-only contrast (check without printing small discordant breakdown)
+    # Yoga-only contrast
     yoga_shifts = y_sev_pre - y_sev_post
     mcnemar_exact_yoga = float(2.0 * stats.binom.cdf(0, yoga_shifts, 0.5))
     tab_yoga = np.array([[y_sev_post, yoga_shifts], [0, 24 - y_sev_pre]])
@@ -450,7 +448,7 @@ def main() -> None:
     print(f"  Table 5a Severe delta FS (n = 14 vs 13): t = {t_sfs:.3f}, p = {p_sfs:.5f}, d = {abs(d_sfs):.2f} (printed < 0.001, ES = 1.48)")
     print(f"  Table 5b FM delta FS (n = 6 vs 7): t = {t_ffs:.3f}, p = {p_ffs:.5f}, d = {abs(d_ffs):.2f} (printed 0.008, ES = 1.81)")
 
-    # Privacy-safe ITT-LOCF sensitivity check (parsed from XML without printing small exclusion count)
+    # ITT-LOCF sensitivity check
     m_rand = re.search(r"(\d+)\s+were\s+initially\s+enrolled", full_text, re.I)
     if m_rand:
         n_rand_arm = int(m_rand.group(1)) // 2

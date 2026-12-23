@@ -8,7 +8,7 @@ Research use only; not clinical advice.
 
 ## Summary
 
-Sáinz-Jiménez et al. defined baroreflex sensitivity as "the change in inter-beat interval in milliseconds per unit of change in blood pressure", proposed a graphical angle `θ` ("BRS measured by the Theta (θ) values", from a 95% confidence ellipse on `ΔSBP` and `ΔIBI / 10`), and used a 40.65° supine split to classify Long COVID autonomic subgroups ("coupling" and "coherence" do not appear in the paper, and it states no coherence requirement for `θ`). Re-deriving `θ` on the 50 paired recordings in `OSF:hb6mn` reproduces the conic formula (with group means within about 5°) and confirms that beat-to-beat coupling, lower heart-rate variability, and lower regression baroreflex slope (`OLS BRS`, AUC = 0.87) are present in the patient recordings. However, `θ` is set mostly by the variability ratio `γ = SD(ΔIBI) / [10 × SD(ΔSBP)]`: its group separation survives loss of beat-to-beat pairing only in part (standing AUC is about unchanged with folded angles while supine falls, and both fall when angles are left unfolded). Bimodality of `θ` is not established at n = 36, the main text gives no age or BMI by group, and export format differs completely by group (cause unknown).
+Sáinz-Jiménez et al. defined baroreflex sensitivity as "the change in inter-beat interval in milliseconds per unit of change in blood pressure", proposed a graphical angle `θ` ("BRS measured by the Theta (θ) values", from a 95% confidence ellipse on `ΔSBP` and `ΔIBI / 10`), and used a 40.65° supine split to classify Long COVID autonomic subgroups ("coupling" and "coherence" do not appear in the paper, and it states no coherence requirement for `θ`). Re-deriving `θ` on the 50 paired recordings in `OSF:hb6mn` reproduces the conic formula (with group means within about 5°) and confirms that beat-to-beat coupling, lower heart-rate variability, and lower regression baroreflex slope (`OLS BRS`, area under the curve, AUC = 0.87) are present in the patient recordings. However, `θ` is set mostly by the variability ratio `γ = SD(ΔIBI) / [10 × SD(ΔSBP)]`: its group separation survives loss of beat-to-beat pairing only in part (standing AUC is about unchanged with folded angles while supine falls, and both fall when angles are left unfolded). Bimodality of `θ` is not established at n = 36, the main text gives no age or BMI by group, and export format differs completely by group (cause unknown).
 
 ## Main findings
 
@@ -46,7 +46,7 @@ The authors openly released the raw beat-to-beat recordings and noted in *Future
 
 ## Reproduce
 
-Runs cold in about 78 seconds (~199 MiB peak RSS), downloading `OSF:hb6mn` directly with zero folder names or filenames printed. Full Table 1 checks, folded and unfolded decoupling tables, and unshifted physiological tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 78 seconds (~199 MiB peak memory), downloading `OSF:hb6mn` directly with zero folder names or filenames printed. Full Table 1 checks, folded and unfolded decoupling tables, and unshifted physiological tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python sainz-jimenez-2026-baroreflex-angle/reproduce.py

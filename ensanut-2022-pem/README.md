@@ -45,7 +45,7 @@ disability. Removing direct `Q12.16` entry drops the 10-covariate weighted
 log-binomial risk ratio from 3.16 (2.09–4.79, non-converged at boundary) to
 1.19 (0.55–2.59, converged in 9 iterations), and modified Poisson across 296
 clusters from 3.13 to 1.22 (0.52–2.86). In n = 2,890 with known self-care
-answers, modified Poisson drops from 4.53 to 1.67 (1.29–2.18) and weighted AUC
+answers, modified Poisson drops from 4.53 to 1.67 (1.29–2.18) and weighted area under the curve (AUC)
 drops from 0.878 to 0.554 (below equal symptom count 0.624).
 
 | Sample / Model | Published Score (with `Q12.16`) | Without Direct `Q12.16` |

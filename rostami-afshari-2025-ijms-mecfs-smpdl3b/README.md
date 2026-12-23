@@ -4,7 +4,9 @@ Paper: Bita Rostami-Afshari, Wesam Elremaly, Neil R. McGregor, Katherine Jin Kai
 Public data: Published Tables 1–5 in PMC JATS XML (`PMC12470165`) and MDPI Supplementary Information (`ijms-26-08882-s001.zip` -> `ijms-3802051-SI.pdf`, Supplementary Tables S1–S2 and Figure S1). No individual-level participant data are publicly deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Unresolved** (summary-table mathematical audit; no individual-level data deposited) — headline clearance and urinary-to-plasma `SMPDL3B` ratio claims could not be re-run without individual data; the regression claim that the ratio is a *"reliable marker of renal function"* is not supported because Cockcroft–Gault inputs enter both sides. Table 5's values above 1.0 reflect an unfinished standard false-discovery adjustment (finishing it changes no significance call), a calculation from printed group figures attributes roughly two thirds of the clearance gap to mean creatinine and sex mix, six of seven Table 4 mass-spectrometry rows stay below 0.05 under unequal-variance tests (citrate cannot be judged from rounded values\*), and several small table slips appear without affecting a main result.
+**Verdict:** **Unresolved** (summary-table mathematical audit; no individual-level data deposited) — headline clearance and urinary-to-plasma `SMPDL3B` ratio claims could not be re-run without individual data; the regression claim that the ratio is a *"reliable marker of renal function"* is not supported because Cockcroft–Gault inputs enter both sides.
+
+Table 5's values above 1.0 reflect an unfinished standard false-discovery adjustment (finishing it changes no significance call), a calculation from printed group figures attributes roughly two thirds of the clearance gap to mean creatinine and sex mix, six of seven Table 4 mass-spectrometry rows stay below 0.05 under unequal-variance tests (citrate cannot be judged from rounded values\*), and several small table slips appear without affecting a main result.
 
 ## Summary
 
@@ -40,7 +42,7 @@ The authors transparently disclosed the cross-sectional design, modest subgroup 
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~214 MiB peak RSS), downloading `PMC12470165` JATS XML and the MDPI supplementary archive live. Zero raw participant IDs and zero small-cell counts or indirect small-count rates are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~214 MiB peak memory), downloading `PMC12470165` JATS XML and the MDPI supplementary archive live. Zero raw participant IDs and zero small-cell counts or indirect small-count rates are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python rostami-afshari-2025-ijms-mecfs-smpdl3b/reproduce.py

@@ -74,7 +74,7 @@ were not rebuilt).
 | Control sequencing-depth unevenness | Minority of controls supplies 65.3%–80.8% of control UMIs (69.7% paper-like) | Most control counts come from a minority of controls; paper-like median genes/cell ratio 0.96 |
 | Cell-level tests vs 462 random splits | Real: 2,882 / 13,129 genes; clusters 3/4 at p < 0.05 | Random splits give median 3–585 genes (>=21% match real)* and median 3–4/4 clusters |
 | Donor-level pseudobulk DE (6 vs 6) | No stably different gene across Python & R `edgeR`/`limma` | Isolated count-model hits depend on model/filter (30%–33% of random splits flag >=1 gene*) |
-| Cluster proportions (our k-means) | Donor MWU p = 0.59–1.00 (MDE80 ~14–26 pp here; 6–27 pp*) | No shift shown; shifts under ~20 percentage points in larger clusters could be missed |
+| Cluster proportions (our k-means) | Donor MWU p = 0.59–1.00 (80% minimum detectable effect, MDE80, ~14–26 pp here; 6–27 pp*) | No shift shown; shifts under ~20 percentage points in larger clusters could be missed |
 | `PATJ` & 5 percentage-implied genes | `PATJ` donor log2 -0.14 (-0.63 to +0.35)*; 5 implied sizes outside paper-like CIs | Per-cell `PATJ` rise reproduces; on per-person detection %, outside in paper-like cells, inside on all barcodes* |
 | Bitter receptors (`TAS2R*`) & HGNC | 2 of ~25 `TAS2R*` have rows (`TAS2R14` p = 0.59, `TAS2R1` p = 0.31) | Remaining `TAS2R*` sit below 100-count cutoff or were removed; `TAS1R1`/`TAS1R2`/`CD36` are umami/sweet/fatty-acid |
 
@@ -145,7 +145,7 @@ not assessed here.
 
 ## Reproduce
 
-Runs cold in about 4 minutes (~636 MiB peak RSS; downloads all 13 public NCBI GEO
+Runs cold in about 4 minutes (~636 MiB peak memory; downloads all 13 public NCBI GEO
 files, queries HGNC definitions, and runs Python plus R `edgeR`/`limma`, or pure Python
 with `--no-r`). Zero sample names, `GSM` IDs, individual library/row breakdowns, or
 min/max ranges are printed. Full 12-matrix tables and exact power bounds are in

@@ -38,10 +38,8 @@ Verifies directly from the live public files:
      corresponds to about half the PCC subgroup; PCC and ME/CFS regressions
      imply roughly 35% to 39% missingness).
 
-Privacy & scope: Summary-table audit only. Sex counts with complements below
-five, beta-1R healthy-control positivity below five, implied missing counts
-below five, implied single-participant outlier values, and email addresses are
-never printed. Research use only; not clinical advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python azcue-2026-scirep-gpcr-autoantibodies/reproduce.py
@@ -206,7 +204,7 @@ def main() -> None:
     except Exception as exc:
         print(f"  MOESM1 download note: {exc} (continuing with PMC XML).")
 
-    # Parse Table 1 dynamically (skipping sex row completely for privacy safety)
+    # Parse Table 1 dynamically
     t1_tw = root.find(".//table-wrap")
     assert t1_tw is not None
     section = ""

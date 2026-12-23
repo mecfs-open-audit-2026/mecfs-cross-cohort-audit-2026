@@ -4,7 +4,9 @@ Paper: Kang Wu, Yihuai Zou, Yuanyuan Li, Xiaojie Hu, Yahui Wang, Tianzhu Chen, Y
 Public data and code: `PMC11955708` XML and the code and source-data files in the repository named in the article's data statement (`Five_thickness.csv`, `Twelve_thickness.csv`, `thickness_comparison.R`, `mvpa_processes.py`, `Supplementary-Materials.pdf`, `Trial_Study_Protocol_Translation_revised.pdf`, and the accompanying demographics table). Raw 3D voxel-level brain maps are not publicly deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — the adjusted group test in the authors' posted script (`thickness_comparison.R`, p = 0.037\*) is not supported because placing `group` first in R's sequential Type-I analysis of variance left diagnosis unadjusted for covariates; however, the article text never names ANOVA, sequential order, or covariate modeling, so the origin of the article's printed p = 0.034 is not established. For cortical thinning itself, the evidence is unresolved: after adjustment the difference is -0.035 mm (-0.079 to +0.009\*) with an interval that includes both zero and the paper's value; adjusted least squares gives p = 0.12 (0 of 12 regions pass false-discovery adjustment), adjusted rank-based and Huber tests give p = 0.03 to 0.05\* (80% power needs 0.063 mm\*); the result depends on the method. Separately, the posted classifier script (`mvpa_processes.py`) scales all 71 scans before splitting and runs 2-fold cross-validation inside the test half alone, and stepwise selection from 12 regions hits p < 0.05 on more than half of shuffled-noise trials (raw voxel maps were not deposited).
+**Verdict:** **Partial** — the adjusted group test in the authors' posted script (`thickness_comparison.R`, p = 0.037\*) is not supported because placing `group` first in R's sequential Type-I analysis of variance left diagnosis unadjusted for covariates; however, the article text never names ANOVA, sequential order, or covariate modeling, so the origin of the article's printed p = 0.034 is not established.
+
+For cortical thinning itself, the evidence is unresolved: after adjustment the difference is -0.035 mm (-0.079 to +0.009\*) with an interval that includes both zero and the paper's value; adjusted least squares gives p = 0.12 (0 of 12 regions pass false-discovery adjustment), adjusted rank-based and Huber tests give p = 0.03 to 0.05\* (80% power needs 0.063 mm\*); the result depends on the method. Separately, the posted classifier script (`mvpa_processes.py`) scales all 71 scans before splitting and runs 2-fold cross-validation inside the test half alone, and stepwise selection from 12 regions hits p < 0.05 on more than half of shuffled-noise trials (raw voxel maps were not deposited).
 
 ## Summary
 
@@ -42,7 +44,7 @@ With 37 patients and 34 controls, exact statistical power (80% power, two-sided 
 
 ## Reproduce
 
-Runs cold in about 12 seconds (~318 MiB peak RSS), downloading `PMC11955708` XML and the seven code, data, and PDF files from the repository named in the article's data statement live. Zero raw subject IDs, zero single-year age counts under five, zero per-group test-half confusion-matrix counts, fractions, or percentages, and zero individual minimum or maximum endpoints are printed. Full region-by-region and cross-validation tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 12 seconds (~318 MiB peak memory), downloading `PMC11955708` XML and the seven code, data, and PDF files from the repository named in the article's data statement live. Zero raw subject IDs, zero single-year age counts under five, zero per-group test-half confusion-matrix counts, fractions, or percentages, and zero individual minimum or maximum endpoints are printed. Full region-by-region and cross-validation tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python wu-2025-front-neurosci-cfs-mvpa-mri/reproduce.py

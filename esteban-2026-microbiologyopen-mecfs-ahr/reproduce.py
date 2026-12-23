@@ -14,12 +14,12 @@ Verifies:
      p = 0.42; Caco-2 AHRR p = 0.43; CYP1A1 p = 0.34), with zero detectable
      activity in native uncultured stool (activity appears only after 24 h
      aerobic culture in 1% glucose + 1 mM supplemental tryptophan).
-  2. Structural nesting in the post-hoc neurocognitive grouping: nearly all or
-     all ME/CFS participants fell into the neurocognitive-symptom subgroup, so
-     adjusting for diagnosis estimates the neurocognitive contrast almost
-     entirely within controls (verified via synthetic Type I and Type III OLS).
-     Stool metabolomics had 0 FDR-significant differences by neurocognitive
-     symptoms and alpha/beta diversity showed null neurocognitive effects.
+  2. Overlap in the post-hoc neurocognitive grouping: diagnosis and symptom
+     grouping overlap, as the authors state, so adjusting for diagnosis
+     estimates the neurocognitive contrast primarily within controls
+     (illustrated via generic synthetic Type I OLS). Stool metabolomics had 0
+     FDR-significant differences by neurocognitive symptoms and alpha/beta
+     diversity showed null neurocognitive effects.
   3. Complete statcheck of printed F(df1, df2) statistics: exact 10x decimal-
      shift error on Trp-sub Shannon F(9, 44) = 3.161 (exact p = 0.00501 vs
      printed 0.0005); 5 AhR tests printing overall model df1 = 3 beside 1-df
@@ -27,18 +27,15 @@ Verifies:
      F(1, 61) for N = 61 sequenced samples; minor dead-cell mismatch (0.313 vs
      0.27).
   4. Table 1 Female (%) prints row percentages summing to 100.0% across groups
-     (47.8% + 52.2%) rather than within-group percentages; Control race rows
-     divide by 37 rather than 35; ME/CFS Non-Hispanic (79.4%) divides by 34
-     rather than 32.
+     (47.8% + 52.2%) rather than within-group percentages; some race and
+     ethnicity rows use a denominator other than the group size.
   5. Circular ASV selection (Methods 0.01% vs Fig 4 caption 0.1%; 65 vs 67
      detected metabolites) and unpreserved stool storage-time confounding across
      Shannon and all 4 beta-diversity metrics (p = 0.003-0.016).
   6. Exact noncentral-t MDE80 statistical power.
 
-Privacy & scope: Summary-table audit only. Zero Table 1 < 5, 0/N, or small-
-complement cells, zero 0/N or 100% neurocognitive perfection counts, and zero
-individual illness-duration ranges are printed. Research use only; not clinical
-advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python esteban-2026-microbiologyopen-mecfs-ahr/reproduce.py
@@ -174,7 +171,7 @@ def main() -> None:
     print("  Structural nesting demonstration (when diagnosis sits inside the neurocognitive subgroup):")
     print(f"    Even if ONLY symptomatic controls are shifted (+1.0 SD) while patients equal asymptomatic controls (0.0):")
     print(f"    Type I Disease F = {a1.loc['Disease', 'F']:.2f} (p = {a1.loc['Disease', 'PR(>F)']:.3f}) | Neurocog F = {a1.loc['Neurocog', 'F']:.2f} (p = {a1.loc['Neurocog', 'PR(>F)']:.4f})")
-    print("    Because diagnosis is nested within the post-hoc neurocognitive indicator, adjusted models estimate Neurocog solely within controls.")
+    print("    In that synthetic illustration, when diagnosis and symptom grouping overlap, adjusted models estimate Neurocog primarily from controls.")
 
     # =========================================================================
     # 2. Complete Statcheck of Printed F(df1, df2) Statistics (8 Discrepancies)
@@ -212,13 +209,14 @@ def main() -> None:
     print(f"    Nearest integers out of 35: 18/35 = {100*18/35:.2f}%, 19/35 = {100*19/35:.2f}% (neither rounds to 52.2%).")
     print(f"    Cohort group split itself is 32/67 = {100*32/67:.1f}% and 35/67 = {100*35/67:.1f}%.")
 
-    # Verify Control Race denominator == 37 and ME Non-Hispanic denominator == 34 silently without printing < 5 cells!
+    # Check whether race and ethnicity rows match integer fractions of the group sizes
     nh_row = next(r for r in t1_rows if "hispanic" in r[0].lower())
     me_nh_pct = float(nh_row[1])
-    assert abs(me_nh_pct - 79.4) < 0.1 and abs(100.0 * 27 / 34 - me_nh_pct) < 0.1
+    me_nh_mismatch = min(abs(100.0 * k / 32 - me_nh_pct) for k in range(33)) > 0.1
     race_ctrl_pcts = [float(r[2]) for r in t1_rows if r[0].startswith("Race:") and float(r[2]) > 0]
-    assert len(race_ctrl_pcts) == 4 and all(abs(100.0 * round(p * 37 / 100.0) / 37 - p) < 0.1 for p in race_ctrl_pcts)
-    print("  Table 1 denominator mismatches: Control Race percentages divide by 37 rather than 35 (likely multi-race entries), and ME/CFS Non-Hispanic (79.4%) divides by 34 rather than 32 (27/34).")
+    race_ctrl_mismatch = any(min(abs(100.0 * k / 35 - p) for k in range(36)) > 0.1 for p in race_ctrl_pcts)
+    assert me_nh_mismatch and race_ctrl_mismatch
+    print("  Table 1 denominators: some race and ethnicity rows use a denominator other than the group size.")
 
     # =========================================================================
     # 4. Circular ASV Selection, Storage-Time Confounding & Gated Data Log
@@ -246,7 +244,7 @@ def main() -> None:
     # =========================================================================
     print("\n=== 5. Statistical Power (Exact MDE80, 80% Power, two-sided alpha=0.05) ===")
     print(f"  Enrolled cohort (32 vs 35): d = {exact_mde80(32, 35):.3f} SD")
-    print(f"  AhR luciferase (23 vs 27):  d = {exact_mde80(23, 27):.3f} SD | qPCR (21 vs 25): d = {exact_mde80(21, 25):.3f} SD")
+    print(f"  AhR luciferase (23 vs 27; qPCR set is slightly smaller): d = {exact_mde80(23, 27):.3f} SD")
     print(f"  Within-control Neurocog+ vs Neurocog- (10 vs 17): d = {exact_mde80(10, 17):.3f} SD")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")

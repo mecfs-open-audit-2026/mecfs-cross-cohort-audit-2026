@@ -4,7 +4,9 @@ Paper: Durán-González, Ramírez-Tejero, Pérez-Sánchez, Morales-Torres, Góme
 Public data: [PRIDE `PXD059894`](https://www.ebi.ac.uk/pride/archive/projects/PXD059894) (`raw_data_proteomics.xlsx` and `checksum.txt`; 250 plasma mass-spectrometry runs from 206 fibromyalgia patients and 44 healthy controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** (protein classifier affected) — the proteins appear to have been selected on all participants before cross-validation, and that non-nested procedure scores well above 0.50 on shuffled labels (mean AUC 0.66 to 0.80 depending on unstated details), so the paper's 0.77 overstates discrimination by an unknown amount. With selection inside each training fold we get about 0.62 (weak signal; p = 0.04). Controls appear at regular intervals in the spreadsheet column order (the deposit does not link samples to plate wells or confirm run order); no technical cause of the underlying group protein difference has been demonstrated (not that there is none), and the stool and combined models were not tested.
+**Verdict:** **Partial** (protein classifier affected) — the proteins appear to have been selected on all participants before cross-validation, and that non-nested procedure scores well above 0.50 on shuffled labels (mean area under the curve, AUC, 0.66 to 0.80 depending on unstated details), so the paper's 0.77 overstates discrimination by an unknown amount.
+
+With selection inside each training fold we get about 0.62 (weak signal; p = 0.04). Controls appear at regular intervals in the spreadsheet column order (the deposit does not link samples to plate wells or confirm run order); no technical cause of the underlying group protein difference has been demonstrated (not that there is none), and the stool and combined models were not tested.
 
 ## Summary
 
@@ -44,7 +46,7 @@ The authors openly deposited all 250 raw mass-spectrometry files and quantificat
 
 ## Reproduce
 
-Runs live in ~3 minutes (`~285 MiB` peak RSS), downloading `raw_data_proteomics.xlsx` (1.8 MB) and `checksum.txt` (38 KB) directly from PRIDE. Full nested cross-validation tables, multiple-testing results, and Table 3 checks are in [DETAILS.md](DETAILS.md).
+Runs live in ~3 minutes (`~285 MiB` peak memory), downloading `raw_data_proteomics.xlsx` (1.8 MB) and `checksum.txt` (38 KB) directly from PRIDE. Full nested cross-validation tables, multiple-testing results, and Table 3 checks are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python duran-gonzalez-2025-fm-proteomics-ml/reproduce.py

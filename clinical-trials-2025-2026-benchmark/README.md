@@ -175,7 +175,7 @@ meaningful benefits or responder subgroups.
 
 ## Reproduce
 
-Runs cold in about 25–45 seconds (`~335 MiB` peak RSS) directly from ClinicalTrials.gov
+Runs cold in about 25–45 seconds (`~335 MiB` peak memory) directly from ClinicalTrials.gov
 v2, NCBI PMC, Europe PMC, medRxiv, and Zenodo:
 
 ```bash

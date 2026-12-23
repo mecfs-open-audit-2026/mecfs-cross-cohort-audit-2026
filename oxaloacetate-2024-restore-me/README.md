@@ -70,9 +70,9 @@ interpretation of self-reported endpoints.
 1. Will the authors deposit or publish the pre-registered 0–33 Likert Chalder
    Fatigue Scale primary outcome, PGIC secondary outcome, and 7-day ankle-wearable
    results from `NCT05273372`?
-2. Should the manuscript be corrected to report standard two-sided between-arm tests
-   and clarify that p = 0.0039 was a within-arm McNemar test rather than an
-   intergroup comparison?
+2. Which test is right for the primary comparison — standard two-sided between-arm tests
+   or the printed within-arm McNemar test (p = 0.0039) — and can the manuscript
+   clarify that p = 0.0039 was a within-arm test rather than an intergroup comparison?
 3. Why does the reported control-completer count differ between the SAS shift
    printout and the Dataverse `Completer's Analysis` sheet, and how do responder
    results change when early control withdrawals are carried forward via LOCF?

@@ -4,7 +4,9 @@ Paper: James N. Baraniuk, *Scientific Reports* (Mar 3, 2025), [DOI 10.1038/s4159
 Public data: Springer Nature `MOESM1`–`MOESM4.xlsx` (N = 92 participants in `MOESM2`: 60 ME/CFS, 32 sedentary controls; 446 analytes = 217 metabolites + 229 lipids) and Metabolomics Workbench [`ST000910`](https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID=ST000910)–[`ST000913`](https://www.metabolomicsworkbench.org/data/DRCCMetadata.php?Mode=Study&StudyID=ST000913) (independent Lipkin & Fiehn CSF study: 32 ME/CFS vs 19 healthy non-neurological controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (as corrected findings) — no disease difference passes multiple-testing correction across the 446 spinal-fluid analytes once sex is adjusted for; serine is the strongest single signal and was not seen at the reported size in an independent cohort (a smaller difference remains possible, while the paper's named sphingomyelins were not measured there and its post-exercise female choline finding could not be tested). The paper's main table reproduces from its public file, and the article calls its findings *"preliminary."*
+**Verdict:** **Not supported** (as corrected findings) — no disease difference passes multiple-testing correction across the 446 spinal-fluid analytes once sex is adjusted for; serine is the strongest single signal and was not seen at the reported size in an independent cohort (a smaller difference remains possible, while the paper's named sphingomyelins were not measured there and its post-exercise female choline finding could not be tested).
+
+The paper's main table reproduces from its public file, and the article calls its findings *"preliminary."*
 
 ## Summary
 
@@ -38,7 +40,7 @@ Baraniuk's main summary table reproduces from `MOESM2`*, and the author openly r
 
 ## Reproduce
 
-Runs cold in about 9 seconds (~250 MiB peak RSS), downloading Springer Nature `MOESM1`–`MOESM4.xlsx` and Metabolomics Workbench `ST000910`–`ST000913` live. Zero raw participant identifiers or small-cell subgroup breakdowns are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 9 seconds (~250 MiB peak memory), downloading Springer Nature `MOESM1`–`MOESM4.xlsx` and Metabolomics Workbench `ST000910`–`ST000913` live. Zero raw participant identifiers or small-cell subgroup breakdowns are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 *Figure from a separate independent re-derivation on the same public deposit; not printed by `reproduce.py`.
 
