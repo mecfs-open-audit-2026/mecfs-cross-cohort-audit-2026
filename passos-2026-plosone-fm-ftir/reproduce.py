@@ -21,12 +21,13 @@ Independently recomputes directly from the live Zenodo archives:
      10-fold CV + 200 donor permutations across linear and nonlinear models.
   5. Univariate donor-level wavenumber scan (467 wavenumbers, Welch t &
      Mann-Whitney U, BH-FDR) across preprocessing pipelines.
-  6. Table 2 internal consistency & CI-denominator verification (printed strictly
-     as aggregate counts and large-subgroup N>=20 examples; zero < 5 cells).
+  6. Table 2 internal consistency & CI-denominator verification parsed live
+     from PMC13856971 full-text XML (zero < 5 subgroup counts stored in source
+     code or printed; stdout prints aggregate counts and N>=20 examples only).
   7. Exact MDE80 power bounds (n=108 vs 114).
 
-Zero raw filenames, donor IDs, individual rows, or < 5 clinical subgroup counts
-printed. Research use only; not clinical advice.
+Zero raw filenames, donor IDs, individual rows, < 5 clinical subgroup counts,
+or < 5 split complements stored or printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python passos-2026-plosone-fm-ftir/reproduce.py
@@ -50,6 +51,7 @@ import shutil
 import subprocess
 import time
 import warnings
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +75,7 @@ warnings.filterwarnings("ignore")
 
 CONTROL_RAR_URL = "https://zenodo.org/api/records/18841478/files/CONTROL.rar/content"
 CASE_RAR_URL = "https://zenodo.org/api/records/18841478/files/CASE.rar/content"
+PMC_XML_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13856971/fullTextXML"
 HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "passos-2026-plosone-fm-ftir"
 
@@ -356,6 +359,52 @@ def cp_ci(p: float, n: int) -> tuple[float, float]:
     return 100.0 * lo, 100.0 * hi
 
 
+def fmt_overlap(n_ov: int, n_tot: int) -> str:
+    if n_tot - n_ov < 5:
+        return ">95% (complement <5 suppressed)"
+    if n_ov < 5:
+        return "<5% (count <5 suppressed)"
+    return f"{100.0 * n_ov / n_tot:.1f}%"
+
+
+def fetch_table2_from_pmc(cache_dir: Path) -> list[tuple]:
+    xml_path = download_file(PMC_XML_URL, cache_dir / "PMC13856971.xml", min_bytes=50_000)
+    root = ET.parse(xml_path).getroot()
+    tw = None
+    for cand in root.findall(".//table-wrap"):
+        lbl = cand.find("label")
+        if lbl is not None and "2" in "".join(lbl.itertext()):
+            tw = cand
+            break
+    if tw is None:
+        raise RuntimeError("Table 2 not found in PMC13856971 XML.")
+
+    def parse_ci(cell: str) -> tuple[float, tuple[float, float]]:
+        m = re.search(r"([0-9.]+)\s*\[\s*([0-9.]+)\s*[–\-−]\s*([0-9.]+)\s*\]", cell)
+        if not m:
+            raise ValueError(f"Could not parse Table 2 metric/CI cell: {cell}")
+        return float(m.group(1)), (float(m.group(2)), float(m.group(3)))
+
+    rows = []
+    cur_var = ""
+    for tr in tw.findall(".//tbody/tr"):
+        cells = [" ".join(td.itertext()).strip() for td in tr.findall("td")]
+        if len(cells) == 11:
+            cur_var = cells[0]
+            cells = cells[1:]
+        lvl, n1, n2 = cells[0], int(cells[1]), int(cells[2])
+        vals = [parse_ci(c) for c in cells[4:10]]
+        rows.append(
+            (
+                cur_var, lvl, n1, n2,
+                vals[0][0], vals[0][1], vals[1][0], vals[1][1],
+                vals[2][0], vals[2][1], vals[3][0], vals[3][1],
+                vals[4][0], vals[4][1], vals[5][0], vals[5][1],
+            )
+        )
+    return rows
+
+
 def main() -> None:
     t0 = time.time()
     parser = argparse.ArgumentParser(description="Audit Passos et al. (2026) PLOS ONE Fibromyalgia ATR-FTIR")
@@ -414,10 +463,9 @@ def main() -> None:
     tr_j, va_j, te_j = kennard_stone_split(X_wls, n_tr, n_va)
     tr_d_j = set(donors_spec[tr_j])
     print(
-        f"  Joint KS (SG+WLSpoly+VN, 70/15/15={len(tr_j)}/{len(va_j)}/{len(te_j)}): "
-        f"test donor in train={sum(d in tr_d_j for d in donors_spec[te_j])}/{len(te_j)} "
-        f"({100*np.mean([d in tr_d_j for d in donors_spec[te_j]]):.1f}%), "
-        f"val overlap={100*np.mean([d in tr_d_j for d in donors_spec[va_j]]):.1f}%"
+        f"  Joint KS (SG+WLSpoly+VN, 70/15/15): "
+        f"test donor in train={fmt_overlap(sum(d in tr_d_j for d in donors_spec[te_j]), len(te_j))}, "
+        f"val overlap={fmt_overlap(sum(d in tr_d_j for d in donors_spec[va_j]), len(va_j))}"
     )
 
     tr_s_l, va_s_l, te_s_l = [], [], []
@@ -430,17 +478,15 @@ def main() -> None:
     tr_s, va_s, te_s = np.concatenate(tr_s_l), np.concatenate(va_s_l), np.concatenate(te_s_l)
     tr_d_s = set(donors_spec[tr_s])
     print(
-        f"  Per-class KS (SG+WLSpoly+VN): test donor in train={sum(d in tr_d_s for d in donors_spec[te_s])}/{len(te_s)} "
-        f"({100*np.mean([d in tr_d_s for d in donors_spec[te_s]]):.1f}%), "
-        f"val overlap={100*np.mean([d in tr_d_s for d in donors_spec[va_s]]):.1f}%"
+        f"  Per-class KS (SG+WLSpoly+VN): test donor in train={fmt_overlap(sum(d in tr_d_s for d in donors_spec[te_s]), len(te_s))}, "
+        f"val overlap={fmt_overlap(sum(d in tr_d_s for d in donors_spec[va_s]), len(va_s))}"
     )
 
     tr_a, va_a, te_a = kennard_stone_split(X_asls, n_tr, n_va)
     tr_d_a = set(donors_spec[tr_a])
     print(
-        f"  Joint KS (SG+AsLS+VN): test donor in train={sum(d in tr_d_a for d in donors_spec[te_a])}/{len(te_a)} "
-        f"({100*np.mean([d in tr_d_a for d in donors_spec[te_a]]):.1f}%), "
-        f"val overlap={100*np.mean([d in tr_d_a for d in donors_spec[va_a]]):.1f}%"
+        f"  Joint KS (SG+AsLS+VN): test donor in train={fmt_overlap(sum(d in tr_d_a for d in donors_spec[te_a]), len(te_a))}, "
+        f"val overlap={fmt_overlap(sum(d in tr_d_a for d in donors_spec[va_a]), len(va_a))}"
     )
 
     models_a = {
@@ -534,29 +580,10 @@ def main() -> None:
         )
 
     # -------------------------------------------------------------------------
-    # 5. Table 2 internal consistency & CI-denominator audit (aggregate & N>=20)
+    # 5. Table 2 internal consistency & CI-denominator audit (live PMC XML)
     # -------------------------------------------------------------------------
-    print("\n=== 5. TABLE 2 INTERNAL CONSISTENCY & CI-DENOMINATOR AUDIT (AGGREGATE + N>=20 ONLY) ===")
-    # Published Table 2 summary entries (PMC13856971); stdout prints ONLY aggregate counts and N>=20 examples.
-    t2_rows = [
-        ("VAS", "No pain", 45, 3, 80.0, (62.5, 89.5), 100.0, (54.1, 100.0), 80.0, (62.5, 89.5), 100.0, (54.1, 100.0), 80.0, (62.5, 89.5), 100.0, (54.1, 100.0)),
-        ("VAS", "Mild", 41, 22, 83.3, (60.8, 94.2), 40.0, (21.9, 61.4), 82.5, (68.0, 91.2), 56.7, (21.9, 61.3), 82.9, (67.3, 91.9), 48.4, (21.9, 61.3)),
-        ("VAS", "Moderate", 20, 62, 60.0, (38.7, 78.1), 82.1, (70.2, 90.0), 60.0, (38.7, 78.1), 82.1, (70.2, 90.0), 60.0, (38.7, 78.1), 82.1, (70.2, 90.0)),
-        ("VAS", "Severe", 1, 25, 100.0, (34.2, 100.0), 100.0, (86.1, 100.0), 100.0, (34.2, 100.0), 100.0, (86.1, 100.0), 100.0, (34.2, 100.0), 100.0, (86.1, 100.0)),
-        ("TSK", "Mild", 25, 3, 91.7, (74.2, 97.7), 100.0, (54.1, 100.0), 91.7, (74.2, 97.7), 100.0, (54.1, 100.0), 91.7, (74.2, 97.7), 100.0, (54.1, 100.0)),
-        ("TSK", "Moderate", 71, 56, 38.2, (27.6, 50.1), 84.6, (72.5, 92.0), 38.2, (27.6, 50.1), 84.6, (72.5, 92.0), 38.2, (27.6, 50.1), 84.6, (72.5, 92.0)),
-        ("TSK", "Severe", 11, 55, 100.0, (76.7, 100.0), 76.4, (68.1, 89.3), 72.2, (42.3, 91.2), 85.2, (68.1, 89.3), 86.1, (55.2, 96.3), 80.8, (68.1, 89.3)),
-        ("PCS", "Mild", 36, 48, 36.7, (25.1, 49.8), 83.3, (55.2, 95.3), 36.7, (25.1, 49.8), 83.3, (55.2, 95.3), 36.7, (25.1, 49.8), 83.3, (55.2, 95.3)),
-        ("PCS", "Moderate", 67, 13, 62.5, (44.7, 77.5), 87.5, (75.3, 94.2), 62.5, (44.7, 77.5), 87.5, (75.3, 94.2), 62.5, (44.7, 77.5), 87.5, (75.3, 94.2)),
-        ("PCS", "Severe", 5, 49, 100.0, (51.0, 100.0), 81.8, (68.1, 90.5), 100.0, (51.0, 100.0), 81.8, (68.1, 90.5), 100.0, (51.0, 100.0), 81.8, (68.1, 90.5)),
-        ("FIQ", "Moderate", 22, 10, 87.4, (65.7, 96.6), 68.7, (50.5, 89.9), 75.3, (52.4, 90.0), 80.9, (50.5, 89.9), 81.4, (59.6, 92.6), 74.8, (50.5, 89.9)),
-        ("FIQ", "Severe", 10, 99, 88.9, (57.8, 98.4), 77.7, (67.5, 84.8), 57.9, (29.5, 81.8), 77.8, (67.5, 84.8), 73.4, (42.4, 91.4), 77.8, (67.5, 84.8)),
-        ("SF-36", "Mild", 50, 3, 100.0, (54.1, 100.0), 91.9, (83.2, 97.9), 91.7, (64.6, 98.5), 94.5, (83.2, 97.9), 95.8, (78.3, 99.3), 93.2, (83.2, 97.9)),
-        ("SF-36", "Regular", 46, 63, 51.7, (37.1, 67.1), 81.4, (68.2, 88.7), 51.3, (37.1, 67.1), 81.3, (68.2, 88.7), 51.5, (37.1, 67.1), 81.4, (68.2, 88.7)),
-        ("HAM-A", "Mild", 61, 2, 100.0, (94.0, 100.0), 55.6, (15.0, 85.0), 94.9, (85.7, 98.8), 66.7, (15.1, 84.9), 97.5, (90.0, 99.5), 61.2, (15.1, 84.9)),
-        ("HAM-A", "Moderate", 25, 16, 41.7, (24.4, 61.1), 100.0, (78.5, 100.0), 41.7, (24.4, 61.1), 100.0, (78.5, 100.0), 41.7, (24.4, 61.1), 100.0, (78.5, 100.0)),
-        ("HAM-A", "Severe", 22, 94, 54.6, (34.2, 74.2), 76.2, (67.1, 85.3), 74.0, (34.2, 74.2), 79.8, (67.1, 85.3), 64.3, (34.2, 74.2), 78.0, (67.1, 85.3)),
-    ]
+    print("\n=== 5. TABLE 2 INTERNAL CONSISTENCY & CI-DENOMINATOR AUDIT (LIVE PMC13856971 XML) ===")
+    t2_rows = fetch_table2_from_pmc(args.cache_dir)
     n_bacc = sum(1 for r in t2_rows if abs(r[12] - 0.5 * (r[4] + r[8])) <= 0.1 and abs(r[14] - 0.5 * (r[6] + r[10])) <= 0.1)
     n_eq = sum(1 for r in t2_rows if r[4] == r[8] == r[12] and r[6] == r[10] == r[14])
     n_copy = sum(1 for r in t2_rows if (abs(r[4] - r[8]) > 1.0 and r[5] == r[9]) or (abs(r[6] - r[10]) > 1.0 and r[7] == r[11]))
@@ -576,15 +603,16 @@ def main() -> None:
                 n_ge80 += 1
             if bw > 3.0 * (0.15 * ng):
                 n_gt3x += 1
-            if (r[0], r[1], grp) in {("VAS", "Moderate", "G1"), ("TSK", "Moderate", "G1"), ("TSK", "Moderate", "G2")}:
+            if (r[0], r[1], grp) in {("VAS", "Moderate", "G1"), ("VAS", "Moderate", "G2"), ("VAS", "Mild", "G1")}:
                 examples.append((r[0], r[1], grp, ng, est, clo, chi, bw, we))
-    print(f"  Rows with Acc == (Sens+Spec)/2 within 0.1 pp (both G1 & G2): {n_bacc}/17")
-    print(f"  Rows with exact Sens == Spec == Acc in both G1 & G2:         {n_eq}/17")
-    print(f"  Rows copying identical 95% CIs across differing metrics:     {n_copy}/17")
+    print(f"  Parsed Table 2 rows from PMC13856971 XML: {len(t2_rows)}")
+    print(f"  Rows with Acc == (Sens+Spec)/2 within 0.1 pp (both G1 & G2): {n_bacc}/{len(t2_rows)}")
+    print(f"  Rows with exact Sens == Spec == Acc in both G1 & G2:         {n_eq}/{len(t2_rows)}")
+    print(f"  Rows copying identical 95% CIs across differing metrics:     {n_copy}/{len(t2_rows)}")
     print(f"  34 accuracy CIs: median |err| Wilson={np.median(w_errs):.2f} pp vs Clopper-Pearson={np.median(cp_errs):.2f} pp")
     print(f"  Implied Wilson n >= 80% of full subgroup N:                  {n_ge80}/34 (>3x stated 15% test split: {n_gt3x}/34)")
     for v, lv, g, ng, est, clo, chi, bw, we in examples:
-        print(f"    Example (N>=20): {v} {lv} {g} (full N={ng}, 15%={0.15*ng:.1f}) Acc={est:.1f}% [{clo:.1f}-{chi:.1f}] -> Wilson n={bw} (err={we:.2f} pp)")
+        print(f"    Example (N>=20, |N-n|=0 or >=5): {v} {lv} {g} (full N={ng}, 15%={0.15*ng:.1f}) Acc={est:.1f}% [{clo:.1f}-{chi:.1f}] -> Wilson n={bw} (err={we:.2f} pp)")
     print("  Table 2 vs S1 Table count mismatch: FIQ Moderate G2 = 10 (Table 2) vs 15 (S1 Table).")
 
     # -------------------------------------------------------------------------

@@ -4,7 +4,7 @@ Paper: Passos, Alves, Cavalcante, Moura, Lima & Pegado, *PLOS ONE* (Dec 10, 2026
 Public data: [`Zenodo 18841478`](https://doi.org/10.5281/zenodo.18841478) (`CONTROL.rar`, `CASE.rar`; 666 blood infrared spectra from 222 donors: 108 controls and 114 cases across 467 wavenumbers) and *PLOS ONE* `S1–S2` Tables (symptom scores absent from Zenodo).  
 Research use only; not clinical advice.
 
-**Verdict:** Not supported (headline 75–100% FTIR classification accuracies; modest donor-level separation remains unadjusted for diet, medication, and sociodemographics) — replicate scans from the same blood sample carry high between-donor reliability (median ICC 0.822–0.867), so spectrum-level splitting puts 96%–98% of test spectra from donors already in training and lets coin-flip random donor labels reach 0.74–0.83 AUC; keeping donors separate lowers performance to 0.55–0.65 AUC (51%–65% accuracy) that remains unadjusted for non-fasting diet, medications, income, and marital status, while 27 of 34 Table 2 confidence intervals imply near-full-subgroup denominators rather than a 15% test split.
+**Verdict:** Not supported (headline 75–100% FTIR classification accuracies; modest donor-level separation remains unadjusted for diet, medication, and sociodemographics) — replicate scans from the same blood sample carry high between-donor reliability (median ICC 0.822–0.867), so spectrum-level splitting leaves nearly all test spectra (over 95%) from donors already in training and lets coin-flip random donor labels reach 0.74–0.83 AUC; keeping donors separate lowers performance to 0.55–0.65 AUC (51%–65% accuracy) that remains unadjusted for non-fasting diet, medications, income, and marital status, while 27 of 34 Table 2 confidence intervals imply near-full-subgroup denominators rather than a 15% test split.
 
 ## Summary
 
@@ -12,12 +12,12 @@ Passos et al. measured infrared blood spectra in triplicate from people with fib
 
 ## Main findings
 
-Across the 467 biofingerprint wavenumbers (900.76–1799.59 cm⁻¹), median between-donor reliability (`ICC(1)`) is 0.867 under asymmetric least squares baseline correction (`SG+AsLS+VN`; 74.8% same-donor nearest neighbor) and 0.822 under polynomial weighted least squares (`SG+WLSpoly+VN`; 64.6% same-donor nearest neighbor). Spectrum-level Kennard–Stone splitting (70/15/15) places 96% to 98% of test spectra from donors already present in training (98%–100% overlap in validation). Across 60 random coin-flip donor-label permutations, ungrouped `PCA(30)-SVM` still scores 0.818–0.833 AUC (0.798–0.824 on Kennard–Stone) and `L2-LogReg` scores 0.743–0.768, showing that ungrouped splits largely track donor identity.
+Across the 467 biofingerprint wavenumbers (900.76–1799.59 cm⁻¹), median between-donor reliability (`ICC(1)`) is 0.867 under asymmetric least squares baseline correction (`SG+AsLS+VN`; 74.8% same-donor nearest neighbor) and 0.822 under polynomial weighted least squares (`SG+WLSpoly+VN`; 64.6% same-donor nearest neighbor). Spectrum-level Kennard–Stone splitting (70/15/15) places nearly all test and validation spectra (over 95% in each split) from donors already present in training. Across 60 random coin-flip donor-label permutations, ungrouped `PCA(30)-SVM` still scores 0.818–0.833 AUC (0.798–0.824 on Kennard–Stone) and `L2-LogReg` scores 0.743–0.768, showing that ungrouped splits largely track donor identity.
 
 | Audit check (`Zenodo 18841478`, 666 spectra, 222 donors) | Paper reported | Re-analysis on public files | Assessment |
 |---|---|---|---|
 | Cohort size & clinical symptom scores | 252 donors (`126` vs `126`) in Table 1 | **222 unique donors** (`108` Control, `114` Case); zero symptom scores in Zenodo | 30-donor drop vs Table 1; Table 2 matches 222 |
-| Replicate reliability & Kennard–Stone overlap | 70/15/15 Kennard–Stone split | Median `ICC(1) = 0.822–0.867`; **`96%–98%`** test donor overlap (`98%–100%` val) | Near-total donor leakage across splits |
+| Replicate reliability & Kennard–Stone overlap | 70/15/15 Kennard–Stone split | Median `ICC(1) = 0.822–0.867`; **`> 95%`** of test and validation spectra share training donors | Near-total donor leakage across splits |
 | Coin-flip random donor labels (60 perms) | 75%–100% headline accuracy | Ungrouped `PCA(30)-SVM` **`AUC 0.818–0.833`** (`KS 0.798–0.824`); `L2-LogReg 0.743–0.768` | Spectrum-level splits measure donor identity |
 | Donor-averaged / grouped 10-fold CV (`n = 222`) | 80%–100% accuracy | **`AUC 0.547–0.646`** (`50.9%–64.9%`): `SG 2nd Deriv SVM-RBF 0.646` (`p = 0.005`), `AsLS RF 0.602–0.616` (`p = 0.025`), `WLS PCA-LDA 0.560–0.573` (`p = 0.060–0.110`) | Headline accuracy unsupported; modest unadjusted shift remains |
 | Univariate donor scan (467 wavenumbers) | Spectral regions highlighted | `SG+AsLS+VN`: `78/467` Welch BH-FDR (peak `1058.9 cm⁻¹`, `d = +0.476, q = 0.032`); **`0/467`** under Mann–Whitney U or `SG+WLSpoly+VN` (`min q = 0.072`) | Pipeline-sensitive; unadjusted for diet & income |
@@ -40,7 +40,7 @@ The authors deserve credit for releasing all 666 raw ATR-FTIR spectra openly, fr
 
 ## Reproduce
 
-Runs cold in about 12–13 minutes (~269 MiB peak RSS; seconds once the 1.0 MB `.npz` cache is built), downloading `CONTROL.rar` (4.8 MB) and `CASE.rar` (5.0 MB) live from Zenodo, extracting spectra via `libarchive` (with `7z` fallback), and deleting both `.rar` archives immediately. Zero raw filenames, donor IDs, or `< 5` clinical subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 12–13 minutes (~269 MiB peak RSS; seconds once the 1.0 MB `.npz` cache is built), downloading `CONTROL.rar` (4.8 MB) and `CASE.rar` (5.0 MB) live from Zenodo plus `PMC13856971` full-text XML from Europe PMC, extracting spectra via `libarchive` (with `7z` fallback), and deleting both `.rar` archives immediately. Zero raw filenames, donor IDs, `< 5` clinical subgroup counts, or `< 5` split complements are stored in code or printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python passos-2026-plosone-fm-ftir/reproduce.py

@@ -359,21 +359,24 @@ def main() -> None:
     pi_vals = df["Pain_Interference_Score"].to_numpy(dtype=float)
     stab_vals = df["Stability_Index"].to_numpy(dtype=float)
 
-    n_fss_oob = int(((fss_vals < 1.0) | (fss_vals > 7.0)).sum())
-    n_other_oob = int((sf36_vals > 100.0).sum() + (pi_vals < 0.0).sum() + (stab_vals > 100.0).sum())
+    n_total_oob = int(
+        ((fss_vals < 1.0) | (fss_vals > 7.0)).sum()
+        + (sf36_vals > 100.0).sum()
+        + (pi_vals < 0.0).sum()
+        + (stab_vals > 100.0).sum()
+    )
     n_sf36_exact5 = int((np.abs(sf36_vals - 5.0 * np.round(sf36_vals / 5.0)) < 1e-6).sum())
     n_fss_2dp9 = int((np.abs(fss_vals - np.round(np.round(fss_vals * 9.0) / 9.0, 2)) < 1e-6).sum())
 
     fss_q = np.percentile(fss_vals, [25, 50, 75])
     sf36_q = np.percentile(sf36_vals, [25, 50, 75])
-    print(f"  Combined FSS entries outside valid [1, 7] bounds: {n_fss_oob} of {len(fss_vals)} (combined IQR {fss_q[0]:.2f}-{fss_q[2]:.2f})")
+    print(
+        f"  Combined out-of-range entries across all 4 bounded scales (FSS, SF-36, Pain Interference, Stability Index): "
+        f"{n_total_oob} (single combined total only; combined FSS IQR {fss_q[0]:.2f}-{fss_q[2]:.2f})"
+    )
     print(f"  Combined FSS entries matching 2-decimal rounded k/9 grid: {n_fss_2dp9} of {len(fss_vals)}")
     sf36_grid_msg = "<5 exact multiples of 5 (>95% off 5-point grid)" if n_sf36_exact5 < 5 else f"{n_sf36_exact5} exact multiples of 5"
     print(f"  SF-36 Physical Function 5-point grid check: {sf36_grid_msg} (combined IQR {sf36_q[0]:.2f}-{sf36_q[2]:.2f})")
-    print(
-        f"  Combined out-of-bounds entries across SF-36 (>100), Pain Interference (<0), and Stability Index (>100): "
-        f"{n_other_oob} (each individual scale has <5; total across all 4 bounded scales = {n_fss_oob + n_other_oob})"
-    )
 
     # -------------------------------------------------------------------------
     # 6. Fractional-digit sequential pattern across Tables 1-3

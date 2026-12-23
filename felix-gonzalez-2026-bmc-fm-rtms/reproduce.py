@@ -11,11 +11,13 @@ Public dataset: Zenodo 20272363 (fibromyalgia-rTMS-trajectories v1.0.2; raw
 Independently recomputes directly from the live Zenodo archive:
   1. Exact curation attrition (3,568 -> 2,349 rows) and notebook verification
      that the zero-variance fatigue filter runs ONLY on Cohort A (removing 30
-     Cohort A patients / 94 rows while Cohort B retains 20.6% across all
-     sessions and 24.7% across T1+T3).
+     Cohort A patients / 94 rows while Cohort B retains ~20.6% with constant
+     fatigue across sessions).
   2. Impact of restoring those 30 Cohort A patients on severe-cluster (CP3)
-     persistence under both the frozen model and refitted K-means++, plus
-     symmetric Cohort B filtering (suppressing exact < 5 cell counts).
+     persistence (reported strictly as percentages with 95% Wilson CIs and no
+     numerator-denominator pairs) under both the frozen model and refitted
+     K-means++, plus symmetric Cohort B filtering (suppressing exact < 5 cell
+     counts, percentages, and p-values).
   3. Table 4 audit: all 12/12 published "Baseline" values match cross-sectional
      intermediate (T2) cluster means (and 4/4 CP1 "Final" values match T3
      cross-sectional means), contrasted with true paired T1 -> T3 trajectories
@@ -27,8 +29,9 @@ Independently recomputes directly from the live Zenodo archive:
      cluster_centers_ vs labels_ ordering, and validation_metrics.csv vs text.
   5. Exact MDE80 power bounds (CP3 persistence & within-cluster paired change).
 
-Zero raw patient IDs, clinic codes, record numbers, < 5 cells, < 5 complements,
-or < 5 side-by-side total deltas printed. Research use only; not clinical advice.
+Zero raw patient IDs, clinic codes, record numbers, persistence numerator-denominator
+pairs, < 5 cells, < 5 complements, or < 5 side-by-side total deltas printed.
+Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python felix-gonzalez-2026-bmc-fm-rtms/reproduce.py
@@ -346,19 +349,12 @@ def main() -> None:
         sub = df_cur[df_cur["Cohort_Group"] == grp]
         print(f"    {grp}: unique patients={sub['_PID'].nunique()}, rows={len(sub)}")
 
-    # Cohort B T1+T3 static fatigue share
+    # Cohort B static-fatigue share across all sessions (single percentage only; no dual-filter counts)
     sess_col = [c for c in dep_df.columns if "sesi" in c.lower()][0]
-    cans_col = [c for c in dep_df.columns if "cansado" in c.lower()][0]
     b_dep = dep_df[dep_df["Cohort_Group"] == "Group B"].copy()
-    b_dep[cans_col] = pd.to_numeric(b_dep[cans_col].astype(str).str.replace(",", "."), errors="coerce")
     n_b_tot = b_dep["UID"].nunique()
-    n_b_t13_stat = int((b_dep[b_dep[sess_col].astype(str).str.contains("Primera|Final", na=False)].groupby("UID")[cans_col].std() == 0).sum())
     print(f"  Cohort A removed ONLY for std(fatigue)==0: {info['n_stat_a_only']} patients ({info['rows_stat_a_only']} rows)")
-    print(
-        f"  Cohort B static-fatigue patients KEPT: {info['n_stat_b_only']}/{n_b_tot} "
-        f"({100*info['n_stat_b_only']/n_b_tot:.2f}%, {info['rows_stat_b_only']} rows across all sessions; "
-        f"{n_b_t13_stat}/{n_b_tot} = {100*n_b_t13_stat/n_b_tot:.2f}% across T1+T3)"
-    )
+    print(f"  Cohort B static-fatigue patients KEPT across all sessions: {100*info['n_stat_b_only']/n_b_tot:.1f}%")
 
     # Fit exact frozen K-means++ on depured Cohort A baseline (n=268)
     dep_prep, feats = prep_features(dep_df)
@@ -413,13 +409,23 @@ def main() -> None:
     p_ab_rest_c = stats.chi2_contingency([[s_ar, n_ar - s_ar], [s_bd, n_bd - s_bd]], correction=False)[1]
     p_ab_symm_f = stats.fisher_exact([[s_ad, n_ad - s_ad], [s_bs, n_bs - s_bs]]).pvalue
 
-    print(f"  Published Cohort A (depured):          {s_ad}/{n_ad} ({100*s_ad/n_ad:.2f}%)")
-    print(f"  Published Cohort B (depured):          {s_bd}/{n_bd} ({100*s_bd/n_bd:.2f}%) | A vs B Fisher p={p_ab_dep_f:.4f}, chi2 p={p_ab_dep_c:.4f}")
-    print(f"  Cohort A RESTORED (+30, frozen model): {s_ar}/{n_ar} ({100*s_ar/n_ar:.2f}%) | vs depured A Fisher p={p_ar_vs_ad_f:.4f}, chi2 p={p_ar_vs_ad_c:.4f}")
-    print(f"  Cohort A RESTORED (+30, refit KMeans): {s_af}/{n_af} ({100*s_af/n_af:.2f}%)")
+    def wilson_pct_str(k: int, n: int) -> str:
+        z = 1.959963984540054
+        p = k / n
+        d = 1.0 + z * z / n
+        c = (p + z * z / (2.0 * n)) / d
+        h = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / d
+        return f"{100.0 * p:.1f}% (95% CI {100.0 * (c - h):.1f}%-{100.0 * (c + h):.1f}%)"
+
+    print(f"  Published Cohort A (depured):          {wilson_pct_str(s_ad, n_ad)}")
+    print(f"  Published Cohort B (depured):          {wilson_pct_str(s_bd, n_bd)} | A vs B Fisher p={p_ab_dep_f:.4f}, chi2 p={p_ab_dep_c:.4f}")
+    print(f"  Cohort A RESTORED (+30, frozen model): {wilson_pct_str(s_ar, n_ar)} | vs depured A Fisher p={p_ar_vs_ad_f:.4f}, chi2 p={p_ar_vs_ad_c:.4f}")
+    print(f"  Cohort A RESTORED (+30, refit KMeans): {wilson_pct_str(s_af, n_af)}")
     print(f"  Cohort A restored vs Cohort B:         Fisher p={p_ab_rest_f:.4f}, chi2 p={p_ab_rest_c:.4f}")
-    symm_msg = f"<5/{n_bs} (<10%)" if s_bs < 5 else f"{s_bs}/{n_bs} ({100*s_bs/n_bs:.2f}%)"
-    print(f"  Cohort B (symmetric static filter):    {symm_msg} | vs depured A Fisher p={p_ab_symm_f:.4f}")
+    if s_bs < 5:
+        print("  Cohort B (symmetric static filter):    <5 patients remaining in CP3 (exact count, rate, and p-value suppressed)")
+    else:
+        print(f"  Cohort B (symmetric static filter):    {wilson_pct_str(s_bs, n_bs)} | vs depured A Fisher p={p_ab_symm_f:.4f}")
 
     # -------------------------------------------------------------------------
     # 3. Table 4 cross-sectional T2 substitution vs true paired T1 -> T3
@@ -461,9 +467,9 @@ def main() -> None:
         chg_ar = 100.0 * (sar["FIQ_Total_Score_T3"].mean() - sar["FIQ_Total_Score_T1"].mean()) / sar["FIQ_Total_Score_T1"].mean()
         chg_b = 100.0 * (sb["FIQ_Total_Score_T3"].mean() - sb["FIQ_Total_Score_T1"].mean()) / sb["FIQ_Total_Score_T1"].mean()
         print(
-            f"    CP{cp+1}: A dep (n={len(sa):3d}) {sa['FIQ_Total_Score_T1'].mean():.2f}->{sa['FIQ_Total_Score_T3'].mean():.2f} ({chg_a:+.2f}%, p={pa:.2e}) | "
+            f"    CP{cp+1}: A dep {sa['FIQ_Total_Score_T1'].mean():.2f}->{sa['FIQ_Total_Score_T3'].mean():.2f} ({chg_a:+.2f}%, p={pa:.2e}) | "
             f"A rest (+30 total) {sar['FIQ_Total_Score_T1'].mean():.2f}->{sar['FIQ_Total_Score_T3'].mean():.2f} ({chg_ar:+.2f}%) | "
-            f"B (n={len(sb):2d}) {sb['FIQ_Total_Score_T1'].mean():.2f}->{sb['FIQ_Total_Score_T3'].mean():.2f} ({chg_b:+.2f}%, p={pb:.2e})"
+            f"B {sb['FIQ_Total_Score_T1'].mean():.2f}->{sb['FIQ_Total_Score_T3'].mean():.2f} ({chg_b:+.2f}%, p={pb:.2e})"
         )
     for lbl, m in [("Cohort A depured", m_a_dep), ("Cohort A restored", m_a_rest), ("Cohort B depured", m_b_dep)]:
         grps = [
@@ -547,8 +553,10 @@ def main() -> None:
             lo = mid
         else:
             hi = mid
-    print(f"  CP3 persistence A (n={n_ad}) vs B (n={n_bd}) from p=0.30: MDE80 delta_p = +/-{100*0.5*(lo+hi):.1f} pp")
-    for lbl, npair in [("Cohort A CP1 (n=69)", 69), ("Cohort B CP1 (n=15)", 15), ("Cohort B CP3 (n=50)", 50)]:
+    print(f"  CP3 persistence (published severe clusters, from p=0.30): MDE80 delta_p = +/-{100*0.5*(lo+hi):.1f} pp")
+    n_a_cp1 = int((m_a_dep["CP_T1"] == 0).sum())
+    n_b_cp3 = int((m_b_dep["CP_T1"] == 2).sum())
+    for lbl, npair in [("Cohort A CP1", n_a_cp1), ("Cohort B CP3", n_b_cp3)]:
         lo, hi = 0.0, 2.0
         tcrit = stats.t.ppf(0.975, df=npair - 1)
         for _ in range(80):
