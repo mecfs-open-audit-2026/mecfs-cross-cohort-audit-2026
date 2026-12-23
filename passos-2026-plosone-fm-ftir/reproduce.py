@@ -14,11 +14,13 @@ Independently recomputes directly from the live Zenodo archives:
      indices, immediately deleting both .rar archives in a finally block.
   2. Between-donor ICC(1) and 1-NN same-donor match across preprocessing
      pipelines (SG+WLSpoly+VN, SG+AsLS+VN, SG 2nd Deriv+VN, VN-only, Raw).
-  3. Replicate-leakage verification: spectrum-level Kennard-Stone 70/15/15
-     donor overlap + ungrouped 10-fold CV & KS on real vs 60 coin-flip random
+  3. Conditional replicate-overlap check (if triplicates were split singly;
+     Methods do not state replicate handling): spectrum-level Kennard-Stone
+     70/15/15 donor overlap + ungrouped 10-fold CV & KS on real vs 60 shuffled
      donor-label permutations (SG+WLSpoly+VN and SG+AsLS+VN).
   4. Proper donor-averaged (n=222) and donor-grouped (StratifiedGroupKFold)
-     10-fold CV + 200 donor permutations across linear and nonlinear models.
+     10-fold CV + 200 donor permutations across linear and nonlinear models
+     (case-vs-control task only; symptom labels are not deposited).
   5. Univariate donor-level wavenumber scan (467 wavenumbers, Welch t &
      Mann-Whitney U, BH-FDR) across preprocessing pipelines.
   6. Table 2 internal consistency & CI-denominator verification parsed live
@@ -455,9 +457,9 @@ def main() -> None:
         )
 
     # -------------------------------------------------------------------------
-    # 2. Spectrum-level Kennard-Stone leakage & 60 coin-flip donor permutations
+    # 2. Conditional spectrum-level Kennard-Stone overlap & 60 shuffled donor perms
     # -------------------------------------------------------------------------
-    print("\n=== 2. SPECTRUM-LEVEL KENNARD-STONE LEAKAGE & COIN-FLIP DONOR LABELS (60 PERMS) ===")
+    print("\n=== 2. SPECTRUM-LEVEL KENNARD-STONE OVERLAP (IF SPLIT SINGLY) & SHUFFLED DONOR LABELS (60 PERMS) ===")
     n_tot = len(y_spec)
     n_tr, n_va = int(round(0.70 * n_tot)), int(round(0.15 * n_tot))
     tr_j, va_j, te_j = kennard_stone_split(X_wls, n_tr, n_va)
@@ -606,11 +608,11 @@ def main() -> None:
             if (r[0], r[1], grp) in {("VAS", "Moderate", "G1"), ("VAS", "Moderate", "G2"), ("VAS", "Mild", "G1")}:
                 examples.append((r[0], r[1], grp, ng, est, clo, chi, bw, we))
     print(f"  Parsed Table 2 rows from PMC13856971 XML: {len(t2_rows)}")
-    print(f"  Rows with Acc == (Sens+Spec)/2 within 0.1 pp (both G1 & G2): {n_bacc}/{len(t2_rows)}")
+    print(f"  Rows with Acc == (Sens+Spec)/2 within 0.1 pp (matches Methods def): {n_bacc}/{len(t2_rows)}")
     print(f"  Rows with exact Sens == Spec == Acc in both G1 & G2:         {n_eq}/{len(t2_rows)}")
-    print(f"  Rows copying identical 95% CIs across differing metrics:     {n_copy}/{len(t2_rows)}")
+    print(f"  Rows with identical 95% CIs across differing metrics:        {n_copy}/{len(t2_rows)}")
     print(f"  34 accuracy CIs: median |err| Wilson={np.median(w_errs):.2f} pp vs Clopper-Pearson={np.median(cp_errs):.2f} pp")
-    print(f"  Implied Wilson n >= 80% of full subgroup N:                  {n_ge80}/34 (>3x stated 15% test split: {n_gt3x}/34)")
+    print(f"  Implied Wilson n >= 80% of full subgroup N (test n unprinted; 30% triplicates = 0.9x people): {n_ge80}/34 (>3x 15% donor split: {n_gt3x}/34)")
     for v, lv, g, ng, est, clo, chi, bw, we in examples:
         print(f"    Example (N>=20, |N-n|=0 or >=5): {v} {lv} {g} (full N={ng}, 15%={0.15*ng:.1f}) Acc={est:.1f}% [{clo:.1f}-{chi:.1f}] -> Wilson n={bw} (err={we:.2f} pp)")
     print("  Table 2 vs S1 Table count mismatch: FIQ Moderate G2 = 10 (Table 2) vs 15 (S1 Table).")

@@ -4,9 +4,11 @@ Standalone public raw-data audit of Felix-Gonzalez, Gomez-Arguelles &
 Maestu-Unturbe, BMC Medical Informatics and Decision Making (Aug 5, 2026;
 DOI 10.1186/s12911-026-03740-6; PMC13726113; PMID 42972570).
 
-Public dataset: Zenodo 20272363 (fibromyalgia-rTMS-trajectories v1.0.2; raw
-3,568-row and depured 2,349-row registry CSVs, 01_Data_Curation_Fin.ipynb,
-02_Processing_Github_Fin.ipynb, and results/tables/validation_metrics.csv).
+Public dataset: Zenodo 20272363 (fibromyalgia-rTMS-trajectories v1.0.2; the
+paper's "minimal dataset necessary to replicate the findings, fully
+anonymized", containing the uncleaned 3,568-row and processed 2,349-row
+registry CSVs, 01_Data_Curation_Fin.ipynb, 02_Processing_Github_Fin.ipynb, and
+results/tables/validation_metrics.csv).
 
 Independently recomputes directly from the live Zenodo archive:
   1. Exact curation attrition (3,568 -> 2,349 rows) and notebook verification
@@ -328,8 +330,8 @@ def main() -> None:
         val_csv = pd.read_csv(io.BytesIO(zf.read(find_member(zf, "results/tables/validation_metrics.csv"))))
         nb01_src = "".join("".join(c.get("source", [])) for c in json.loads(zf.read(find_member(zf, "01_Data_Curation_Fin.ipynb")))["cells"])
 
-    print("=== FELIX-GONZALEZ ET AL. (2026) BMC MED INFORM DECIS MAK — PUBLIC RAW-DATA AUDIT ===")
-    print(f"Loaded Zenodo 20272363: raw={len(raw_df)} rows, depured={len(dep_df)} rows")
+    print("=== FELIX-GONZALEZ ET AL. (2026) BMC MED INFORM DECIS MAK — PUBLIC DATA AUDIT ===")
+    print(f"Loaded Zenodo 20272363: full={len(raw_df)} rows, processed={len(dep_df)} rows")
 
     # -------------------------------------------------------------------------
     # 1. Curation attrition & asymmetric static-fatigue deletion
@@ -417,8 +419,8 @@ def main() -> None:
         h = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / d
         return f"{100.0 * p:.1f}% (95% CI {100.0 * (c - h):.1f}%-{100.0 * (c + h):.1f}%)"
 
-    print(f"  Published Cohort A (depured):          {wilson_pct_str(s_ad, n_ad)}")
-    print(f"  Published Cohort B (depured):          {wilson_pct_str(s_bd, n_bd)} | A vs B Fisher p={p_ab_dep_f:.4f}, chi2 p={p_ab_dep_c:.4f}")
+    print(f"  Published Cohort A (processed):        {wilson_pct_str(s_ad, n_ad)}")
+    print(f"  Published Cohort B (processed):        {wilson_pct_str(s_bd, n_bd)} | derived A vs B Fisher p={p_ab_dep_f:.4f}, chi2 p={p_ab_dep_c:.4f} (Table 6 prints % only)")
     print(f"  Cohort A RESTORED (+30, frozen model): {wilson_pct_str(s_ar, n_ar)} | vs depured A Fisher p={p_ar_vs_ad_f:.4f}, chi2 p={p_ar_vs_ad_c:.4f}")
     print(f"  Cohort A RESTORED (+30, refit KMeans): {wilson_pct_str(s_af, n_af)}")
     print(f"  Cohort A restored vs Cohort B:         Fisher p={p_ab_rest_f:.4f}, chi2 p={p_ab_rest_c:.4f}")
@@ -531,7 +533,7 @@ def main() -> None:
     lbl_kmed = pam_kmedoids(gower_distance_matrix(X_raw_a.to_numpy()), k=3, seed=42, n_init=30)
     ari_gower = adjusted_rand_score(df_a_fit["Cluster"].to_numpy(), lbl_kmed)
     ari_re = adjusted_rand_score(df_a_fit["Cluster"].to_numpy(), KMeans(n_clusters=3, init="k-means++", n_init=100, random_state=42).fit_predict(X_sc_a))
-    print(f"  PAM K-medoids (Gower) vs K-means++ ARI = {ari_gower:.4f} (published SF1: 0.196)")
+    print(f"  PAM K-medoids (Gower) vs K-means++ ARI = {ari_gower:.4f} (article text: 0.19)")
     print(f"  Deterministic K-means++ re-execution ARI = {ari_re:.4f} (published text: 0.76)")
 
     # -------------------------------------------------------------------------

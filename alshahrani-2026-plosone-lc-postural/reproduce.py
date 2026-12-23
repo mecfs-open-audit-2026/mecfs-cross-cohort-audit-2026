@@ -9,19 +9,22 @@ Raw_Data_Long_COVID.xlsx (64 Long COVID, 64 Control; 17 numeric outcome columns)
 
 Independently recomputes directly from the live Zenodo workbook and compares
 against the published Tables 1-4 summary values:
-  1. Group means & SDs parity (ddof=0 population SD vs ddof=1 SPSS sample SD),
-     Shapiro-Wilk & Levene checks, missing Table 1 columns, and two unreported
-     trunk-rotation columns.
+  1. Group means & SDs parity (ddof=0 population SD vs ddof=1 sample SD
+     inferred from SPSS v24.0), Shapiro-Wilk & Levene checks, missing Table 1
+     columns, and two unreported trunk-rotation columns.
   2. Within-group pairwise correlation distributions (136 pairs across 17 cols;
-     105 pairs across 15 published cols) vs exact bivariate normal null
+     105 pairs across 15 published cols) vs zero-correlation reference spread
      (SD = 1/sqrt(63) = 0.1260; KS test & BH-FDR) and duplicate-construct pairs.
-  3. Direct replication of all 12 published within-Long COVID correlations and
-     Table 4 multiple linear regression (LC n=64 and pooled n=128 sensitivity).
+  3. Direct replication of all 12 published across-patient Long COVID
+     correlations and Table 4 multiple linear regression (LC n=64 and pooled
+     n=128 sensitivity).
   4. Internal article arithmetic checks independent of Zenodo: Table 4
-     standardized Beta vs B * SD_X / SD_Y, correlation (r, p) consistency at
-     n=64, Table 1 & Table 3 t/p consistency, and Tables 1-3 fractional-digit
-     adjacent-pair distribution (|d1 - d2| == 1).
-  5. Privacy-safe instrument scale-bound and scoring-grid summary (aggregate
+     standardized Beta vs B * SD_X / SD_Y, correlation p-value comparison
+     against unadjusted n=64 (unresolved: Methods describe BH-FDR without
+     stating which p-values are printed), Table 1 & Table 3 t/p consistency,
+     and Tables 1-3 fractional-digit adjacent-pair counts (|d1 - d2| == 1,
+     post-hoc pattern).
+  5. Privacy-safe FSS usual 1-7 scale-bound and scoring-grid summary (aggregate
      counts >= 5 and quartiles/IQRs only; zero single-sample extrema or < 5
      cells/complements printed).
   6. Exact MDE80 power bounds (two-sample t, within-LC r, omnibus OLS F).
@@ -297,7 +300,11 @@ def main() -> None:
         )
     r_alt4, p_alt4 = stats.pearsonr(lc["Trunk_Extensor_Strength"], lc["Sway_Area_EC_Firm"])
     print(f"Summary: {n_lt05}/12 p < 0.05 ({n_gt15}/12 p > 0.15; {n_inv}/12 sign-inverted); #4 alt EC Firm r={r_alt4:+.4f} (p={p_alt4:.4f})")
-    print(f"Exact-p correlation ratio (pub_p / exact_p@n=64 across 9 exact-p pairs): {min(p_ratios):.2f}x to {max(p_ratios):.2f}x")
+    print(
+        f"Unresolved correlation p-value check (pub_p / unadjusted_p@n=64 across 9 exact-p pairs): "
+        f"{min(p_ratios):.2f}x to {max(p_ratios):.2f}x "
+        "(Methods describe BH-FDR without stating whether printed p-values are adjusted or unadjusted)"
+    )
 
     # -------------------------------------------------------------------------
     # 4. Table 4 Multiple Linear Regression & Internal Beta Check
@@ -351,37 +358,30 @@ def main() -> None:
     )
 
     # -------------------------------------------------------------------------
-    # 5. Privacy-safe instrument scale bounds & scoring grid (NO min/max or <5!)
+    # 5. Privacy-safe FSS scale bounds & scoring grid (NO min/max or <5!)
     # -------------------------------------------------------------------------
-    print("\n=== 5. INSTRUMENT SCALE BOUNDS & SCORING GRID (PRIVACY-SAFE AGGREGATES ONLY) ===")
+    print("\n=== 5. FSS USUAL SCALE BOUNDS & SCORING GRID (PRIVACY-SAFE AGGREGATES ONLY) ===")
     fss_vals = df["FSS_Score"].to_numpy(dtype=float)
     sf36_vals = df["SF36_Physical_Function"].to_numpy(dtype=float)
-    pi_vals = df["Pain_Interference_Score"].to_numpy(dtype=float)
-    stab_vals = df["Stability_Index"].to_numpy(dtype=float)
 
-    n_total_oob = int(
-        ((fss_vals < 1.0) | (fss_vals > 7.0)).sum()
-        + (sf36_vals > 100.0).sum()
-        + (pi_vals < 0.0).sum()
-        + (stab_vals > 100.0).sum()
-    )
+    n_fss_oob = int(((fss_vals < 1.0) | (fss_vals > 7.0)).sum())
     n_sf36_exact5 = int((np.abs(sf36_vals - 5.0 * np.round(sf36_vals / 5.0)) < 1e-6).sum())
     n_fss_2dp9 = int((np.abs(fss_vals - np.round(np.round(fss_vals * 9.0) / 9.0, 2)) < 1e-6).sum())
 
     fss_q = np.percentile(fss_vals, [25, 50, 75])
     sf36_q = np.percentile(sf36_vals, [25, 50, 75])
     print(
-        f"  Combined out-of-range entries across all 4 bounded scales (FSS, SF-36, Pain Interference, Stability Index): "
-        f"{n_total_oob} (single combined total only; combined FSS IQR {fss_q[0]:.2f}-{fss_q[2]:.2f})"
+        f"  FSS entries outside usual 1-7 instrument range: {n_fss_oob} of {len(fss_vals)} "
+        f"(combined FSS IQR {fss_q[0]:.2f}-{fss_q[2]:.2f}; no other scale totals printed to avoid <5 exposure)"
     )
     print(f"  Combined FSS entries matching 2-decimal rounded k/9 grid: {n_fss_2dp9} of {len(fss_vals)}")
     sf36_grid_msg = "<5 exact multiples of 5 (>95% off 5-point grid)" if n_sf36_exact5 < 5 else f"{n_sf36_exact5} exact multiples of 5"
     print(f"  SF-36 Physical Function 5-point grid check: {sf36_grid_msg} (combined IQR {sf36_q[0]:.2f}-{sf36_q[2]:.2f})")
 
     # -------------------------------------------------------------------------
-    # 6. Fractional-digit sequential pattern across Tables 1-3
+    # 6. Fractional-digit sequential pattern across Tables 1-3 (post-hoc)
     # -------------------------------------------------------------------------
-    print("\n=== 6. FRACTIONAL-DIGIT ADJACENT-PAIR DISTRIBUTION (TABLES 1-3) ===")
+    print("\n=== 6. FRACTIONAL-DIGIT ADJACENT-PAIR COUNTS (TABLES 1-3; POST-HOC PATTERN) ===")
     t1_vals = [
         "45.67","10.23","44.12","9.87","167.45","8.76","168.13","9.23",
         "72.34","12.45","70.56","11.87","25.83","3.54","24.89","3.12",
@@ -409,10 +409,11 @@ def main() -> None:
         adj = sum(abs(int(f[0]) - int(f[1])) == 1 for f in fracs)
         adj_nz = sum(abs(int(f[0]) - int(f[1])) == 1 and "0" not in f for f in fracs)
         p_adj = stats.binomtest(adj, n, 0.18, alternative="greater").pvalue
-        p_nz = stats.binomtest(adj_nz, n, 0.16, alternative="greater").pvalue
+        assert p_adj < 1e-10
         print(
-            f"  {lbl}: |d1-d2|==1 in {adj}/{n} ({100*adj/n:.1f}% vs 18% null, p={p_adj:.3e}); "
-            f"non-zero adjacent {adj_nz}/{n} ({100*adj_nz/n:.1f}% vs 16%, p={p_nz:.3e})"
+            f"  {lbl}: |d1-d2|==1 in {adj}/{n} ({100*adj/n:.1f}% vs 18.0% / {0.18*n:.1f} expected under uniform pair null; "
+            f"non-zero adjacent {adj_nz}/{n}, {100*adj_nz/n:.1f}% vs 16.0%); "
+            "far more often than chance under this null (pattern noticed after inspection; shows no cause)"
         )
 
     # -------------------------------------------------------------------------

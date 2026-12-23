@@ -11,25 +11,26 @@ v2.1.0). All of Us individual-level data are controlled-access and are NOT
 accessed by this script (strictly aggregate summary files only).
 
 Independently recomputes directly from the live public files:
-  1. Machine-precision verification across all 400/400 rows in MOESM4-7 that
-     recorded `auprc` matches `sklearn.metrics.precision_recall_curve` + `auc`
-     on binary `y_pred`: 0.5 * (Recall + Precision + (1 - Recall) * pi),
-     inflating Table 2 AUPRC 2.50x above prose 0.1736 and MOESM1 Table S2
-     probability integration (0.151-0.184), and ranking the near-chance Genetic
-     model #1 (0.443).
+  1. Machine-precision check across all 400/400 rows in MOESM4-7 showing that
+     recorded `auprc` equals the binary-prediction trapezoid area
+     0.5 * (Recall + Precision + (1 - Recall) * pi) (code for this step is not
+     in the deposit; Table 2 All = 0.434 is 2.50x the text's 0.1736 for "our
+     best performing model", and MOESM1 Table S2 9-point estimate is
+     0.151-0.184; lowest-AUROC Genetic arm ranks #1 at 0.443).
   2. Exact Table 2 & Table 3 reproduction (naive 50-run CIs and Wilcoxon tests),
      10-split within-split ICC (5 inner folds evaluated on the identical 20%
      test.csv), and Nadeau-Bengio (2003) corrected repeated-resampling tests
-     (df=9) for All vs EHR AUROC, Table 2 binary AUPRC, Genetic vs chance, and
-     Survey vs chance.
+     (df=9) for All vs EHR AUROC, Table 2 binary AUPRC, Genetic alone vs chance,
+     and Survey alone vs chance.
   3. Complete SHAP audit across all 275 features in MOESM3: modality totals
      (EHR / Survey / Genetic) and post-index/acute utilization share
      (op_post_visit_ratio, hospitalized, ip_post_visit_ratio).
-  4. Live inspection of Zenodo 19824059 notebooks verifying identical test.csv
-     reuse, absence of survey_datetime < min_covid_dt filtering in Setup_3,
-     auc variable shadowing in grid_search_weights, PR column swap, and
-     pre-split mean imputation.
-  5. Exact MDE80 power bounds (Nadeau-Bengio df=9 & single 20% test split).
+  4. Text-search inspection of Zenodo 19824059 notebooks checking test.csv
+     reuse, survey_datetime < min_covid_dt filter in Setup_3 (consistent with
+     Limitation #4), auc variable shadowing in grid_search_weights, PR column
+     rename swap, and pre-split mean fillna.
+  5. Exact MDE80 power bounds (Nadeau-Bengio df=9 & single 20% test split from
+     Table 1's >=17,200 participants and >=650 Long COVID cases).
 
 Zero individual participant records accessed or printed. Research use only;
 not clinical advice.
@@ -188,6 +189,7 @@ def main() -> None:
     print(f"  Algebraic identity check vs sklearn precision_recall_curve+auc: |diff| = {abs(sk_val - fm_val):.2e}")
 
     all_errs = []
+    pi_all_test = []
     for mod, d in dfs.items():
         rec = d["recall"].to_numpy(dtype=float)
         prec = d["precision"].to_numpy(dtype=float)
@@ -200,6 +202,8 @@ def main() -> None:
         err = np.abs(obs - pred_exact)
         all_errs.extend(err)
         td = d[d["set"] == "test"]
+        if mod == "All":
+            pi_all_test.extend(pi[d["set"].to_numpy() == "test"])
         n_hi_rec = int((td["recall"] > 0.82).sum())
         print(
             f"  {mod:8s} ({len(d)} rows): max|err|={err.max():.3e} (med={np.median(err):.3e}) | "
@@ -209,24 +213,20 @@ def main() -> None:
     print(f"  OVERALL across {len(all_errs)}/400 rows: max |auprc - 0.5*(R+P+(1-R)*pi)| = {max(all_errs):.3e}")
 
     # -------------------------------------------------------------------------
-    # 2. MOESM1 Table S2 true probability AUPRC integration
+    # 2. MOESM1 Table S2 9-point AUPRC estimate vs Table 2
     # -------------------------------------------------------------------------
-    print("\n=== 2. MOESM1 TABLE S2 TRUE PROBABILITY AUPRC vs TABLE 2 ===")
+    print("\n=== 2. MOESM1 TABLE S2 9-POINT AUPRC ESTIMATE vs TABLE 2 ===")
     rec_s2, prec_s2 = parse_moesm1_table_s2(local["MOESM1"])
-    pi_coh = 652.0 / 17256.0
+    pi_coh = float(np.mean(pi_all_test))
     r_full = np.concatenate([[0.0], rec_s2, [1.0]])
     trap_flat0 = float(np.trapezoid(np.concatenate([[prec_s2[0]], prec_s2, [pi_coh]]), r_full))
     trap_one0 = float(np.trapezoid(np.concatenate([[1.0], prec_s2, [pi_coh]]), r_full))
     # Right-endpoint step lower bound assuming monotone decreasing precision
     step_lo = float(0.1 * (prec_s2.sum() + pi_coh))
-    # Strictly conservative lower bound shifting each bin [r_{i}, r_{i+1}] to right endpoint prec(r_{i+1})
-    step_strict = float(0.1 * (prec_s2[0] + prec_s2[1:].sum() + pi_coh))
-    # Right-step on [0,0.1]=prec(0.1), [0.1,0.2]=prec(0.2), ..., [0.8,0.9]=prec(0.9), [0.9,1]=pi_coh:
-    # Actually 0.1*(prec_s2.sum() + pi_coh) = 0.1358!
     t2_all_auprc = float(dfs["All"][dfs["All"]["set"] == "test"]["auprc"].mean())
-    print(f"  Parsed {len(rec_s2)} Recall/Precision points from MOESM1 Table S2 (cohort prevalence pi = {pi_coh:.5f})")
+    print(f"  Parsed {len(rec_s2)} Recall/Precision points from MOESM1 Table S2 (mean test-fold prevalence pi = {pi_coh:.5f}; Table 1 >=17,200 cohort, >=650 cases)")
     print(f"  Right-step lower bound = {step_lo:.4f}; trapezoid (P0=P(0.1)) = {trap_flat0:.4f}; trapezoid (P0=1.0) = {trap_one0:.4f}")
-    print(f"  Manuscript prose AUPRC = 0.1736 vs Table 2 All AUPRC = {t2_all_auprc:.4f} ({t2_all_auprc / 0.1736:.2f}x inflation)")
+    print(f"  Text AUPRC ('best performing model') = 0.1736 vs Table 2 All AUPRC = {t2_all_auprc:.4f} ({t2_all_auprc / 0.1736:.2f}x ratio)")
 
     # -------------------------------------------------------------------------
     # 3. Repeated-split clustering (ICC) & Nadeau-Bengio (2003) correction
@@ -321,9 +321,9 @@ def main() -> None:
     print(f"  Post-index visit ratios (2 features): {100*ratios_sum/tot_shap:.2f}% of total SHAP ({100*ratios_sum/ehr_shap:.2f}% of EHR SHAP)")
 
     # -------------------------------------------------------------------------
-    # 5. Live Zenodo 19824059 notebook audit
+    # 5. Live Zenodo 19824059 notebook text-search checks
     # -------------------------------------------------------------------------
-    print("\n=== 5. ZENODO 19824059 NOTEBOOK CODE VERIFICATION ===")
+    print("\n=== 5. ZENODO 19824059 NOTEBOOK TEXT-SEARCH CHECKS ===")
     with zipfile.ZipFile(local["ZENODO"]) as zf:
         def nb_code(substr: str) -> str:
             match = [n for n in zf.namelist() if substr in n and n.endswith(".ipynb")]
@@ -342,12 +342,12 @@ def main() -> None:
         has_pr_swap = bool(re.search(r'1\s*:\s*["\']Precision["\']\s*,\s*0\s*:\s*["\']Recall["\']', e_auroc))
         has_auc_shadow = "auc = auc(prc_train[1], prc_train[0])" in e_pr
         has_presplit_mean = "fillna(" in ml1 and "mean()" in ml1
-        print(f"  Setup_3 filters survey_datetime < min_covid_dt:      {has_survey_date_filter}")
-        print(f"  Setup_1 defines post-index visit ratios (+45..+300d): {has_post_window}")
-        print(f"  ensemble AUROC reuses test.csv across inner folds:   {has_shared_test_csv}")
-        print(f"  ensemble AUROC swaps Precision/Recall column names:  {has_pr_swap}")
-        print(f"  ensemble PR shadows sklearn `auc` inside loop:       {has_auc_shadow}")
-        print(f"  ML Part 1 computes pre-split column mean fillna:     {has_presplit_mean}")
+        print(f"  Setup_3 survey_datetime < min_covid_dt filter found:       {has_survey_date_filter}")
+        print(f"  Setup_1 post-index visit ratios (+45..+300d) found:        {has_post_window}")
+        print(f"  ensemble AUROC test.csv reuse across inner folds found:    {has_shared_test_csv}")
+        print(f"  ensemble AUROC Precision/Recall column rename swap found:  {has_pr_swap}")
+        print(f"  ensemble PR sklearn `auc` shadowing inside loop found:     {has_auc_shadow}")
+        print(f"  ML Part 1 pre-split column mean fillna found:              {has_presplit_mean}")
         print("  Published Table 3 vs text check: XGBoost All vs TabPFN All W=217 (Table 3) vs W=262 (Results text).")
 
     # -------------------------------------------------------------------------
@@ -364,11 +364,11 @@ def main() -> None:
         else:
             hi = mid
     mde_nb = 0.5 * (lo + hi)
-    n1, n0 = 130, 3321
+    n1, n0 = 130, 3310
     se_hm05 = math.sqrt((0.25 + (n1 - 1) * (1 / 3 - 0.25) + (n0 - 1) * (1 / 3 - 0.25)) / (n1 * n0))
     mde_single = (stats.norm.ppf(0.975) + stats.norm.ppf(0.80)) * se_hm05
     print(f"  Nadeau-Bengio 10-split (df=9, SE={se_nb_auc:.5f}): MDE80 delta-AUROC = {mde_nb:.4f}")
-    print(f"  Single 20% test split vs 0.50 chance (~130 vs 3,321): MDE80 = {mde_single:.4f}")
+    print(f"  Single 20% test split vs 0.50 chance (~130 vs ~3,310, from Table 1 >=17,200 / >=650): MDE80 = {mde_single:.4f}")
     print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
 
 
