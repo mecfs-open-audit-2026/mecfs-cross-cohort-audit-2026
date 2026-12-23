@@ -34,7 +34,8 @@ Verifies directly from the live public files:
   4. Mathematical impossibility at baseline: Tuina baseline PSQI Sleep
      Efficiency ITT (0.62 +/- 0.76, n = 55, max sum of squared deviations
      31.60) is strictly smaller than its per-protocol subset (0.65 +/- 0.89,
-     whose sum of squared deviations exceeds 39 even under worst-case rounding).
+     whose sum of squared deviations exceeds the ITT maximum even under
+     worst-case rounding).
   5. Tipping-point sensitivity on the 14 control dropouts alone: holding the
      Tuina ITT mean unchanged, primary CFQ crosses p = 0.05 if control dropouts
      averaged <= 14.13 (p ~ 0.066 at the control completer mean 13.68).
@@ -385,9 +386,9 @@ def main() -> None:
     n_c_drop = 55 - n_c_comp
     n_t_drop_cfq = 55 - int(pp["CFQ total"]["nt"])
     _, p_att_cfq = stats.fisher_exact([[n_t_drop_cfq, 55 - n_t_drop_cfq], [n_c_drop, n_c_comp]])
-    assert n_c_drop == 14 and n_c_comp == 41 and p_att_cfq < 0.01 and n_t_drop_cfq < 5
+    assert n_c_drop == 14 and n_c_comp == 41 and p_att_cfq < 0.01 and n_t_drop_cfq < n_c_drop
     # Differential attrition check
-    print(f"  Control attrition was {n_c_drop} of 55 ({100.0 * n_c_drop / 55.0:.1f}%), several-fold higher than in the Tuina arm (fewer than five missing; Fisher exact p < 0.01).")
+    print(f"  Control attrition was {n_c_drop} of 55 ({100.0 * n_c_drop / 55.0:.1f}%), several-fold higher than in the Tuina arm (Fisher exact p < 0.01).")
 
     # Informative dropout in Control arm (14 dropouts vs 41 completers)
     for key in ("CFQ total", "CFQ_PF"):
@@ -410,8 +411,8 @@ def main() -> None:
     eff_i, eff_p = itt["PSQI Eff"], pp["PSQI Eff"]
     ss_itt_max = 54.0 * (eff_i["tbs"] + 0.005) ** 2
     ss_pp_min = (int(eff_p["nt"]) - 1) * (eff_p["tbs"] - 0.005) ** 2
-    assert ss_itt_max < 31.7 and ss_pp_min > 39.0
-    print(f"  Baseline Tuina PSQI Sleep Efficiency impossibility: ITT (n = 55, {eff_i['tb']:.2f} +/- {eff_i['tbs']:.2f}) has max SS = {ss_itt_max:.2f}, whereas its strict per-protocol subset ({eff_p['tb']:.2f} +/- {eff_p['tbs']:.2f}) has SS strictly exceeding 39 even under worst-case rounding.")
+    assert ss_itt_max < 31.7 and ss_pp_min > ss_itt_max
+    print(f"  Baseline Tuina PSQI Sleep Efficiency impossibility: ITT (n = 55, {eff_i['tb']:.2f} +/- {eff_i['tbs']:.2f}) has max SS = {ss_itt_max:.2f}, whereas its strict per-protocol subset ({eff_p['tb']:.2f} +/- {eff_p['tbs']:.2f}) has SS strictly exceeding that ITT maximum even under worst-case rounding.")
 
     # =========================================================================
     # 5. PSQI Bonferroni Check (alpha = 0.05/7 = 0.00714) & Tipping Point

@@ -16,7 +16,7 @@ Wang and colleagues ran a 4-week open-label randomized controlled trial (RCT) of
 |---|---|---|
 | Registration & omitted baseline tests | *"Retrospectively registered"*; *"comparable baseline profiles"* | Registered Jan 1, 2025 (266 days after opening, 9 days before closing, 96.7% elapsed); omitted ITT baseline tests show worse Tuina `CFQ-11` (+2.29, p = 0.0143), `CFQ_PF` (+1.66, p = 0.0075), and `PSQI` Daytime Dysfunction (+0.34, p = 0.0025); `HADS-D` prints identical 7.49 (3.82) in both arms |
 | Informative control dropout & multiple imputation (MICE) | Arm-specific MICE predictive mean matching (m = 5) excluding baseline outcomes; `CFQ-11` -2.90 (p = 0.002) | Control attrition (14 of 55, 25.5%) was several-fold higher than Tuina (p < 0.01), losing more fatigued controls (baseline `CFQ-11` 22.79 vs 19.41 in 41 completers, p = 0.034, d = 0.67); those 14 dropouts were imputed at 4-week `CFQ-11` 18.51 (+4.83 worse than completers, max SD <= 1.62) and near-constant integer `PSQI` subscales (1, 2, 3, 2, 1, 0, 0; sum 9.0, max SD <= 0.16–0.45), inflating `CFQ-11` from -2.20 (p = 0.034 PP) to -2.90 (p = 0.002 ITT) |
-| Baseline impossibility, Bonferroni & tipping point | PP *"largely mirrored"* ITT including sleep duration; Bonferroni alpha = 0.00714 | Tuina baseline `PSQI` Sleep Efficiency ITT (0.62 ± 0.76, max SS 31.60) is impossible given its PP subset (0.65 ± 0.89, SS > 39); 0 of 7 `PSQI` subscales pass Bonferroni in PP (`Sleep Duration` p = 0.010); holding Tuina ITT fixed, `CFQ-11` crosses p >= 0.05 if the 14 control dropouts averaged <= 14.13 (p ~ 0.066 at completer mean 13.68) |
+| Baseline impossibility, Bonferroni & tipping point | PP *"largely mirrored"* ITT including sleep duration; Bonferroni alpha = 0.00714 | Tuina baseline `PSQI` Sleep Efficiency ITT (0.62 ± 0.76, max SS 31.60) is impossible given its PP subset (0.65 ± 0.89, SS exceeds the ITT maximum); 0 of 7 `PSQI` subscales pass Bonferroni in PP (`Sleep Duration` p = 0.010); holding Tuina ITT fixed, `CFQ-11` crosses p >= 0.05 if the 14 control dropouts averaged <= 14.13 (p ~ 0.066 at completer mean 13.68) |
 | Open-label design & cohort construct | 12 hands-on sessions vs usual care | Unblinded self-reports only; baseline `SF-36` Physical Functioning 80.7 / 84.6; 69.1% (38 of 55) control 4-week minimal clinically important difference (MCID) response; null `SF-36` PF (p = 0.334), Bodily Pain (p = 0.856), and `HADS-D` (p = 0.347); Appendix S1.2 advised *"jogging or swimming"* |
 
 ## What holds up and limits
@@ -26,7 +26,7 @@ Authors note *"Retrospectively registered"*, share Appendix S3 (PP) and Appendix
 ## Questions for the authors
 
 1. How did MICE predictive mean matching (excluding baseline outcomes) impute the 14 control dropouts at 4-week `CFQ-11` 18.51 and near-constant integer `PSQI` subscales?
-2. Why is baseline Tuina `PSQI` Sleep Efficiency sum of squared deviations smaller in ITT (max SS 31.60) than in PP (SS > 39), and why do both arms print identical baseline `HADS-D` (7.49 ± 3.82)?
+2. Why is baseline Tuina `PSQI` Sleep Efficiency sum of squared deviations smaller in ITT (max SS 31.60) than in its strict PP subset, and why do both arms print identical baseline `HADS-D` (7.49 ± 3.82)?
 3. Given 0 of 7 `PSQI` subscales pass Bonferroni (0.00714) in PP (`Sleep Duration` p = 0.010), which description of PP versus ITT sleep duration is right (given Results states PP *"largely mirrored"* ITT)?
 4. Could the de-identified dataset and R `mice` / ANCOVA script be shared under controlled access?
 

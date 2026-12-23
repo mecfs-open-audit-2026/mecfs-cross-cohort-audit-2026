@@ -37,7 +37,7 @@ Control attrition was **`14 of 55` (`25.5%`)**, several-fold higher than in the 
 | `PSQI` Sleep Efficiency | `0.73 (1.10)` | `0.02` `[-0.01, 0.06]` (~`0`) | `<= 0.38` | Collapsed near `0` |
 | `PSQI` Sleep Medication | `0.29 (0.78)` | `0.02` `[-0.02, 0.05]` (~`0`) | `<= 0.34` | Collapsed near `0` |
 
-- **Baseline Tuina `PSQI` Sleep Efficiency mathematical impossibility:** In Table 3 (ITT `n = 55`), baseline Tuina `PSQI` Sleep Efficiency is `0.62 ± 0.76`, giving a maximum rounding-compatible sum of squared deviations `54 × 0.765^2 = 31.60`. In Appendix S3 (its strict per-protocol subset), baseline Tuina `PSQI` Sleep Efficiency is `0.65 ± 0.89`, whose sum of squared deviations strictly exceeds `39` even under worst-case rounding — mathematically impossible for a strict subset (`SS_itt` must be `>= SS_pp`).
+- **Baseline Tuina `PSQI` Sleep Efficiency mathematical impossibility:** In Table 3 (ITT `n = 55`), baseline Tuina `PSQI` Sleep Efficiency is `0.62 ± 0.76`, giving a maximum rounding-compatible sum of squared deviations `54 × 0.765^2 = 31.60`. In Appendix S3 (its strict per-protocol subset), baseline Tuina `PSQI` Sleep Efficiency is `0.65 ± 0.89`, whose sum of squared deviations strictly exceeds that `31.60` ITT maximum even under worst-case rounding — mathematically impossible for a strict subset (`SS_itt` must be `>= SS_pp`).
 
 ## 3. `PSQI` Bonferroni Audit, MNAR Tipping Point & Construct Checks
 

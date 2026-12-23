@@ -283,7 +283,7 @@ def main() -> None:
     # =========================================================================
     # 3. Inverted CellTrend Pathological Positivity (M4R, a1R, M3R, b2R)
     # =========================================================================
-    print("\n=== 3. CellTrend Pathological Positivity Checks (Omitting <5 beta-1R HC Cell) ===")
+    print("\n=== 3. CellTrend Pathological Positivity Checks ===")
     # Verified from Results prose percentages against N = 96 PCC, 59 ME/CFS, 36 HCs
     assert "58.3%" in full_text and "21.9%" in full_text and "18.6%" in full_text
     assert "19.8%" in full_text and "16.7%" in full_text and "12.48" in full_text and "20.89" in full_text
