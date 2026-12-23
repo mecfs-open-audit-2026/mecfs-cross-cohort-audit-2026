@@ -23,7 +23,7 @@ Independently recomputes:
      multiplier, and verification of the six IFN response genes named in Fig 7c).
   4. Line-by-line automated audit across all 21 GitHub R scripts (model terms,
      batch adjustment, age/sex/donor random effects, and verified code bugs).
-  5. MOESM1 Supplementary Table S4 vs Table S5 PASC age copy-paste check (never
+  5. MOESM1 Supplementary Table S4 vs Table S5 PASC age-string check (never
      printing individual ages from small control arms or any GEO GSM IDs).
 
 Zero hardcoded results; zero GEO sample IDs, individual ages from small arms, or
@@ -329,7 +329,7 @@ def main() -> None:
         print(f"  {k}: lines {lns}")
 
     # =========================================================================
-    # 5. MOESM1 Supplementary Table S4 vs Table S5 PASC age copy-paste check
+    # 5. MOESM1 Supplementary Table S4 vs Table S5 PASC age-string check
     # =========================================================================
     pages = extract_pdf_pages(moesm1_path)
     p3_lines = [ln.strip() for ln in (pages[2] if len(pages) > 2 else "").splitlines()]
@@ -340,7 +340,7 @@ def main() -> None:
     s4_age_tokens = re.findall(r"\b\d{2}\s*±\s+\d+\.\d+\b", p3_age_lines[1]) if len(p3_age_lines) >= 2 else []
     s5_age_line = p4_age_lines[0] if p4_age_lines else ""
     s5_repeats_s4 = len(s4_age_tokens) >= 2 and all(tok in s5_age_line for tok in s4_age_tokens[-2:])
-    print("\n=== 5. MOESM1 SUPPLEMENTARY TABLE S4 vs TABLE S5 COPY-PASTE CHECK ===")
+    print("\n=== 5. MOESM1 SUPPLEMENTARY TABLE S4 vs TABLE S5 AGE-STRING CHECK ===")
     print(
         f"Table S5 (Cohort 5 smaller PASC arms) repeats Table S4 (Cohort 4) PASC age strings verbatim: "
         f"{s5_repeats_s4} (small-arm age values omitted)"

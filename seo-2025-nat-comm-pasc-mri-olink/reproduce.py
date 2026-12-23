@@ -47,10 +47,6 @@ UNIPROT_URL = (
     "ft_signal,ft_transmem,cc_tissue_specificity,go_p,go_c"
 )
 
-RBC_CORE12 = [
-    "CA1", "CA2", "BLVRB", "HEBP1", "HMBS", "UROD",
-    "ADD1", "AK1", "SOD1", "CCS", "HAGH", "ACP1",
-]
 RBC_STRICT = [
     "HBA1", "HBB", "HBD", "HBG1", "HBG2", "HBZ", "AHSP",
     "ALAD", "ALAS2", "HMBS", "UROS", "UROD", "CPOX", "PPOX", "FECH",
@@ -350,7 +346,7 @@ def main() -> None:
         )
 
         # 3. Parse PMC12658107.xml Tables 2-6 + MOESM4 figures1-4 cross-check
-        print("\n[3] MRI TABLES (TABLES 2, 4, 6) BH-FDR & VERBATIM TABLE CORRUPTIONS")
+        print("\n[3] MRI TABLES (TABLES 2, 4, 6) FURTHER BH PASS & PRINTED TABLE DISCREPANCIES")
         root = ET.parse(xml_path).getroot()
         full_txt = " ".join("".join(root.itertext()).split())
         print(
@@ -396,7 +392,7 @@ def main() -> None:
             f"(0/39 Cog-PASC vs NS-PASC pairwise differences)"
         )
 
-        # Check MOESM4 figures1-4 raw ANCOVA omnibus p-values vs Table 6 "FDR-adjusted P*"
+        # Check MOESM4 figures1-4 Source Data p-values vs Table 6 "Adjusted P*"
         ws_f = wb["figures1-4"]
         f_rows = list(ws_f.iter_rows(values_only=True))
         row16_txt = str(f_rows[15][4] or "")
@@ -415,7 +411,7 @@ def main() -> None:
         ]
         n_exact_t6 = sum(1 for _, in_m, _ in omnibus_matches if in_m)
         print(
-            f"  Table 6 'FDR-adjusted P*' verbatim match to MOESM4 uncorrected ANCOVA omnibus p: {n_exact_t6}/5 "
+            f"  Table 6 'Adjusted P*' values also appearing in MOESM4 Source Data text: {n_exact_t6}/5 "
             f"(0.031, 0.004, 0.045, 0.020, 0.047)"
         )
         print(
@@ -423,7 +419,7 @@ def main() -> None:
             f"{'adjusted-p<0.001 (exact p=0.0200111)' in row20_txt}"
         )
 
-        # Table 4 vs Table 2 verbatim volume copy-paste + RD == FA + Table 6 blank + Tables 3/5 WHO row shift
+        # Table 4 vs Table 2 volume identity + RD == FA + Table 6 blank + Tables 3/5 WHO row shift
         m_vol = df_t2[df_t2["section"] == "Volumes (cm3)"].merge(
             df_t4[df_t4["section"] == "Volumes (cm3)"], on="metric", suffixes=("_T2", "_T4")
         )

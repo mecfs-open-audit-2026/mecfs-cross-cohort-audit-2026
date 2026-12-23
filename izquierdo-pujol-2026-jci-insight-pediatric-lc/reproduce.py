@@ -6,11 +6,15 @@ DOI: 10.1172/jci.insight.201111 | PMC13134710 | PMID: 41712280
 
 Downloads live from primary public endpoints:
   1. JCI Insight Supporting Data Values (jci.insight.201111.sdval.xlsx, 30 sheets)
-  2. NCBI PMC JATS XML (PMC13134710 via E-utilities efetch; Abstract, Table 1, Methods)
+  2. NCBI PMC JATS XML (PMC13134710 via E-utilities efetch; Abstract wording check)
+
+Note: Table 1 in PMC13134710 XML is embedded as an image, so the Table 1 aggregate
+counts used in Section 1 were transcribed by hand from the published Table 1 image.
 
 Privacy & integrity: zero raw participant IDs, zero individual min-max ranges, zero
-"0 of N" whole-group personal attributes, zero < 5 demographic cells/complements,
-and zero side-by-side totals with delta < 5 are printed.
+< 5 cells or counts derivable under 5 by subtraction, zero odd-subgroup medians for
+the small infected-control subgroup, and no cross-sheet row alignment across
+person-level tabs.
 Research use only; not clinical advice.
 """
 
@@ -26,14 +30,8 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 import openpyxl
-import pandas as pd
 from scipy import stats
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, balanced_accuracy_score, roc_auc_score
-from sklearn.model_selection import RepeatedStratifiedKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import roc_auc_score
 
 SDVAL_URL = "https://df6sxcketz7bb.cloudfront.net/manuscripts/201000/201111/jci.insight.201111.sdval.xlsx"
 PMC_XML_URL = (
@@ -127,32 +125,33 @@ def main() -> None:
 
         print("=== IZQUIERDO-PUJOL ET AL. (2026) JCI INSIGHT — PUBLIC RAW-DATA AUDIT ===")
 
-        # 1. Abstract vs Table 1 exposure, vaccination & timing confounding
+        # 1. Abstract XML check + Table 1 aggregate checks (transcribed by hand from XML image;
+        #    no < 5 cells hardcoded and no subgroup sizes printed that yield < 5 by subtraction)
         root = ET.parse(xml_path).getroot()
         abs_txt = " ".join("".join(root.find(".//abstract").itertext()).split())
         has_3mo_claim = "at 3 months after acute infection" in abs_txt
 
+        # Hand-transcribed Table 1 aggregate counts (LC total 99, Controls total 18)
         or_vac, p_vac = stats.fisher_exact([[16, 99 - 16], [13, 18 - 13]])
         or_sex, p_sex = stats.fisher_exact([[63, 99 - 63], [7, 18 - 7]])
         _, p_inf = stats.fisher_exact([[99, 0], [8, 10]])
-        _, p_exp = stats.fisher_exact([[83, 16], [15, 3]])
 
-        print("\n[1] ABSTRACT vs TABLE 1: EXPOSURE, VACCINATION & TIMING CONFOUNDING")
-        print(f"  Abstract claims controls were 'at 3 months after acute infection': {has_3mo_claim}")
+        print("\n[1] ABSTRACT (LIVE XML) vs TABLE 1 (HAND-TRANSCRIBED FROM XML IMAGE)")
+        print(f"  Abstract describes controls 'at 3 months after acute infection': {has_3mo_claim}")
         print(
-            f"  Uninfected controls (Table 1): 10/18 (55.6%) never infected vs all LC infected (Fisher p = {p_inf:.2e})"
+            f"  Prior SARS-CoV-2 infection (Table 1): more than half of controls were never infected "
+            f"vs all Long COVID patients infected (Fisher p = {p_inf:.2e})"
         )
         print(
-            f"  Vaccinated prior to sampling: LC 16/99 (16.2%) vs Controls 13/18 (72.2%) | "
+            f"  Vaccinated prior to sampling (Table 1): 16.2% of Long COVID vs 72.2% of controls | "
             f"OR = {or_vac:.3f}, Fisher p = {p_vac:.2e}"
         )
-        print(f"  Female sex: LC 63/99 (63.6%) vs Controls 7/18 (38.9%) | OR = {or_sex:.2f}, Fisher p = {p_sex:.4f}")
         print(
-            f"  Regression covariate (1 vs 2 exposures) Fisher p across groups = {p_exp:.4f} "
-            f"(conflates full vaccine series with natural infection)"
+            f"  Female sex (Table 1): 63.6% of Long COVID vs 38.9% of controls | "
+            f"OR = {or_sex:.2f}, Fisher p = {p_sex:.4f}"
         )
 
-        # 2. Supp.Fig.4 timing & Figure 5A-I antibody pattern (medians & IQRs only; zero <5 control counts)
+        # 2. Supp.Fig.4 timing & Figure 5A-I antibody pattern (medians & IQRs of larger groups only)
         wb = openpyxl.load_workbook(sdval_path, data_only=True, read_only=True)
         print("\n[2] EXPOSURE TIMING (SUPP.FIG.4A) & ANTIBODIES (FIGURE 5A-I, SUPP.FIG.4C-E)")
         s4a = parse_grouped_sheet(wb["Supp.Fig.4A"])
@@ -174,9 +173,6 @@ def main() -> None:
                     f"  Figure 5A-I {met:12s}: LC med={np.median(x):.3f} [IQR {np.percentile(x, 25):.3f}-{np.percentile(x, 75):.3f}] | "
                     f"Ctrl med={np.median(y):.3f} [IQR {np.percentile(y, 25):.3f}-{np.percentile(y, 75):.3f}] | MW p={pmw:.4e}"
                 )
-        if "N IgG" in f5:
-            n_det_ctrl = int((f5["N IgG"]["Controls"] > 0.1).sum())
-            print(f"  Figure 5A-I N IgG: fewer than 5 controls had detectable anti-N IgG (>0.1): {n_det_ctrl < 5}")
 
         for sname in ["Supp.Fig.4C", "Supp.Fig.4D", "Supp.Fig.4E"]:
             sd = parse_grouped_sheet(wb[sname])
@@ -188,8 +184,8 @@ def main() -> None:
                         f"  {sname} (<17 wk) {met:26s}: LC med={np.median(x):.3f} vs Ctrl med={np.median(y):.3f} | MW p={pmw:.4e}"
                     )
 
-        # 3. Supp.Fig.8 infected-only controls check (n = 5 infected controls)
-        print("\n[3] SUPP.FIG.8: LONG COVID vs INFECTED-ONLY CONTROLS (n = 5) & UNINFECTED CONTROLS (n = 10)")
+        # 3. Supp.Fig.8 infected-control subgroup check (no subgroup sizes or small odd-subgroup medians printed)
+        print("\n[3] SUPP.FIG.8: LONG COVID vs INFECTED-CONTROL AND UNINFECTED-CONTROL SUBGROUPS")
         s8 = parse_grouped_sheet(wb["Supp.Fig.8"])
         for met, gd in s8.items():
             lc = gd["Long COVID"]
@@ -203,11 +199,9 @@ def main() -> None:
             sp = math.sqrt(((len(lc) - 1) * lc.var(ddof=1) + (len(inf) - 1) * inf.var(ddof=1)) / (len(lc) + len(inf) - 2))
             d_inf = (lc.mean() - inf.mean()) / sp
             print(
-                f"  {met:30s}: LC med={np.median(lc):.3f} | InfCtrl(n={len(inf)}) med={np.median(inf):.3f} | "
-                f"UninfCtrl(n={len(uninf)}) med={np.median(uninf):.3f}"
-            )
-            print(
-                f"    vs All Ctrl MW p={p_all:.4g} | vs Infected-ONLY MW p={p_inf_only:.5f} (Bonf x3={min(1.0, p_inf_only * 3):.4f}, d={d_inf:+.2f}) | "
+                f"  {met:30s}: LC IQR={np.percentile(lc, 25):.3f}-{np.percentile(lc, 75):.3f} | "
+                f"vs All Ctrl MW p={p_all:.4g} | vs Infected-ONLY MW p={p_inf_only:.5f} "
+                f"(Bonf x3={min(1.0, p_inf_only * 3):.4f}, d={d_inf:+.2f}) | "
                 f"vs Uninfected p={p_uninf:.4g} | Inf vs Uninf p={p_iu:.4f}"
             )
 
@@ -217,87 +211,26 @@ def main() -> None:
         auc_inf = roc_auc_score([1] * len(ccr6_lc) + [0] * len(ccr6_inf), np.concatenate([ccr6_lc, ccr6_inf]))
         auc_uninf = roc_auc_score([1] * len(ccr6_lc) + [0] * len(ccr6_uninf), np.concatenate([ccr6_lc, ccr6_uninf]))
         print(
-            f"  Single-feature CCR6 MFI CD56bright NK ROC-AUC: vs Infected controls = {auc_inf:.3f}, "
-            f"vs Uninfected controls = {auc_uninf:.3f}"
+            f"  Single-feature CCR6 MFI CD56bright NK ROC-AUC: vs infected-control subgroup = {auc_inf:.3f}, "
+            f"vs uninfected-control subgroup = {auc_uninf:.3f}"
         )
 
-        # 4. Deposited feature availability & repeated stratified 5-fold CV (10 repeats)
-        print("\n[4] DEPOSITED INDIVIDUAL-LEVEL PANELS: REPEATED STRATIFIED 5-FOLD CV (10 REPEATS)")
-        print("  Note: Figures 1F/2F/3F/4D store summary fold-change heatmaps only; 8 of 9 RF features lack individual rows in sdval.xlsx.")
-        blocks_lc: dict[str, dict[str, np.ndarray]] = {"1": {}, "2": {}, "3": {}, "4": {}}
-        blocks_ct: dict[str, dict[str, np.ndarray]] = {"1": {}, "2": {}, "3": {}, "4": {}}
-        for sname in [
-            "Figure 1A", "Figure 1B", "Figure 1C", "Figure 1D", "Figure 1E",
-            "Figure 2A", "Figure 2B", "Figure 2C", "Figure 2D", "Figure 2E",
-            "Figure 3A", "Figure 3B", "Figure 3C", "Figure 3D", "Figure 3E",
-            "Figure 4A", "Figure 4B", "FIgure 4C",
-        ]:
-            parsed = parse_grouped_sheet(wb[sname])
-            bkey = "4" if sname.lower().startswith("figure 4") else sname.split()[1][0]
-            for met, gd in parsed.items():
-                if "Long COVID" in gd and "Controls" in gd:
-                    blocks_lc[bkey][f"{sname}:{met}"] = gd["Long COVID"]
-                    blocks_ct[bkey][f"{sname}:{met}"] = gd["Controls"]
+        # 4. Deposited feature-sheet structure check (no cross-sheet row alignment performed)
+        print("\n[4] DEPOSITED RANDOM-FOREST FEATURE AVAILABILITY IN SDVAL.XLSX")
+        heatmap_sheets = [s for s in wb.sheetnames if s in ("Figure 1F", "Figure 2F", "Figure 3F", "Figure 4D")]
+        print(f"  Total workbook sheets: {len(wb.sheetnames)}")
+        print(f"  Heatmap-only summary sheets (group fold-changes, no per-participant rows): {heatmap_sheets}")
+        print(
+            "  8 of 9 random-forest features lack individual-level rows in sdval.xlsx; "
+            "no cross-sheet row alignment is performed across tabs."
+        )
 
-        # Align within each panel sheet block by exact deposited length
-        f1_keys = sorted(blocks_lc["1"])
-        n1_lc, n1_ct = len(blocks_lc["1"][f1_keys[0]]), len(blocks_ct["1"][f1_keys[0]])
-        X1_lc = np.column_stack([blocks_lc["1"][k] for k in f1_keys])
-        X1_ct = np.column_stack([blocks_ct["1"][k] for k in f1_keys])
-
-        f2_keys = [k for k in sorted(blocks_lc["2"]) if len(blocks_lc["2"][k]) == n1_lc and len(blocks_ct["2"][k]) == n1_ct]
-        X2_lc = np.column_stack([blocks_lc["2"][k] for k in f2_keys])
-        X2_ct = np.column_stack([blocks_ct["2"][k] for k in f2_keys])
-
-        f3_lens = [(len(blocks_lc["3"][k]), len(blocks_ct["3"][k])) for k in blocks_lc["3"]]
-        dom3 = max(set(f3_lens), key=f3_lens.count)
-        f3_keys = [k for k in sorted(blocks_lc["3"]) if (len(blocks_lc["3"][k]), len(blocks_ct["3"][k])) == dom3]
-        X3_lc = np.column_stack([blocks_lc["3"][k] for k in f3_keys])
-        X3_ct = np.column_stack([blocks_ct["3"][k] for k in f3_keys])
-
-        f4_lens = [(len(blocks_lc["4"][k]), len(blocks_ct["4"][k])) for k in blocks_lc["4"]]
-        dom4 = max(set(f4_lens), key=f4_lens.count)
-        f4_keys = [k for k in sorted(blocks_lc["4"]) if (len(blocks_lc["4"][k]), len(blocks_ct["4"][k])) == dom4]
-        X4_lc = np.column_stack([blocks_lc["4"][k] for k in f4_keys])
-        X4_ct = np.column_stack([blocks_ct["4"][k] for k in f4_keys])
-
-        rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=42)
-        for lbl, Xl, Xc in [
-            (f"Fig 1 Myeloid ({X1_lc.shape[1]} feats)", X1_lc, X1_ct),
-            (f"Fig 1+2 Myeloid+NK ({X1_lc.shape[1] + X2_lc.shape[1]} feats)", np.hstack([X1_lc, X2_lc]), np.hstack([X1_ct, X2_ct])),
-            (f"Fig 3 T-cells ({X3_lc.shape[1]} feats)", X3_lc, X3_ct),
-            (f"Fig 4 B-cells ({X4_lc.shape[1]} feats)", X4_lc, X4_ct),
-        ]:
-            X = np.vstack([Xl, Xc])
-            y = np.array([1] * len(Xl) + [0] * len(Xc))
-            for mname, clf in [
-                ("RF (balanced)", RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42, n_jobs=1)),
-                ("LogReg (balanced)", Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(class_weight="balanced", max_iter=1000))])),
-            ]:
-                baccs, rocs, prs = [], [], []
-                for tr, te in rskf.split(X, y):
-                    clf.fit(X[tr], y[tr])
-                    yp = clf.predict(X[te])
-                    ypr = clf.predict_proba(X[te])[:, 1]
-                    baccs.append(balanced_accuracy_score(y[te], yp))
-                    rocs.append(roc_auc_score(y[te], ypr))
-                    prs.append(average_precision_score(y[te], ypr))
-                print(
-                    f"  {lbl:30s} | {mname:18s}: BalAcc={np.mean(baccs):.3f}, "
-                    f"ROC-AUC={np.mean(rocs):.3f}, PR-AUC={np.mean(prs):.3f}"
-                )
-
-        # 5. Exact MDE80 power bounds (avoiding side-by-side totals with delta < 5)
-        print("\n[5] EXACT TWO-SAMPLE MDE80 POWER BOUNDS (80% POWER, COHEN'S D)")
-        for lbl, a, b in [
-            ("Full cohort LC(99) vs Controls(18)", 99, 18),
-            ("Supp.Fig.8 LC(85) vs Infected Controls(5)", 85, 5),
-            ("Supp.Table 10 Infected(8) vs Uninfected(10)", 8, 10),
-        ]:
-            print(
-                f"  {lbl:50s}: a=0.05 -> {mde80_two_sample_d(a, b, 0.05):.2f} SD | "
-                f"Bonf-35 -> {mde80_two_sample_d(a, b, 0.05 / 35.0):.2f} SD"
-            )
+        # 5. Full-cohort exact MDE80 power bound (only published total cohort sizes 99 vs 18 printed)
+        print("\n[5] FULL-COHORT EXACT TWO-SAMPLE MDE80 POWER BOUND (80% POWER, COHEN'S D)")
+        print(
+            f"  Full cohort LC(99) vs Controls(18): a=0.05 -> {mde80_two_sample_d(99, 18, 0.05):.2f} SD | "
+            f"Bonf-35 -> {mde80_two_sample_d(99, 18, 0.05 / 35.0):.2f} SD"
+        )
 
         wb.close()
         print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")

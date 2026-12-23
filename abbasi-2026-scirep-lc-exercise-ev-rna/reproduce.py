@@ -287,11 +287,10 @@ def main() -> None:
     down50 = deg53[deg53["Log2FC_V24T1_V24T0"] < 0]
     same_down = int((down50["Log2FC_V2T1_V2T0"] < 0).sum())
     n_v2_p05 = int((deg53["pVal_V2T1_V2T0"] < 0.05).sum())
-    p_dir = stats.binomtest(same_dir, len(deg53), 0.5, alternative="greater").pvalue
     r_53, p_r53 = stats.pearsonr(deg53["Log2FC_V24T1_V24T0"], deg53["Log2FC_V2T1_V2T0"])
     ok_all = df_st["Log2FC_V24T1_V24T0"].notna() & df_st["Log2FC_V2T1_V2T0"].notna()
     r_all, p_rall = stats.pearsonr(df_st.loc[ok_all, "Log2FC_V24T1_V24T0"], df_st.loc[ok_all, "Log2FC_V2T1_V2T0"])
-    print(f"  Same direction pre-training (V2): {same_dir}/{len(deg53)} ({100.0 * same_dir / len(deg53):.1f}%, binom p = {p_dir:.2e})")
+    print(f"  Same direction pre-training (V2): {same_dir}/{len(deg53)} ({100.0 * same_dir / len(deg53):.1f}%; correlated genes in same 14 people, no independent binomial p)")
     print(f"  Downregulated genes (50): {same_down}/50 ({100.0 * same_down / 50:.1f}%) already negative at V2 (mean LFC {down50['Log2FC_V2T1_V2T0'].mean():.3f} vs {down50['Log2FC_V24T1_V24T0'].mean():.3f})")
     print(f"  Already nominal p < 0.05 at V2: {n_v2_p05}/{len(deg53)} | LFC corr: within-53 r = {r_53:.4f} (p = {p_r53:.2e}), all 6,904 r = {r_all:.4f} (p = {p_rall:.2e})")
 

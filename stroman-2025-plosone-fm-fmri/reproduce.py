@@ -297,8 +297,8 @@ def main() -> None:
         has_compass_912 = any("compass" in s2_9_12[i][0].lower() for i in [9, 10, 11, 12])
         print(f"  COMPASS-31 included in S2.9-S2.12 initial-rise tables: {has_compass_912}")
 
-        # 5. Excel single-column sort scramble across S2.9-S2.12 vs Main Table 3
-        print("\n[5] S2.9-S2.12 SINGLE-COLUMN SORT SCRAMBLE vs MAIN TABLE 3")
+        # 5. S2.9-S2.12 descending F_group order with fixed Column A vs Main Table 3
+        print("\n[5] S2.9-S2.12 REGION-NAME ORDER vs MAIN TABLE 3")
         xml_root = ET.parse(xml_path).getroot()
         tw3 = xml_root.find(".//table-wrap[@id='pone.0316672.t003']")
         t3_rows = []

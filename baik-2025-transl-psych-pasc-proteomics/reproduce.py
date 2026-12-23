@@ -19,8 +19,8 @@ Independently recomputes directly from MOESM3_ESM.xlsx:
   4. Figure 4 printed threshold check (PKM = 6.3556 far below raw quartiles
      and lowest tenth; reported via median and IQR only, without individual
      min-max ranges, single-sample quantiles, or 0/N bounds).
-  5. Panel 2 (FLNA + VTA1) leakage audit: honest nested 5-fold CV vs 500
-     random-label leaked permutations, plus DBS Platelet/RBC hematocrit axis
+  5. Panel 2 (FLNA + VTA1) & top-2-of-607-by-p nested 5-fold CV vs 500
+     random-label full-sample-selected permutations, plus DBS Platelet/RBC axis
      and in-fold residualization.
   6. PASC vs Recovered nested 5-fold CV with and without the 17 ANOVA proteins.
   7. 3-class Decision Tree accuracy across 500 stratified 40/11 splits.
@@ -320,8 +320,8 @@ def main() -> None:
             f"LOG2 med={l50:.2f} [IQR {l25:.2f}-{l75:.2f}] ({log_pos})"
         )
 
-    # 5. Panel 2 (FLNA + VTA1) ML leakage audit + 500 random-label leaked permutations + blood-composition axis
-    print("\n[5] PANEL 2 (FLNA + VTA1) LEAKAGE AUDIT, 500 PERMS & BLOOD-COMPOSITION AXIS")
+    # 5. Panel 2 (FLNA + VTA1) & top-2-of-607-by-p nested CV + 500 random-label permutations + blood-composition axis
+    print("\n[5] PANEL 2 (FLNA + VTA1) & TOP-2-OF-607-BY-P NESTED CV, 500 PERMS & BLOOD-COMPOSITION AXIS")
     idx_PB = np.concatenate([idx_P, idx_B])
     y_PB = np.array([1] * len(idx_P) + [0] * len(idx_B))
     X_PB_log = X_log2[:, idx_PB].T
@@ -340,8 +340,8 @@ def main() -> None:
         nd, nd_sd = nested_cv_auc(X_PB_log, y_PB, cf, dep_filter=True)
         na, na_sd = nested_cv_auc(X_PB_log, y_PB, cf, k_features=None)
         print(
-            f"  {cname:12s}: leaked apparent={app_l:.3f}, leaked-5CV={cv_l:.3f} | "
-            f"HONEST nested 5CV: top-2={n2:.3f}+/-{n2_sd:.3f}, DEP-filt={nd:.3f}+/-{nd_sd:.3f}, all-607={na:.3f}+/-{na_sd:.3f}"
+            f"  {cname:12s}: full-sample apparent={app_l:.3f}, full-sample-5CV={cv_l:.3f} | "
+            f"nested 5CV (top-2-by-p): top-2={n2:.3f}+/-{n2_sd:.3f}, DEP-filt={nd:.3f}+/-{nd_sd:.3f}, all-607={na:.3f}+/-{na_sd:.3f}"
         )
 
     rng = np.random.default_rng(2026)
@@ -363,8 +363,8 @@ def main() -> None:
             oof[te] = c2.predict_proba(Xp[te])[:, 1]
         perm_cv[b] = roc_auc_score(yp, oof)
     print(
-        f"  500 random-label leaked perms (top-2 of 607): apparent median={np.median(perm_app):.3f} | "
-        f"leaked-5CV median={np.median(perm_cv):.3f} [IQR {np.percentile(perm_cv, 25):.3f}-{np.percentile(perm_cv, 75):.3f}], "
+        f"  500 random-label full-sample-selected perms (top-2 of 607 by p): apparent median={np.median(perm_app):.3f} | "
+        f"5CV median={np.median(perm_cv):.3f} [IQR {np.percentile(perm_cv, 25):.3f}-{np.percentile(perm_cv, 75):.3f}], "
         f"p vs published 0.831 = {(1 + np.sum(perm_cv >= 0.831)) / 501.0:.3f}"
     )
 
@@ -401,10 +401,10 @@ def main() -> None:
         acc_fix.append(accuracy_score(y3[te], DecisionTreeClassifier(max_depth=3, random_state=42).fit(X3_all[tr][:, dt3_idx], y3[tr]).predict(X3_all[te][:, dt3_idx])))
         acc_no17.append(accuracy_score(y3[te], DecisionTreeClassifier(max_depth=3, random_state=42).fit(X3_no17[tr], y3[tr]).predict(X3_no17[te])))
     for lbl, arr in [
-        ("Honest DT (all 607, depth=3)", np.array(acc_d3)),
-        ("Honest DT (all 607, unrestricted)", np.array(acc_free)),
+        ("Cross-val DT (all 607, depth=3)", np.array(acc_d3)),
+        ("Cross-val DT (all 607, free)", np.array(acc_free)),
         ("Fixed 3-prot (SNCA+PKM+SORD, d=3)", np.array(acc_fix)),
-        ("Honest DT (excl 17 ANOVA, d=3)", np.array(acc_no17)),
+        ("Cross-val DT (excl 17 ANOVA, d=3)", np.array(acc_no17)),
     ]:
         print(
             f"  {lbl:34s}: mean={100.0 * arr.mean():4.1f}%, med={100.0 * np.median(arr):4.1f}% "

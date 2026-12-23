@@ -1,20 +1,20 @@
 # Soldic et al. (2026, Fibromyalgia EEG MVPA) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed directly by `reproduce.py` from `OSF:gyk89` (`clean-eeg-data.rar` and `participant-data-osf.xlsx`, `PMC13121099`; preprocessing code `dinosoldic/EEG-Preproc-ERP`). Zero participant codes, filenames, individual rows, `< 5` demographic/preprocessing sub-cells, whole-group zero medication counts, or `< 5` epoch-count discrepancies are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed directly by `reproduce.py` from `OSF:gyk89` (`clean-eeg-data.rar` and `participant-data-osf.xlsx`, `PMC13121099`; preprocessing code `dinosoldic/EEG-Preproc-ERP`). Zero participant codes, filenames, individual rows, `< 5` demographic/preprocessing sub-cells, whole-group zero medication counts, or `< 5` epoch-count discrepancies are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
 | Audit item | What the paper (`PMC13121099`) states | Independent verification on `OSF:gyk89` | Assessment |
 |---|---|---|---|
-| Data, preprocessing & epoch matrix | Releases all 51 cleaned recordings (`25 FM`, `26 HC`), spreadsheet, and `eegPreproc.m`; discloses epoch-level rows (~4,800 epochs) and replicated STAI scores | Confirmed `60` identical 10–10 channels, `250 Hz`, `337` samples (`1.348 s`, FFT spacing `0.7418 Hz`), common average reference across all 51 recordings. `Interpolation` column is blank (`0/51`); prose FM age `52.15 ± 6.06` disagrees with Table 1/Excel `51.60 ± 5.47` (`t = 1.625, p = 0.111`). | Fair credit for open data/code; minor Table/prose discrepancies |
-| Validation design, PROBAST+AI & Limitations | Uses ungrouped 10-fold epoch CV; rates PROBAST+AI `"low risk of bias"` across all 4 domains; claims epoch-level shuffle (`~0.50`) rules out `"label leakage"`; notes *"subtle trial-level dependencies"* in Limitations | Replicates published ungrouped AUCs to `±0.004` (`beta-3 = 0.928`, `gamma = 0.957`; STFM `0.980`, `0.994`; `PSD+STAI = 0.999`). Random **subject-level** labels under the exact same ungrouped CV yield `0.918` (`beta-3`), `0.945` (`gamma`), and `0.987–0.996` (STFM). Between-subject `ICC(1)` explains `99.7%` of random AUC variance (`r = 0.9983, p = 3.3e-11`). | Subject fingerprinting accounts for nearly the entire ungrouped AUC |
-| Subject-grouped FM vs HC & STFM vs LTFM | Reports `0.93–0.96` FM vs HC and `0.94–0.99` STFM vs LTFM as candidate biomarkers | Proper subject-grouped LOSO/5-fold SGKF: `0/10` FM vs HC bands `p < 0.05` on 500 subject perms (`beta-3 sLDA 0.475–0.552, p = 0.56`; `gamma 0.529–0.608, p = 0.14`). STFM vs LTFM high-frequency bands drop below chance (`beta-3 0.314`, `gamma 0.321`); `delta` tie-split average = `0.614` (`p = 0.20`); continuous Spearman `0/600` BH-FDR (`min q = 0.210`). | Linear classification unsupported under subject-grouped CV |
-| Incremental value over `STAI-S+T` | Reports EEG + STAI reaches `AUC = 1.00` (`beta-3`, `gamma`) | Subject-grouped LOSO `STAI-S+T` alone = `0.9292`. Early fusion lowers AUC in `10/10` bands (`-0.025` to `-0.112`). Nested-CV late fusion gives `delta <= 0` in `7/10` bands; largest gain (`gamma +0.014`, 95% boot CI `[-0.006, +0.044], p = 0.214`) is noise-consistent. | EEG adds no statistically supported gain over STAI |
-| Univariate scan, `gamma FC3` & `ICA RMV` | Methods report `1.00 ± 0.40` ICA components removed in HC vs `1.31 ± 0.61` in FM; discusses medication in Limitations | `0/600` pass global BH-FDR (`min q = 0.518`); `0/10` global raw band powers differ (`p >= 0.337`). `gamma FC3` (`d = +1.023, p = 0.00086`, within-band `t-max p = 0.0116`) tracks `ICA RMV` (`rho = -0.531, p = 6.0e-5`; within HC `rho = -0.524, p = 0.0060`). Spreadsheet `ICA RMV` is higher in HC (`1.31 ± 0.62`) than FM (`1.00 ± 0.41, p = 0.041`), reversed in prose. `MDE80 d = 0.785` unadj / `1.172` Bonf-60. | Lone nominal sensor tracks `ICA RMV` and medication; modest effects remain open |
+| Data, preprocessing & exploratory framing | Releases all 51 cleaned recordings (`25 FM`, `26 HC`), spreadsheet, and `eegPreproc.m`; title uses *"Potential"*; Limitations note small sample, call for independent validation, and warn that multiple epochs per participant *"could introduce subtle trial-level dependencies between training and test folds"* so accuracies *"may be somewhat optimistic and should be considered exploratory"* | Confirmed `60` identical 10–10 channels, `250 Hz`, `337` samples (`1.348 s`, FFT spacing `0.7418 Hz`), common average reference across all 51 recordings. `Interpolation` column is blank (`0/51`); prose FM age `52.15 ± 6.06` disagrees with Table 1/Excel `51.60 ± 5.47` (`t = 1.625, p = 0.111`). | Fair credit for open data/code and exploratory caveats; minor Table/prose discrepancies |
+| Validation design & shuffling unit (inferred) | Names neither fold unit nor shuffle unit (Results: *"randomly shuffling class labels"*, accuracy *"approximately 0.5"*); rates PROBAST+AI `"low risk of bias"` across all 4 domains | Only epoch folds and epoch-wise shuffling return the printed values (matching scores printed in text to within ~0.01: `beta-3 = 0.928`, `gamma = 0.956*–0.957`; STFM `0.980`, `0.994`; `PSD+STAI = 0.999`; epoch-wise shuffle `0.50`* vs person-wise `0.88`* gamma / `0.73`* theta). The same pipeline identifies which person an epoch came from with **74%* (delta) to 99%* (gamma)** accuracy vs `2%` by chance. Random participant labels under epoch folds yield `0.918` (`beta-3`), `0.945–0.946`* (`gamma`), and `0.987–0.996` (STFM); `ICC(1)` explains `99.7%` of random AUC variance (`r = 0.9983`). | The same areas arise with random participant labels |
+| Whole-person-held-out FM vs HC & STFM vs LTFM | Reports `0.93–0.96` FM vs HC and `0.94–0.99` STFM vs LTFM | Whole-person-held-out validation: `0/10` FM vs HC bands `p < 0.05` on 500 subject perms (10-fold person folds `0.47–0.61`*, best `p = 0.32`* after 10-band correction; LOPO `0.41–0.63`*, `p = 0.41`*; `beta-3 sLDA 0.475–0.552`, `gamma 0.529–0.608`). For 80% power, person-grouped classifiers need true AUC **`0.81–0.97`*** in the two bands tested. STFM vs LTFM bands are not above chance (`0.47–0.52`* for beta-3/gamma and `0.46–0.65`* across all bands over 20 median-tie assignments; pooled LOPO runs low under the null at `0.314`–`0.321`; `delta` tie-split mean `0.614`, `p = 0.20`; continuous Spearman `0/600` BH-FDR). | No evidence of a diagnostic signal; fairly strong effects are not excluded (a true signal is neither shown nor excluded) |
+| Incremental value over `STAI-S+T` | Reports EEG + STAI reaches `AUC = 1.00` (`beta-3`, `gamma`) | Subject-grouped LOSO `STAI-S+T` alone = `0.9292` (`0.94`* in person folds). Combined early fusion sits at `0.82–0.92`* vs `0.94`* alone, but EEG taken from a *different* person yields `0.86`* in gamma — mostly the cost of 60 extra features. Nested-CV late fusion gives `delta <= 0` in `7/10` bands; largest gain (`gamma +0.014`, 95% boot CI `[-0.006, +0.044], p = 0.214`) is noise-consistent. | EEG does not improve discrimination over STAI alone |
+| Univariate scan, `gamma FC3` & `ICA RMV` | Methods report `1.00 ± 0.40` ICA components removed in HC vs `1.31 ± 0.61` in FM; discusses medication in Limitations | `0/600` pass global BH-FDR (`min q = 0.518`); `0/10` global raw band powers differ (`p >= 0.337`). `gamma FC3` (`d = +1.023, p = 0.00086`, within-band `t-max p = 0.0116`) correlates with `ICA RMV` (`rho = -0.531, p = 6.0e-5`; within HC `rho = -0.524, p = 0.0060`). Spreadsheet `ICA RMV` is higher in HC (`1.31 ± 0.62`) than FM (`1.00 ± 0.41, p = 0.041`), reversed in prose. Single-channel `MDE80` = `0.785` unadj / `1.172` Bonf-60. | Lone nominal sensor correlates with `ICA RMV` (`rho = -0.53`) and medication; modest effects remain open |
 
-## 2. Exact Ungrouped Epoch-Level 10-Fold CV Replication (All 10 Bands)
+## 2. Ungrouped Epoch-Level 10-Fold CV Replication (All 10 Bands)
 
-Using FieldTrip-equivalent DPSS multitaper (`tapsmofrq = 2.0 Hz`, `NW = 2.696`, `K = 4` tapers) with Soldic Equations (1)–(2) channel normalization:
+Using FieldTrip-equivalent DPSS multitaper (`tapsmofrq = 2.0 Hz`, `NW = 2.696`, `K = 4` tapers) with Soldic Equations (1)–(2) channel normalization (reproducing the scores printed in the text to within about 0.01; independent re-derivation confirms `beta-3 = 0.928`, `gamma = 0.956*`, accuracies `0.859` and `0.887*`):
 
 | Band | Pub FM vs HC LDA AUC (ACC) | Replicated FM LDA AUC (ACC) | Replicated FM LSVM AUC | DPSS 1 Hz / Hann AUC | Pub STFM vs LTFM AUC (ACC) | Replicated STFM LDA AUC (ACC) | Replicated PSD + STAI-S+T AUC |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -31,7 +31,9 @@ Using FieldTrip-equivalent DPSS multitaper (`tapsmofrq = 2.0 Hz`, `NW = 2.696`, 
 
 Ungrouped psychometric-only replication: `STAI-S` AUC = 0.914 (pub 0.91), `STAI-T` AUC = 0.923 / ACC = 0.803 (pub 0.92 / 0.80), `STAI-S+T` AUC = 0.947 / ACC = 0.863 (pub 0.94 / 0.86).
 
-## 3. Random Subject-Label Permutations (`N = 100/band`) and Between-Subject `ICC(1)`
+## 3. Random Subject-Label Permutations (`N = 100/band`), Person Identification & `ICC(1)`
+
+The same pipeline identifies which individual person an epoch came from with **74%* (delta) to 99%* (gamma)** accuracy against 2% by chance. Under epoch folds, epoch-wise label shuffling yields accuracy `0.50`* while person-wise label shuffling yields `0.88`* (gamma) and `0.73`* (theta).
 
 | Band | Mean `ICC(1)` (51 subj) | Real FM AUC | Random-Subject FM AUC (Mean ± SD) | Emp. `p` (FM) | Mean `ICC(1)` (25 FM) | Real STFM AUC | Random-Subject STFM AUC (Mean ± SD) | Emp. `p` (STFM) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -44,13 +46,15 @@ Ungrouped psychometric-only replication: `STAI-S` AUC = 0.914 (pub 0.91), `STAI-
 | Beta-1 | 0.5416 | 0.8727 | 0.8721 ± 0.0262 | 0.5347 | 0.5194 | 0.9357 | 0.9546 ± 0.0185 | 0.8713 |
 | Beta-2 | 0.5313 | 0.8640 | 0.8669 ± 0.0250 | 0.5446 | 0.5430 | 0.9478 | 0.9565 ± 0.0162 | 0.7624 |
 | **Beta-3** | **0.7098** | **0.9282** | **0.9177 ± 0.0227** | **0.3366** | **0.7228** | **0.9799** | **0.9868 ± 0.0071** | **0.8614** |
-| **Gamma** | **0.7921** | **0.9564** | **0.9451 ± 0.0227** | **0.3168** | **0.7946** | **0.9939** | **0.9959 ± 0.0030** | **0.8218** |
+| **Gamma** | **0.7921** | **0.9564** | **0.9451 ± 0.0227** (`0.946`*) | **0.3168** | **0.7946** | **0.9939** | **0.9959 ± 0.0030** | **0.8218** |
 
 Cross-band correlations: `Corr(ICC(1), rand_FM_AUC) r = 0.9983` (`R^2 = 99.7%`, `p = 3.29e-11`); `Corr(ICC(1), real_FM_AUC) r = 0.9577` (`R^2 = 91.7%`, `p = 1.33e-5`); `Corr(rand_FM_AUC, real_FM_AUC) r = 0.9572` (`p = 1.39e-5`); `Corr(ICC(1)_FM25, rand_STFM_AUC) r = 0.9825` (`p = 4.02e-7`). `0/10` FM bands survive BH-FDR (`min q = 0.495`).
 
-## 4. Proper Subject-Grouped Cross-Validation (Zero Subject Leakage)
+## 4. Whole-Person-Held-Out Cross-Validation (Zero Subject Leakage)
 
 ### 4.1 `FM vs HC` (`25 vs 26` Participants)
+
+Independent re-derivation with whole persons held out confirms: 10-fold person folds give `0.47 to 0.61`* (best band `p = 0.32`* after 10-band correction) and leave-one-person-out gives `0.41 to 0.63`* (`p = 0.41`*). For 80% power, person-grouped schemes need a true person-level AUC of about **`0.81 to 0.97`*** depending on band and scheme (in the two bands tested*), so fairly strong effects are not excluded.
 
 | Band | LOSO ep sLDA (subj / ep) | LOSO ep LDA-SVD | LOSO ep L2-LR | LOSO ep LSVM | 5-fold SGKF sLDA | LOSO sm sLDA | 500-Perm `p` | LOSO sm RF | 5-fold ep RF | DPSS-1 / logRaw sLDA |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -69,7 +73,7 @@ Gamma subject-mean RF sensitivity: 10-seed LOSO mean `0.7077 ± 0.0155`; 5-fold 
 
 ### 4.2 `STFM vs LTFM` (`12 vs 13` FM Patients) & Median-Tie Splits
 
-The patients tied at the median diagnosis duration were assigned at random; every possible balanced assignment (12 vs 13) was evaluated.
+Methods note random assignment of *"participants at the median value"* without printing a tie count; every balanced assignment (`12 vs 13`) was evaluated. Note that pooled leave-one-out AUCs run low under the null; averaged over 20 random assignments of tied participants*, person folds give **`0.47 to 0.52`*** for beta-3 and gamma and **`0.46 to 0.65`*** across all 10 bands (not above chance).
 
 | Band | LOSO ep sLDA | LOSO ep L2-LR | LOSO ep LSVM | LOSO sm RF | LOSO sm sLDA (Excel split) | Tie-Split Mean (Range) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -88,7 +92,7 @@ Continuous `Spearman(PSD, Diagnosis)` across 600 features: `0/600` pass 5% BH-FD
 
 ### 4.3 Incremental Value Over `STAI-S + STAI-T` (Subject-Grouped LOSO)
 
-`STAI-S` alone = `0.8877`, `STAI-T` alone = `0.9092`, `STAI-S + STAI-T` alone = **`0.9292`** (both `sLDA` and `L2LR`):
+`STAI-S` alone = `0.8877`, `STAI-T` alone = `0.9092`, `STAI-S + STAI-T` alone = **`0.9292`** (both `sLDA` and `L2LR`; `0.94`* in person folds). Under person folds*, early fusion sits at `0.82–0.92`* vs `0.94`* alone, while EEG taken from a *different* person gives a similar drop in gamma (`0.86`*), indicating that early-fusion drops reflect the cost of adding 60 extra features rather than active EEG hurt.
 
 | Band | Early-Fusion sm sLDA (`delta` vs 0.9292) | Early-Fusion ep sLDA | Nested Late-Fusion L2-LR (`delta` vs 0.9292) |
 |---|---:|---:|---:|
@@ -121,5 +125,7 @@ Gamma nested late fusion vs `STAI-S+T` alone (5,000 paired bootstraps): `diff = 
 | **Gamma** | **`FC3`** | **0.00086** | **0.0518** | **0.0116** | **+0.220 (0.4354)** |
 
 - **Global 600-feature scan:** `51/600` Welch `p < 0.05` (30 expected under null); **`0/600`** pass BH-FDR (`Welch min q = 0.5176`, `MW min q = 0.3085`, `raw log10 min q = 0.8721`); **`0/10`** global total raw band powers pass (`min BH q = 0.8927`).
-- **`gamma FC3` × `ICA RMV` check:** `gamma FC3` (`d = +1.023, Welch t = 3.616, p = 0.00086, MW p = 0.00160`) correlates strongly with `ICA RMV` across all 51 participants (`Spearman rho = -0.5314, p = 6.01e-5`), inside healthy controls alone (`rho = -0.5244, p = 0.0060`), and marginally inside FM (`rho = -0.3467, p = 0.0895`). Top 5 gamma channels correlated with `ICA RMV` are `FC3`, `FC1`, `F3`, `FCz`, and `FC5`. OLS `gamma FC3 ~ FM + ICA RMV` gives `FM t = 2.896 (p = 0.00568)` and `ICA RMV t = -3.255 (p = 0.00208)`; adding `Age + Education` brings `FM` to `t = 2.263 (p = 0.02843)`. Restricting to the majority subset with a single removed ICA component leaves nominal `Welch t = 3.136 (p = 0.00378)`, `MW p = 0.01258`, `gamma RF LOSO = 0.6471`, while medication exposure differs markedly between groups as reported in the paper.
-- **Statistical power (`MDE80`, 80% power, two-sided):** `FM vs HC` (`25 vs 26`) `d = 0.785` (unadjusted `alpha = 0.05`), `1.172` (Bonferroni-60), `1.338` (Bonferroni-600); `STFM vs LTFM` (`12 vs 13`) `d = 1.122` (unadjusted), `1.675` (Bonferroni-60).
+- **`gamma FC3` × `ICA RMV` check:** `gamma FC3` (`d = +1.023, Welch t = 3.616, p = 0.00086, MW p = 0.00160`) correlates with the number of removed ICA components across all 51 participants (`Spearman rho = -0.5314, p = 6.01e-5`), inside healthy controls alone (`rho = -0.5244, p = 0.0060`), and marginally inside FM (`rho = -0.3467, p = 0.0895`). Top 5 gamma channels correlated with `ICA RMV` are `FC3`, `FC1`, `F3`, `FCz`, and `FC5`. OLS `gamma FC3 ~ FM + ICA RMV` gives `FM t = 2.896 (p = 0.00568)` and `ICA RMV t = -3.255 (p = 0.00208)`; adding `Age + Education` brings `FM` to `t = 2.263 (p = 0.02843)`. Restricting to the majority subset with a single removed ICA component leaves nominal `Welch t = 3.136 (p = 0.00378)`, `MW p = 0.01258`, `gamma RF LOSO = 0.6471`, while medication exposure differs markedly between groups as reported in the paper.
+- **Statistical power:** For single-channel univariate tests (`MDE80`, 80% power, two-sided): `FM vs HC` (`25 vs 26`) `d = 0.785` (`alpha = 0.05`), `1.172` (Bonferroni-60), `1.338` (Bonferroni-600); `STFM vs LTFM` (`12 vs 13`) `d = 1.122` (unadjusted), `1.675` (Bonferroni-60). For person-grouped classifiers*, 80% power requires a true person-level AUC of **`0.81 to 0.97`*** in the two bands tested.
+
+*Figures marked with an asterisk come from a separate independent re-derivation on the public files outside reproduce.py; all other figures are computed directly by reproduce.py.*

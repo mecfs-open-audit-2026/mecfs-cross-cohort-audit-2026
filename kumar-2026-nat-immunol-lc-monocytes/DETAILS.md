@@ -6,12 +6,12 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 | Audit item | What the paper (`PMC12864029` / `MOESM3`) reports or credits | Independent verification on public files | Assessment |
 |---|---|---|---|
-| Cohort 1 pseudobulk `DESeq2` (`MOESM4`, Fig 2a) | Main 6 cell-type pathway scripts use pseudobulk `DESeq2` + `fgsea` with sequencing `Runs` batch term (`design = ~ Runs + TP_RecovLC`) | Confirmed across all 6 main cell-type R scripts (`6/7` `DESeq2` scripts adjust `Runs`; stimulation `DESeq2` omits `Runs`). Repeated visits (`donorID_TimePoint`: 39 samples from 29 `LCAM`, 13 from 8 `LCAS`) have no donor random effect. | Genuine pseudobulk with `Runs`, but unadjusted for age/sex/donor repeats |
-| `MOESM4` comparator reversal (`vsHC` vs `vsT1`/`vsRLC`) | Reviewer #1 requested `vsHC` (`MOESM3`); added to `MOESM4` but omitted from Fig 2a; text emphasizes `vsT1` and `vsRLC` | `30/30` significant `vsHC` `HALLMARK_TNFA_SIGNALING_VIA_NFKB` rows are negative (`12/12` LCAM, `18/18` LCAS); `CD14` `T4vsHC` NES = -2.03 (`padj = 9.4e-7`), `T4vsR` = -1.93 (`1.2e-5`). `0` `vsHC` hits for `TGF-β`/`WNT`/`NOTCH` in LCAM; `0` negative `vsHC` IFN hits (`8` positive in `CD8 T`/`B`/`NK`). | Headline TNF/TGF-β/WNT/Notch/IFN framing reverses or disappears vs healthy controls |
-| Cohort 3 (`5 vs 3`), Cohort 5 (`5 vs 4 vs 2`), Stimulation (`4 vs 14`) | Figure legends display donor sample sizes alongside `****P < 0.00001` (Figs 4c, 6c) and `MOESM6` `min p = 1.3e-53` (Fig 7a) | GitHub code uses per-cell `stat_compare_means` / Seurat `FindMarkers` Wilcoxon. Exact donor-level minimum two-sided Mann-Whitney `p` is `0.0357` (`5 vs 3`), `0.0159` (`5 vs 4`), `0.0952` (`5 vs 2`), `0.1333` (`4 vs 2`), and `0.000654` (`4 vs 14`, donor Bonferroni = `1.000`). | Cell-level pseudoreplication; published `P < 0.00001` mathematically impossible at donor level |
+| Cohort 1 pseudobulk `DESeq2` (`MOESM4`, Fig 2a) | Main 6 cell-type pathway scripts use pseudobulk `DESeq2` + `fgsea` with sequencing `Runs` batch term (`design = ~ Runs + TP_RecovLC`); Discussion notes *"correlations were modest, leaving causality undetermined"* and *"Comparison to unstratified recovered controls (due to limited sample size) restricts interpretation"* | Confirmed across all 6 main cell-type R scripts (`6/7` `DESeq2` scripts adjust `Runs`; stimulation `DESeq2` omits `Runs`). Repeated visits (`donorID_TimePoint`: 39 samples from 29 `LCAM`, 13 from 8 `LCAS`) have no donor random effect. | Genuine pseudobulk with `Runs` and substantive limitations credited; unadjusted for age/sex/donor repeats |
+| `MOESM4` comparisons vs prepandemic controls (`vsHC`) | Results state *"persistent upregulation of the TNF signaling pathway"* *"compared to AI"* and report for `CD14+` monocytes that it *"was transiently upregulated at months 1.7–5.9 and downregulated at months 6–8.9"*; Reviewer #1 requested `vsHC` (`MOESM3`), added to `MOESM4` but omitted from Fig 2a | `30/30` significant `vsHC` `HALLMARK_TNFA_SIGNALING_VIA_NFKB` rows are negative (`12/12` LCAM, `18/18` LCAS); `CD14` `T4vsHC` NES = -2.03 (`padj = 9.4e-7`), `T4vsR` = -1.93 (`1.2e-5`). `0` `vsHC` hits for `TGF-β`/`WNT`/`NOTCH` in LCAM; `0` negative `vsHC` IFN hits (`8` positive in `CD8 T`/`B`/`NK`). | Against six prepandemic controls TNF-pathway enrichment is lower and the other pathways show no significant change in the reported direction; the paper's statements are relative to its other comparison groups |
+| Cohort 3 (`5 vs 3`), Cohort 5 (`5 vs 4 vs 2`), Stimulation (`4 vs 14` samples) | Results note Fig. 3f scores were *"calculated per cell from all donors"*; Fig. 7a legend counts *"samples collected from cohort 1"* (Results also say *"donors"* without distinct donor count); Figs 4c, 6c print `****P < 0.00001` and `MOESM6` `min p = 1.3e-53` | GitHub code uses per-cell `stat_compare_means` / Seurat `FindMarkers` Wilcoxon. Exact rank-sum minimum two-sided `p` is `0.0357` (`5 vs 3`), `0.0159` (`5 vs 4`), `0.0952` (`5 vs 2`), `0.1333` (`4 vs 2`), and `0.000654` (`4 vs 14`, Bonferroni = `1.000`). | Cell-level testing; a donor-level rank-sum test with arms of this size cannot reach the printed `P < 0.00001` |
 | `MOESM6` named Fig 7c IFN genes | Text highlights `IRF9`, `ASCC3`, `XAF1`, `SAMD9L`, `LILRB4`, and `CGAS` as downregulated | `ASCC3`, `XAF1`, `SAMD9L`, `LILRB4` pass cell-level Bonferroni (`p_val_adj` = `8.9e-9` to `0.017`); `IRF9` (`p = 0.0055, padj = 1.000`) and `CGAS` (`p = 0.0588, padj = 1.000`) do not. | Two of six named IFN genes are null even under cell-level Bonferroni |
 | Public GitHub R code (`21` scripts) | Released openly for reproducibility | `0/21` adjust for Age/Sex; `0/21` fit donor random effects; `0/3` `miloR` scripts include batch (`#designMat$poolID` commented out in 2); `allCells_dge_analysis.R` L74–76 `ident.1`/`ident1` typo; `openChromatinAnalysis.R` L36 includes `"MC4"` in `ident.2`. | Systematic unadjusted longitudinal models plus two verified script bugs |
-| `MOESM1` Table S5 Cohort 5 ages | Lists Cohort 5 (`GSE263817`) demographics alongside Cohort 4 (Table S4) | Table S5 repeats Table S4's PASC age summaries verbatim in Cohort 5's smaller PASC columns (including identical spacing), conflicting with the main text's older Cohort 5 description; Table S3 omits one small arm's age SD after `±` | Verbatim Table S4 -> S5 copy-paste error |
+| `MOESM1` Table S5 Cohort 5 ages | Lists Cohort 5 (`GSE263817`) demographics alongside Cohort 4 (Table S4) | Table S5 repeats Table S4's age strings verbatim in Cohort 5's smaller PASC columns (including identical spacing), conflicting with the main text's older Cohort 5 description; Table S3 omits one small arm's age SD after `±` | Table S5 repeats Table S4's age strings |
 | Cohort 2 plasma & Cohort 4 flow cytometry | Cohort 2 (`117 LCAM, 25 LCAS vs 33 NI` plasma cytokines); Cohort 4 (`29 LCAM, 11 LCAS vs 10 RA+NI` flow cytometry, 1 sample/donor); sex-stratified MC4 check & 5-sample `>75%` MC4 sensitivity (`MOESM3`) | Genuine donor-level assays (`MDE80` d = 0.55 Cohort 2, 1.03–1.22 Cohort 4). Cohort 4 reports 5/11 tested markers elevated and 6/11 null without age, sex, or multiple-testing adjustments. | Fair credit: donor-level protein assays not refuted; open to adjusted replication |
 
 ## 2. Complete `MOESM4` Pseudobulk GSEA Comparator Matrix (3,991 Rows, `padj < 0.1`)
@@ -42,25 +42,25 @@ Counts show `(positive NES / negative NES)` significant rows across all six majo
 | `HALLMARK_INTERFERON_ALPHA_RESPONSE` | **12 / 0** | 0 / 23 | 6 / 4 | `T2vsHC: +1.74` (`0.022`), `T4vsHC: +1.58` (`0.056`); `T2–T5vsT1`: `-2.42` to `-2.69` |
 | `HALLMARK_INTERFERON_GAMMA_RESPONSE` | **8 / 0** | 0 / 23 | 8 / 2 | `vsHC`: 0 sig in `CD14` (8 positive across other subsets); `T2–T5vsT1`: `-2.07` to `-2.50` |
 
-## 3. Exact Combinatorial Minimum Donor-Level Two-Sided Mann-Whitney `p` and `MDE80`
+## 3. Exact Combinatorial Minimum Rank-Sum Two-Sided Mann-Whitney `p` and `MDE80`
 
-Using the paper's published arm sizes (`n1` vs `n2`), the smallest possible two-sided donor-level Mann-Whitney U p-value is `2 / C(n1 + n2, n1)` (achieved only under complete rank separation with zero overlap).
+Using the paper's published arm sizes (`n1` vs `n2`), the smallest possible two-sided rank-sum Mann-Whitney U p-value is `2 / C(n1 + n2, n1)` (achieved only under complete rank separation with zero overlap).
 
-| Published comparison | Donor `n1 vs n2` | Exact donor min two-sided MW `p` | Can reach `p < 0.05`? | Can reach `p < 1e-5`? | Donor `MDE80` (`d`, `alpha = 0.05`) |
+| Published comparison | Arm `n1 vs n2` | Exact rank-sum min two-sided MW `p` | Can reach `p < 0.05`? | Can reach `p < 1e-5`? | `MDE80` (`d`, `alpha = 0.05`) |
 |---|---:|---:|:---:|:---:|---:|
-| Cohort 1 `NI vs LCAM` | 6 vs 29 | 0.000001 | Yes | Yes | 1.257 |
-| Cohort 1 `RLC vs LCAM` | 8 vs 29 | < 0.000001 | Yes | Yes | 1.119 |
-| Cohort 1 `AIM vs LCAM` | 7 vs 29 | < 0.000001 | Yes | Yes | 1.180 |
-| Cohort 2 Plasma `NI vs LCAM` | 33 vs 117 | < 0.000001 | Yes | Yes | 0.552 |
-| Cohort 3 Fig 4c `Resp-PASC vs Resp-PASC-BHR` | 5 vs 3 | **0.035714** | Yes | **No** | 2.046 |
-| Cohort 4 Flow `RA+NI vs LCAM` | 10 vs 29 | < 0.000001 | Yes | Yes | 1.027 |
-| Cohort 4 Flow `RA+NI vs LCAS` | 10 vs 11 | 0.000006 | Yes | Yes | 1.224 |
-| Cohort 5 Fig 6c `Resp-PASC vs nonResp-PASC` | 5 vs 4 | **0.015873** | Yes | **No** | 1.879 |
-| Cohort 5 Fig 6c `Resp-PASC vs NI` | 5 vs 2 | **0.095238** | **No** | **No** | 2.344 |
-| Cohort 5 Fig 6c `nonResp-PASC vs NI` | 4 vs 2 | **0.133333** | **No** | **No** | 2.426 |
-| Fig 7a / `MOESM6` Stimulated `LC-Mohi vs LC-Molo` | 4 vs 14 | **0.000654** | Yes | **No** | 1.588 |
+| Cohort 1 `NI vs LCAM` (donors) | 6 vs 29 | 0.000001 | Yes | Yes | 1.257 |
+| Cohort 1 `RLC vs LCAM` (donors) | 8 vs 29 | < 0.000001 | Yes | Yes | 1.119 |
+| Cohort 1 `AIM vs LCAM` (donors) | 7 vs 29 | < 0.000001 | Yes | Yes | 1.180 |
+| Cohort 2 Plasma `NI vs LCAM` (donors) | 33 vs 117 | < 0.000001 | Yes | Yes | 0.552 |
+| Cohort 3 Fig 4c `Resp-PASC vs Resp-PASC-BHR` (donors) | 5 vs 3 | **0.035714** | Yes | **No** | 2.046 |
+| Cohort 4 Flow `RA+NI vs LCAM` (donors) | 10 vs 29 | < 0.000001 | Yes | Yes | 1.027 |
+| Cohort 4 Flow `RA+NI vs LCAS` (donors) | 10 vs 11 | 0.000006 | Yes | Yes | 1.224 |
+| Cohort 5 Fig 6c `Resp-PASC vs nonResp-PASC` (donors) | 5 vs 4 | **0.015873** | Yes | **No** | 1.879 |
+| Cohort 5 Fig 6c `Resp-PASC vs NI` (donors) | 5 vs 2 | **0.095238** | **No** | **No** | 2.344 |
+| Cohort 5 Fig 6c `nonResp-PASC vs NI` (donors) | 4 vs 2 | **0.133333** | **No** | **No** | 2.426 |
+| Fig 7a / `MOESM6` Stimulated `LC-Mohi vs LC-Molo` (samples; Fig. 7a legend) | 4 vs 14 | **0.000654** | Yes | **No** | 1.588 |
 
-For stimulated monocytes (`4 vs 14`), multiplying the exact donor minimum p-value (`0.000654`) by the Seurat Bonferroni test count (`26,377` genes, confirmed from `MOESM6` median `p_val_adj / p_val = 26,376.9`) caps every gene at donor-level `padj = 1.000`.
+For stimulated monocytes (`4 vs 14` samples from Cohort 1 across two time points; Results also use *"donors"* without stating the distinct donor count), multiplying the exact sample-level minimum rank-sum p-value (`0.000654`) by the Seurat Bonferroni test count (`26,377` genes, confirmed from `MOESM6` median `p_val_adj / p_val = 26,376.9`) caps every gene at `padj = 1.000`.
 
 ## 4. `MOESM6` Highlighted Figure 7 Genes (7,256 Rows, 84 at `p_val_adj < 0.05`)
 
@@ -100,10 +100,10 @@ Across all 21 `.R` files: **0/21** adjust for age or sex, **0/21** include a don
 | `cohort5_validation_stimulation_analysis/stimulation_MonocytesOnlyAnalysis.R` | Cell-level `FindMarkers` (`MC4Donor_C2` vs `no_C2`, L51 -> `MOESM6`); pseudobulk `DESeq2` (`design = ~ 0 + MC4Donors_Stim`, L79) omits `Runs` batch and donor blocking (`DonorID_TimePoint_Stim`). |
 | Remaining 5 preprocessing/integration/trajectory scripts | `multiomePipelineStep1–3`, `PeakCalling_peakLinking.R`, `pseudotime_trajectory_analysis.R`: integration, peak calling, and trajectory setup; no age/sex/donor-RE modeling. |
 
-## 6. `MOESM1` Supplementary Table Copy-Paste Check
+## 6. `MOESM1` Supplementary Table S4/S5 Age-String Check
 
 | Table (`MOESM1_ESM.pdf`) | Printed age-row check (small-arm values omitted) | Cross-check against main text (`PMC12864029`) |
 |---|---|---|
 | Table S4 (page 3, Cohort 4) | `LCAM` (n = 29): `51 ± 11.49`; `LCAS` (n = 11): `53 ± 15.6` | Consistent with Cohort 4 (`LCAM` median 49, `LCAS` median 57) |
-| Table S5 (page 4, Cohort 5 `GSE263817`) | Both smaller PASC columns repeat Table S4's `LCAM`/`LCAS` age mean ± SD strings verbatim (including spacing) | Verbatim copy of Table S4 strings; conflicts with the main text's description of Cohort 5 as a substantially older cohort |
+| Table S5 (page 4, Cohort 5 `GSE263817`) | Both smaller PASC columns repeat Table S4's `LCAM`/`LCAS` age mean ± SD strings verbatim (including spacing) | Table S5 repeats Table S4's age strings; conflicts with the main text's description of Cohort 5 as a substantially older cohort |
 | Table S3 (page 3, Cohort 3) | One smaller arm's age cell ends at `±` with blank SD | Standard deviation omitted after `±` |
