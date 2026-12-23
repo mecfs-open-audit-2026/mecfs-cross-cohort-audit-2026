@@ -3,29 +3,31 @@
 Standalone public raw-data audit of Jaishankar et al., Int J Mol Sci (Mar 24, 2026),
 DOI 10.3390/ijms27072953 (PMC13072927, PMID 41977143) on NCBI GEO GSE304456
 (12 Parse Evercode WT v3 salivary epithelial scRNA-seq matrices: 6 Long COVID
-bitter-taste-dysfunction donors vs 6 archival pre-COVID healthy controls).
+bitter-taste-dysfunction donors vs 6 cryopreserved pre-COVID saliva-bank controls).
 
-Independently recomputes directly from the official NCBI GEO supplementary files:
-  1. Official Parse Evercode plate-row separation (all 6 controls in Rows A-B vs
-     all 6 patients in Rows C-D, exact Fisher p = 0.0022) and aggregate library
-     dominance (top 2 control libraries and Row A UMI/cell shares).
+Independently recomputes directly from the NCBI GEO supplementary files:
+  1. Submitter GSE304456_feature_README.txt plate-row listing (controls in Rows A-B,
+     patients in Rows C-D; layout description only, not a test of effect), minimum
+     pooled gene count cutoff in the deposit (100 counts), and aggregate control
+     sequencing-depth unevenness without singling out specific libraries or rows.
   2. Cell-level pseudoreplication (Wilcoxon tests treating cells as independent
      replicates) versus donor-level pseudobulk DE (n = 6 vs 6) across Python
      Welch/MWU and, when R with edgeR + limma is installed, R edgeR QL (robust
      and standard), edgeR LRT, limma-voom, limma-voomQW, and limma-trend across
      11 matrices (raw, 5-MAD+MT<=10% QC, >=350 genes/cell, >=400 genes/cell,
-     equalized cells/donor at 3 filters, and 4 sparse-SVD clusters).
-  3. Cluster-proportion tests at cell level versus donor level (n = 6 vs 6).
-  4. Direct donor-level checks of headline upregulated gene PATJ, focal taste /
-     innate-immune / epithelial markers (TAS1R1, TAS1R2, CD36, TLR2, TLR4, TP63,
-     ITGA6, SNAP25, GAD1, DSG1), and all detected TAS2R* bitter-taste receptors.
-  5. Exact numerical-quadrature statistical power bounds (MDE80) for n = 6 vs 6
-     (df = 10) and official HGNC receptor identity verification for TAS1R1,
-     TAS1R2, TAS1R3, CD36, and TAS2R38.
+     equalized cells/donor at 3 filters, and 4 sparse-SVD k-means clusters).
+  3. Cluster-proportion tests at cell level versus donor level (n = 6 vs 6),
+     donor-level MDE80 in percentage points, and an exact 462-split shuffled-donor
+     control for cell-level chi-square tests.
+  4. Donor-level estimates and 95% CIs for PATJ, the 5 genes with printed percentages
+     (TAS1R1, TAS1R2, CD36, SNAP25, GAD1), innate-immune/epithelial markers, and the
+     2 TAS2R* genes with rows in the deposit.
+  5. Exact analytical t-test power bounds (MDE80) for n = 6 vs 6 (df = 10) and HGNC
+     receptor identity lookup for TAS1R1, TAS1R2, TAS1R3, CD36, and TAS2R38.
 
 Privacy safeguard: Zero GSM/SRR IDs, zero individual sample names, zero per-donor
-table rows, and zero per-group min/max ranges printed anywhere. Reports aggregate
-group medians, IQRs, and statistical test results only.
+table rows, zero per-group min/max ranges, and no singling out of specific control
+libraries or plate-row totals printed anywhere.
 
 Usage:
   OMP_NUM_THREADS=1 python gse304456-salivary-taste-scrna/reproduce.py
@@ -43,7 +45,7 @@ import argparse
 import csv
 import gc
 import gzip
-import json
+import itertools
 import math
 import resource
 import shutil
@@ -78,7 +80,7 @@ pb_dir <- args[1]
 out_summary <- args[2]
 out_focal <- args[3]
 
-tags <- c("all", "qc", "ge350", "ge400", "eq_all", "eq_qc", "eq_350",
+tags <- c("all", "qc", "ge350", "ge400", "ge400_qc", "eq_all", "eq_qc", "eq_350",
           "cluster_0", "cluster_1", "cluster_2", "cluster_3")
 focal <- c("PATJ", "TAS1R1", "TAS1R2", "CD36", "SNAP25", "GAD1", "TLR2", "TLR4", "TP63", "ITGA6", "DSG1")
 
@@ -108,20 +110,24 @@ run_de <- function(tag, filt_mode) {
   tt_ql_r <- topTags(glmQLFTest(glmQLFit(y, design, robust = TRUE), coef = 2), n = Inf, sort.by = "none")$table
   tt_ql <- topTags(glmQLFTest(glmQLFit(y, design, robust = FALSE), coef = 2), n = Inf, sort.by = "none")$table
   tt_lrt <- topTags(glmLRT(glmFit(y, design), coef = 2), n = Inf, sort.by = "none")$table
-  tt_v <- topTable(eBayes(lmFit(voom(y, design, plot = FALSE), design), robust = TRUE), coef = 2, number = Inf, sort.by = "none")
+  fit_v <- eBayes(lmFit(voom(y, design, plot = FALSE), design), robust = TRUE)
+  tt_v <- topTable(fit_v, coef = 2, number = Inf, sort.by = "none", confint = TRUE)
   tt_vw <- topTable(eBayes(lmFit(voomWithQualityWeights(y, design, plot = FALSE), design), robust = TRUE), coef = 2, number = Inf, sort.by = "none")
   tt_lt <- topTable(eBayes(lmFit(cpm(y, log = TRUE, prior.count = 3), design), trend = TRUE, robust = TRUE), coef = 2, number = Inf, sort.by = "none")
 
   sig_lrt <- paste(head(rownames(tt_lrt)[order(tt_lrt$FDR)][tt_lrt$FDR[order(tt_lrt$FDR)] < 0.05], 5), collapse = ",")
   sig_ql <- paste(head(rownames(tt_ql_r)[order(tt_ql_r$FDR)][tt_ql_r$FDR[order(tt_ql_r$FDR)] < 0.05], 5), collapse = ",")
 
-  if (tag %in% c("all", "qc", "ge350", "eq_all", "eq_350") && filt_mode == "tot_ge_10") {
+  if (tag %in% c("all", "qc", "ge350", "ge400_qc", "eq_all", "eq_350") && filt_mode == "tot_ge_10") {
     for (g in intersect(focal, rownames(tt_ql_r))) {
       focal_rows[[length(focal_rows) + 1]] <<- data.frame(
         dataset = tag, gene = g,
         logFC_edgeR = round(tt_ql_r[g, "logFC"], 3),
         p_QL_rob = signif(tt_ql_r[g, "PValue"], 4),
         q_QL_rob = signif(tt_ql_r[g, "FDR"], 4),
+        logFC_voom = round(tt_v[g, "logFC"], 3),
+        ci_lo_voom = round(tt_v[g, "CI.L"], 3),
+        ci_hi_voom = round(tt_v[g, "CI.R"], 3),
         p_voom = signif(tt_v[g, "P.Value"], 4),
         q_voom = signif(tt_v[g, "adj.P.Val"], 4),
         stringsAsFactors = FALSE
@@ -286,6 +292,18 @@ def exact_t_power(d: float, n_per_group: int, alpha: float) -> float:
     return float(integrate.quad(integrand, 0.0, np.inf, limit=200)[0])
 
 
+def welch_diff_ci(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float]:
+    diff = float(a.mean() - b.mean())
+    va = float(a.var(ddof=1)) / len(a)
+    vb = float(b.var(ddof=1)) / len(b)
+    se = math.sqrt(va + vb)
+    if se <= 0.0:
+        return diff, diff, diff
+    df_w = ((va + vb) ** 2) / ((va**2) / (len(a) - 1) + (vb**2) / (len(b) - 1))
+    tcrit = float(stats.t.ppf(0.975, df=df_w))
+    return diff, diff - tcrit * se, diff + tcrit * se
+
+
 def iqr_str(arr: np.ndarray) -> str:
     q25, med, q75 = np.percentile(arr, [25, 50, 75])
     return f"median {med:.1f} (IQR {q25:.1f}–{q75:.1f})"
@@ -299,7 +317,7 @@ def main() -> None:
     ap.add_argument("--no-r", action="store_true", help="Skip optional R edgeR/limma verification")
     args = ap.parse_args()
 
-    # Download official feature README and all 12 count matrices dynamically (zero hardcoded GSMs)
+    # Download submitter feature README and all 12 count matrices dynamically (zero hardcoded GSMs)
     readme_path = fetch_file(
         GEO_SUPPL_BASE + "GSE304456_feature_README.txt",
         args.cache_dir / "GSE304456_feature_README.txt",
@@ -360,19 +378,18 @@ def main() -> None:
     qc_df = pd.DataFrame(qc_rows)
 
     # =========================================================================
-    # 1. PARSE PLATE-ROW CONFOUNDING & AGGREGATE LIBRARY-DEPTH SKEW
+    # 1. PLATE-ROW LISTING, DEPOSIT CUTOFF & AGGREGATE SEQUENCING DEPTH UNEVENNESS
     # =========================================================================
     print("=" * 94)
-    print("1. PARSE EVERCODE PLATE-ROW SEPARATION & AGGREGATE LIBRARY SKEW (GSE304456, 6 LC-D vs 6 HC)")
+    print("1. SUBMITTER PLATE-ROW LISTING, DEPOSIT CUTOFF & AGGREGATE DEPTH UNEVENNESS (GSE304456)")
     print("=" * 94)
     ab_hc = int(((qc_df["plate_row"].isin(["A", "B"])) & (qc_df["group"] == "HC")).sum())
     ab_lc = int(((qc_df["plate_row"].isin(["A", "B"])) & (qc_df["group"] == "LC-D")).sum())
     cd_hc = int(((qc_df["plate_row"].isin(["C", "D"])) & (qc_df["group"] == "HC")).sum())
     cd_lc = int(((qc_df["plate_row"].isin(["C", "D"])) & (qc_df["group"] == "LC-D")).sum())
-    _, plate_p = stats.fisher_exact([[ab_hc, ab_lc], [cd_hc, cd_lc]])
     print(
-        f"Official GEO feature_README plate rows: Rows A–B = {ab_hc} HC / {ab_lc} LC-D; "
-        f"Rows C–D = {cd_hc} HC / {cd_lc} LC-D | exact two-sided Fisher p = {plate_p:.6f} (2/924)"
+        f"Submitter GSE304456_feature_README.txt barcoding-plate rows: Rows A–B = {ab_hc} HC / {ab_lc} LC-D; "
+        f"Rows C–D = {cd_hc} HC / {cd_lc} LC-D (layout description; whether plate row affects expression is not shown)"
     )
 
     X_full = sparse.hstack(mats, format="csc").T.tocsr()
@@ -381,39 +398,56 @@ def main() -> None:
     del mats
     gc.collect()
 
+    gene_totals = np.asarray(X_full.sum(axis=0)).ravel()
+    min_pooled_gene_count = int(gene_totals.min())
+
     n_genes_arr = np.diff(X_full.indptr)
     n_umi_arr = np.asarray(X_full.sum(axis=1)).ravel()
     mt_mask = np.array([g.startswith("MT-") for g in all_genes], dtype=bool)
     mt_umi_arr = np.asarray(X_full[:, mt_mask].sum(axis=1)).ravel()
     mt_pct_arr = np.where(n_umi_arr > 0, 100.0 * mt_umi_arr / n_umi_arr, 0.0)
 
-    hc_df = qc_df[qc_df["group"] == "HC"].sort_values("total_umis_raw", ascending=False)
-    top2_hc_keys = hc_df["anon_key"].iloc[:2].tolist()
-    rowA_hc_keys = qc_df[(qc_df["group"] == "HC") & (qc_df["plate_row"] == "A")]["anon_key"].tolist()
+    mask_ge350 = n_genes_arr >= 350
+    mask_ge400 = n_genes_arr >= 400
+    mad_genes_r = float(stats.median_abs_deviation(n_genes_arr, scale="normal"))
+    mad_umi_r = float(stats.median_abs_deviation(n_umi_arr, scale="normal"))
+    qc_mask_r = (
+        (n_genes_arr <= np.median(n_genes_arr) + 5.0 * mad_genes_r)
+        & (n_umi_arr <= np.median(n_umi_arr) + 5.0 * mad_umi_r)
+        & (mt_pct_arr <= 10.0)
+    )
+    mask_paper_like = mask_ge400 & qc_mask_r
 
     tot_raw = X_full.shape[0]
     tot_lc = int((group_labels == "LC-D").sum())
     tot_hc = int((group_labels == "HC").sum())
-    hc_raw_umi = float(n_umi_arr[group_labels == "HC"].sum())
-    top2_raw_cell_pct = 100.0 * float(np.isin(donor_keys, top2_hc_keys).sum()) / tot_hc
-    top2_raw_umi_pct = 100.0 * float(n_umi_arr[np.isin(donor_keys, top2_hc_keys)].sum()) / hc_raw_umi
-    rowA_raw_umi_pct = 100.0 * float(n_umi_arr[np.isin(donor_keys, rowA_hc_keys)].sum()) / hc_raw_umi
     print(
-        f"Deposited raw cells: {tot_raw:,} ({tot_lc:,} LC-D, {tot_hc:,} HC; overall median {np.median(n_genes_arr):.0f} genes/cell)"
+        f"Deposited barcodes: {tot_raw:,} ({tot_lc:,} LC-D, {tot_hc:,} HC; overall median {np.median(n_genes_arr):.0f} genes/cell; "
+        f"paper analysed 8,472 cells, 7,321 post-QC)"
     )
+    print(f"Deposited genes: {len(all_genes):,} | minimum pooled count across all deposited genes = {min_pooled_gene_count}")
+
+    # Aggregate unevenness across controls (no sample counts, no library IDs, no plate-row totals)
+    hc_keys = [s["anon_key"] for s in samples if s["group"] == "HC"]
+    lc_keys = [s["anon_key"] for s in samples if s["group"] == "LC-D"]
+    hc_top_shares = {}
+    for lbl, m in [
+        ("all barcodes", np.ones(tot_raw, dtype=bool)),
+        (">=350 genes/cell", mask_ge350),
+        (">=400 genes/cell", mask_ge400),
+        ("paper-like (>=400g + upper QC)", mask_paper_like),
+    ]:
+        umis = sorted([float(n_umi_arr[m & (donor_keys == k)].sum()) for k in hc_keys], reverse=True)
+        hc_top_shares[lbl] = 100.0 * sum(umis[:2]) / sum(umis)
+    g_lc_pl = np.array([np.median(n_genes_arr[mask_paper_like & (donor_keys == k)]) for k in lc_keys])
+    g_hc_pl = np.array([np.median(n_genes_arr[mask_paper_like & (donor_keys == k)]) for k in hc_keys])
     print(
-        f"Aggregate control depth skew (raw): top 2 control libraries supply {top2_raw_cell_pct:.2f}% of HC cells "
-        f"and {top2_raw_umi_pct:.2f}% of HC UMIs; Row A (3 libraries) supplies {rowA_raw_umi_pct:.2f}% of HC UMIs"
+        "Sequencing depth is uneven among controls: a small subset of control libraries accounts for "
+        f"{hc_top_shares['all barcodes']:.1f}% of raw control UMIs, "
+        f"{hc_top_shares['>=350 genes/cell']:.1f}%–{hc_top_shares['>=400 genes/cell']:.1f}% at >=350–400 genes/cell, "
+        f"and {hc_top_shares['paper-like (>=400g + upper QC)']:.1f}% after upper QC filters "
+        f"(paper-like median genes/cell ratio LC-D/HC = {np.mean(g_lc_pl) / np.mean(g_hc_pl):.2f})"
     )
-    for thr in (350, 400):
-        m_g = n_genes_arr >= thr
-        hc_m = m_g & (group_labels == "HC")
-        t2_m = m_g & np.isin(donor_keys, top2_hc_keys)
-        print(
-            f"  At >= {thr} genes/cell ({int(m_g.sum()):,} cells, median {np.median(n_genes_arr[m_g]):.0f} genes): "
-            f"top 2 control libraries supply {100.0 * t2_m.sum() / hc_m.sum():.2f}% of HC cells and "
-            f"{100.0 * n_umi_arr[t2_m].sum() / n_umi_arr[hc_m].sum():.2f}% of HC UMIs"
-        )
 
     print("\nAggregate donor-level QC comparison (n = 6 LC-D vs 6 HC; medians & IQRs only):")
     for col, lbl in [
@@ -434,19 +468,9 @@ def main() -> None:
     print("\n" + "=" * 94)
     print("2. CELL-LEVEL PSEUDOREPLICATION vs DONOR-LEVEL PSEUDOBULK DE (n = 6 vs 6)")
     print("=" * 94)
-    mask_ge350 = n_genes_arr >= 350
-    mask_ge400 = n_genes_arr >= 400
-    mad_genes_r = float(stats.median_abs_deviation(n_genes_arr, scale="normal"))
-    mad_umi_r = float(stats.median_abs_deviation(n_umi_arr, scale="normal"))
-    qc_mask_r = (
-        (n_genes_arr <= np.median(n_genes_arr) + 5.0 * mad_genes_r)
-        & (n_umi_arr <= np.median(n_umi_arr) + 5.0 * mad_umi_r)
-        & (mt_pct_arr <= 10.0)
-    )
-
     fdr_cell_all, nom_cell_all = sparse_cell_wilcox_fdr05(X_full, np.ones(tot_raw, dtype=bool), group_labels, n_umi_arr)
     fdr_cell_350, nom_cell_350 = sparse_cell_wilcox_fdr05(X_full, mask_ge350, group_labels, n_umi_arr)
-    print(f"Cell-level Wilcoxon (all {tot_raw:,} cells, pseudoreplicated): {fdr_cell_all:,} genes at 5% BH-FDR ({nom_cell_all:,} at p<0.05)")
+    print(f"Cell-level Wilcoxon (all {tot_raw:,} barcodes, pseudoreplicated): {fdr_cell_all:,} genes at 5% BH-FDR ({nom_cell_all:,} at p<0.05)")
     print(f"Cell-level Wilcoxon (>=350 genes/cell, {int(mask_ge350.sum()):,} cells): {fdr_cell_350:,} genes at 5% BH-FDR ({nom_cell_350:,} at p<0.05)")
 
     sample_keys = [s["anon_key"] for s in samples]
@@ -468,6 +492,7 @@ def main() -> None:
     pb_qc, cc_qc = make_pb(qc_mask_r)
     pb_350, cc_350 = make_pb(mask_ge350)
     pb_400, _ = make_pb(mask_ge400)
+    pb_400_qc, _ = make_pb(mask_paper_like)
 
     rng = np.random.default_rng(42)
 
@@ -484,7 +509,7 @@ def main() -> None:
     pb_eq_qc = make_eq_pb(qc_mask_r, min_qc)
     pb_eq_350 = make_eq_pb(mask_ge350, min_350)
 
-    # Sparse-SVD + KMeans(4) clustering (zero densification)
+    # Sparse-SVD + KMeans(4) clustering (our own clustering; paper's clusters were not rebuilt)
     cl_eval_mask = mask_ge350 & qc_mask_r
     X_cl = X_full[cl_eval_mask, :].tocsr().astype(np.float32)
     row_sums = np.maximum(np.asarray(X_cl.sum(axis=1)).ravel(), 1.0)
@@ -498,7 +523,29 @@ def main() -> None:
     ct_donor = pd.crosstab(cl_donors, clusters, normalize="index")
     ct_donor["group"] = ["HC" if d.startswith("HC_") else "LC-D" for d in ct_donor.index]
 
-    print(f"\nCluster proportions (Sparse SVD-15 KMeans-4 on {int(cl_eval_mask.sum()):,} >=350g QC cells):")
+    # Exact 462-split shuffled-donor control for cell-level chi-square on clusters
+    d_cl = np.zeros((len(samples), 4), dtype=np.int64)
+    for i, key in enumerate(sample_keys):
+        mk = cl_donors == key
+        for c in range(4):
+            d_cl[i, c] = int((clusters[mk] == str(c)).sum())
+    n_sig_splits = []
+    for comb in itertools.combinations(range(12), 6):
+        if 0 not in comb:
+            continue
+        ma = np.zeros(12, dtype=bool)
+        ma[list(comb)] = True
+        ca = d_cl[ma].sum(axis=0)
+        cb = d_cl[~ma].sum(axis=0)
+        ta, tb = int(ca.sum()), int(cb.sum())
+        ns = 0
+        for c in range(4):
+            _, p_c = stats.chi2_contingency([[ca[c], cb[c]], [ta - ca[c], tb - cb[c]]], correction=False)[:2]
+            if p_c < 0.05:
+                ns += 1
+        n_sig_splits.append(ns)
+
+    print(f"\nCluster proportions (our own Sparse SVD-15 KMeans-4 on {int(cl_eval_mask.sum()):,} >=350g QC cells):")
     qc_indices = np.where(cl_eval_mask)[0]
     pb_clusters: dict[str, np.ndarray] = {}
     for cl in sorted(np.unique(clusters)):
@@ -506,16 +553,22 @@ def main() -> None:
         y = ct_donor.loc[ct_donor["group"] == "HC", cl].to_numpy(dtype=float) * 100.0
         p_u = float(stats.mannwhitneyu(x, y, alternative="two-sided").pvalue)
         p_t = float(stats.ttest_ind(x, y, equal_var=False).pvalue)
+        s_pool = math.sqrt((float(x.var(ddof=1)) + float(y.var(ddof=1))) / 2.0)
+        mde_pp = 1.80 * s_pool
         c_lc, c_hc = int(ct_cell.loc[cl, "LC-D"]), int(ct_cell.loc[cl, "HC"])
         o_lc, o_hc = int(ct_cell["LC-D"].sum() - c_lc), int(ct_cell["HC"].sum() - c_hc)
         _, p_fish = stats.fisher_exact([[c_lc, c_hc], [o_lc, o_hc]])
         print(
             f"  Cluster {cl}: LC-D donor mean {x.mean():.1f}% vs HC {y.mean():.1f}% | "
-            f"cell-level Fisher p={p_fish:.2e} vs donor MWU p={p_u:.3f}, Welch p={p_t:.3f}"
+            f"cell-level Fisher p={p_fish:.2e} vs donor MWU p={p_u:.3f}, Welch p={p_t:.3f} (MDE80 ~{mde_pp:.1f} pp)"
         )
         cl_mask = np.zeros(tot_raw, dtype=bool)
         cl_mask[qc_indices[clusters == cl]] = True
         pb_clusters[f"cluster_{cl}"], _ = make_pb(cl_mask)
+    print(
+        f"  Shuffled-donor control (all 462 unique splits): cell-level chi2 flags median {np.median(n_sig_splits):.0f}/4 "
+        f"(mean {np.mean(n_sig_splits):.2f}/4) clusters at p < 0.05"
+    )
     del X_cl, X_pcs
     gc.collect()
 
@@ -525,6 +578,7 @@ def main() -> None:
         ("qc", pb_qc),
         ("ge350", pb_350),
         ("ge400", pb_400),
+        ("ge400_qc", pb_400_qc),
         (f"eq_all({min_all})", pb_eq_all),
         (f"eq_qc({min_qc})", pb_eq_qc),
         (f"eq_350({min_350})", pb_eq_350),
@@ -545,7 +599,7 @@ def main() -> None:
             f"MWU FDR<0.05: {int((qm < 0.05).sum())} (min q={qm.min():.4f})"
         )
 
-    # Optional R edgeR / limma pseudobulk verification across all 11 matrices
+    # Optional R edgeR / limma pseudobulk verification across all matrices
     r_focal_df = None
     if not args.no_r and has_r_edger_limma():
         print("\nR donor-level pseudobulk DE (edgeR QL robust/std, edgeR LRT, limma-voom, limma-voomQW, limma-trend):")
@@ -556,6 +610,7 @@ def main() -> None:
                 "qc": pb_qc,
                 "ge350": pb_350,
                 "ge400": pb_400,
+                "ge400_qc": pb_400_qc,
                 "eq_all": pb_eq_all,
                 "eq_qc": pb_eq_qc,
                 "eq_350": pb_eq_350,
@@ -589,7 +644,7 @@ def main() -> None:
         print("\n[Note] R edgeR/limma skipped (--no-r or R packages unavailable); Python donor tests shown above.")
 
     # =========================================================================
-    # 3. HEADLINE GENES (PATJ, TAS1R1/2, CD36, INNATE IMMUNE) & TAS2R* BITTER RECEPTORS
+    # 3. HEADLINE GENES (PATJ, 5 PRINTED-PERCENTAGE GENES) & TAS2R* RECEPTORS
     # =========================================================================
     print("\n" + "=" * 94)
     print("3. HEADLINE GENES & TAS2R* BITTER-TASTE RECEPTOR AUDIT")
@@ -598,9 +653,15 @@ def main() -> None:
     lib_all = pb_all.sum(axis=0).astype(np.float64)
     cpm_all = 1e6 * pb_all / lib_all[None, :]
     logcpm_all = np.log2(cpm_all + 1.0)
+    lib_pl = pb_400_qc.sum(axis=0).astype(np.float64)
+    logcpm_pl = np.log2(1e6 * pb_400_qc / lib_pl[None, :] + 1.0)
 
     tas2r_genes = sorted([g for g in all_genes if g.upper().startswith("TAS2R")])
-    print(f"Detected TAS2R* bitter-taste receptor genes in deposited 19,527-gene matrices: {len(tas2r_genes)}")
+    print(
+        f"TAS2R* genes with rows in the deposited 19,527-gene matrices: {len(tas2r_genes)} "
+        f"(smallest pooled count of any deposited gene is {min_pooled_gene_count}, so other TAS2R* genes "
+        "sit below a 100-count deposit cutoff or were removed)"
+    )
     for g in tas2r_genes:
         gi = gene_to_idx[g]
         tot_u = int(pb_all[gi, :].sum())
@@ -616,8 +677,8 @@ def main() -> None:
             f"Donor CPM: LC-D {iqr_str(c_lc)} vs HC {iqr_str(c_hc)} | Welch p={p_w:.3f}, MWU p={p_u:.3f}"
         )
 
-    print("\nFocal headline markers (cell-level Wilcoxon vs donor-level log2(CPM+1) & edgeR QL):")
-    focal_list = ["PATJ", "TAS1R1", "TAS1R2", "CD36", "TLR2", "TLR4", "TP63", "ITGA6", "SNAP25", "GAD1", "DSG1"]
+    print("\nFocal headline markers (cell-level Wilcoxon vs donor-level log2(CPM+1), paper-like 95% CI, & R):")
+    focal_list = ["PATJ", "TAS1R1", "TAS1R2", "CD36", "SNAP25", "GAD1", "TLR2", "TLR4", "TP63", "ITGA6", "DSG1"]
     for g in focal_list:
         gi = gene_to_idx[g]
         raw_qc = X_full[qc_mask_r, gi].toarray().ravel()
@@ -629,21 +690,27 @@ def main() -> None:
         lfc_py = float(lc_v.mean() - hc_v.mean())
         p_w = float(stats.ttest_ind(lc_v, hc_v, equal_var=False).pvalue)
         p_u = float(stats.mannwhitneyu(lc_v, hc_v, alternative="two-sided").pvalue)
+        pl_diff, pl_lo, pl_hi = welch_diff_ci(logcpm_pl[gi, lc_idx], logcpm_pl[gi, hc_idx])
         r_str = ""
         if r_focal_df is not None:
             sub_r = r_focal_df[(r_focal_df["dataset"] == "all") & (r_focal_df["gene"] == g)]
+            sub_pl = r_focal_df[(r_focal_df["dataset"] == "ge400_qc") & (r_focal_df["gene"] == g)]
             if len(sub_r) == 1:
                 row_r = sub_r.iloc[0]
-                r_str = f" | edgeR all logFC={row_r['logFC_edgeR']:+.3f} (p={row_r['p_QL_rob']:.3f}, q={row_r['q_QL_rob']:.4f})"
+                r_str = f" | edgeR all={row_r['logFC_edgeR']:+.3f}(p={row_r['p_QL_rob']:.3f},q={row_r['q_QL_rob']:.4f})"
+            if len(sub_pl) == 1:
+                row_pl = sub_pl.iloc[0]
+                r_str += f" | voom ge400_qc={row_pl['logFC_voom']:+.2f}[{row_pl['ci_lo_voom']:+.2f},{row_pl['ci_hi_voom']:+.2f}]"
         print(
-            f"  {g:7s}: cell p={p_cell:.2e} | donor log2CPM diff={lfc_py:+.3f} (Welch p={p_w:.3f}, MWU p={p_u:.3f}){r_str}"
+            f"  {g:7s}: cell p={p_cell:.2e} | all log2CPM={lfc_py:+.3f}(p={p_w:.3f},MWU={p_u:.3f}) | "
+            f"ge400_qc={pl_diff:+.2f}[{pl_lo:+.2f},{pl_hi:+.2f}]{r_str}"
         )
 
     # =========================================================================
-    # 4. EXACT STATISTICAL POWER BOUNDS (n = 6 vs 6, df = 10) & HGNC IDENTITY
+    # 4. EXACT ANALYTICAL POWER BOUNDS (n = 6 vs 6, df = 10) & HGNC IDENTITY
     # =========================================================================
     print("\n" + "=" * 94)
-    print("4. EXACT STATISTICAL POWER BOUNDS (n = 6 vs 6, df = 10) & OFFICIAL HGNC RECEPTOR IDENTITY")
+    print("4. ANALYTICAL POWER BOUNDS (n = 6 vs 6, df = 10) & HGNC RECEPTOR IDENTITY")
     print("=" * 94)
     for lbl, alpha in [
         ("Nominal alpha = 0.05", 0.05),
@@ -662,7 +729,7 @@ def main() -> None:
         p10 = exact_t_power(1.0, 6, alpha) * 100.0
         print(f"  {lbl:28s}: MDE80 Cohen's d = {hi:.2f} | Power(d=0.8) = {p08:.1f}%, Power(d=1.0) = {p10:.1f}%")
 
-    print("\nOfficial HGNC gene definitions (live REST query):")
+    print("\nHGNC gene definitions (live REST query):")
     for sym in ("TAS1R1", "TAS1R2", "TAS1R3", "CD36", "TAS2R38"):
         try:
             resp = requests.get(

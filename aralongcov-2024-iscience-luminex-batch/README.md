@@ -1,109 +1,141 @@
-# Oliván-Blázquez et al. (2024): Long COVID Cytokine Classifier and Luminex Grid Audit
+# Oliván-Blázquez et al. (2024): Long COVID Cytokine Classifier Audit
 
 Paper: Oliván-Blázquez et al., *iScience* (Aug 30, 2024),
 [DOI 10.1016/j.isci.2024.110839](https://doi.org/10.1016/j.isci.2024.110839)
-(`PMC11420445`, PMID `39318534`).
-Companion paper: Vélez-Santamaría et al., *Scientific Reports* (Nov 14, 2023),
-[DOI 10.1038/s41598-023-47218-1](https://doi.org/10.1038/s41598-023-47218-1)
-(`PMC10645778`, PMID `37963962`).
+(`PMC11420445`, PMID `39318534`).  
 Public data: Zenodo [`8211331`](https://zenodo.org/records/8211331)
 (`ARALONGCOV_22_english.csv`, primary dataset cited in *iScience*; 85 Long COVID
-patients and 85 recovered controls) and companion Zenodo
-[`18828128`](https://zenodo.org/records/18828128) (`ARALONGCOV_FINAL_21.xlsx`).
+patients and 85 recovered controls; a later deposit appears to contain direct
+identifiers and was not used).  
 Research use only; not clinical advice.
 
-**Verdict:** Main claim affected (Luminex cytokine screen and 4-marker classifier) —
-all 169 samples with cytokine values fall with zero overlap into two disjoint numeric
-readout grids across all 11 Luminex cytokines, compatible with two unbalanced 96-well
-Luminex plate runs; the three non-Luminex markers show no grid shift and keep modest
-cross-validated discrimination (AUC 0.76).
+**Verdict:** Confounded (bead-assay cytokines and the IL-10 classifier) — in the
+deposited file (`Zenodo 8211331`), `IL-10` and group cannot be separated from two
+differently calibrated sets of quantised cytokine levels; within sets `IL-10` does not
+differ by the published amount, while three non-bead markers keep modest separation.
 
 ## Summary
 
 Oliván-Blázquez et al. compared 85 Long COVID patients with 85 recovered controls and
-reported an 88.2%-accurate four-marker classifier led by interleukin-10 (`IL-10`),
-alongside anti-GAD antibodies (`αGAD`), serum potassium (`K+`), and a natural-killer
-subset (`CD56-CD16bright`). Inspecting the public *iScience* table (`Zenodo 8211331`)
-without using diagnosis labels shows that all 169 samples with cytokine data split into
-two completely separate numeric measurement grids sharing 0 of 591 non-zero values
-across all 11 Luminex cytokines. Nearly all people on Grid 1 are Long COVID patients
-(74 of 82) while nearly all on Grid 2 are recovered controls (76 of 87), so predicting
-group from grid membership alone scores 88.8% without any biology, and within each grid
-`IL-10` and all 10 other cytokines show no elevation in Long COVID. The three
-non-Luminex markers do not shift across these grids and keep modest separation
-(AUC 0.76), though almost all values sit inside standard hospital reference ranges.
+reported an 88.2%-accurate four-marker blood classifier led by interleukin-10 (`IL-10`),
+alongside anti-GAD antibodies (`αGAD`), serum potassium (`K+`), and a natural-killer cell
+subset (`CD56-CD16bright`). Inspecting the cited dataset (`Zenodo 8211331`) without using
+diagnosis labels shows that all 169 samples with bead-assay cytokine values fall on two
+separate sets of quantised levels (n = 82 and n = 87) with different step sizes across
+all 11 deposited cytokines (nine analysed by the paper plus `IFN-α` and `IFN-β`, which
+the paper excluded for low signal-to-noise). Set membership nearly coincides with
+diagnosis (74 of 82 in Set 1 are patients versus 76 of 87 in Set 2 who are controls, odds
+ratio 64), so set membership alone classifies 88.8% of participants — close to the
+published 88.2%. Within either set, `IL-10` does not differ by the published amount (and
+none of the 11 cytokines is higher in patients, while `IL-8` is lower in patients in both
+sets). The three non-bead markers show no clear shift between sets and keep modest
+separation (AUC 0.76–0.77, dropping to 0.64–0.69 when re-selected inside folds or scored
+within sets).
 
 ## Main findings
 
-Multiplexed Luminex assays convert discrete fluorescence counts into concentrations
-through a plate-specific calibration curve, placing separate plate runs on distinct
-step-spaced numeric grids. Connecting any two rows in `Zenodo 8211331` that share an
-exact non-zero concentration on any of the 11 Luminex cytokines splits all 169
-non-missing samples into two disconnected components with zero mixed samples and 0 of
-591 shared non-zero values: Grid 1 (n = 82: 74 patients, 8 controls; `IL-10` step
-~0.124 pg/mL) and Grid 2 (n = 87: 11 patients, 76 controls; `IL-10` step ~0.093 pg/mL;
-exact Fisher odds ratio 63.9, p = 2.5e-26). The paper does not record plate IDs, so two
-unbalanced 96-well Luminex runs (n = 82 and n = 87, leaving room for calibration wells)
-is inferred from this exact two-grid structure.
+Multiplexed bead assays convert discrete fluorescence counts into concentrations through
+calibration curves, which can place separate runs or batches on distinct step-spaced
+numeric levels. In `Zenodo 8211331`, linking samples that share an exact non-zero
+cytokine value yields two disjoint blocks (Set 1: n = 82, 74 patients and 8 controls;
+Set 2: n = 87, 11 patients and 76 controls; exact Fisher odds ratio 63.9, 95% CI 22.4 to
+190.2, p = 2.5e-26). That partition is unchanged when any single cytokine is left out.
+Because connected components have no shared values by construction, the key benchmark is
+what chance gives: random splits of sizes 82 and 87 share a median of 180 of the 591
+distinct non-zero values (splitting by diagnosis shares 98), and shuffling each cytokine
+column independently joins all 169 samples into a single block. Neither the paper nor the
+file records plates, runs, or dates. Since the Methods state samples were run in
+duplicate on 96-well plates, each set would span more than one plate; separate runs, kit
+lots, curve fits, or exports are all possible, and recruitment in waves during 2022 would
+be an ordinary reason for the imbalance. Across the 11 cytokines, the ratio of spacing
+between adjacent levels ranges from 1.01 to 1.40×, ruling out a single dilution factor.
+For `IL-10`, step size differs 1.34-fold (about 0.124 versus 0.093 pg/mL) while the
+median shifts 4.7-fold (3.49 versus 0.74 pg/mL), so calibration slope alone does not
+explain the level shift (offset, background, kit lot, or sample handling may also
+contribute).
 
-Inside either grid, cytokine differences vanish. Median `IL-10` is 3.486 vs 3.610 in
-Grid 1 (p = 0.72) and 0.929 vs 0.743 in Grid 2 (p = 0.56). Grid-adjusted rank
-regression leaves Long COVID null on `IL-10` (p = 0.965 vs grid p = 6.3e-24), and 0 of
-11 Luminex cytokines remain elevated (`IFN-α` p = 0.025 and `IL-8` p = 0.0006 reverse
-direction). By contrast, `αGAD`, `K+`, `CD56-CD16bright`, and `Antithrombin III` share
-12 to 30 values across grids, show no grid shift (p = 0.06 to 0.86), and keep adjusted
-p = 0.020 to 0.031 (`IGFBP3` drops to p = 0.608, grid p = 0.014).
+Within sets, none of the 11 bead-assay cytokines is higher in Long COVID. For `IL-10`,
+the crude Hodges-Lehmann difference of 2.43 pg/mL (95% CI 2.18 to 2.68) drops to 0.00
+pg/mL pooled within sets (95% CI -0.24 to +0.27 here; -0.19 to +0.25 in an independent
+re-derivation*; medians 3.49 vs 3.61 in Set 1, p = 0.72, and 0.93 vs 0.74 in Set 2,
+p = 0.56). By contrast, `IL-8` is lower in patients in both sets (pooled within-set AUC
+0.26, 95% CI 0.16 to 0.35; stratified p = 0.0006 here, p = 0.002 in independent
+re-derivation*, roughly 0.007 to 0.02 after 11-test correction), and excluded `IFN-α` is
+slightly lower (p = 0.025 uncorrected). Six of the nine cytokines analysed by the paper
+already have unadjusted p > 0.05 in `Zenodo 8211331` (not seen in the deposit rather than
+confounded).
 
 | Audit check (`Zenodo 8211331`, n = 170) | Observed result | Context |
 |---|---|---|
-| Unsupervised 11-cytokine grid split | 0 mixed; 0/591 shared non-zero values | Grid 1: 74 PCC / 8 Rec; Grid 2: 11 PCC / 76 Rec (OR = 63.9, p = 2.5e-26) |
-| Within-grid & adjusted `IL-10` | G1 p = 0.72; G2 p = 0.56; adj p = 0.965 | Grid p = 6.3e-24; 0 of 11 Luminex cytokines stay higher |
-| Pure Grid-1/Grid-2 rule (no biology) | 88.8% accuracy (11 FN, 8 FP; n = 169) | Matches *iScience* Table 4 MLR (88.23%, 13 FN, 6 FP) |
-| 4 published markers (9 models, 10×5 CV) | 79.1%–87.6% accuracy (AUC 0.874–0.913) | 71.4% of OOF false negatives are Grid-2 patients; 6/6 FPs are Grid-1 controls |
-| 3 non-Luminex markers (no `IL-10`) | 54.4%–72.6% accuracy (AUC 0.686–0.793) | 5-fold CV AUC 0.761 vs 200-permutation null 0.495 (p = 0.005) |
-| 4 markers + fold-safe grid-adj `IL-10` | 54.8%–70.7% accuracy (AUC 0.681–0.789) | Grid-adjusted `IL-10` adds no gain over the 3 non-Luminex markers |
+| Unsupervised 11-cytokine split | Two sets: n = 82 (74 P / 8 R) & n = 87 (11 P / 76 R) | Leave-one-out invariant; OR = 63.9 (22.4–190.2); random splits share ~180/591 values |
+| Within-set `IL-10` & 11 bead cytokines | Crude +2.43 pg/mL -> pooled within-set 0.00 (-0.24 to +0.27) | None higher in patients; `IL-8` lower in both sets (pooled AUC 0.26); 6/9 analysed unadj p > 0.05 |
+| Set membership alone (n = 169) | 88.8% accuracy (95% CI 83.1%–92.7%) | Close to published 88.2% (independent 4-marker rebuild: 87.7%, diff -1.1 pp*) |
+| 4 published markers (9 models, 10×5 CV) | 79.1%–87.6% accuracy (AUC 0.874–0.913) | Pre-CV top-4 selection on shuffled labels gives ~60% (95th pct 65%), so set split carries 88% |
+| 3 non-bead markers (no `IL-10`) | 54.4%–72.6% accuracy (AUC 0.686–0.793) | 5-fold CV AUC 0.761 (10×5 CV 0.773; within-set 0.714 here, 0.69*); perm p = 0.005 |
+| In-fold re-selected top 3 non-bead markers | Overall AUC 0.665 (within-set 0.590) | Independent check*: AUC 0.64 overall, 0.57 within sets — expect lower than 0.77 in new people |
+| 4 markers + fold-safe within-set `IL-10` | 54.8%–70.6% accuracy (AUC 0.681–0.789) | Similar to 3 non-bead markers (note: within-set scaling also removes real differences tied to set) |
 
-Companion *Scientific Reports* (`PMC10645778`, `Zenodo 18828128`) checks show why
-`Zenodo 8211331` is the primary *iScience* file: `Zenodo 18828128` has a three-block
-SPSS column shift across 167 rows of its cytokine block (0 exact matches in `IL10`).
-`PMC10645778` also contains three SPSS transcription errors that do not alter its real
-symptom-burden gap: Table 4 prints Levene's variance-test p-values (0.066, 0.031)
-beside t = 13.89 and 19.60 (true p < 1e-28), stepwise ANOVA prints impossible
-F = -345.081 (true +344.826), and Results prose swaps two Table 2 p-values. As an
-aggregate-only governance note, `Zenodo 18828128` contains birth dates
-(`Fecha_Nacimiento`) and biobank IDs (`ID_Biobanco`) omitted from `Zenodo 8211331`
-(no individual values are printed here).
+*\*Figures marked with an asterisk come from a separate independent re-derivation on `Zenodo 8211331` outside `reproduce.py`; all other figures are computed directly by `reproduce.py`.*
+
+Set membership alone classifies 88.8% of the 169 participants (95% CI 83.1% to 92.7%),
+close to the paper's 88.2% (an independent rebuild of the four-marker model scored 87.7%,
+difference -1.1 percentage points, 95% CI -3.9 to +1.6*). Because the Methods describe
+selecting markers before cross-validation, we also tested picking the top four numeric
+markers across all candidates on shuffled labels: that gives 60.0% accuracy on average
+(95th percentile 65.3%; 60% and 65% in independent re-derivation*). Pre-CV selection
+therefore adds some optimism, not 88%, supporting the reading that the two-set split
+carries the classifier's headline figure. Removing `IL-10` leaves the three non-bead
+markers (`αGAD`, `K+`, `CD56-CD16bright`) at modest separation (5-fold CV AUC 0.761 vs
+200-permutation null 0.494, p = 0.005; 10×5 CV AUC 0.773 overall and 0.714 within sets;
+0.77 and 0.69 in independent re-derivation*). Choosing three non-bead markers afresh
+inside each training fold lowers AUC to 0.665 overall and 0.590 within sets (0.64 and
+0.57 in independent re-derivation*), so lower discrimination than 0.76–0.77 should be
+expected in new participants. Standardizing `IL-10` inside each set within training folds
+yields similar accuracy (AUC 0.681–0.789), though within-set standardization also removes
+any genuine group difference that happens to coincide with set membership.
+
+The three non-bead markers show no clear shift between sets (set p = 0.06 to 0.69), but
+broader checks show the sets are not isolated to the bead assay alone: across 131
+non-bead numeric variables tested given diagnosis here, 9 differ between sets at p < 0.05
+(~6.6 expected) with `Anti-dsDNA` surviving false-discovery correction (p = 1.2e-4,
+q = 0.016), and in an independent check across 118 non-bead variables*, 12 differed at
+p < 0.05 with three autoantibodies (`anti-dsDNA`, `pANCA`, `IgM anticardiolipin`)
+surviving correction. The two sets may therefore also mark a collection period or other
+assay batches, and the three surviving markers are not shown to be free of batch effects.
 
 ## What holds up and limits
 
-The authors released `Zenodo 8211331` cleanly without birth dates or biobank IDs and
-disclosed the cross-sectional design, lack of external validation, and low Luminex
-signal-to-noise near 14 dB for `IL-10`, `TNF-α`, and `IL-6`. The three non-Luminex
-markers keep modest above-chance separation (AUC 0.761, p = 0.005), though clinical
-cutoffs explain few cases (`αGAD >= 17 U/mL` in 5 of 84 patients vs 0 of 85 controls;
-low potassium `< 3.5 mEq/L` in fewer than 5 participants). With only 8 controls on
-Grid 1 and 11 patients on Grid 2, within-grid tests also have limited power to rule out
-small cytokine differences.
+`Zenodo 8211331` holds no dates of birth or biobank identifiers. The authors transparently
+disclosed the cross-sectional design, lack of external validation, low Luminex
+signal-to-noise (leading them to exclude `IFN-α` and `IFN-β`), and — as the paper itself
+notes — that almost all marker values sit inside standard clinical reference ranges.
+Because Set 1 contains only 8 recovered controls and Set 2 only 11 Long COVID patients,
+within-set tests have limited statistical power: a difference of the published size is
+excluded for `IL-10`, whereas small differences up to about 0.25 pg/mL (or wide
+intervals on `TNF-α`, `IFN-γ`, `IFN-β`, and `CXCL10`) are not. Age, sex, the paper's
+supplement, outlier removal, and its 15-marker model were not in `Zenodo 8211331` and
+were not checked here; only laboratory records can confirm how the two quantised sets
+arose. Separately, three printed-table discrepancies in a companion paper (`PMC10645778`,
+checked from printed tables only) are documented in [DETAILS.md](DETAILS.md).
 
 ## Questions for the authors
 
-1. Were the 169 Luminex assays in `Zenodo 8211331` run across two unbalanced 96-well
-   plates, and could plate or run-order records be checked in aggregate or shared under
-   controlled access?
-2. After adjusting for Luminex plate or removing `IL-10`, do any cytokines remain
-   elevated, and what cross-validated accuracy comes from the three non-Luminex markers?
-3. Could the authors review `Zenodo 18828128` for the SPSS cytokine column shift and
-   the `Fecha_Nacimiento`/`ID_Biobanco` columns, and consider an erratum for the three
-   SPSS table transcription errors in `PMC10645778`?
+1. Were the 169 bead-assay samples in `Zenodo 8211331` run across two separately
+   calibrated batches, runs, kit lots, or export groups, and could run-order or batch
+   records be checked in aggregate?
+2. After adjusting for the two quantised cytokine sets or removing `IL-10`, do any
+   cytokines remain elevated in Long COVID (given that `IL-8` is lower in patients in
+   both sets), and what out-of-sample AUC is obtained when non-bead markers are selected
+   strictly inside cross-validation folds?
 
 ## Reproduce
 
-Runs cold in about 1.5–2 minutes (`~272 MiB` peak RSS; downloads both public Zenodo
-files automatically, zero personal identifiers or `< 5` clinical cells printed). Full
-16-marker regressions, 9-model CV tables, and *Scientific Reports* checks are in
-[DETAILS.md](DETAILS.md).
+Runs cold in about 1.5 minutes (~259 MiB peak RSS; downloads only `Zenodo 8211331`
+automatically; zero personal identifiers or derivable small sub-counts printed). Full
+16-marker tables, step-size ratios, 9-model CV results, and printed-table companion notes
+are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python aralongcov-2024-iscience-luminex-batch/reproduce.py
-# Optional flags: --cache-dir /path/to/cache --csv-path ... --xlsx-path ...
+# Optional flags: --cache-dir /path/to/cache --csv-path /path/to/ARALONGCOV_22_english.csv
 ```

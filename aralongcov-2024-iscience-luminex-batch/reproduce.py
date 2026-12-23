@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
 """
 Standalone public raw-data audit of:
-  - Primary paper: Olivan-Blazquez et al., iScience (Aug 30, 2024),
-    DOI 10.1016/j.isci.2024.110839 (PMC11420445, PMID 39318534),
-    using its cited dataset Zenodo 8211331 (ARALONGCOV_22_english.csv, N = 170).
-  - Companion paper: Velez-Santamaria et al., Scientific Reports (Nov 14, 2023),
-    DOI 10.1038/s41598-023-47218-1 (PMC10645778, PMID 37963962),
-    using Zenodo 18828128 (ARALONGCOV_FINAL_21.xlsx, deposited Mar 1, 2026).
+  Olivan-Blazquez et al., iScience (Aug 30, 2024),
+  DOI 10.1016/j.isci.2024.110839 (PMC11420445, PMID 39318534),
+  using its cited public dataset Zenodo 8211331 (ARALONGCOV_22_english.csv, N = 170).
 
-Independently recomputes directly from the public Zenodo files:
-  1. Unsupervised connected-component discovery of two completely disjoint
-     Luminex numeric readout grids across all 11 multiplexed cytokines in
-     Zenodo 8211331 (zero hardcoded calibration values, zero label peeking).
-  2. Within-grid Mann-Whitney tests and grid-adjusted rank regressions across
-     all 11 Luminex cytokines and 5 non-Luminex markers (aGAD, K+,
-     CD56-CD16bright, Antithrombin III, IGFBP3).
-  3. 10x5-fold repeated stratified cross-validation across 9 model families
-     comparing the published 4-marker model, IL-10 alone, the 3 non-Luminex
-     markers without IL-10, 4 markers with fold-safe within-grid standardized
-     IL-10, and a pure grid-membership classifier (zero biology), plus a
-     200-permutation check on the 3 non-Luminex markers.
-  4. Exact verification of the 3-block SPSS cytokine column shift in companion
-     file Zenodo 18828128, all 3 SPSS reporting errors in PMC10645778 (Table 4
-     Levene vs t-test p-values, negative ANOVA F = -345.081, and Table 2 vs
-     prose p-value swap), and an aggregate-only governance column check.
+A later deposit appears to contain direct identifiers and is not used by this script.
 
-Privacy safeguard: Never prints participant IDs, biobank IDs, dates of birth,
-individual rows, or clinical cutoff counts below 5 (non-zero counts < 5 are
-suppressed as '<5'). Zero hardcoded results.
+Independently recomputes directly from Zenodo 8211331:
+  1. Unsupervised connected-component partition of the 169 samples with cytokine values
+     into two disjoint sets of quantised levels (n = 82 and n = 87), with leave-one-
+     cytokine-out invariance, step-size ratios across all 11 cytokines (9 analysed by
+     the paper plus 2 excluded for low signal-to-noise), random 82/87 split overlap
+     checks, and column-shuffled single-block control.
+  2. Within-set tests, stratified rank tests, Hodges-Lehmann IL-10 shift estimates with
+     bootstrap 95% CIs, pooled within-set IL-8 AUC, and set-shift checks across all
+     non-bead numeric variables given diagnosis group.
+  3. 10x5-fold repeated stratified cross-validation across 9 model families comparing
+     pure set membership (whole-sample accuracy + Wilson 95% CI), the published 4-marker
+     model, IL-10 alone, the 3 non-bead markers (overall and within sets), in-fold
+     re-selected top 3 non-bead markers, 4 markers with fold-safe within-set standardized
+     IL-10, a 200-permutation null check on the 3 non-bead markers, and a shuffled-label
+     pre-CV 4-marker selection check.
+  4. Purely algebraic checks of printed table discrepancies in companion paper
+     Velez-Santamaria et al., Scientific Reports (2023), PMC10645778 (using printed
+     table values only; no external file downloaded).
+
+Privacy safeguard: Uses only Zenodo 8211331, never prints participant IDs, individual
+rows, or small (< 5) sub-counts (including derivable per-set error sub-counts). Zero
+hardcoded results.
 
 Usage:
   OMP_NUM_THREADS=1 python aralongcov-2024-iscience-luminex-batch/reproduce.py
@@ -56,33 +57,25 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold, cross_val_predict
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
+from statsmodels.stats.multitest import multipletests
+from statsmodels.stats.proportion import proportion_confint
 
 warnings.filterwarnings("ignore")
 
 ZENODO_8211331_URL = (
     "https://zenodo.org/api/records/8211331/files/ARALONGCOV_22_english.csv/content"
 )
-ZENODO_18828128_URL = (
-    "https://zenodo.org/api/records/18828128/files/ARALONGCOV_FINAL_21.xlsx/content"
-)
 HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "aralongcov-2024-iscience-luminex-batch"
 
-LUMINEX_CYTOKINES = [
+BEAD_CYTOKINES = [
     "TNF-alpha",
     "IL-6",
     "IL-8",
@@ -95,6 +88,7 @@ LUMINEX_CYTOKINES = [
     "IL-28B",
     "CXCL10",
 ]
+EXCLUDED_BY_PAPER = {"IFN-alpha", "IFN-beta"}
 
 
 def peak_rss_mb() -> float:
@@ -142,33 +136,21 @@ def to_num(s: pd.Series) -> pd.Series:
     return pd.to_numeric(s.astype(str).str.replace(",", ".", regex=False), errors="coerce")
 
 
-def mask_small_cell(count: int) -> str:
-    if 0 < count < 5:
-        return "<5"
-    return str(count)
-
-
-def discover_unsupervised_luminex_grids(df: pd.DataFrame) -> tuple[np.ndarray, int, int]:
-    """
-    Connect two samples whenever they share the exact same non-zero 4-decimal
-    value on any of the 11 Luminex cytokines. Zero diagnosis labels and zero
-    hardcoded standard-curve values are used.
-    """
-    n = len(df)
+def find_shared_value_components(c_mat: np.ndarray) -> list[list[int]]:
+    n = c_mat.shape[0]
     adj: list[set[int]] = [set() for _ in range(n)]
-    val_to_rows: dict[tuple[str, float], list[int]] = {}
-    for cy in LUMINEX_CYTOKINES:
-        vals = np.round(to_num(df[cy]).to_numpy(dtype=float), 4)
-        for idx, x in enumerate(vals):
+    for j in range(c_mat.shape[1]):
+        val_to_rows: dict[float, list[int]] = {}
+        for idx in range(n):
+            x = c_mat[idx, j]
             if np.isfinite(x) and x > 0.0:
-                val_to_rows.setdefault((cy, float(x)), []).append(idx)
-    for rlist in val_to_rows.values():
-        if len(rlist) > 1:
-            for a in rlist:
-                for b in rlist:
-                    if a != b:
-                        adj[a].add(b)
-
+                val_to_rows.setdefault(float(x), []).append(idx)
+        for rlist in val_to_rows.values():
+            if len(rlist) > 1:
+                for a in rlist:
+                    for b in rlist:
+                        if a != b:
+                            adj[a].add(b)
     visited = [False] * n
     comps: list[list[int]] = []
     for i in range(n):
@@ -184,30 +166,87 @@ def discover_unsupervised_luminex_grids(df: pd.DataFrame) -> tuple[np.ndarray, i
                         visited[nb] = True
                         stack.append(nb)
             comps.append(comp)
-
     comps.sort(key=len, reverse=True)
+    return comps
+
+
+def count_shared_nonzero(c_mat: np.ndarray, mask_a: np.ndarray, mask_b: np.ndarray) -> tuple[int, int]:
+    shared_tot = 0
+    union_tot = 0
+    for j in range(c_mat.shape[1]):
+        va = c_mat[mask_a, j]
+        vb = c_mat[mask_b, j]
+        sa = set(va[np.isfinite(va) & (va > 0.0)])
+        sb = set(vb[np.isfinite(vb) & (vb > 0.0)])
+        shared_tot += len(sa & sb)
+        union_tot += len(sa | sb)
+    return shared_tot, union_tot
+
+
+def discover_unsupervised_sets(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, int, int, bool]:
+    """
+    Connect two samples whenever they share the exact same non-zero 4-decimal
+    value on any of the 11 bead-assay cytokines. Zero diagnosis labels and zero
+    hardcoded calibration values are used.
+    """
+    c_mat = np.column_stack([np.round(to_num(df[cy]).to_numpy(dtype=float), 4) for cy in BEAD_CYTOKINES])
+    comps = find_shared_value_components(c_mat)
     if len(comps) < 2:
-        raise RuntimeError(f"Expected 2 giant Luminex grid components, found {len(comps)}")
+        raise RuntimeError(f"Expected 2 disjoint cytokine sets, found {len(comps)}")
 
     il10 = to_num(df["IL-10"]).to_numpy(dtype=float)
     med0 = float(np.nanmedian(il10[comps[0]]))
     med1 = float(np.nanmedian(il10[comps[1]]))
-    g1_idx, g2_idx = (comps[0], comps[1]) if med0 > med1 else (comps[1], comps[0])
+    s1_idx, s2_idx = (comps[0], comps[1]) if med0 > med1 else (comps[1], comps[0])
 
-    grid = np.zeros(n, dtype=int)
-    grid[g1_idx] = 1
-    grid[g2_idx] = 2
+    set_id = np.zeros(len(df), dtype=int)
+    set_id[s1_idx] = 1
+    set_id[s2_idx] = 2
 
-    # Count shared non-zero values between Grid 1 and Grid 2 across all 11 cytokines
-    shared_tot = 0
-    union_tot = 0
-    for cy in LUMINEX_CYTOKINES:
-        vals = np.round(to_num(df[cy]).to_numpy(dtype=float), 4)
-        s1 = set(vals[(grid == 1) & np.isfinite(vals) & (vals > 0.0)])
-        s2 = set(vals[(grid == 2) & np.isfinite(vals) & (vals > 0.0)])
-        shared_tot += len(s1 & s2)
-        union_tot += len(s1 | s2)
-    return grid, shared_tot, union_tot
+    # Leave-one-cytokine-out invariance check
+    loco_identical = True
+    s1_set, s2_set = set(s1_idx), set(s2_idx)
+    for j in range(c_mat.shape[1]):
+        cs = find_shared_value_components(np.delete(c_mat, j, axis=1))
+        a, b = set(cs[0]), set(cs[1])
+        if not ((a == s1_set and b == s2_set) or (a == s2_set and b == s1_set)):
+            loco_identical = False
+            break
+
+    shared_tot, union_tot = count_shared_nonzero(c_mat, set_id == 1, set_id == 2)
+    return set_id, c_mat, shared_tot, union_tot, loco_identical
+
+
+def hl_diff(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.median(a[:, None] - b[None, :]))
+
+
+def van_elteren_test(v: np.ndarray, strata: np.ndarray, group: np.ndarray) -> tuple[float, float]:
+    """Stratified rank-sum test (van Elteren) across strata."""
+    num = 0.0
+    var = 0.0
+    for st in np.unique(strata):
+        a = v[(strata == st) & (group == 1) & np.isfinite(v)]
+        b = v[(strata == st) & (group == 0) & np.isfinite(v)]
+        n1, n0 = len(a), len(b)
+        n_st = n1 + n0
+        if n1 < 1 or n0 < 1:
+            continue
+        arr = np.concatenate([a, b])
+        ranks = stats.rankdata(arr)
+        _, cnts = np.unique(arr, return_counts=True)
+        tie_corr = float(np.sum(cnts.astype(np.float64) ** 3 - cnts)) / (n_st * (n_st - 1.0)) if n_st > 1 else 0.0
+        u_stat = float(ranks[:n1].sum()) - n1 * (n1 + 1.0) / 2.0
+        var_u = (n1 * n0 / 12.0) * ((n_st + 1.0) - tie_corr)
+        if var_u <= 0.0:
+            continue
+        wt = 1.0 / (n_st + 1.0)
+        num += wt * (u_stat - n1 * n0 / 2.0)
+        var += (wt**2) * var_u
+    if var <= 0.0:
+        return 0.0, 1.0
+    z = num / float(np.sqrt(var))
+    return z, float(2.0 * stats.norm.sf(abs(z)))
 
 
 def build_models() -> dict[str, Pipeline]:
@@ -280,12 +319,14 @@ def eval_repeated_cv(
     X: np.ndarray,
     y: np.ndarray,
     models: dict[str, Pipeline],
-    grid_for_fold_std: np.ndarray | None = None,
+    set_for_fold_std: np.ndarray | None = None,
     il10_col_idx: int = 1,
 ) -> list[dict]:
     """
-    10x5-fold repeated stratified CV. If grid_for_fold_std is passed, standardizes
-    IL-10 within each grid using training-fold statistics only (zero fold leakage).
+    10x5-fold repeated stratified CV. If set_for_fold_std is passed, standardizes
+    IL-10 within each set using training-fold statistics only (zero fold leakage;
+    note that within-set standardization also removes any real group difference
+    that coincides with set membership).
     """
     rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=42)
     rows = []
@@ -294,12 +335,12 @@ def eval_repeated_cv(
         for tr, te in rskf.split(X, y):
             Xtr = X[tr].copy()
             Xte = X[te].copy()
-            if grid_for_fold_std is not None:
-                gtr = grid_for_fold_std[tr]
-                gte = grid_for_fold_std[te]
-                for gnum in (1, 2):
-                    mtr = (gtr == gnum) & np.isfinite(Xtr[:, il10_col_idx])
-                    mte = (gte == gnum) & np.isfinite(Xte[:, il10_col_idx])
+            if set_for_fold_std is not None:
+                str_tr = set_for_fold_std[tr]
+                str_te = set_for_fold_std[te]
+                for snum in (1, 2):
+                    mtr = (str_tr == snum) & np.isfinite(Xtr[:, il10_col_idx])
+                    mte = (str_te == snum) & np.isfinite(Xte[:, il10_col_idx])
                     med = float(np.median(Xtr[mtr, il10_col_idx]))
                     sd = float(np.std(Xtr[mtr, il10_col_idx])) + 1e-9
                     Xtr[mtr, il10_col_idx] = (Xtr[mtr, il10_col_idx] - med) / sd
@@ -326,285 +367,354 @@ def eval_repeated_cv(
     return rows
 
 
+def within_set_pooled_auc(y_true: np.ndarray, scores: np.ndarray, set_id: np.ndarray) -> float:
+    num = 0.0
+    den = 0.0
+    for snum in (1, 2):
+        m = set_id == snum
+        if m.sum() > 0 and len(np.unique(y_true[m])) == 2:
+            n1 = int((y_true[m] == 1).sum())
+            n0 = int((y_true[m] == 0).sum())
+            wt = n1 * n0 / (n1 + n0)
+            num += wt * float(roc_auc_score(y_true[m], scores[m]))
+            den += wt
+    return num / den if den > 0.0 else float("nan")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Public raw-data audit of Olivan-Blazquez et al. (iScience 2024) & Velez-Santamaria et al. (Sci Rep 2023)."
+        description="Public raw-data audit of Olivan-Blazquez et al. (iScience 2024) on Zenodo 8211331."
     )
     ap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     ap.add_argument("--csv-path", type=Path, default=None, help="Optional local ARALONGCOV_22_english.csv")
-    ap.add_argument("--xlsx-path", type=Path, default=None, help="Optional local ARALONGCOV_FINAL_21.xlsx")
     args = ap.parse_args()
 
     csv_path = fetch_file(ZENODO_8211331_URL, args.cache_dir / "ARALONGCOV_22_english.csv", args.csv_path)
-    xlsx_path = fetch_file(ZENODO_18828128_URL, args.cache_dir / "ARALONGCOV_FINAL_21.xlsx", args.xlsx_path)
-
-    df82_raw = pd.read_csv(csv_path)
-    df21_raw = pd.read_excel(xlsx_path)
-
-    d82 = df82_raw[df82_raw["Group"].notna()].copy().reset_index(drop=True)
-    d21 = df21_raw[df21_raw["Grupo"].notna()].copy().reset_index(drop=True)
-    assert len(d82) == 170 and len(d21) == 170
+    df_raw = pd.read_csv(csv_path)
+    d82 = df_raw[df_raw["Group"].notna()].copy().reset_index(drop=True)
+    assert len(d82) == 170
     y_pcc = (d82["Group"] == "PCC").astype(int).to_numpy()
-    y21 = (d21["Grupo"] == 1).astype(int).to_numpy()
+    rng = np.random.default_rng(42)
 
     # =========================================================================
-    # 1. UNSUPERVISED TWO-GRID LUMINEX DISCOVERY (ZENODO:8211331)
+    # 1. UNSUPERVISED TWO-SET QUANTISED CYTOKINE PARTITION (ZENODO:8211331)
     # =========================================================================
-    print("=" * 94)
-    print("1. UNSUPERVISED LUMINEX TWO-GRID PARTITION (ZENODO:8211331, PMC11420445 iScience 2024)")
-    print("=" * 94)
-    grid, shared_tot, union_tot = discover_unsupervised_luminex_grids(d82)
-    m_valid = grid > 0
+    print("=" * 96)
+    print("1. UNSUPERVISED TWO-SET QUANTISED CYTOKINE PARTITION (ZENODO:8211331, iScience 2024)")
+    print("=" * 96)
+    set_id, c_mat, shared_tot, union_tot, loco_same = discover_unsupervised_sets(d82)
+    m_valid = set_id > 0
+    valid_idx = np.where(m_valid)[0]
     n_valid = int(m_valid.sum())
-    n_g1 = int((grid == 1).sum())
-    n_g2 = int((grid == 2).sum())
-    g1_pcc = int(((grid == 1) & (y_pcc == 1)).sum())
-    g1_rec = int(((grid == 1) & (y_pcc == 0)).sum())
-    g2_pcc = int(((grid == 2) & (y_pcc == 1)).sum())
-    g2_rec = int(((grid == 2) & (y_pcc == 0)).sum())
-    odds_ratio, p_grid_fish = stats.fisher_exact([[g1_pcc, g1_rec], [g2_pcc, g2_rec]])
+    n_s1 = int((set_id == 1).sum())
+    n_s2 = int((set_id == 2).sum())
+    s1_pcc = int(((set_id == 1) & (y_pcc == 1)).sum())
+    s1_rec = int(((set_id == 1) & (y_pcc == 0)).sum())
+    s2_pcc = int(((set_id == 2) & (y_pcc == 1)).sum())
+    s2_rec = int(((set_id == 2) & (y_pcc == 0)).sum())
 
-    il10 = to_num(d82["IL-10"]).to_numpy(dtype=float)
-    step_info = {}
-    for gnum in (1, 2):
-        u = np.sort(np.unique(np.round(il10[(grid == gnum) & np.isfinite(il10) & (il10 > 0)], 4)))
-        diffs = np.diff(u)
-        step_info[gnum] = (len(u), float(np.median(np.sort(diffs)[:5])))
+    tab = [[s1_pcc, s1_rec], [s2_pcc, s2_rec]]
+    odds_ratio_sample, p_set_fish = stats.fisher_exact(tab)
+    or_ci = stats.contingency.odds_ratio(tab).confidence_interval()
 
-    print(f"Non-missing Luminex samples: {n_valid} / {len(d82)} (0 mixed samples across all 11 cytokines)")
-    print(f"Shared non-zero numeric values between Grid 1 and Grid 2 (all 11 cytokines): {shared_tot} / {union_tot}")
-    print(f"  Grid 1 (n = {n_g1}): {g1_pcc} Long COVID (PCC) vs {g1_rec} Recovered | IL-10 step ~{step_info[1][1]:.4f} pg/mL ({step_info[1][0]} unique non-zero levels)")
-    print(f"  Grid 2 (n = {n_g2}): {g2_pcc} Long COVID (PCC) vs {g2_rec} Recovered | IL-10 step ~{step_info[2][1]:.4f} pg/mL ({step_info[2][0]} unique non-zero levels)")
-    print(f"  Exact Fisher test (Grid x Group): OR = {odds_ratio:.1f}, p = {p_grid_fish:.2e}")
+    # Chance overlap benchmark: diagnosis split, 500 random 82/87 splits, and column-shuffled control
+    diag_shared, _ = count_shared_nonzero(c_mat, m_valid & (y_pcc == 1), m_valid & (y_pcc == 0))
+    rand_shared = []
+    for _ in range(500):
+        perm = rng.permutation(valid_idx)
+        ma = np.zeros(len(d82), dtype=bool)
+        mb = np.zeros(len(d82), dtype=bool)
+        ma[perm[:n_s1]] = True
+        mb[perm[n_s1:]] = True
+        sh, _ = count_shared_nonzero(c_mat, ma, mb)
+        rand_shared.append(sh)
+    shuf_largest = []
+    for _ in range(50):
+        m_shuf = c_mat[valid_idx].copy()
+        for j in range(m_shuf.shape[1]):
+            rng.shuffle(m_shuf[:, j])
+        shuf_largest.append(len(find_shared_value_components(m_shuf)[0]))
+
+    # Step-size ratios across all 11 cytokines (9 analysed + 2 excluded by paper)
+    step_ratios = []
+    il10_step_ratio = 0.0
+    il10_med_ratio = 0.0
+    il10_steps = {}
+    for j, cy in enumerate(BEAD_CYTOKINES):
+        v1 = np.sort(np.unique(c_mat[(set_id == 1) & np.isfinite(c_mat[:, j]) & (c_mat[:, j] > 0.0), j]))
+        v2 = np.sort(np.unique(c_mat[(set_id == 2) & np.isfinite(c_mat[:, j]) & (c_mat[:, j] > 0.0), j]))
+        d1, d2 = np.diff(v1), np.diff(v2)
+        st1 = float(np.median(np.sort(d1)[: max(3, len(d1) // 4)]))
+        st2 = float(np.median(np.sort(d2)[: max(3, len(d2) // 4)]))
+        ratio = st1 / st2
+        step_ratios.append((cy, st1, st2, ratio))
+        if cy == "IL-10":
+            il10_steps = {1: (len(v1), st1), 2: (len(v2), st2)}
+            il10_step_ratio = ratio
+            il10_med_ratio = float(np.nanmedian(c_mat[set_id == 1, j]) / np.nanmedian(c_mat[set_id == 2, j]))
+
+    min_sr = min(r[3] for r in step_ratios)
+    max_sr = max(r[3] for r in step_ratios)
+    print(f"Samples with bead-assay cytokine values: {n_valid} / {len(d82)} (11 cytokines: 9 analysed by paper + 2 excluded)")
+    print(f"Connected components by shared exact non-zero values: Set 1 (n={n_s1}) and Set 2 (n={n_s2}); leave-one-cytokine-out identical={loco_same}")
+    print(f"Shared distinct non-zero values (out of {union_tot}): Set 1 vs Set 2 = {shared_tot} | Diagnosis split = {diag_shared} | Random {n_s1}/{n_s2} splits median = {np.median(rand_shared):.1f}")
+    print(f"Column-shuffled control (50 draws): largest component = {min(shuf_largest)}–{max(shuf_largest)} / {n_valid} (single block)")
+    print(f"  Set 1 (n={n_s1}): {s1_pcc} Long COVID (PCC) vs {s1_rec} Recovered | IL-10 step ~{il10_steps[1][1]:.4f} pg/mL ({il10_steps[1][0]} levels)")
+    print(f"  Set 2 (n={n_s2}): {s2_pcc} Long COVID (PCC) vs {s2_rec} Recovered | IL-10 step ~{il10_steps[2][1]:.4f} pg/mL ({il10_steps[2][0]} levels)")
+    print(f"  Exact Fisher test (Set x Group): sample OR = {odds_ratio_sample:.1f} (exact 95% CI {or_ci.low:.1f}–{or_ci.high:.1f}), p = {p_set_fish:.2e}")
+    print(f"  Step-size ratio range across all 11 cytokines: {min_sr:.2f}x–{max_sr:.2f}x (IL-10 step ratio {il10_step_ratio:.2f}x vs median ratio {il10_med_ratio:.2f}x)")
 
     # =========================================================================
-    # 2. WITHIN-GRID TESTS & GRID-ADJUSTED RANK REGRESSION (ALL 11 LUMINEX + 5 NON-LUMINEX)
+    # 2. WITHIN-SET & SET-ADJUSTED CYTOKINES + NON-BEAD VARIABLE SHIFT SCREEN
     # =========================================================================
-    print("\n" + "=" * 94)
-    print("2. WITHIN-GRID MEDIANS AND GRID-ADJUSTED RANK REGRESSION (rank(Y) ~ PCC + Grid, n <= 169)")
-    print("=" * 94)
+    print("\n" + "=" * 96)
+    print("2. WITHIN-SET TESTS, SET-ADJUSTED RANK REGRESSION & NON-BEAD SET-SHIFT SCREEN")
+    print("=" * 96)
     col_antithromb = next(c for c in d82.columns if "antithrombin" in c.lower())
     col_igfbp3 = next(c for c in d82.columns if "igf" in c.lower())
-    targets = [(cy, cy, "Luminex") for cy in LUMINEX_CYTOKINES] + [
+    targets = [(cy, cy, "Bead_Excl" if cy in EXCLUDED_BY_PAPER else "Bead_Analysed") for cy in BEAD_CYTOKINES] + [
         ("aGAD", "αGAD", "Hospital_Immuno"),
         ("K+", "K", "Hospital_Biochem"),
         ("CD56-CD16bright", "CD56-CD16bright among CD56- cells, %", "Flow_Cytometry"),
         ("Antithrombin III", col_antithromb, "Hospital_Coag"),
         ("IGFBP3", col_igfbp3, "Hospital_Immuno"),
     ]
-    pl_bin = (grid == 1).astype(int)
-    n_lum_pos_adj = 0
+    pl_bin = (set_id == 1).astype(int)
+    n_bead_pos_adj = 0
+    n_analysed_unadj_ns = 0
     print(
-        f"{'Marker':17s} | {'Platform':15s} | {'Unadj MWU p':>11s} | "
-        f"{'Grid1 Med (P vs R, p)':>25s} | {'Grid2 Med (P vs R, p)':>25s} | "
-        f"{'Adj PCC p':>9s} | {'Grid p':>9s} | {'Shared':>7s}"
+        f"{'Marker':17s} | {'Assay':15s} | {'Unadj MWU p':>11s} | "
+        f"{'Set1 Med (P vs R, p)':>25s} | {'Set2 Med (P vs R, p)':>25s} | "
+        f"{'Adj PCC p':>9s} | {'Set p':>9s} | {'Shared':>7s}"
     )
-    print("-" * 134)
+    print("-" * 136)
     for lbl, col, plat in targets:
         v = to_num(d82[col]).to_numpy(dtype=float)
         p_mwu_all = float(stats.mannwhitneyu(v[(y_pcc == 1) & np.isfinite(v)], v[(y_pcc == 0) & np.isfinite(v)]).pvalue)
-        g1p = v[(grid == 1) & (y_pcc == 1) & np.isfinite(v)]
-        g1r = v[(grid == 1) & (y_pcc == 0) & np.isfinite(v)]
-        g2p = v[(grid == 2) & (y_pcc == 1) & np.isfinite(v)]
-        g2r = v[(grid == 2) & (y_pcc == 0) & np.isfinite(v)]
-        p_g1 = float(stats.mannwhitneyu(g1p, g1r).pvalue)
-        p_g2 = float(stats.mannwhitneyu(g2p, g2r).pvalue)
+        if plat == "Bead_Analysed" and p_mwu_all > 0.05:
+            n_analysed_unadj_ns += 1
+        s1p = v[(set_id == 1) & (y_pcc == 1) & np.isfinite(v)]
+        s1r = v[(set_id == 1) & (y_pcc == 0) & np.isfinite(v)]
+        s2p = v[(set_id == 2) & (y_pcc == 1) & np.isfinite(v)]
+        s2r = v[(set_id == 2) & (y_pcc == 0) & np.isfinite(v)]
+        p_s1 = float(stats.mannwhitneyu(s1p, s1r).pvalue)
+        p_s2 = float(stats.mannwhitneyu(s2p, s2r).pvalue)
 
         mk = m_valid & np.isfinite(v)
         rk = stats.rankdata(v[mk])
         fit_adj = sm.OLS(rk, sm.add_constant(np.column_stack([y_pcc[mk], pl_bin[mk]]))).fit()
         p_adj_pcc = float(fit_adj.pvalues[1])
         beta_adj_pcc = float(fit_adj.params[1])
-        p_adj_grid = float(fit_adj.pvalues[2])
-        if plat == "Luminex" and p_adj_pcc < 0.05 and beta_adj_pcc > 0:
-            n_lum_pos_adj += 1
+        p_adj_set = float(fit_adj.pvalues[2])
+        if plat.startswith("Bead_") and p_adj_pcc < 0.05 and beta_adj_pcc > 0:
+            n_bead_pos_adj += 1
 
-        s1 = set(np.round(v[(grid == 1) & np.isfinite(v) & (v > 0.0)], 4))
-        s2 = set(np.round(v[(grid == 2) & np.isfinite(v) & (v > 0.0)], 4))
-        sh_str = f"{len(s1 & s2)}/{len(s1 | s2)}"
-        g1_str = f"{np.median(g1p):.3f} vs {np.median(g1r):.3f} ({p_g1:.3f})"
-        g2_str = f"{np.median(g2p):.3f} vs {np.median(g2r):.3f} ({p_g2:.3f})"
+        u1 = set(np.round(v[(set_id == 1) & np.isfinite(v) & (v > 0.0)], 4))
+        u2 = set(np.round(v[(set_id == 2) & np.isfinite(v) & (v > 0.0)], 4))
+        sh_str = f"{len(u1 & u2)}/{len(u1 | u2)}"
+        s1_str = f"{np.median(s1p):.3f} vs {np.median(s1r):.3f} ({p_s1:.3f})"
+        s2_str = f"{np.median(s2p):.3f} vs {np.median(s2r):.3f} ({p_s2:.3f})"
         dir_tag = "↓" if (p_adj_pcc < 0.05 and beta_adj_pcc < 0) else ""
         print(
             f"{lbl:17s} | {plat:15s} | {p_mwu_all:11.2e} | "
-            f"{g1_str:>25s} | {g2_str:>25s} | {p_adj_pcc:8.4f}{dir_tag:1s} | {p_adj_grid:9.2e} | {sh_str:>7s}"
+            f"{s1_str:>25s} | {s2_str:>25s} | {p_adj_pcc:8.4f}{dir_tag:1s} | {p_adj_set:9.2e} | {sh_str:>7s}"
         )
-    print(f"Luminex cytokines remaining significantly HIGHER in Long COVID after grid adjustment: {n_lum_pos_adj} / {len(LUMINEX_CYTOKINES)}")
+    print(f"Bead-assay cytokines higher in Long COVID after set adjustment: {n_bead_pos_adj} / {len(BEAD_CYTOKINES)}")
+    print(f"Analysed cytokines (of 9) already unadjusted p > 0.05 in Zenodo 8211331: {n_analysed_unadj_ns} / 9")
 
-    # =========================================================================
-    # 3. CLASSIFIER STRESS-TEST (10x5-FOLD REPEATED STRATIFIED CV ACROSS 9 MODELS)
-    # =========================================================================
-    print("\n" + "=" * 94)
-    print("3. PMC11420445 CLASSIFIER AUDIT (PURE GRID RULE, OOF ERRORS, & 10x5-FOLD CV ACROSS 9 MODELS)")
-    print("=" * 94)
-    # Pure unsupervised grid rule (zero biology)
-    pred_grid_169 = (grid[m_valid] == 1).astype(int)
-    tn_g, fp_g, fn_g, tp_g = confusion_matrix(y_pcc[m_valid], pred_grid_169).ravel()
-    acc_g169 = accuracy_score(y_pcc[m_valid], pred_grid_169) * 100.0
-    pred_grid_170 = (grid == 1).astype(int)
-    acc_g170 = accuracy_score(y_pcc, pred_grid_170) * 100.0
+    # IL-10 Hodges-Lehmann crude vs pooled within-set shift (2,000 stratified bootstrap draws)
+    il10 = to_num(d82["IL-10"]).to_numpy(dtype=float)
+    il8 = to_num(d82["IL-8"]).to_numpy(dtype=float)
+    idx_s1p = np.where((set_id == 1) & (y_pcc == 1) & np.isfinite(il10))[0]
+    idx_s1r = np.where((set_id == 1) & (y_pcc == 0) & np.isfinite(il10))[0]
+    idx_s2p = np.where((set_id == 2) & (y_pcc == 1) & np.isfinite(il10))[0]
+    idx_s2r = np.where((set_id == 2) & (y_pcc == 0) & np.isfinite(il10))[0]
+    w1 = len(idx_s1p) * len(idx_s1r) / (len(idx_s1p) + len(idx_s1r))
+    w2 = len(idx_s2p) * len(idx_s2r) / (len(idx_s2p) + len(idx_s2r))
+
+    crude_hl = hl_diff(il10[np.concatenate([idx_s1p, idx_s2p])], il10[np.concatenate([idx_s1r, idx_s2r])])
+    pool_hl = (w1 * hl_diff(il10[idx_s1p], il10[idx_s1r]) + w2 * hl_diff(il10[idx_s2p], il10[idx_s2r])) / (w1 + w2)
+
+    auc8_s1 = stats.mannwhitneyu(il8[idx_s1p], il8[idx_s1r]).statistic / (len(idx_s1p) * len(idx_s1r))
+    auc8_s2 = stats.mannwhitneyu(il8[idx_s2p], il8[idx_s2r]).statistic / (len(idx_s2p) * len(idx_s2r))
+    auc8_pool = (w1 * auc8_s1 + w2 * auc8_s2) / (w1 + w2)
+    _, p_il8_ve = van_elteren_test(il8[m_valid], set_id[m_valid], y_pcc[m_valid])
+
+    bs_crude, bs_pool, bs_auc8 = [], [], []
+    for _ in range(2000):
+        b1p = rng.choice(idx_s1p, size=len(idx_s1p), replace=True)
+        b1r = rng.choice(idx_s1r, size=len(idx_s1r), replace=True)
+        b2p = rng.choice(idx_s2p, size=len(idx_s2p), replace=True)
+        b2r = rng.choice(idx_s2r, size=len(idx_s2r), replace=True)
+        bs_crude.append(hl_diff(np.concatenate([il10[b1p], il10[b2p]]), np.concatenate([il10[b1r], il10[b2r]])))
+        bs_pool.append((w1 * hl_diff(il10[b1p], il10[b1r]) + w2 * hl_diff(il10[b2p], il10[b2r])) / (w1 + w2))
+        a1 = stats.mannwhitneyu(il8[b1p], il8[b1r]).statistic / (len(idx_s1p) * len(idx_s1r))
+        a2 = stats.mannwhitneyu(il8[b2p], il8[b2r]).statistic / (len(idx_s2p) * len(idx_s2r))
+        bs_auc8.append((w1 * a1 + w2 * a2) / (w1 + w2))
+
     print(
-        f"Pure Grid-1/Grid-2 rule ALONE (zero biology): n={n_valid} Acc={acc_g169:.2f}% "
-        f"(all 170 Acc={acc_g170:.2f}%, Sens={recall_score(y_pcc[m_valid], pred_grid_169)*100:.2f}%, "
-        f"Spec={recall_score(1-y_pcc[m_valid], 1-pred_grid_169)*100:.2f}%, FN={fn_g}, FP={fp_g}; "
-        f"paper Table 4 MLR: 88.23%, FN=13, FP=6)"
+        f"\nIL-10 Hodges-Lehmann shift: crude = {crude_hl:.2f} pg/mL (95% CI {np.percentile(bs_crude, 2.5):.2f} to {np.percentile(bs_crude, 97.5):.2f}) | "
+        f"pooled within-set = {pool_hl:.2f} pg/mL (95% CI {np.percentile(bs_pool, 2.5):.2f} to {np.percentile(bs_pool, 97.5):.2f})"
+    )
+    print(
+        f"IL-8 lower in patients in both sets: pooled within-set AUC = {auc8_pool:.2f} "
+        f"(95% CI {np.percentile(bs_auc8, 2.5):.2f}–{np.percentile(bs_auc8, 97.5):.2f}), "
+        f"stratified van Elteren p = {p_il8_ve:.4f} (11-test Bonferroni = {min(1.0, p_il8_ve * 11):.4f})"
     )
 
-    feat4_82 = ["αGAD", "IL-10", "K", "CD56-CD16bright among CD56- cells, %"]
-    feat3_82 = ["αGAD", "K", "CD56-CD16bright among CD56- cells, %"]
-    feat4_21 = ["GAD", "IL10", "K", "CD16bright_CD56n_s_CD56n"]
+    # Non-bead numeric screen for set shift given group
+    non_bead_cols = [c for c in d82.columns if c not in ["ID", "Group"] + BEAD_CYTOKINES]
+    nb_res = []
+    for c in non_bead_cols:
+        v = to_num(d82[c]).to_numpy(dtype=float)
+        mk = m_valid & np.isfinite(v)
+        if mk.sum() < 20 or len(np.unique(v[mk])) < 2:
+            continue
+        rk = stats.rankdata(v[mk])
+        fit = sm.OLS(rk, sm.add_constant(np.column_stack([y_pcc[mk], pl_bin[mk]]))).fit()
+        nb_res.append((c, float(fit.pvalues[2])))
+    nb_p = np.array([x[1] for x in nb_res])
+    nb_q = multipletests(nb_p, method="fdr_bh")[1]
+    nb_sig = [(c, p, q) for (c, p), q in sorted(zip(nb_res, nb_q), key=lambda z: z[0][1]) if q < 0.05]
+    print(
+        f"Non-bead numeric variables set shift given group ({len(nb_res)} tested): "
+        f"{int((nb_p < 0.05).sum())} at p < 0.05 (~{0.05 * len(nb_res):.1f} expected), "
+        f"{len(nb_sig)} at 5% BH-FDR ({', '.join(f'{c} p={p:.2e} q={q:.3f}' for c, p, q in nb_sig)})"
+    )
 
-    X82_4 = d82[feat4_82].apply(to_num).to_numpy(dtype=float)
-    X82_3 = d82[feat3_82].apply(to_num).to_numpy(dtype=float)
-    X21_4 = d21[feat4_21].apply(to_num).to_numpy(dtype=float)
-    cc_mask = ~np.isnan(X82_4).any(axis=1)
+    # =========================================================================
+    # 3. CLASSIFIER STRESS-TEST (WHOLE-SAMPLE ACCURACY, 9 MODELS, IN-FOLD & SHUFFLE)
+    # =========================================================================
+    print("\n" + "=" * 96)
+    print("3. CLASSIFIER AUDIT (WHOLE-SAMPLE ACCURACY ONLY — ZERO SMALL SUB-COUNTS)")
+    print("=" * 96)
+    pred_set_169 = (set_id[m_valid] == 1).astype(int)
+    n_correct_169 = int((pred_set_169 == y_pcc[m_valid]).sum())
+    acc_s169 = 100.0 * n_correct_169 / n_valid
+    ci_lo, ci_hi = proportion_confint(n_correct_169, n_valid, method="wilson")
+    print(
+        f"Set membership alone (n={n_valid}): Acc = {acc_s169:.1f}% (95% CI {ci_lo * 100:.1f}%–{ci_hi * 100:.1f}%; "
+        f"paper Table 4 MLR: 88.2%)"
+    )
+
+    feat4 = ["αGAD", "IL-10", "K", "CD56-CD16bright among CD56- cells, %"]
+    feat3 = ["αGAD", "K", "CD56-CD16bright among CD56- cells, %"]
+    X4 = d82[feat4].apply(to_num).to_numpy(dtype=float)
+    X3 = d82[feat3].apply(to_num).to_numpy(dtype=float)
+    cc_mask = ~np.isnan(X4).any(axis=1)
 
     models = build_models()
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    oof_pred = cross_val_predict(models["LogReg_weakReg_scaled"], X82_4, y_pcc, cv=skf)
-    tn_o, fp_o, fn_o, tp_o = confusion_matrix(y_pcc, oof_pred).ravel()
-    fn_mask = (y_pcc == 1) & (oof_pred == 0)
-    fp_mask = (y_pcc == 0) & (oof_pred == 1)
-    pct_fn_g2 = 100.0 * float((grid[fn_mask] == 2).mean())
-    pct_fp_g1 = 100.0 * float((grid[fp_mask] == 1).mean())
-    print(
-        f"OOF 5-fold LogReg (4 published markers, n=170): Acc={(tp_o+tn_o)/170*100:.2f}% "
-        f"(TP={tp_o}, FN={fn_o}, FP={fp_o}, TN={tn_o}) | "
-        f"{pct_fn_g2:.1f}% of false negatives are Grid-2 patients; {pct_fp_g1:.1f}% ({int((grid[fp_mask]==1).sum())}/{int(fp_mask.sum())}) of false positives are Grid-1 controls"
-    )
-
     eval_specs = [
-        ("4 published markers (n=170)", X82_4, y_pcc, None),
-        (f"4 published markers complete cases (n={int(cc_mask.sum())})", X82_4[cc_mask], y_pcc[cc_mask], None),
-        ("IL-10 alone (n=170)", X82_4[:, [1]], y_pcc, None),
-        ("3 non-Luminex markers: aGAD, K+, CD56-CD16bright (n=170)", X82_3, y_pcc, None),
-        ("4 markers with fold-safe within-grid z-scored IL-10 (n=170)", X82_4, y_pcc, grid),
-        ("Companion ZENODO:18828128 4 markers [shifted IL10] (n=170)", X21_4, y21, None),
+        ("4 published markers (n=170)", X4, y_pcc, None),
+        (f"4 published markers complete cases (n={int(cc_mask.sum())})", X4[cc_mask], y_pcc[cc_mask], None),
+        ("IL-10 alone (n=170)", X4[:, [1]], y_pcc, None),
+        ("3 non-bead markers: aGAD, K+, CD56-CD16bright (n=170)", X3, y_pcc, None),
+        ("4 markers + fold-safe within-set standardized IL-10 (n=170)", X4, y_pcc, set_id),
     ]
-    for label, Xm, ym, g_arr in eval_specs:
-        res = eval_repeated_cv(Xm, ym, models, grid_for_fold_std=g_arr)
+    for label, Xm, ym, s_arr in eval_specs:
+        res = eval_repeated_cv(Xm, ym, models, set_for_fold_std=s_arr)
         accs = [r["acc_mean"] for r in res]
         aucs = [r["auc_mean"] for r in res]
         lr_l2 = next(r for r in res if r["model"] == "LogReg_L2_scaled")
         lr_wk = next(r for r in res if r["model"] == "LogReg_weakReg_scaled")
         rf = next(r for r in res if r["model"] == "RF_200")
         print(f"\n  [{label}]")
+        print(f"    Range across 9 models: Acc = {min(accs):.1f}%–{max(accs):.1f}%, AUC = {min(aucs):.3f}–{max(aucs):.3f}")
         print(
-            f"    Range across 9 models: Acc = {min(accs):.2f}%–{max(accs):.2f}%, "
-            f"AUC = {min(aucs):.3f}–{max(aucs):.3f}"
-        )
-        print(
-            f"    LogReg(L2)={lr_l2['acc_mean']:.2f}% (AUC {lr_l2['auc_mean']:.3f}) | "
-            f"LogReg(weak)={lr_wk['acc_mean']:.2f}% (AUC {lr_wk['auc_mean']:.3f}) | "
-            f"RF={rf['acc_mean']:.2f}% (AUC {rf['auc_mean']:.3f})"
+            f"    LogReg(L2)={lr_l2['acc_mean']:.1f}% (AUC {lr_l2['auc_mean']:.3f}) | "
+            f"LogReg(weak)={lr_wk['acc_mean']:.1f}% (AUC {lr_wk['auc_mean']:.3f}) | "
+            f"RF={rf['acc_mean']:.1f}% (AUC {rf['auc_mean']:.3f})"
         )
 
-    # 200-permutation null check on 3 non-Luminex markers
-    rng = np.random.default_rng(42)
+    # 3 non-bead markers: 5-fold perm null, within-set AUC, and in-fold re-selected top 3 non-bead markers
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=42)
     pipe_base = models["LogReg_L2_scaled"]
-    obs_prob_3 = cross_val_predict(pipe_base, X82_3, y_pcc, cv=skf, method="predict_proba")[:, 1]
+    obs_prob_3 = cross_val_predict(pipe_base, X3, y_pcc, cv=skf, method="predict_proba")[:, 1]
     obs_auc_3 = float(roc_auc_score(y_pcc, obs_prob_3))
     null_aucs = []
     for _ in range(200):
         yp = rng.permutation(y_pcc)
-        pr = cross_val_predict(pipe_base, X82_3, yp, cv=skf, method="predict_proba")[:, 1]
+        pr = cross_val_predict(pipe_base, X3, yp, cv=skf, method="predict_proba")[:, 1]
         null_aucs.append(float(roc_auc_score(yp, pr)))
     p_perm = (int(np.sum(np.array(null_aucs) >= obs_auc_3)) + 1) / 201.0
-    print(
-        f"\n  3 non-Luminex markers 5-fold CV AUC = {obs_auc_3:.3f} vs 200-permutation null mean "
-        f"{np.mean(null_aucs):.3f} (95th pct {np.quantile(null_aucs, 0.95):.3f}, perm p = {p_perm:.4f})"
-    )
 
-    # Clinical normal-range check (privacy-safe: suppresses any 0 < count < 5 as '<5')
-    gad = to_num(d82["αGAD"]).to_numpy(dtype=float)
-    k_val = to_num(d82["K"]).to_numpy(dtype=float)
-    gad_p_hi = int(((gad >= 17.0) & (y_pcc == 1)).sum())
-    gad_r_hi = int(((gad >= 17.0) & (y_pcc == 0)).sum())
-    gad_p_n = int((np.isfinite(gad) & (y_pcc == 1)).sum())
-    gad_r_n = int((np.isfinite(gad) & (y_pcc == 0)).sum())
-    _, p_gad_cut = stats.fisher_exact([[gad_p_hi, gad_p_n - gad_p_hi], [gad_r_hi, gad_r_n - gad_r_hi]])
-    k_p_lo = int(((k_val < 3.5) & (y_pcc == 1)).sum())
-    k_r_lo = int(((k_val < 3.5) & (y_pcc == 0)).sum())
-    k_hi_all = int((k_val > 5.1).sum())
-    print("\n  Clinical reference-range check (small non-zero cells < 5 suppressed):")
+    # Within-set AUC for paper's 3 non-bead markers
+    ws_aucs_3 = []
+    for tr, te in rskf.split(X3, y_pcc):
+        pipe_base.fit(X3[tr], y_pcc[tr])
+        pr = pipe_base.predict_proba(X3[te])[:, 1]
+        ws = within_set_pooled_auc(y_pcc[te], pr, set_id[te])
+        if np.isfinite(ws):
+            ws_aucs_3.append(ws)
+
+    # In-fold re-selection of top 3 non-bead numeric markers (excluding elapsed months)
+    nb_cand_cols = [c for c, _ in nb_res if "months elapsed" not in c.lower()]
+    X_nb = np.column_stack([to_num(d82[c]).to_numpy(dtype=float) for c in nb_cand_cols])
+    sel_all_aucs, sel_ws_aucs = [], []
+    for tr, te in rskf.split(X_nb, y_pcc):
+        ps = np.ones(X_nb.shape[1])
+        for j in range(X_nb.shape[1]):
+            a = X_nb[tr, j][(y_pcc[tr] == 1) & np.isfinite(X_nb[tr, j])]
+            b = X_nb[tr, j][(y_pcc[tr] == 0) & np.isfinite(X_nb[tr, j])]
+            if len(a) >= 5 and len(b) >= 5:
+                ps[j] = stats.mannwhitneyu(a, b).pvalue
+        top3 = np.argsort(ps)[:3]
+        pipe_base.fit(X_nb[tr][:, top3], y_pcc[tr])
+        pr = pipe_base.predict_proba(X_nb[te][:, top3])[:, 1]
+        sel_all_aucs.append(float(roc_auc_score(y_pcc[te], pr)))
+        ws = within_set_pooled_auc(y_pcc[te], pr, set_id[te])
+        if np.isfinite(ws):
+            sel_ws_aucs.append(ws)
+
+    # Shuffled-label pre-CV top-4 selection across all numeric markers (#2479)
+    all_cand_cols = nb_cand_cols + BEAD_CYTOKINES
+    X_all = np.column_stack([to_num(d82[c]).to_numpy(dtype=float) for c in all_cand_cols])
+    shuf_accs = []
+    for _ in range(100):
+        yp = rng.permutation(y_pcc)
+        ps = np.ones(X_all.shape[1])
+        for j in range(X_all.shape[1]):
+            a = X_all[(yp == 1) & np.isfinite(X_all[:, j]), j]
+            b = X_all[(yp == 0) & np.isfinite(X_all[:, j]), j]
+            if len(a) >= 5 and len(b) >= 5:
+                ps[j] = stats.mannwhitneyu(a, b).pvalue
+        top4 = np.argsort(ps)[:4]
+        preds = np.zeros(len(yp), dtype=int)
+        for tr, te in skf.split(X_all[:, top4], yp):
+            pipe_base.fit(X_all[tr][:, top4], yp[tr])
+            preds[te] = pipe_base.predict(X_all[te][:, top4])
+        shuf_accs.append(100.0 * accuracy_score(yp, preds))
+
     print(
-        f"    aGAD >= 17 U/mL : PCC = {mask_small_cell(gad_p_hi)}/{gad_p_n} "
-        f"vs Recovered = {mask_small_cell(gad_r_hi)}/{gad_r_n} (Fisher p = {p_gad_cut:.4f})"
+        f"\n  3 non-bead markers (LogReg L2): 5-fold CV AUC = {obs_auc_3:.3f} vs 200-perm null {np.mean(null_aucs):.3f} "
+        f"(p = {p_perm:.4f}) | 10x5 CV within-set AUC = {np.mean(ws_aucs_3):.3f}"
     )
     print(
-        f"    K+ < 3.5 mEq/L  : PCC = {mask_small_cell(k_p_lo)}/85 "
-        f"vs Recovered = {mask_small_cell(k_r_lo)}/85 | K+ > 5.1 mEq/L overall = {mask_small_cell(k_hi_all)}"
+        f"  In-fold re-selected top 3 of {len(nb_cand_cols)} non-bead markers (10x5 CV): "
+        f"overall AUC = {np.mean(sel_all_aucs):.3f}, within-set AUC = {np.mean(sel_ws_aucs):.3f}"
+    )
+    print(
+        f"  Pre-CV top-4 of {len(all_cand_cols)} markers on 100 shuffled labels (5-fold CV): "
+        f"mean Acc = {np.mean(shuf_accs):.1f}% (95th pct = {np.percentile(shuf_accs, 95):.1f}%)"
     )
 
     # =========================================================================
-    # 4. COMPANION PMC10645778 (Sci Rep 2023) & ZENODO:18828128 CHECKS
+    # 4. COMPANION PMC10645778 PRINTED-TABLE ALGEBRAIC CHECKS (NO EXTERNAL FILE)
     # =========================================================================
-    print("\n" + "=" * 94)
-    print("4. COMPANION FILE ZENODO:18828128 (PMC10645778 Sci Rep 2023): COLUMN SHIFT, SPSS ERRORS & GOVERNANCE")
-    print("=" * 94)
-    # 4a. 3-block SPSS column shift verification
-    shift_counts = {}
-    for col in ("IFNgamma", "IFNgamma_desplazada", "VAR00003", "IL10"):
-        if col in d21.columns:
-            v21 = to_num(d21[col]).to_numpy(dtype=float)
-            shift_counts[col] = int((np.isfinite(il10) & np.isfinite(v21) & (np.abs(il10 - v21) < 1e-3)).sum())
-    tot_shift = shift_counts.get("IFNgamma", 0) + shift_counts.get("IFNgamma_desplazada", 0) + shift_counts.get("VAR00003", 0)
-    print(
-        f"  SPSS cytokine column shift in ZENODO:18828128: ZENODO:8211331 IL-10 matches "
-        f"IFNgamma ({shift_counts.get('IFNgamma', 0)}), IFNgamma_desplazada ({shift_counts.get('IFNgamma_desplazada', 0)}), "
-        f"VAR00003 ({shift_counts.get('VAR00003', 0)}) [total {tot_shift} shifted rows] vs IL10 ({shift_counts.get('IL10', 0)} matches)"
-    )
-
-    # 4b. Table 4 Levene's variance-test vs bilateral t-test p-values
-    print("\n  PMC10645778 Table 4 (SPSS Levene's variance-test Sig. printed as bilateral t-test p-value):")
-    for label, col, pub_t, pub_p in [
-        ("Current fatigue (fss_Total)", "fss_Total", 13.89, 0.066),
-        ("CFS criteria (Fatiga_Cronica_SumaCriterios)", "Fatiga_Cronica_SumaCriterios", 19.60, 0.031),
-    ]:
-        v = to_num(d21[col])
-        x0 = v[d21["Grupo"] == 0].dropna()
-        x1 = v[d21["Grupo"] == 1].dropna()
-        t_eq, p_eq = stats.ttest_ind(x1, x0, equal_var=True)
-        _, p_neq = stats.ttest_ind(x1, x0, equal_var=False)
-        f_lev, p_lev = stats.levene(x0, x1, center="mean")
-        print(
-            f"    {label}: t={t_eq:.3f} (printed {pub_t:.2f}), Student p={p_eq:.2e} (Welch {p_neq:.2e}) | "
-            f"SPSS Levene(mean) F={f_lev:.4f}, p={p_lev:.4f} (printed 'p-value Bilateral'={pub_p:.3f})"
-        )
-
-    # 4c. Stepwise regression impossible negative ANOVA F(1,166) = -345.081
-    sub_reg = d21[["SF12_Total", "pfcs_Final"]].apply(to_num).dropna()
-    fit_reg = sm.OLS(sub_reg["SF12_Total"], sm.add_constant(sub_reg["pfcs_Final"])).fit()
-    beta_std = float(fit_reg.params["pfcs_Final"] * sub_reg["pfcs_Final"].std() / sub_reg["SF12_Total"].std())
+    print("\n" + "=" * 96)
+    print("4. PRINTED-TABLE CHECKS OF COMPANION PAPER PMC10645778 (PRINTED VALUES ONLY)")
+    print("=" * 96)
+    p_t1 = float(2.0 * stats.t.sf(13.89, df=168))
+    p_t2 = float(2.0 * stats.t.sf(19.60, df=168))
     f_alg = 166.0 * 0.67520 / (1.0 - 0.67520)
-    print(
-        f"\n  PMC10645778 Stepwise ANOVA: printed F(1,166) = -345.081 (mathematically impossible: F = MSR/MSE >= 0)\n"
-        f"    Exact OLS SF12_Total ~ pfcs_Final (n={len(sub_reg)}): F(1,{int(fit_reg.df_resid)}) = +{fit_reg.fvalue:.3f}, "
-        f"R={abs(beta_std):.3f}, R^2={fit_reg.rsquared:.3f}, beta={beta_std:.3f}, p={fit_reg.f_pvalue:.2e} "
-        f"(algebraic from R^2=0.6752, df2=166: +{f_alg:.3f})"
-    )
-
-    # 4d. Table 2 vs prose p-value swap
     ct_emp = np.array([[69, 33], [2, 39], [6, 5], [8, 8]])
     ct_sick = np.array([[55, 73], [19, 4], [11, 8]])
     _, p_emp, _, _ = stats.chi2_contingency(ct_emp, correction=False)
     _, p_sick, _, _ = stats.chi2_contingency(ct_sick, correction=False)
-    print(
-        f"\n  PMC10645778 Table 2 vs Results prose swap: Employment status chi2 p={p_emp:.2e} (<0.001 in Table 2, 0.002 in prose); "
-        f"COVID-19 sick leave chi2 p={p_sick:.5f} (0.002 in Table 2, <0.001 in prose)"
-    )
-
-    # 4e. Aggregate-only governance metadata check (zero dates or IDs printed)
-    has_dob_21 = "Fecha_Nacimiento" in df21_raw.columns
-    n_dob_21 = int(df21_raw["Fecha_Nacimiento"].notna().sum()) if has_dob_21 else 0
-    has_bio_21 = "ID_Biobanco" in df21_raw.columns
-    has_dob_82 = any(c in df82_raw.columns for c in ("Fecha_Nacimiento", "DOB", "Birth"))
-    has_bio_82 = "ID_Biobanco" in df82_raw.columns
-    print(
-        f"\n  Governance metadata (aggregate only; zero values printed): "
-        f"ZENODO:18828128 has Fecha_Nacimiento ({n_dob_21} non-null) and ID_Biobanco={has_bio_21}; "
-        f"ZENODO:8211331 has birth-date column={has_dob_82} and ID_Biobanco={has_bio_82}"
-    )
+    print(f"  Table 4 printed t=13.89 (df=168) -> two-sided p={p_t1:.2e} (printed 0.066); t=19.60 -> p={p_t2:.2e} (printed 0.031)")
+    print(f"  Stepwise ANOVA printed F(1,166) = -345.081 (cannot be negative; algebraic from R^2=0.6752, df=166 -> +{f_alg:.2f})")
+    print(f"  Table 2 printed counts chi2: Employment p={p_emp:.2e} (<0.001), COVID-19 sick leave p={p_sick:.4f} (0.002; swapped in prose)")
 
     print(f"\nPeak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 
