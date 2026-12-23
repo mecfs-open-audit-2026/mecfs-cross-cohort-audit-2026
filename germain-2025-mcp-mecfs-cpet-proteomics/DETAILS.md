@@ -1,6 +1,6 @@
 # Germain et al. (2025, *Mol Cell Proteomics*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from Elsevier Supplementary Data `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` (`DOI 10.1016/j.mcpro.2025.101467`, `PMC12757482`). Zero raw participant or sample IDs are printed; three-way `Phenotype x Sex x Site` and two-way `Sex x Site` cross-tabulations are omitted because one `Phenotype x Sex x Site` cell holds fewer than five participants.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from Elsevier Supplementary Data `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` (`DOI 10.1016/j.mcpro.2025.101467`, `PMC12757482`). Zero raw participant or sample IDs are printed. Some three-way cells are under five, so none are shown (two-way `Sex x Site` counts and per-arm paired counts are also omitted).
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
@@ -27,11 +27,11 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 - **Aggregate cohort counts (all printed cells `>= 9`):** `132` participants total (`79` ME/CFS: `60` female, `19` male; `53` sedentary HC: `36` female, `17` male). By site: Ithaca (`Site 1`) `31` ME/CFS, `32` HC; Los Angeles (`Site 2`) `27` ME/CFS, `9` HC; NYC (`Site 3`) `21` ME/CFS, `12` HC (`Site x Diagnosis` chi-square `= 6.605, p = 0.0368`).
 - **`PC1` (`39.96%` of centered variance; `4,065 / 7,288` probes with `|r| > 0.50`):** Tracks 20%-dilution mean (`n = 5,476`, `r = -0.9155`), 0.5%-dilution mean (`n = 994`, `r = +0.6683`), overall sample mean (`r = -0.7602`), and 11-gene red-cell/hemolysis score (`r = +0.4682`). Varies strongly across sites (`Type II ANOVA Site p = 1.46e-12`: Ithaca `-9.90`, LA `+7.53`, NYC `+10.10`), as do red-cell score (`Site p = 1.04e-12`) and 4-gene platelet score (`Site p = 0.0069`). Within-subject longitudinal `PC1` SD across draws varies by site (Kruskal–Wallis `H = 12.65, p = 0.00179`: LA median `27.33` = `2.61x` Ithaca `10.46`; NYC `13.00`).
 - **`PC2` (`12.97%` of variance; `PC1 + PC2 = 52.93%`):** Correlates `r = +0.8852` with the 4-gene platelet score (`PF4`, `PPBP`, `THBS1`, `PDGFB`) and `r = +0.9066` across all 16 platelet probes.
-- **Paired `D2PRE - D1POST` drift (`N = 120` paired participants):** Female ME/CFS (`n = 54`): `dPC1 = -13.76` (`p = 0.0026`); Male HC (`n = 15`): `dPC1 = -20.55` (`p = 0.0233`), `dPC2 = -13.00` (`p = 0.0305`), `dPlt4 = -0.728` (`p = 0.0140`); Female HC (`n = 34`): `dPC1 = -7.52` (`p = 0.2057`); Male ME/CFS (`n = 17`): `dPC1 = +10.73` (`p = 0.2230`).
+- **Paired `D2PRE - D1POST` drift (`N = 120` paired participants overall, covering nearly all of each arm):** Female ME/CFS: `dPC1 = -13.76` (`p = 0.0026`); Male HC: `dPC1 = -20.55` (`p = 0.0233`), `dPC2 = -13.00` (`p = 0.0305`), `dPlt4 = -0.728` (`p = 0.0140`); Female HC: `dPC1 = -7.52` (`p = 0.2057`); Male ME/CFS: `dPC1 = +10.73` (`p = 0.2230`).
 
-## 4. Paired Recovery (`D2PRE - D1POST`, `N = 120`) Across All `7,288` SOMAmers (`BH q < 0.05`)
+## 4. Paired Recovery (`D2PRE - D1POST`, `N = 120` Overall) Across All `7,288` SOMAmers (`BH q < 0.05`)
 
-| Adjustment | `F_CFS` (`54`) | `F_HC` (`34`) | `M_HC` (`15`) | `M_CFS` (`17`) | `TOT_CFS` | `TOT_HC` | `Dx x Time` TOTAL | `Dx x Time` FEMALE | `Dx x Time` MALE | `Dx x Time x Sex` 3-way (`min q`) |
+| Adjustment | `F_CFS` | `F_HC` | `M_HC` | `M_CFS` | `TOT_CFS` | `TOT_HC` | `Dx x Time` TOTAL | `Dx x Time` FEMALE | `Dx x Time` MALE | `Dx x Time x Sex` 3-way (`min q`) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Unadjusted | `3,537` | `5` | `1,838` | `1` | `184` | `101` | `0` | `0` | `1,400` | `2,890` (`0.013`) |
 | `+ Site` | `3,495` | `6` | `2,528` | `1` | `167` | `165` | `0` | `0` | `2,937` | `3,058` (`0.011`) |
@@ -55,4 +55,4 @@ Under `+ dPC1 + dPC2`, shared physiological recovery reaches `min q = 1.22e-17` 
 
 - **Baseline (`D1PRE`) cross-sectional muscle/unloading markers (cohort-weighted OLS):** `ANTXR2` `-0.495 SD` (`p = 0.0035`), `COMP` `-0.512 SD` (`p = 0.0036`), `MYOC` `-0.457 SD` (`p = 0.0088`), `NOTCH3` `-0.476 SD` (`p = 0.0097`), `MYL3` `-0.340 SD` (`p = 0.0480`), `MYBPC1` `-0.263 SD` (`p = 0.138`), `KLHL41` `-0.023 SD` (`p = 0.900`).
 - **Figure 4 GSEA (`mmc3.xlsx`) timepoint `PC1` tracking:** Unadjusted median `log2FC` correlates with `PC1` at `r = +0.531` (`D1PRE`), `+0.589` (`D1POST`), `+0.670` (`D2PRE`), and `+0.600` (`D2POST`), while unadjusted `PC1` group differences shrink after `Site + Sex` adjustment (`D1PRE +6.12 -> +2.13`, `D1POST +6.42 -> +1.16`, `D2PRE +8.87 -> +5.51`, `D2POST +5.99 -> +3.03`).
-- **Exact two-sample noncentral-t `MDE80` (`80%` power, two-sided `alpha = 0.05` / Bonferroni-7,288):** Full cohort (`79 vs 53`) `0.50 SD` / `0.99 SD`; Female (`60 vs 36`) `0.60 SD` / `1.19 SD`; Male (`19 vs 17`) `0.96 SD` / `2.09 SD`; Paired male recovery (`17 vs 15`) `1.03 SD` / `2.27 SD`.
+- **Exact two-sample noncentral-t `MDE80` (`80%` power, two-sided `alpha = 0.05` / Bonferroni-7,288):** Full cohort (`79 vs 53`) `0.50 SD` / `0.99 SD`; Female (`60 vs 36`) `0.60 SD` / `1.19 SD`; Male (`19 vs 17`) `0.96 SD` / `2.09 SD`.

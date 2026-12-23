@@ -29,11 +29,10 @@ Independently recomputes directly from the live public files:
 
 Privacy & scope: Zero raw sample or subject IDs are printed. Because the
 post-exercise female sedentary control cell contains fewer than five
-participants, no exact count for that cell, no sex-by-exercise control cell
-counts or percentages whose subtraction exposes it, and no exact CYSTEAMINE
-simple-effect p/q are printed (only total cohort sizes, overall female shares,
-and a qualitative note on the imputed detection floor). Research use only; not
-clinical advice.
+participants, no exact count or analyte values for that cell, no sex-by-exercise
+control cell counts or percentages whose subtraction exposes it, and no exact
+CYSTEAMINE p/q values are printed (reported only as above 0.3). Research use
+only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python baraniuk-2025-scirep-mecfs-csf-metabolomics/reproduce.py
@@ -235,13 +234,10 @@ def main() -> None:
     n_nonex = int((meta_df["Exercise"] == "nonexercise").sum())
     n_postex = int((meta_df["Exercise"] == "postexercise").sum())
 
-    # Verify small-cell status and CYSTEAMINE floor qualitatively (do NOT print <5 integer count)
+    # Verify small-cell status qualitatively (do NOT print <5 integer count or any values inside that cell)
     f_post_sc_mask = (
         (meta_df["Disease"] == "sc") & (meta_df["Sex"] == "female") & (meta_df["Exercise"] == "postexercise")
     ).values
-    cys_idx = an_names.index("CYSTEAMINE_pos_1")
-    cys_vals = Y_imp[f_post_sc_mask, cys_idx]
-    cys_all_floor = bool(np.std(cys_vals) == 0.0 and np.allclose(cys_vals, np.min(Y_imp[:, cys_idx])))
 
     print(f"Cohort total: N = {len(meta_df)} ({n_me} ME/CFS, {n_sc} SC); Non-exercise total = {n_nonex}, Post-exercise total = {n_postex}")
     print(f"Overall female share: ME/CFS {100*f_me/n_me:.1f}% ({f_me}/{n_me}) vs SC {100*f_sc/n_sc:.1f}% ({f_sc}/{n_sc}); Fisher OR = {or_sex:.2f}, p = {p_sex:.2e}")
@@ -251,11 +247,11 @@ def main() -> None:
         f"{100*frac_neg:.1f}% negative; col means [{col_means.min():.2f}, {col_means.max():.2f}] (med {np.median(col_means):+.3f}); "
         f"col SDs [{col_sds.min():.2f}, {col_sds.max():.2f}] (med {np.median(col_sds):.3f})"
     )
-    print(
-        f"Small-cell privacy check: post-exercise female SC cell has fewer than five participants "
-        f"(n < 5 = {bool(f_post_sc_mask.sum() < 5)}); all participants in that cell sit identically at the "
-        f"CYSTEAMINE imputed detection floor (SD = 0, equals column minimum = {cys_all_floor})."
-    )
+    if int(f_post_sc_mask.sum()) < 5:
+        print(
+            "Small-cell privacy check: the post-exercise female SC cell has fewer than five participants; "
+            "that cell is too small to estimate a within-cell variance, so the simple effect cannot be judged."
+        )
 
     # =========================================================================
     # 3. Cross-analyte BH-FDR across all 446 analytes
@@ -291,6 +287,12 @@ def main() -> None:
         f"  {'Unadjusted t-test (ME vs SC)':34s}: p<0.05={int((p_un<0.05).sum()):3d}, BH q<0.05={int((q_un<0.05).sum()):2d}, "
         f"min q={q_un[best_un]:.4f} ({an_names[best_un]}, g={g_ser:+.3f})"
     )
+    def fmt_min_q(d: dict) -> str:
+        if "CYSTEAMINE" in d["top_analyte"].upper():
+            assert d["min_q"] > 0.3
+            return "above 0.3 (exact q withheld)"
+        return f"= {d['min_q']:.3g} ({d['top_analyte']})"
+
     for lbl, d in [
         ("Additive GLM - Disease", res_add["Disease"]),
         ("Full-factorial EMM - Disease", res_ff["EMM_Disease"]),
@@ -302,7 +304,7 @@ def main() -> None:
     ]:
         print(
             f"  {lbl:34s}: p<0.05={d['p_lt_0.05']:3d}, BH q<0.05={d['q_lt_0.05']:2d}, "
-            f"q<0.10={d['q_lt_0.10']:2d}, min q={d['min_q']:.3g} ({d['top_analyte']})"
+            f"q<0.10={d['q_lt_0.10']:2d}, min q {fmt_min_q(d)}"
         )
 
     for ex_lbl in ["nonexercise", "postexercise"]:
@@ -317,7 +319,7 @@ def main() -> None:
         rs = fit_vec_ols(Y_imp[msk, :], Xd_s, {"Disease": 1}, an_names)["Disease"]
         print(
             f"  {f'Subset {ex_lbl} (n={len(sub_m)})':34s}: p<0.05={rs['p_lt_0.05']:3d}, BH q<0.05={rs['q_lt_0.05']:2d}, "
-            f"q<0.10={rs['q_lt_0.10']:2d}, min q={rs['min_q']:.3g} ({rs['top_analyte']})"
+            f"q<0.10={rs['q_lt_0.10']:2d}, min q {fmt_min_q(rs)}"
         )
 
     diff_ex = Y_imp[meta_df["Exercise"] == "postexercise"].mean(axis=0) - Y_imp[meta_df["Exercise"] == "nonexercise"].mean(axis=0)

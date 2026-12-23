@@ -556,7 +556,7 @@ def audit_gse262861(cache: Path, pools: list[dict], sym_list: list[str], skip_rd
     donors_sorted = sorted(valid_donors)
     d_to_k = {d: k for k, d in enumerate(donors_sorted)}
 
-    print(f"Unique donors in GEO metadata: N = {len(ind_df)} (Fig. 5A printed 4m 13F/12M, 8m 11F/11M, 24m 11F/11M):")
+    print(f"The public deposit lists fewer donors ({len(ind_df)} unique donors total) than the figure legend:")
     print(pd.crosstab(ind_df["long.COVID"], ind_df["Sex"]).to_string())
 
     n_genes = len(sym_list)

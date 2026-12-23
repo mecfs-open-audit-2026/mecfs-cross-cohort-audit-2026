@@ -1,6 +1,6 @@
 # Shahbaz, Osman & Elahi (2026, *Frontiers in Immunology*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from ENA Portal API, NCBI E-utilities (SRA, BioSample, GDS) for `PRJNA1257454`, `PMC12975919` JATS XML (`DOI 10.3389/fimmu.2026.1745933`), and `GEO:GSE270045` (`GSE270045_LC_counts.tsv.gz`). The `123.03 GB` raw FASTQ files are not downloaded because they cannot be externally demultiplexed. Zero raw sequencing-run, BioSample, GEO sample, or participant IDs are hardcoded or printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from ENA Portal API, NCBI E-utilities (SRA, BioSample, GDS) for `PRJNA1257454`, `PMC12975919` JATS XML (`DOI 10.3389/fimmu.2026.1745933`), and `GEO:GSE270045` (`GSE270045_LC_counts.tsv.gz`). The `123.03 GB` raw FASTQ files are not downloaded because they cannot be externally demultiplexed. Zero raw sequencing-run, BioSample, GEO sample, or participant IDs are hardcoded or printed, and no per-group zero-read shares or per-group mean read counts are printed for individual genes.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
@@ -10,7 +10,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Cohort size & covariate modeling | Explicitly discloses female-only cohort, small sample size, and that *"Based on this cohort design and the limited sample size, additional covariate regression using a DESeq2 design formula was not performed"* | `n = 5 vs 5` exact noncentral-t `MDE80`: `2.02 SD` (`alpha = 0.05`), `2.74 SD` (`0.01`), `4.60 SD` (`3.33e-4`), `8.50 SD` (`Bonf-15k`); exact two-sided MWU min `p = 0.00794` | Donor-level power restricted to very large effects; rank tests cannot pass `BH < 0.05` across > 6 tests |
 | Sequencing depth & QC retention | *"approximately 322,000 cells were used from 10 donors... at a sequencing depth of approximately 35,000 reads per cell"*; `50,856` QC cells retained | `11.27B` claimed vs `994.50M` deposited pairs (`11.33x` below); `84.21%` attrition leaves `19,555.3` pairs (`39,110.5` individual R1+R2 reads) per retained cell | Benign explanation available if `35,000` referred to individual R1+R2 reads per retained cell |
 | Differential-expression pipelines | Three Methods sections + Fig. 2A caption | Mentions `Seurat::FindAllMarkers` (`227` DEGs, cell-level), pseudobulk `edgeR-QL` (`padj < 0.25`), and `DESeq2` (`R v4.2.0`, `|log2FC| > 1`, matching `PMC12711683`) alongside `R v4.4.2` and Fig. 2A `log2FC > 0.25` | Three mutually inconsistent DE descriptions |
-| Bulk whole-blood vs PBMC scRNA-seq | Discloses whole blood includes granulocytes, platelets, and cell-free RNA absent from PBMCs; notes transcriptional states do not equal functional capacity | `0 / 25` olfactory receptors detected; `5 / 10` top bulk up-genes absent; `5 / 8` detected top bulk down-genes and `MEIS2` reverse sign (`7 / 13 = 53.8%` concordant, binomial `p = 1.00`); multiple bulk genes have `58%–94%` zeros in `GSE270045` | Compartment differences explain non-detection, not sign reversals among detected genes |
+| Bulk whole-blood vs PBMC scRNA-seq | Discloses whole blood includes granulocytes, platelets, and cell-free RNA absent from PBMCs; notes transcriptional states do not equal functional capacity | `0 / 25` olfactory receptors detected; `5 / 10` top bulk up-genes absent; `5 / 8` detected top bulk down-genes and `MEIS2` reverse sign (`7 / 13 = 53.8%` concordant, binomial `p = 1.00`); `12 / 20` top bulk genes have no reads in most libraries of the lower-expressed group (`6 / 10` bulk-up in controls; `6 / 10` bulk-down in patients) | Compartment differences explain non-detection, not sign reversals among detected genes |
 
 ## 2. `PRJNA1257454` Deposit & Read-Depth Summary
 
@@ -38,29 +38,31 @@ Computed via exact noncentral-t tail probabilities (`nct.sf(tc, df, nc) + finite
 | Bonferroni across 15,000 genes | `3.33e-6` | `8.50 SD` | — |
 | Exact two-sided Mann–Whitney U | Minimum `p = 2 / C(10, 5)` | `p_min = 0.00794` | Cannot survive `BH < 0.05` across `> 6` tests |
 
-## 4. Companion Bulk RNA-seq (`GSE270045`, `19` LC vs `17` Controls) Carryover Genes vs. `PMC12975919` PBMCs
+## 4. Companion Bulk RNA-seq (`GSE270045`, `36` Whole-Blood Libraries) Carryover Genes vs. `PMC12975919` PBMCs
 
-| Gene | Bulk direction (`PMC12711683`) | `GSE270045` mean count (LC / Ctrl) | `GSE270045` zero share (LC / Ctrl) | `PMC12975919` PBMC scRNA-seq outcome |
-|---|---|---:|---:|---|
-| `RELN` | Up | `13.04 / 1.16` | `5% / 24%` | Up (concordant) |
-| `RPL17-C18orf32` | Up | `9.71 / 1.32` | `16% / 65%` | Up (concordant) |
-| `ZFHX3` | Up | `7,257.73 / 336.98` | `0% / 0%` | Up (concordant) |
-| `ZNF469` | Up | `14.95 / 1.48` | `47% / 65%` | Up (concordant) |
-| `MEIS2` | Up | `79.08 / 9.97` | `0% / 0%` | **Down (reversed)** |
-| `FEZF2` | Up | `211.76 / 3.55` | `11% / 59%` | Undetected |
-| `BRINP2` | Up | `8.79 / 0.12` | `26% / 88%` | Undetected |
-| `HOXC12` | Up | `6.32 / 0.06` | `26% / 94%` | Undetected |
-| `SKOR2` | Up | `8.12 / 0.53` | `21% / 59%` | Undetected |
-| `EGR3` | Up | `143.26 / 20.93` | `0% / 0%` | Undetected |
-| `PTPRU` | Down | `0.37 / 2.24` | `74% / 18%` | **Up (reversed)** |
-| `GMPR` | Down | `7.96 / 30.02` | `21% / 0%` | **Up (reversed)** |
-| `WDR62` | Down | `1.40 / 4.58` | `58% / 12%` | **Up (reversed)** |
-| `MUC12` | Down | `5.62 / 13.50` | `53% / 12%` | **Up (reversed)** |
-| `AIRE` | Down | `25.96 / 37.20` | `5% / 0%` | **Up (reversed)** |
-| `TMEM191B` | Down | `0.47 / 2.11` | `63% / 24%` | Down (concordant) |
-| `PLEKHN1` | Down | `1.20 / 4.03` | `58% / 24%` | Down (concordant) |
-| `PCDHGC5` | Down | `0.37 / 1.88` | `58% / 24%` | Down (concordant) |
-| `OLFM1` | Down | `7.72 / 13.36` | `11% / 0%` | Undetected |
-| `OLFM2` | Down | `31.92 / 41.18` | `0% / 0%` | Undetected |
+To avoid printing per-group zero-read shares or per-group mean counts alongside small arm sizes, `GSE270045` sparsity is summarized qualitatively by gene and as gene counts. Across the 20 top carried-over bulk genes, `6 / 10` bulk-upregulated genes have no reads in most control libraries and `6 / 10` bulk-downregulated genes have no reads in most patient libraries (`12 / 20` sparse in the lower-expressed group).
 
-Summary: `0 / 25` bulk olfactory receptors detected; `7 / 13` detected top-20 bulk genes match direction (`53.8%`, exact two-sided binomial `p = 1.0000` versus `50%`).
+| Gene | Bulk direction (`PMC12711683`) | `GSE270045` bulk sparsity note | `PMC12975919` PBMC scRNA-seq outcome |
+|---|---|---|---|
+| `RELN` | Up | Detected in most libraries | Up (concordant) |
+| `RPL17-C18orf32` | Up | Most control libraries have no reads | Up (concordant) |
+| `ZFHX3` | Up | Detected in most libraries | Up (concordant) |
+| `ZNF469` | Up | Most control libraries have no reads | Up (concordant) |
+| `MEIS2` | Up | Detected in most libraries | **Down (reversed)** |
+| `FEZF2` | Up | Most control libraries have no reads | Undetected |
+| `BRINP2` | Up | Most control libraries have no reads | Undetected |
+| `HOXC12` | Up | Most control libraries have no reads | Undetected |
+| `SKOR2` | Up | Most control libraries have no reads | Undetected |
+| `EGR3` | Up | Detected in most libraries | Undetected |
+| `PTPRU` | Down | Most patient libraries have no reads | **Up (reversed)** |
+| `GMPR` | Down | Detected in most libraries | **Up (reversed)** |
+| `WDR62` | Down | Most patient libraries have no reads | **Up (reversed)** |
+| `MUC12` | Down | Most patient libraries have no reads | **Up (reversed)** |
+| `AIRE` | Down | Detected in most libraries | **Up (reversed)** |
+| `TMEM191B` | Down | Most patient libraries have no reads | Down (concordant) |
+| `PLEKHN1` | Down | Most patient libraries have no reads | Down (concordant) |
+| `PCDHGC5` | Down | Most patient libraries have no reads | Down (concordant) |
+| `OLFM1` | Down | Detected in most libraries | Undetected |
+| `OLFM2` | Down | Detected in most libraries | Undetected |
+
+Summary: `0 / 25` bulk olfactory receptors detected; `7 / 13` detected top-20 bulk genes match direction (`53.8%`, exact two-sided binomial `p = 1.0000` versus `50%`); `12 / 20` carried-over bulk genes have no reads in most libraries of the lower-expressed group (`6 / 10` bulk-up in controls; `6 / 10` bulk-down in patients).

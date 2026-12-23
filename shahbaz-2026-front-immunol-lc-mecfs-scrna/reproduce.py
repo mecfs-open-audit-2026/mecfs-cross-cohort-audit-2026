@@ -35,7 +35,8 @@ Independently recomputes directly from live public endpoints:
      bulk-downregulated genes reversing sign; 7/13 overall = 53.8%, p = 1.00).
 
 Privacy: Zero raw sequencing-run, BioSample, GEO sample, or participant IDs are
-hardcoded or printed. Research use only; not clinical advice.
+hardcoded or printed, and no per-group zero-read shares or per-group mean read
+counts are printed for individual genes. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python shahbaz-2026-front-immunol-lc-mecfs-scrna/reproduce.py
@@ -306,7 +307,7 @@ def main() -> None:
     matched_cols = [c for c in counts.columns[1:] if c in id_to_grp]
     is_lc = np.array([id_to_grp[c] == "LC" for c in matched_cols])
     mat = counts[matched_cols].apply(pd.to_numeric, errors="coerce").fillna(0).values
-    print(f"GSE270045 whole-blood bulk matrix: {counts.shape[0]:,} genes x {len(matched_cols)} libraries ({int(is_lc.sum())} LC, {int((~is_lc).sum())} Controls)")
+    print(f"GSE270045 whole-blood bulk matrix: {counts.shape[0]:,} genes x {len(matched_cols)} libraries")
 
     carry = [
         ("RELN", "Up", "Up (concordant)"),
@@ -330,15 +331,33 @@ def main() -> None:
         ("OLFM1", "Down", "Undetected"),
         ("OLFM2", "Down", "Undetected"),
     ]
-    print(f"  {'Gene':15s} {'BulkDir':7s} {'MeanLC':>8s} {'MeanCtrl':>8s} {'ZeroLC':>7s} {'ZeroCt':>7s}  {'scRNA-seq (PMC12975919)'}")
+    print(f"  {'Gene':15s} {'BulkDir':7s} {'GSE270045 sparsity':43s} {'scRNA-seq (PMC12975919)'}")
+    n_up_ctrl_sparse = 0
+    n_dn_lc_sparse = 0
     for g, bdir, sc_res in carry:
         hit = counts.index[counts[sym_col].astype(str) == g].tolist()
         if hit:
             i = hit[0]
-            print(
-                f"  {g:15s} {bdir:7s} {mat[i, is_lc].mean():8.2f} {mat[i, ~is_lc].mean():8.2f} "
-                f"{100*(mat[i, is_lc]==0).mean():6.0f}% {100*(mat[i, ~is_lc]==0).mean():6.0f}%  {sc_res}"
-            )
+            lc_mostly_zero = bool((mat[i, is_lc] == 0).mean() > 0.5)
+            ct_mostly_zero = bool((mat[i, ~is_lc] == 0).mean() > 0.5)
+            if bdir == "Up" and ct_mostly_zero:
+                n_up_ctrl_sparse += 1
+            if bdir == "Down" and lc_mostly_zero:
+                n_dn_lc_sparse += 1
+            if lc_mostly_zero and ct_mostly_zero:
+                note = "Most libraries in both groups have no reads"
+            elif ct_mostly_zero:
+                note = "Most control libraries have no reads"
+            elif lc_mostly_zero:
+                note = "Most patient libraries have no reads"
+            else:
+                note = "Detected in most libraries"
+            print(f"  {g:15s} {bdir:7s} {note:43s} {sc_res}")
+    print(
+        f"\nGSE270045 sparsity gene counts: {n_up_ctrl_sparse}/10 top bulk-up genes have no reads in most control libraries; "
+        f"{n_dn_lc_sparse}/10 top bulk-down genes have no reads in most patient libraries "
+        f"({n_up_ctrl_sparse + n_dn_lc_sparse}/20 overall)."
+    )
     p_binom = float(stats.binomtest(7, 13, 0.5).pvalue)
     print(
         f"\nAuthor-reported bulk-vs-PBMC scRNA-seq concordance: 0/25 olfactory receptors detected; "

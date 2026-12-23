@@ -32,9 +32,9 @@ Independently recomputes directly from the live public files:
   6. t-SNE intra-subject stability regression (mmc6.xlsx: null Phenotype vs
      significant LA vs Ithaca site effect) and exact noncentral-t MDE80 bounds.
 
-Privacy & scope: Zero raw participant or sample IDs are printed; three-way
-Phenotype x Sex x Site and Sex x Site tables are omitted because one
-Phenotype x Sex x Site cell contains fewer than five participants. Research use
+Privacy & scope: Zero raw participant or sample IDs are printed. Some three-way
+diagnosis-by-sex-by-site cells are under five, so none are shown (two-way
+Sex x Site counts and per-arm paired counts are also omitted). Research use
 only; not clinical advice.
 
 Usage:
@@ -240,7 +240,8 @@ def main() -> None:
     print("\nPhenotype x Site (Site 1=Ithaca, 2=LA, 3=NYC; all cells >= 9):")
     print(ct_dx_site.to_string())
     print(f"Site x Diagnosis chi2 = {chi2_dx_site:.3f}, p = {p_dx_site:.4f}")
-    print(f"Privacy check: Phenotype x Sex x Site contains a cell with < 5 participants = {has_lt5} (omitted from output).")
+    if has_lt5:
+        print("Privacy note: Some three-way cells are under five, so none are shown.")
 
     wb = openpyxl.load_workbook(paths["mmc1.xlsx"], read_only=True, data_only=True)
     ws = wb["Somalogic_dataset"]
@@ -365,13 +366,13 @@ def main() -> None:
     pmeta["site2"] = (pmeta["site"] == "2").astype(float)
     pmeta["site3"] = (pmeta["site"] == "3").astype(float)
 
-    print(f"Paired recovery subjects: N = {len(pmeta)}")
+    print(f"Paired recovery subjects (overall, covering nearly all of each arm): N = {len(pmeta)}")
     for (ph, sx), sub in pmeta.groupby(["phenotype", "sex"]):
         t_pc1, p_pc1 = stats.ttest_1samp(sub["dPC1"], 0.0)
         t_pc2, p_pc2 = stats.ttest_1samp(sub["dPC2"], 0.0)
         t_pl, p_pl = stats.ttest_1samp(sub["dPlt4"], 0.0)
         print(
-            f"  {ph:6s} {sx} (n={len(sub):2d}): dPC1={sub['dPC1'].mean():+6.2f} (p={p_pc1:.4f}), "
+            f"  {ph:6s} {sx}: dPC1={sub['dPC1'].mean():+6.2f} (p={p_pc1:.4f}), "
             f"dPC2={sub['dPC2'].mean():+6.2f} (p={p_pc2:.4f}), dPlt4={sub['dPlt4'].mean():+.3f} (p={p_pl:.4f})"
         )
 
@@ -557,7 +558,6 @@ def main() -> None:
         ("Full cohort (79 ME vs 53 HC)", 79, 53),
         ("Female cohort (60 ME vs 36 HC)", 60, 36),
         ("Male cohort (19 ME vs 17 HC)", 19, 17),
-        ("Paired male recovery (17 vs 15)", 17, 15),
     ]:
         print(
             f"  {label:32s}: nominal MDE80 = {exact_mde80(n1, n2, 0.05):.2f} SD | "
