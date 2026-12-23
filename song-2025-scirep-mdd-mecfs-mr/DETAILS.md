@@ -65,7 +65,6 @@ Not executed by default when running `reproduce.py` from public downloads alone;
 | Paper's 52 BMI SNPs -> DecodeME `ME_all` | 50 | OR = 1.008 [0.824, 1.234] | 0.9356 | `ME_inf` OR = 0.989 (p = 0.917), `ME_noninf` OR = 1.091 (p = 0.542) |
 | Howard 2019 MDD (`1000G EUR` LD-clump) -> DecodeME `ME_all` | 39 | OR = 2.498 [2.007, 3.109] | 2.38e-16 | WMed OR = 2.322 (p = 1.78e-10), Egger int p = 0.512, Steiger 25/39 (OR = 1.652, p = 1.69e-7) |
 | Howard 2019 MDD (`10 Mb` distance clump) -> DecodeME `ME_all` | 35 | OR = 2.422 [1.938, 3.027] | 7.20e-15 | WMed OR = 2.305 (p = 5.21e-10), Egger int p = 0.759, Steiger 23/35 (OR = 1.666, p = 2.82e-7) |
-| Independent check: Howard 2019 MDD -> DecodeME\* | 43\* | OR = 2.35 [1.94, 2.85]\* | — | Heterogeneity p = 7e-4\* |
 | Howard 2019 MDD (`1000G EUR` LD-clump) -> Pan-UKB `20002-1482` | 41 | OR = 1.734 [1.184, 2.539] | 0.0047 | Egger int p = 0.045; full UKB sample overlap |
 | Reverse MR: DecodeME (p < 5e-8) -> Howard 2019 MDD | 5 | b = +0.1025 (SE = 0.0304) | 7.36e-4 | Bidirectional; DecodeME (p < 1e-6, k = 18) -> MDD b = +0.1120 (p = 4.49e-7) |
 | Reverse MR: DecodeME (p < 5e-8) -> UKB BMI | 5 | b = -0.0217 (SE = 0.0373) | 0.5615 | Null (p < 1e-6, k = 19: b = +0.0269, p = 0.361) |

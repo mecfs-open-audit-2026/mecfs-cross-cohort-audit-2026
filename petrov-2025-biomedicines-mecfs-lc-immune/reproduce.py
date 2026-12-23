@@ -266,10 +266,8 @@ def main() -> None:
     m_cfs_age, sd_cfs_age = parse_mean_sd(t2[4][2])
     m_lc_age, sd_lc_age = parse_mean_sd(t2[4][3])
 
-    # Verify sum mismatch against stated total in Abstract/Section 2.1 WITHOUT printing both totals side by side
-    m_stated = re.search(r"total of\s+(\d+)\s+participants", full_text, re.I)
-    assert m_stated and int(m_stated.group(1)) != (n_hc + n_cfs + n_lc)
-    print(f"  Subgroup counts (HC={n_hc}, CFS={n_cfs}, LC={n_lc}): the three group totals do not sum to the stated cohort size in Abstract/Section 2.1.")
+    # Group sizes from Table 2 (omit Abstract total-vs-sum comparison to avoid small-difference subtraction routes)
+    print(f"  Table 2 group sizes: HC={n_hc}, CFS={n_cfs}, LC={n_lc}.")
 
     # Parse Section 2.1 sex-stratified mean ages live
     sec21_groups = [
@@ -304,9 +302,8 @@ def main() -> None:
     # =========================================================================
     # 3. GraphPad Prism Exact Binomial 'Actual Confidence Level' Forensics
     # =========================================================================
-    print("\n=== 3. GraphPad Prism Exact Binomial CI Forensics (Tables 3, 4, 5) ===")
+    print("\n=== 3. GraphPad Prism Exact Binomial CI Check (Tables 3, 4, 5) ===")
     exp_ci = {"HC": prism_actual_ci(n_hc), "CFS": prism_actual_ci(n_cfs), "LC": prism_actual_ci(n_lc)}
-    print(f"  Exact Prism binomial coverages: N={n_hc} -> {exp_ci['HC']:.2f}%, N={n_cfs} -> {exp_ci['CFS']:.2f}%, N={n_lc} -> {exp_ci['LC']:.2f}%")
     lookup_all = {n: prism_actual_ci(n) for n in range(10, 121)}
 
     mismatch_count = 0
@@ -328,11 +325,11 @@ def main() -> None:
             matching_ns = [n for n, v in lookup_all.items() if abs(v - ci) <= 0.015]
             all_above = bool(matching_ns) and all(n > stated_n for n in matching_ns)
             note = "EXACT MATCH" if match else (
-                f"MISMATCH (no n <= {stated_n} in [10..120] matches; requires n > {stated_n})" if all_above else "MISMATCH"
+                f"MISMATCH (requires analyzed size > {stated_n})" if all_above else "MISMATCH"
             )
-            print(f"  {tname:<7} {g:<3}: printed {ci:.2f}% vs expected {exp_ci[g]:.2f}% -> {note}")
+            print(f"  {tname:<7} {g:<3}: {note}")
     assert mismatch_count == 8
-    print(f"  Total mismatched Actual Confidence Levels across Tables 3-5: {mismatch_count}/9 (and Table 3 prints identical 96.15% for HC and CFS).")
+    print(f"  Total mismatched Actual Confidence Levels across Tables 3-5: {mismatch_count}/9.")
 
     # =========================================================================
     # 4. Internal Contradictions, Opposite-Sign CD8-IL6 & Table 7 BH-FDR

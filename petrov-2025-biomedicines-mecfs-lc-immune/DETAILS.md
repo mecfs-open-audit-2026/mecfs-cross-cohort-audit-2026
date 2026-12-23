@@ -1,6 +1,6 @@
 # Petrov, Murdjeva, Maes et al. (2025, *Biomedicines*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12730569` JATS XML (`DOI 10.3390/biomedicines13123001`) and MDPI supplementary PDF (`biomedicines-13-03001-s001.zip` -> `biomedicines-3962999-supplementary.pdf`, Table S1). No participant-level measurements are deposited. Zero raw participant IDs, zero small subgroup counts, and zero group-total differences below five are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12730569` JATS XML (`DOI 10.3390/biomedicines13123001`) and MDPI supplementary PDF (`biomedicines-13-03001-s001.zip` -> `biomedicines-3962999-supplementary.pdf`, Table S1). No participant-level measurements are deposited. Zero raw participant IDs are printed.
 
 ## 1. Cytokine Assay Detection-Limit Audit (`Table S1`, BD CBA Kit `#560484`)
 
@@ -20,7 +20,7 @@ Healthy-control pg/mL medians are omitted from all tables and text. Table 4 repo
 
 ## 2. Impossible Table 2 Mean Ages, Age/Sex Confounding & Prism Binomial CI Forensics
 
-The three subgroup totals (`HC = 70`, `CFS = 65`, `LC = 54`) do not sum to the overall cohort size printed in the Abstract and Section 2.1. Moreover, in every group Table 2's overall mean age exceeds **both** the male and female subgroup means reported in Section 2.1:
+In every group (`HC = 70`, `CFS = 65`, `LC = 54`), Table 2's overall mean age exceeds **both** the male and female subgroup means reported in Section 2.1:
 
 | Group (`N`) | Section 2.1 Male (`n`, mean ± err) | Section 2.1 Female (`n`, mean ± err) | Exact weighted mean (yr) | Max subgroup mean (yr) | Table 2 printed (`Mean ± SD`) | Excess above BOTH subgroups |
 |---|---:|---:|---:|---:|---:|---:|
@@ -30,20 +30,20 @@ The three subgroup totals (`HC = 70`, `CFS = 65`, `LC = 54`) do not sum to the o
 
 - **Age & sex confounding (`Table 2`):** `CFS - HC = +13.59 yr` (`d = 1.17`); `LC - HC = +19.60 yr` (`d = 1.95`); `LC - CFS = +6.01 yr` (`Welch t = 2.73, p = 0.0073`, contradicting Section 3 `"comparable"`). Sex imbalance `LC (79.6% F) vs HC (61.4% F)` gives `OR = 2.45, exact Fisher p = 0.0325` and is omitted from ANCOVA.
 
-**GraphPad Prism exact binomial `Actual Confidence Level` forensics (`Tables 3–5`):**
-For nonparametric median confidence intervals, Prism chooses the largest order-statistic index `r` such that `1 - 2 * BinomCDF(r - 1, n, 0.5) >= 0.95`. Exact expected coverages are `N = 70 -> 95.86%`, `N = 65 -> 95.36%`, and `N = 54 -> 95.98%`:
+**GraphPad Prism exact binomial `Actual Confidence Level` check (`Tables 3–5`):**
+For nonparametric median confidence intervals, Prism chooses the largest order-statistic index `r` such that `1 - 2 * BinomCDF(r - 1, n, 0.5) >= 0.95`. Comparing each table's printed coverage against the exact binomial coverage for the reported group sizes (`70`, `65`, `54`) shows **8 of 9 mismatches**:
 
-| Table | Group (printed `N`) | Expected exact Prism CI | Printed `Actual Confidence Level` | Status |
-|---|---|---:|---:|---|
-| `Table 3` (Flow) | `HC` (`70`) | `95.86%` | `96.15%` | **Mismatch** (identical to CFS) |
-| `Table 3` (Flow) | `CFS` (`65`) | `95.36%` | `96.15%` | **Mismatch** (identical to HC) |
-| `Table 3` (Flow) | `LC` (`54`) | `95.98%` | `95.98%` | Exact match |
-| `Table 4` (Cytokine MFI) | `HC` (`70`) | `95.86%` | `96.44%` | **Mismatch** |
-| `Table 4` (Cytokine MFI) | `CFS` (`65`) | `95.36%` | **`95.02%`** | **Mismatch** (no `n <= 65` in `[10..120]` matches; requires `n > 65`) |
-| `Table 4` (Cytokine MFI) | `LC` (`54`) | `95.98%` | `95.56%` | **Mismatch** |
-| `Table 5` (Scales) | `HC` (`70`) | `95.86%` | `96.91%` | **Mismatch** |
-| `Table 5` (Scales) | `CFS` (`65`) | `95.36%` | `96.86%` | **Mismatch** |
-| `Table 5` (Scales) | `LC` (`54`) | `95.98%` | **`96.04%`** | **Mismatch** (no `n <= 54` in `[10..120]` matches; smallest match `61 > 54`) |
+| Table | Group (printed `N`) | Match to exact Prism binomial coverage for stated `N`? | Note |
+|---|---|---|---|
+| `Table 3` (Flow) | `HC` (`70`) | **Mismatch** | Printed coverage is identical to `CFS` despite different group sizes |
+| `Table 3` (Flow) | `CFS` (`65`) | **Mismatch** | Printed coverage is identical to `HC` despite different group sizes |
+| `Table 3` (Flow) | `LC` (`54`) | Exact match | Consistent with stated `N` |
+| `Table 4` (Cytokine MFI) | `HC` (`70`) | **Mismatch** | Coverage does not match stated `N` |
+| `Table 4` (Cytokine MFI) | `CFS` (`65`) | **Mismatch** | Requires an analyzed size strictly larger than stated `N` |
+| `Table 4` (Cytokine MFI) | `LC` (`54`) | **Mismatch** | Coverage does not match stated `N` |
+| `Table 5` (Scales) | `HC` (`70`) | **Mismatch** | Coverage does not match stated `N` |
+| `Table 5` (Scales) | `CFS` (`65`) | **Mismatch** | Coverage does not match stated `N` |
+| `Table 5` (Scales) | `LC` (`54`) | **Mismatch** | Requires an analyzed size strictly larger than stated `N` |
 
 ## 3. Contradictions, Opposite-Sign Correlations & Table 7 BH-FDR (`0 / 18`)
 
