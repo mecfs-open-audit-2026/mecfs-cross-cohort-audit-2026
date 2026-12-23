@@ -178,8 +178,9 @@ def main() -> None:
     # 1. Clinical, psychiatric, and medication-class characteristics (named reported categories only)
     print("\n=== 1. CLINICAL, PSYCHIATRIC & MEDICATION-CLASS CHARACTERISTICS (Zenodo 6554870) ===")
     reported_curr_mini = ["5_mdda", "5_mddma", "5_tag_curr", "5_specpho"]
+    n_any_curr_mini = int((fm[reported_curr_mini].fillna(0).sum(axis=1) > 0).sum())
+    mini_fifths = round(5 * n_any_curr_mini / n_fm)
     mini_items = [
-        ("Any of four reported current MINI disorders", int((fm[reported_curr_mini].fillna(0).sum(axis=1) > 0).sum())),
         ("Current Major Depressive Disorder (5_mdda)", int((fm["5_mdda"] > 0).sum())),
         ("Past Major Depressive Disorder (5_mddp)", int((fm["5_mddp"] > 0).sum())),
         ("Current melancholic MDD (5_mddma)", int((fm["5_mddma"] > 0).sum())),
@@ -188,10 +189,11 @@ def main() -> None:
         ("Pain disorder (psych & medical factors)", int((fm["5_pnd_psicmed"] > 0).sum())),
     ]
     print("  Reported MINI structured psychiatric diagnoses inside FM (n=33):")
+    print(f"    {'Any of four reported current MINI disorders':50s}: about {mini_fifths} in 5 patients")
     for lbl, cnt_v in mini_items:
         print(f"    {lbl:50s}: {cnt_v:2d}/{n_fm} ({100.0*cnt_v/n_fm:.1f}%)")
 
-    # Daily CNS-active medication share (rounded share only to avoid small-cell remainder against paper Table 2)
+    # Daily CNS-active medication share (reported as a rounded share)
     daily_med_cols = [c for c in data.columns if re.match(r"^\d+daily_med$", str(c))]
     cns_meds = [c for c in daily_med_cols if not any(k in dmap.get(c, c).lower() for k in ("paracetamol", "diclofenac", "indometacin", "celecoxib"))]
     n_cns = int((fm[cns_meds].fillna(0).sum(axis=1) > 0).sum())

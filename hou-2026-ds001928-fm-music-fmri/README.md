@@ -45,7 +45,7 @@ Behaviorally, the pain-intensity conclusion holds without zero-filling (p < 0.01
 
 ## Reproduce
 
-Runs cold in about 30 seconds (~197 MiB peak RSS), fetching `OpenNeuro:ds001928` `participants.tsv`, BIDS run tree, and both PMC XMLs live. Zero raw subject IDs, `< 5` missing-record counts, side-by-side zero-imputed-versus-complete means, counts of correlations crossing `p = 0.05`, or exact complete-record `t`/`p`/`q` values that would reveal the complete-record sample size are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 30 seconds (~197 MiB peak RSS), fetching `OpenNeuro:ds001928` `participants.tsv`, BIDS run tree, and both PMC XMLs live. Zero raw subject IDs, side-by-side zero-imputed-versus-complete means, counts of correlations crossing `p = 0.05`, or exact complete-record `t`/`p`/`q` values are printed (the missing-record count is not printed). Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python hou-2026-ds001928-fm-music-fmri/reproduce.py

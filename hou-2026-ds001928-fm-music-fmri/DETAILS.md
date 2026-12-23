@@ -1,6 +1,6 @@
 # Pan, Hou, Sun et al. (2026, *Sci Rep* & *Front Hum Neurosci*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed live by `reproduce.py` directly from `OpenNeuro:ds001928` (`participants.tsv` and BIDS run tree) and both PMC full-text XMLs (`PMC13168264`, `DOI 10.1038/s41598-026-45376-6`; `PMC13183803`, `DOI 10.3389/fnhum.2026.1622082`). Figures marked with an asterisk (\*) come from a separate independent re-derivation on the same public deposit. Zero raw subject IDs, `< 5` missing-record counts, side-by-side zero-imputed-versus-complete means, counts of correlations crossing `p = 0.05`, or exact complete-record `t`/`p`/`q` figures that would reveal the complete-record sample size are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed live by `reproduce.py` directly from `OpenNeuro:ds001928` (`participants.tsv` and BIDS run tree) and both PMC full-text XMLs (`PMC13168264`, `DOI 10.1038/s41598-026-45376-6`; `PMC13183803`, `DOI 10.3389/fnhum.2026.1622082`). Figures marked with an asterisk (\*) come from a separate independent re-derivation on the same public deposit. Zero raw subject IDs, side-by-side zero-imputed-versus-complete means, counts of correlations crossing `p = 0.05`, or exact complete-record `t`/`p`/`q` figures are printed (the missing-record count is not printed).
 
 ## 1. Disclosures & Scope vs. Independent Audit Findings
 

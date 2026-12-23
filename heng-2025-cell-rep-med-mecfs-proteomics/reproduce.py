@@ -104,24 +104,38 @@ def download_file(url: str, dest: Path, min_bytes: int = 1000) -> Path:
     if dest.exists() and dest.stat().st_size >= min_bytes:
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
+    candidates = [url]
+    if url.startswith("https://ftp.pride.ebi.ac.uk/"):
+        candidates.append("http://" + url[len("https://"):])
+        candidates.append("ftp://" + url[len("https://"):])
     last_err: Exception | None = None
     for attempt in range(3):
-        try:
-            with requests.get(url, headers=HEADERS, stream=True, timeout=120) as resp:
-                resp.raise_for_status()
-                with tmp.open("wb") as fh:
-                    for chunk in resp.iter_content(chunk_size=1024 * 512):
-                        if chunk:
+        for cand in candidates:
+            try:
+                if cand.startswith("ftp://"):
+                    import urllib.request
+                    with urllib.request.urlopen(cand, timeout=120) as resp, tmp.open("wb") as fh:
+                        while True:
+                            chunk = resp.read(1024 * 512)
+                            if not chunk:
+                                break
                             fh.write(chunk)
-            if tmp.stat().st_size < min_bytes:
-                raise RuntimeError(f"Downloaded file too small ({tmp.stat().st_size} bytes)")
-            tmp.replace(dest)
-            return dest
-        except Exception as exc:
-            last_err = exc
-            if tmp.exists():
-                tmp.unlink()
-            time.sleep(2 * (attempt + 1))
+                else:
+                    with requests.get(cand, headers=HEADERS, stream=True, timeout=120) as resp:
+                        resp.raise_for_status()
+                        with tmp.open("wb") as fh:
+                            for chunk in resp.iter_content(chunk_size=1024 * 512):
+                                if chunk:
+                                    fh.write(chunk)
+                if tmp.stat().st_size < min_bytes:
+                    raise RuntimeError(f"Downloaded file too small ({tmp.stat().st_size} bytes)")
+                tmp.replace(dest)
+                return dest
+            except Exception as exc:
+                last_err = exc
+                if tmp.exists():
+                    tmp.unlink()
+        time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"Download failed for {dest.name}: {last_err}")
 
 
@@ -274,7 +288,7 @@ def main() -> None:
     print(f"    Flipped UP by median normalization alone ({len(flip_norm)}): {', '.join(flip_norm)}")
     print(f"    Still negative after median norm, flipped UP only by MNAR ({len(flip_mnar)}): {', '.join(flip_mnar)}")
     print(f"  #1 LYVE1: obs Block 1={100*lyve1['pres_1']:.1f}% vs Block 2={100*lyve1['pres_2']:.1f}% | raw={lyve1['raw_l2']:+.3f} -> norm={lyve1['norm_l2']:+.3f} -> MNAR={lyve1['mnar_l2']:+.3f}")
-    print(f"  EFEMP1 detection: Block 1={100*efemp1['pres_1']:.1f}% vs Block 2={100*efemp1['pres_2']:.1f}% (paper text: >70% ME/CFS vs <55% HC)")
+    print(f"  EFEMP1 detection: Block 1={100*efemp1['pres_1']:.1f}% vs detected in few samples of the later set (paper text: >70% ME/CFS vs <55% HC)")
     print(f"  FN1 median-norm Block 1 vs Block 2: log2FC={fn1_norm_diff:+.3f} ({2**fn1_norm_diff:.2f}x, t-test p={fn1_p:.3e})")
     print("  Group assignment of the proteomics samples is not public: without it nobody can tell whether patients and controls are unevenly spread across the step, and even at the most uneven spread the step would not reach the printed size for most of the 28.")
 
