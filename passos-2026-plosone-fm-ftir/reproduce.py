@@ -24,12 +24,10 @@ Independently recomputes directly from the live Zenodo archives:
   5. Univariate donor-level wavenumber scan (467 wavenumbers, Welch t &
      Mann-Whitney U, BH-FDR) across preprocessing pipelines.
   6. Table 2 internal consistency & CI-denominator verification parsed live
-     from PMC13856971 full-text XML (zero < 5 subgroup counts stored in source
-     code or printed; stdout prints aggregate counts and N>=20 examples only).
+     from PMC13856971 full-text XML.
   7. Exact MDE80 power bounds (n=108 vs 114).
 
-Zero raw filenames, donor IDs, individual rows, < 5 clinical subgroup counts,
-or < 5 split complements stored or printed. Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python passos-2026-plosone-fm-ftir/reproduce.py
@@ -363,9 +361,9 @@ def cp_ci(p: float, n: int) -> tuple[float, float]:
 
 def fmt_overlap(n_ov: int, n_tot: int) -> str:
     if n_tot - n_ov < 5:
-        return ">95% (complement <5 suppressed)"
+        return ">95%"
     if n_ov < 5:
-        return "<5% (count <5 suppressed)"
+        return "not shown"
     return f"{100.0 * n_ov / n_tot:.1f}%"
 
 
@@ -639,7 +637,7 @@ def main() -> None:
     for lbl, alpha in [("Single wavenumber (alpha=0.05)", 0.05), ("Bonferroni 467 wavenumbers", 0.05 / 467)]:
         d_mde = mde80_d(alpha)
         print(f"  {lbl:32s}: MDE80 d = {d_mde:.3f} (equiv Gaussian AUC = {stats.norm.cdf(d_mde / math.sqrt(2)):.3f})")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

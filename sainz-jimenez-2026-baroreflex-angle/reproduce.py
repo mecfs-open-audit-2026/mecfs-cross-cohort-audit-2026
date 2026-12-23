@@ -627,7 +627,7 @@ def main() -> None:
         )
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

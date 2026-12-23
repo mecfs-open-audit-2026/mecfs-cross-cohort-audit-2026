@@ -4,11 +4,15 @@ Paper: Bin Wang and Xiaodong Zhang, *Frontiers in Neuroscience* (Sep 9, 2026; vo
 Public data: `PMC13597717` XML (Tables 1–4). No raw scans or participant-level trial files are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — for the resting-state brain-imaging findings, Table 3's right medial superior frontal cluster fails the paper's own voxel threshold even one-sided with zero covariates, Table 4 puts left supplementary motor area in the right hemisphere (`X = +9`), Figure 6B correlates an unlisted region (`L-dlSFG`), and no `Group × Time` imaging interaction was run; Tables 1–2 clinical fatigue arithmetic holds up and authors candidly disclose trial limits.
+**Verdict:** **Partial** — for the resting-state brain-imaging findings, Table 3's right medial superior frontal cluster fails the paper's own voxel threshold even one-sided with zero covariates, and no `Group × Time` imaging interaction was run.
+
+In addition, Table 4 places left supplementary motor area in the right hemisphere (`X = +9`), and Figure 6B correlates an unlisted region (`L-dlSFG`).
+
+Tables 1–2 clinical fatigue arithmetic holds up and authors candidly disclose trial limits.
 
 ## Summary
 
-Wang and Zhang ran a 12-week open-label randomized trial in chronic fatigue syndrome (CFS) comparing Tai Chi against WeChat health education (57 complete cases), reporting improved Multidimensional Fatigue Inventory (MFI-20) scores and altered resting-state amplitude of low-frequency fluctuations (ALFF) on functional magnetic resonance imaging (fMRI). Auditing Tables 1–4 finds concrete errors in the imaging tables alongside internally consistent clinical tables. In Table 3 (within-Tai-Chi paired t-test), right medial superior frontal gyrus (`SFGmed R`, peak t = +3.3827, K = 14) fails the stated voxel-level threshold of `p < 0.001` even one-sided with zero covariates (critical t = 3.4082, one-sided p = 0.00107, two-sided p = 0.00214). In Table 4 (post-intervention two-sample t-test), left supplementary motor area (`SMA L`) sits at Montreal Neurological Institute (MNI) coordinate `X = +9` (right hemisphere), and Figure 6B correlates a region (`L-dlSFG`, r = -0.486) absent from Tables 3 and 4. No `Group × Time` fMRI interaction was tested, clusters of 10–14 voxels sit below realistic Gaussian Random Field Theory (RFT) family-wise error (FWE) extents under 6 mm smoothing, and verified same-hemisphere overlap between Tables 3 and 4 is zero.
+Wang and Zhang ran a 12-week open-label randomized trial in chronic fatigue syndrome (CFS) comparing Tai Chi against WeChat health education (57 complete cases), reporting improved Multidimensional Fatigue Inventory (MFI-20) scores and altered resting-state amplitude of low-frequency fluctuations (ALFF) on functional magnetic resonance imaging (fMRI). Auditing Tables 1–4 finds concrete errors in the imaging tables alongside internally consistent clinical tables. In Table 3 (within-Tai-Chi paired t-test), right medial superior frontal gyrus (`SFGmed R`, peak t = +3.3827, K = 14) fails the stated voxel-level threshold of p < 0.001 even one-sided with zero covariates (critical t = 3.4082, one-sided p = 0.00107, two-sided p = 0.00214). In Table 4 (post-intervention two-sample t-test), left supplementary motor area (`SMA L`) sits at Montreal Neurological Institute (MNI) coordinate `X = +9` (right hemisphere), and Figure 6B correlates a region (`L-dlSFG`, r = -0.486) absent from Tables 3 and 4. No `Group × Time` fMRI interaction was tested, clusters of 10–14 voxels sit below realistic Gaussian Random Field Theory (RFT) family-wise error (FWE) extents under 6 mm smoothing, and verified same-hemisphere overlap between Tables 3 and 4 is zero.
 
 ## Main findings
 
@@ -25,7 +29,7 @@ Tables 1–2 clinical arithmetic reproduces cleanly, and the authors transparent
 
 ## Questions for the authors
 
-1. How did Table 3 `SFGmed (R)` (t = +3.3827) enter a table thresholded at voxel `p < 0.001` (t >= 3.408 one-sided without covariates), and what smoothness yielded cluster FWE `p < 0.05` at K = 10–14 voxels?
+1. How did Table 3 `SFGmed (R)` (t = +3.3827) enter a table thresholded at voxel p < 0.001 (t >= 3.408 one-sided without covariates), and what smoothness yielded cluster FWE p < 0.05 at K = 10–14 voxels?
 2. Is Table 4 `SMA (L)` at `X = +9` a hemisphere typo, and which cluster in Tables 3–4 provided the `L-dlSFG` values in Figure 6B?
 3. What results emerge from a formal `Group × Time` fMRI interaction, an intention-to-treat analysis retaining all randomized participants, and Week-12 `PSQI`?
 4. Could de-identified trial outcomes and statistical brain maps be shared under controlled access?

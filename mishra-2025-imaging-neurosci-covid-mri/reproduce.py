@@ -651,7 +651,7 @@ def main() -> None:
 
     elapsed = time.perf_counter() - t0
     range_str = f" | HTTP Range fetched: {rf.bytes_fetched / 1048576.0:.1f} MiB" if rf is not None else ""
-    print(f"\nCompleted in {elapsed:.2f}s{range_str} | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s{range_str} | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

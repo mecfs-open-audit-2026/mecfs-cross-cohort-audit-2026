@@ -23,7 +23,7 @@ Heidarifard and colleagues applied plasma Raman spectroscopy and XGBoost machine
 
 ## What holds up and limits
 
-The authors transparently describe the study as a pilot with *"modest"* diagnostic accuracy requiring external validation and disease-specificity controls, explicitly note that *"for screening applications, particularly in low-prevalence populations, high specificity will be required"*, and acknowledge that a 90-minute post-cuff window may not capture full PEM dynamics. Their univariate peak regressions did adjust for age and sex, and the three `T90` peaks at p < 0.001 would survive 5% FDR if the 26 universal peaks were pre-specified externally. Without public spectra or code, a Raman-only nested model cannot be re-estimated here. At 80% power (two-sided alpha = 0.05), the 80% minimum detectable effect (MDE80) for 115 patients versus 45 controls is about 0.5 standard deviations (SD).
+The authors transparently describe the study as a pilot with *"modest"* diagnostic accuracy requiring external validation and disease-specificity controls, explicitly note that *"for screening applications, particularly in low-prevalence populations, high specificity will be required"*, and acknowledge that a 90-minute post-cuff window may not capture full PEM dynamics. Their univariate peak regressions did adjust for age and sex, and the three `T90` peaks at p < 0.001 would survive 5% false-discovery rate (FDR) if the 26 universal peaks were pre-specified externally. Without public spectra or code, a Raman-only nested model cannot be re-estimated here. At 80% power (two-sided alpha = 0.05), the 80% minimum detectable effect (MDE80) for 115 patients versus 45 controls is about 0.5 standard deviations (SD).
 
 ## Questions for the authors
 

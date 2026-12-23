@@ -11,8 +11,7 @@ Downloads live from primary public endpoints:
   1. Springer Nature 12933_2026_3296_MOESM1_ESM.xlsx (Tables S1-S4)
   2. NCBI PMC JATS XML (PMC13679111 via E-utilities efetch; Fig. 1, Methods, Tables 1-2)
 
-Privacy & integrity: zero raw patient numbers from Table S1, zero zero-count
-sex cells, and zero < 5 clinical/medication subgroup counts are hardcoded or printed.
+Privacy & scope: No small counts or range ends are printed.
 Research use only; not clinical advice.
 """
 
@@ -154,7 +153,7 @@ def main() -> None:
         print(f"  Single-spin PPP ('3000 rpm for 10 min') present:  {has_single_spin}")
         print(f"  Mentions of blinding in manuscript body/abstract: {n_blind} | PRIDE/MassIVE/PXD accession present: {has_pride}")
 
-        # 3. Parse MOESM1_ESM.xlsx (values AND formulas) — Table S2 & Table S4 (no < 5 Table S1 counts printed)
+        # 3. Parse MOESM1_ESM.xlsx (values AND formulas) — Table S2 & Table S4
         wb_val = openpyxl.load_workbook(xlsx_path, data_only=True)
         wb_frm = openpyxl.load_workbook(xlsx_path, data_only=False)
 
@@ -254,7 +253,7 @@ def main() -> None:
 
         wb_val.close()
         wb_frm.close()
-        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()

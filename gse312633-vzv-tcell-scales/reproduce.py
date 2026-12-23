@@ -300,8 +300,8 @@ def main() -> None:
     rps4y1 = gene_row("RPS4Y1")
     is_post_lib = contam_idx >= 16
     print(f"Contaminated library signal detected (>4,000 raw counts on >=10 non-T-cell genes, median <20 in other libraries; in {'Post-COVID' if is_post_lib else 'Pre-COVID'} arm)")
-    print(f"  Spiked non-T-cell genes in contaminated signal: {len(spiked_500)} genes >500 counts (top {len(spiked_4k)} genes at {int(counts[spiked_4k, contam_idx].min()):,}–{int(counts[spiked_4k, contam_idx].max()):,} raw counts)")
-    print(f"  Opposite-sex RPS4Y1 elevation detected (delta > 3 log2-CPM; individual donor sex and read depth omitted)")
+    print(f"  Spiked non-T-cell genes in contaminated signal: {len(spiked_500)} genes >500 counts ({len(spiked_4k)} genes >4,000 raw counts; median {int(np.median(counts[spiked_4k, contam_idx])):,})")
+    print("  Opposite-sex RPS4Y1 elevation detected (delta > 3 log2-CPM). No small counts or range ends are printed.")
 
     # 3. Standard paired & unpaired DE (pure Python)
     print("\n=== 3. STANDARD PAIRED & UNPAIRED DIFFERENTIAL EXPRESSION (PURE PYTHON) ===")
@@ -470,7 +470,7 @@ def main() -> None:
     print(f"  Uncontaminated pairs excl. contaminated signal: max single PC R^2={obs15_max:.4f} (emp_p={p15_max:.4f}) | Top-6 R^2={obs15_top6:.4f} vs null {np.sort(R2_15_perm,axis=1)[:,-6:].sum(axis=1).mean():.4f} (emp_p={p15_top6:.4f})")
     print(f"Global multivariate paired shift ||mean(Post-Pre)||^2: obs={obs_g:.1f} vs null {perm_g.mean():.1f} (emp_p={p_glob:.4f}; Z-scored emp_p={p_glob_z:.4f})")
 
-    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

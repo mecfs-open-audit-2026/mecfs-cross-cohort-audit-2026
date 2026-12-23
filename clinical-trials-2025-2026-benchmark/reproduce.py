@@ -733,7 +733,7 @@ def audit_ctgov_18_ledger(cache_dir: Path) -> list[dict]:
     p_walk = pms_nit[1]["analyses"][0]["pValue"]
     rows.append(dict(trial="Beet-It Nitrite", nct="NCT05618574", n=n_nit, status="NULL", detail=f"Posted ANCOVA: Fatigability p={p_fat}, Walking Efficiency p={p_walk}"))
 
-    # 12. IgPro20 SubQ IgG (NCT06524739) — no small cell printed
+    # 12. IgPro20 SubQ IgG (NCT06524739)
     d_ig = fetch_ctgov("NCT06524739", cache_dir)
     n_ig = d_ig["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
     rows.append(dict(trial="IgPro20 (SubQ IgG)", nct="NCT06524739", n=n_ig, status="NULL (Term.)", detail="Terminated early (Period-1 n <= 11 per arm; no efficacy signal)"))
@@ -802,7 +802,7 @@ def audit_ctgov_18_ledger(cache_dir: Path) -> list[dict]:
         sgb_cl.append(f"{cl['title']} med {ms[0]['value']} vs {ms[1]['value']}")
     rows.append(dict(trial="Stellate Ganglion Block (Parosmia)", nct="NCT06253806", n=n_sgb, status="NULL", detail="ODOR scale (no reg test): " + ", ".join(sgb_cl)))
 
-    # 18. Topical Beclomethasone for PASC Hyposmia (NCT05970731) — no small cell printed
+    # 18. Topical Beclomethasone for PASC Hyposmia (NCT05970731)
     d_bec = fetch_ctgov("NCT05970731", cache_dir)
     n_bec = d_bec["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
     o_bec = next(o for o in d_bec["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"] if o["type"] == "PRIMARY")

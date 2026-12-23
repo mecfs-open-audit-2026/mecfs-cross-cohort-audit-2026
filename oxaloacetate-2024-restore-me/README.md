@@ -10,7 +10,9 @@ Public data: Harvard Dataverse
 [`doi:10.7910/DVN/KBCE6H`](https://doi.org/10.7910/DVN/KBCE6H) (raw Excel workbook
 and CRO SAS printouts), ClinicalTrials.gov v2 API, and PMC Open Access XML.
 
-**Verdict:** **Not supported** — no two-sided between-arm test supports a benefit (mean improvement favored oxaloacetate numerically with p = 0.11 to 0.79, difference -0.85 to +3.00 points of 11); the "intergroup p = 0.0039" was a within-arm test, all 7 spreadsheet formulas used one-sided tests, and a benefit up to 3 points of 11 is not excluded.
+**Verdict:** **Not supported** — no two-sided between-arm test supports a benefit (mean improvement favored oxaloacetate numerically with p = 0.11 to 0.79, difference -0.85 to +3.00 points of 11).
+
+The "intergroup p = 0.0039" was a within-arm test, all 7 spreadsheet formulas used one-sided tests, and a benefit up to 3 points of 11 is not excluded.
 
 ## Summary
 

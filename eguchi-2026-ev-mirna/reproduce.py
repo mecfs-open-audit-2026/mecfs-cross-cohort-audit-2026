@@ -248,22 +248,22 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
             f"Comparison (n={len(rk_ct)}) median rank = {np.median(rk_ct):5.1f} (in top 100: {n_top100_ct}/{len(rk_ct)})"
         )
 
-    # Group-level aggregates only (no individual IDs printed)
-    print("\nGroup-level EV-miRNA abundance summaries (anonymized aggregates):")
+    # Group-level aggregates only
+    print("\nGroup-level EV-miRNA abundance summaries (mean and IQR):")
     for g in ("ME/CFS", "ICF", "Dep"):
         idx = groups == g
-        n_floor = int(((v16[idx] < -5.0) & (v126[idx] < -5.0) & (v21[idx] < -5.0)).sum())
+        s_q25, s_q75 = np.percentile(sum_550[idx], [25, 75])
+        v_q25, v_q75 = np.percentile(v451[idx], [25, 75])
         print(
-            f"  {g:6s} (n={idx.sum()}): Sum_550={sum_550[idx].mean():6.1f} [{sum_550[idx].min():6.1f}..{sum_550[idx].max():5.1f}] | "
-            f"miR-451a={v451[idx].mean():+5.2f} [{v451[idx].min():+5.2f}..{v451[idx].max():+5.2f}] | "
-            f"miR-16-5p={v16[idx].mean():+5.2f} | Blondal(451a-23a)={blondal_vec[idx].mean():+5.2f} | "
-            f"at-floor(<-5)={n_floor}/{idx.sum()}"
+            f"  {g:6s} (n={idx.sum()}): Sum_550={sum_550[idx].mean():6.1f} [IQR {s_q25:6.1f}..{s_q75:5.1f}] | "
+            f"miR-451a={v451[idx].mean():+5.2f} [IQR {v_q25:+5.2f}..{v_q75:+5.2f}] | "
+            f"miR-16-5p={v16[idx].mean():+5.2f} | Blondal(451a-23a)={blondal_vec[idx].mean():+5.2f}"
         )
     non_me_floor = int(((v16[y_me == 0] < -5.0) & (v126[y_me == 0] < -5.0) & (v21[y_me == 0] < -5.0)).sum())
     print(f"  Non-ME/CFS controls at exact detection floor (<-5.0) on miR-16-5p & miR-126-3p & miR-21-5p: {non_me_floor}/{(y_me==0).sum()}")
 
     print("\n" + "=" * 90)
-    print("2. COLLAPSE UNDER ABUNDANCE-PROXY ADJUSTMENT & WITHIN-CONTROLS-ONLY PROOF (550 miRNAs)")
+    print("2. ABUNDANCE-PROXY ADJUSTMENT & WITHIN-CONTROLS-ONLY CHECK (550 miRNAs)")
     print("=" * 90)
     hemo_vec = v451
     plt_vec = v223
@@ -333,7 +333,7 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
         f"r = {r_ctrl_pred:+.4f} (p = {p_ctrl_pred:.2e})!"
     )
 
-    print("\nPanel-wide BH-FDR (q < 0.05) collapse:")
+    print("\nPanel-wide BH-FDR (q < 0.05) attenuation:")
     raw_550 = int((df_de["Raw_Q"] < 0.05).sum())
     raw_114 = int((df_de.loc[df_de["In_Top114"], "Raw_Q"] < 0.05).sum())
     for label, pcol, qcol in [
@@ -394,12 +394,9 @@ def audit_eguchi_ipd(cache_dir: Path, n_mc_reps: int) -> None:
     )
     print(
         f"  Sex (M/F, aggregate): ME all-female (n={n_me}) vs all non-ME "
-        f"{non_me_m}/{non_me_f} (Fisher p={p_sex_all:.4f}; smaller subgroup splits omitted)"
+        f"{non_me_m}/{non_me_f} (Fisher p={p_sex_all:.4f})"
     )
-    print(
-        f"  Age: comparison groups differ in age (separate HC subset has n < 5; "
-        f"mean/SD omitted for n < 5)"
-    )
+    print("  Age: comparison groups differ in age. No small counts or range ends are printed.")
     print(f"  Disease duration: ME {dur_me:.2f} yr vs Dep {dur_dep:.2f} yr ({dur_me / dur_dep:.1f}x longer)")
 
     # Pure-noise pre-split top-114 leakage check (L2 logistic regression exposes full-panel leakage cleanly; L1 shown for reference)

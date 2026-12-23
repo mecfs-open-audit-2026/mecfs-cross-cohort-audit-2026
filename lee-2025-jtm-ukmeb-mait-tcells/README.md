@@ -4,11 +4,13 @@ Paper: Ji-Sook Lee, Eliana Lacerda, Caroline Kingdon, Ella Abken, Giada Susannin
 Public data: `PMC12801500` XML and the supplementary workbook linked in the article's Data Availability statement.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — 21 of 70 main flow-cytometry features (27 of 137 total) survive age- and sex-adjusted rank regression with 5% false-discovery control and nested cross-validation reaches an area under the receiver operating characteristic curve (AUC) of 0.745, yet an unadjusted 5.1–6.2 kg/m² body mass index (BMI) gap is absent from the workbook alongside home-versus-clinic draws and unequal visit counts, half of nominal claims fail adjustment, Table 1 prints the Chi-square statistic for sex (0.235 vs 0.628), repeated visits inflate correlations, and Figure 8 duplicates `CD4+` data.
+**Verdict:** **Partial** — 21 of 70 main flow-cytometry features (27 of 137 total) survive age- and sex-adjusted rank regression with 5% false-discovery control and nested cross-validation reaches an area under the receiver operating characteristic curve (AUC) of 0.745.
+
+Yet an unadjusted 5.1–6.2 kg/m² body mass index (BMI) gap is absent from the workbook alongside home-versus-clinic draws and unequal visit counts, half of nominal claims fail adjustment, Table 1 prints the Chi-square statistic for sex (0.235 vs 0.628), repeated visits inflate correlations, and Figure 8 duplicates `CD4+` data.
 
 ## Summary
 
-Lee and colleagues compared longitudinal T-cell, mucosal-associated invariant T (MAIT), and natural killer (NK) cytometry markers in 43 mild/moderate (ME-MM) and 53 severely affected (ME-SA) myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) donors from the UK ME/CFS Biobank (UKMEB, N = 96). Re-analyzing all 137 donor-level features confirms a severity signal in this dataset: 21 of 70 main features survive age- and sex-adjusted rank regression and 5% Benjamini–Hochberg false-discovery rate (BH-FDR) control (led by MAIT tumor necrosis factor `TNF+`, `PD-1` median fluorescence intensity [MFI], perforin-positive double-negative MAIT, `CD4+` MAIT, and `T-bet` MFI), and nested 5-fold cross-validation (CV) reaches AUC = 0.745 ± 0.029 versus 0.471 for age and sex alone. Five caveats qualify this: an unadjusted 5.1–6.2 kg/m² BMI gap (p = 0.001) is absent from the workbook alongside home draws and zero healthy controls, half of nominal claims fail BH-FDR, Table 1 prints the Chi-square statistic for sex, longitudinal plots pool repeated visits, and Figure 8 has paste and ratio mismatches.
+Lee and colleagues compared longitudinal T-cell, mucosal-associated invariant T (MAIT), and natural killer (NK) cytometry markers in 43 mild/moderate (ME-MM) and 53 severely affected (ME-SA) myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) donors from the UK ME/CFS Biobank (UKMEB, N = 96). Re-analyzing all 137 donor-level features confirms a severity signal in this dataset: 21 of 70 main features survive age- and sex-adjusted rank regression and 5% false-discovery rate (FDR) control (led by MAIT tumor necrosis factor `TNF+`, `PD-1` median fluorescence intensity [MFI], perforin-positive double-negative MAIT, `CD4+` MAIT, and `T-bet` MFI), and nested 5-fold cross-validation (CV) reaches area under the curve (AUC) = 0.745 ± 0.029 versus 0.471 for age and sex alone. Five caveats qualify this: an unadjusted 5.1–6.2 kg/m² BMI gap (p = 0.001) is absent from the workbook alongside home draws and zero healthy controls, half of nominal claims fail false-discovery adjustment, Table 1 prints the Chi-square statistic for sex, longitudinal plots pool repeated visits, and Figure 8 has paste and ratio mismatches.
 
 ## Main findings
 
@@ -32,7 +34,7 @@ Core MAIT activation, cytokine (`TNF+`, interferon-gamma `IFN-γ+`), `T-bet`, an
 
 ## Reproduce
 
-Runs cold in about 40 seconds (~264 MiB peak memory), downloading `PMC12801500` XML and the supplementary cytometry workbook live. Zero raw IDs, small demographic/visit cells, or per-feature missingness counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 40 seconds (~264 MiB peak memory), downloading `PMC12801500` XML and the supplementary cytometry workbook live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python lee-2025-jtm-ukmeb-mait-tcells/reproduce.py

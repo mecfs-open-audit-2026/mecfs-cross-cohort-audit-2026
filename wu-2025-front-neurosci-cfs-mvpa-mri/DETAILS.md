@@ -1,6 +1,6 @@
 # Wu et al. (2025, *Frontiers in Neuroscience*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC11955708` XML (`DOI 10.3389/fnins.2025.1535088`) and the files in the repository named in the article's data statement. Raw 3D voxel-level MRI files are not publicly deposited. Because `Five_thickness.csv` and `Twelve_thickness.csv` carry no subject key, our script (matching the authors' `thickness_comparison.R`) pairs thickness tables with the demographics table by row order. Zero raw subject IDs, zero single-year age counts under five, zero per-group test-half confusion-matrix counts, fractions, or percentages, and zero individual minimum or maximum endpoints are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC11955708` XML (`DOI 10.3389/fnins.2025.1535088`) and the files in the repository named in the article's data statement. Raw 3D voxel-level MRI files are not publicly deposited. Because `Five_thickness.csv` and `Twelve_thickness.csv` carry no subject key, our script (matching the authors' `thickness_comparison.R`) pairs thickness tables with the demographics table by row order. No small counts or range ends are printed.
 
 ## 1. Demographics, Inclusion Criteria & Author Disclosures
 
@@ -10,7 +10,7 @@ Group summaries recomputed from the demographics table in the repository named i
 - **SF-36:** CFS 54.40 ± 14.87 vs. HC 82.74 ± 10.79 (-28.34, MWU p = 1.94e-9).
 - **PRI:** CFS 7.19 ± 5.01 vs. HC 1.76 ± 1.88 (+5.42, MWU p = 1.42e-7).
 - **FS-14:** CFS 10.24 ± 2.52 vs. HC 4.50 ± 3.75 (+5.74, MWU p = 3.03e-8); 7 of 34 controls have `FS-14 > 7` (explicitly disclosed in Discussion).
-- **Inclusion-age mismatch:** Methods states *"All subjects were right-handed and aged between 25 and 65"*, yet 20 of 71 participants (9 CFS, 11 HC) are aged < 25 (0 aged > 65).
+- **Inclusion-age mismatch:** Methods states *"All subjects were right-handed and aged between 25 and 65"*, yet 20 of 71 participants (9 CFS, 11 HC) are aged under 25 (all participants were under age 65).
 
 Verbatim author disclosures credited from `PMC11955708` XML:
 - Small sample size & cross-sectional limits (Discussion): *"The limitations of this study include that our sample size could potentially restrict the reliability of our results... several conclusions from this study may require a large, multi-center study... several conclusions from this cross-sectional study could be influenced by explanatory bias and observer effects."*
@@ -54,7 +54,7 @@ After adjusting `Five_mean` for age, sex, and body mass index, the estimated dif
 1. **Pre-split scaling leakage (lines 20–21):** `gmv_prepare = StandardScaler().fit_transform(gmv_prepare)` precedes `train_test_split(..., test_size=0.5)` (line 23).
 2. **No hyperparameter tuning (line 28):** `LinearSVC(tol=0.0001, C=1.0, ...)` hardcodes `C = 1.0`, contradicting Methods.
 3. **Test-set-only cross-validation & permutation (lines 33 & 36):** `cross_val_score(svc, x_test, y_test, cv=2)` and `permutation_test_score(svc, x_test, y_test, cv=2, n_permutations=5000)` discard `x_train` (n = 35) and run 2-fold CV inside `x_test` (n = 36, 18 per fold).
-4. **Test-half balanced accuracy:** The article already states that 70% (p = 0.023) is the balanced accuracy on the test half (matching line 36). To protect small cells, no per-group confusion-matrix counts, fractions, or percentages are reproduced here.
+4. **Test-half balanced accuracy:** The article already states that 70% (p = 0.023) is the balanced accuracy on the test half (matching line 36). No small counts or range ends are printed.
 5. **Omitted non-cortical top weights:** `Supplementary-Materials.pdf` Table 1 places Destrieux's non-cortical `Unknown` medial wall at rank #1 in the left hemisphere (0.162) and rank #2 in the right hemisphere (0.101), omitted from Figure 3.
 6. **Protocol dates & scales:** `Trial_Study_Protocol_Translation_revised.pdf` Part 1 (*"Study Protocol of the Article"*) is dated Feb 14, 2023 (after Oct 2022 recruitment ended; cover Nov 14, 2023), while Part 2 (Dec 28, 2019) records `HAMD` and `PSQI` collection in the parent trial (which does not contradict Discussion stating they were not included in these analyses).
 

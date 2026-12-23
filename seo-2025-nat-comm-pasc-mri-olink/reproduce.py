@@ -10,8 +10,7 @@ Downloads live from primary public endpoints:
   2. NCBI PMC JATS XML (PMC12658107 via E-utilities efetch; Tables 1-6 + full text)
   3. UniProt reviewed human proteome TSV (signal peptide, secreted, TM, intracellular)
 
-Privacy & integrity: zero raw participant/sample IDs, zero individual min-max ranges,
-and zero < 5 personal demographic counts or invertible small-cell rates are printed.
+Privacy & scope: No small counts or range ends are printed.
 Research use only; not clinical advice.
 """
 
@@ -472,7 +471,7 @@ def main() -> None:
             )
 
         wb.close()
-        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()

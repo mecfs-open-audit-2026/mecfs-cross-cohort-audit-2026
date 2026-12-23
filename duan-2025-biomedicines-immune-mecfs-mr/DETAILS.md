@@ -1,6 +1,6 @@
 # Duan, Yang, Zhao, Chen, Yang & Cai (2025, *Biomedicines*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Sections 1–3 are recomputed live by `reproduce.py` directly from `PMC12109099` XML (`DOI 10.3390/biomedicines13051200`) and `biomedicines-13-01200-s001.zip` (`biomedicines-3585362-supplementary.xlsx`, Sheets `S1`–`S4`, which hold exposure columns only — neither the 16 estimates nor the remaining tests can be recomputed on `ukb-b-8961` from the deposit). Section 4 documents the optional DecodeME check (`--decodeme-dir`, 15,579 cases / 259,909 controls). All data are aggregate GWAS summary statistics (zero individual-level records).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Sections 1–3 are recomputed live by `reproduce.py` directly from `PMC12109099` XML (`DOI 10.3390/biomedicines13051200`) and `biomedicines-13-01200-s001.zip` (`biomedicines-3585362-supplementary.xlsx`, Sheets `S1`–`S4`, which hold exposure columns only — neither the 16 estimates nor the remaining tests can be recomputed on `ukb-b-8961` from the deposit). Section 4 documents the optional DecodeME check (`--decodeme-dir`, 15,579 cases / 259,909 controls). All data are aggregate GWAS summary statistics. No small counts or range ends are printed.
 
 ## 1. Author Disclosures & Text Notes (`PMC12109099` XML)
 

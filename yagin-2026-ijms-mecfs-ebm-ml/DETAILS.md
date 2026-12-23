@@ -1,6 +1,6 @@
 # Yagin, Aghaei et al. (2026, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every verification number below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from `PMC13362375` XML (`DOI 10.3390/ijms27135920`), MDPI Table S1 PDF (`ijms-4339894-supplementary.pdf`), GitHub `drhilal/ME-CFS-study/code.py`, and a public Metabolomics Workbench cohort (`ST002000`–`ST002003`, `N = 197`: `106` ME/CFS, `91` healthy controls) that appears to be the paper's source. Zero sample identifiers are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every verification number below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from `PMC13362375` XML (`DOI 10.3390/ijms27135920`), MDPI Table S1 PDF (`ijms-4339894-supplementary.pdf`), GitHub `drhilal/ME-CFS-study/code.py`, and a public Metabolomics Workbench cohort (`ST002000`–`ST002003`, `N = 197`: `106` ME/CFS, `91` healthy controls) that appears to be the paper's source. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

@@ -107,8 +107,8 @@ trained on whole blood.
 
 ## Reproduce
 
-Runs live in ~135 s cold (~95 s cached), printing zero raw IDs or small-cell pair
-breakdowns. Full disclosures and tables are in [DETAILS.md](DETAILS.md).
+Runs live in ~135 s cold (~95 s cached). No small counts or range ends are
+printed. Full disclosures and tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 python mecfs-methylation-ewas-6cohort-audit/reproduce.py

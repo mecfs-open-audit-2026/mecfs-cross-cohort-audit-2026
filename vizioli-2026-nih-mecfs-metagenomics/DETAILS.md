@@ -1,6 +1,6 @@
 # Vizioli et al. (2026, NIH PI-ME/CFS Gut Metagenomics) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Figures without an asterisk are recomputed directly by `reproduce.py` from `public_submission_archive.zip` in Zenodo record `21302835` (concept DOI `10.5281/zenodo.21302834`, `PMC13847043`); figures marked with an asterisk (`*`) come from a separate independent re-derivation on the same archive outside `reproduce.py`. Zero individual donor IDs or small (`n < 5`) clinical sub-breakdowns are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Figures without an asterisk are recomputed directly by `reproduce.py` from `public_submission_archive.zip` in Zenodo record `21302835` (concept DOI `10.5281/zenodo.21302834`, `PMC13847043`); figures marked with an asterisk (`*`) come from a separate independent re-derivation on the same archive outside `reproduce.py`. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

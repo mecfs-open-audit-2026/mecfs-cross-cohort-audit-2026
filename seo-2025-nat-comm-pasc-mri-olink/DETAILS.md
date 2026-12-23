@@ -1,6 +1,6 @@
 # Seo, Choi et al. (2025, *Nature Communications*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41467_2025_65597_MOESM4_ESM.xlsx`, `PMC12658107` JATS XML, and reviewed human UniProt annotations (`DOI: 10.1038/s41467-025-65597-z`). Separate checks of the Peer Review PDF (`MOESM2_ESM.pdf`) and Reporting Summary (`MOESM3_ESM.pdf`) are explicitly noted below. Zero raw participant or sample IDs, zero individual min–max ranges, and zero `< 5` demographic counts or invertible small-cell rates are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41467_2025_65597_MOESM4_ESM.xlsx`, `PMC12658107` JATS XML, and reviewed human UniProt annotations (`DOI: 10.1038/s41467-025-65597-z`). Separate checks of the Peer Review PDF (`MOESM2_ESM.pdf`) and Reporting Summary (`MOESM3_ESM.pdf`) are explicitly noted below. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 

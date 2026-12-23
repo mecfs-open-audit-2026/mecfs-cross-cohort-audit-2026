@@ -9,7 +9,9 @@ al. (Phase II, *J Transl Med* 2026,
 [`10.17632/tkgms4pmdz.3`](https://doi.org/10.17632/tkgms4pmdz.3)). Research use
 only; not clinical advice.
 
-**Verdict:** **Partial** (uncontrolled open-label trials) — clinical benefit not established (missing control arm is the primary limit); authors noted no significant step-count change in a subset of unknown size (unreported in deposit), plasma purine spike validation failed, and repeat wells were counted as people, while `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
+**Verdict:** **Partial** (uncontrolled open-label trials) — clinical benefit is not established (missing control arm is the primary limit), while `pSer258-ATG13` suppression, `BECLIN-1` symptom links, and subject-level PBMC reserve gains survive and merit blinded testing.
+
+In addition, authors noted no significant step-count change in a subset of unknown size (unreported in deposit), plasma purine spike validation failed, and repeat wells were counted as people.
 
 ## Summary
 
@@ -84,8 +86,8 @@ activity effects remain unestablished.
 
 ## Questions for the authors
 
-1. Will the authors deposit the omitted Phase II daily step-count data so
-   within-person change can be bounded?
+1. Will the authors deposit the omitted Phase II daily step-count data under controlled access
+   so within-person change can be bounded?
 2. Will they correct Phase II purine validation errors (0 of 6 in 85–115%,
    +500 ppb error, and smaller Prism sample sizes than the stated N = 9) and
    re-report `IMPDH` at the true subject-level sample size?

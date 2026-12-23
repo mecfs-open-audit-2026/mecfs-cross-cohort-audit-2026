@@ -1,6 +1,6 @@
 # Filip et al. (2026, Brain Communications Long COVID MRI) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every figure below is recomputed directly by `reproduce.py` from `fcag344_supplementary_data.zip` (MD5 `51e8845bf2c211c5f0dc70151cff57e0`) in Zenodo `10.5281/zenodo.24113399` (`PMC13599023`). All MRI regression models here are age-only (the paper adjusts for age and sex). Zero individual subject records are printed.
+Companion technical notes for [README.md](README.md). Every figure below is recomputed directly by `reproduce.py` from `fcag344_supplementary_data.zip` (MD5 `51e8845bf2c211c5f0dc70151cff57e0`) in Zenodo `10.5281/zenodo.24113399` (`PMC13599023`). All MRI regression models here are age-only (the paper adjusts for age and sex). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

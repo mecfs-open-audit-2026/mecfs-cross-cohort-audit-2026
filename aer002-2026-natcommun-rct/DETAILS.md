@@ -1,6 +1,6 @@
 # Peluso et al. (2026, AER002 Long COVID RCT) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every number below is computed live by `reproduce.py` from Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 205 KB) and ClinicalTrials.gov v2 JSON (`NCT05877508`). Zero participant identifiers or individual-level subgroup placements are emitted.
+Companion technical notes for [README.md](README.md). Every number below is computed live by `reproduce.py` from Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 205 KB) and ClinicalTrials.gov v2 JSON (`NCT05877508`). No small counts or range ends are printed.
 
 ## 1. Day-90 Clinical, Functional, and Autonomic Endpoints (`N = 36`: 24 AER002 vs 12 Placebo)
 
@@ -18,7 +18,7 @@ Random-intercept repeated-measures REML (`arm * visit + base_avg + (1 | PID)` ac
 | ECog-39 (down better) | -0.26 (0.009) | -0.46 (0.005) | +0.16 [-0.18, +0.50] (0.346) | +0.16 (0.35) | +0.15 (0.323) | +0.13 (0.429) | 0.43 |
 | CNS-VS NCI (objective, up better) | +3.92 (0.017) | +6.58 (0.001) | -1.64 [-6.07, +2.78] (0.460) | -1.4 (0.51) | -1.70 (0.393) | -1.73 (0.431) | 5.50 |
 | COMPASS-31 (autonomic, down better) | -3.96 (0.058) | -10.81 (0.024) | +4.73 [-3.79, +13.25] (0.271) | +4.7 (0.27) | +4.65 (0.246) | +4.51 (0.300) | 11.03 |
-| PGIC Day 90 (`>= 5` responder) | 8/24 (33.3%) | 8/12 (66.7%) | PO OR 0.26 (Fisher 0.0815) | OR 0.26 (0.07) | MWU 0.0485 (exact 0.0466) | OR 0.37 (0.157) | — |
+| PGIC Day 90 (`>= 5` responder) | 8/24 (33.3%) | two-thirds | PO OR 0.26 (Fisher 0.0815) | OR 0.26 (0.07) | MWU 0.0485 (exact 0.0466) | OR 0.37 (0.157) | — |
 
 ## 2. Olink Reveal 1,034-Protein Exact `M = 6,204` Storey Pooling (Figure 5)
 

@@ -1,6 +1,6 @@
 # Madrid et al. (2026, *JCI Insight*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from *JCI Insight* supplementary workbooks (`sdd2`, `sdd3`, `sdd6`, `sdd7`, `sdd8`, `sdval`), GitHub [`andymadrid/PASC_WGMS_Analysis`](https://github.com/andymadrid/PASC_WGMS_Analysis), UCSC hg38 reference tracks (`genomicSuperDups`, `centromeres`, `gap`, `chromInfo`), and aggregate `GSE270454` metadata (`PMC13826181`). Raw bulk sequencing files sit under controlled access (`phs003658` / `GSE341094`) and were not accessed. Zero raw participant, sample, or `GSM` IDs, individual min–max ranges, or `< 5` personal subgroup counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from *JCI Insight* supplementary workbooks (`sdd2`, `sdd3`, `sdd6`, `sdd7`, `sdd8`, `sdval`), GitHub [`andymadrid/PASC_WGMS_Analysis`](https://github.com/andymadrid/PASC_WGMS_Analysis), UCSC hg38 reference tracks (`genomicSuperDups`, `centromeres`, `gap`, `chromInfo`), and aggregate `GSE270454` metadata (`PMC13826181`). Raw bulk sequencing files sit under controlled access (`phs003658` / `GSE341094`) and were not accessed. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 
@@ -61,7 +61,7 @@ Figure 3A's source data hold 45 Colorado values, matching the 45 Bisulfite-Seq e
 
 ## 5. Single-Cell DNA Methylation (Small Subsample), `S. Figure 3` cCRE, and `Figure 5F` Candidate-Region Baseline Audit
 
-Because the single-cell subsample has fewer than five donors per arm, exact donor-level `MDE80` exceeds **3.0 SD** at `alpha = 0.05` (and exceeds **19 SD** under Bonferroni across `1,239` CD4 T-cell regions).
+In this small single-cell subsample, exact donor-level `MDE80` exceeds **3.0 SD** at `alpha = 0.05` (and exceeds **19 SD** under Bonferroni across `1,239` CD4 T-cell regions).
 
 | Cell type | `sdd6` cand. DMRs | `sdd6` FDR `< 0.05` (`min FDR`) | `sdd6` hyper `%` | `Fig 5F` ratio (`sdval`) | Published `p` (BH vs 50%) | Exact vs `sdd6` candidate share (2-sided `p` / BH) | `S. Fig 3` PASC cCRE OR (`Fisher p`) |
 |---|---:|---:|---:|---:|---:|---:|---:|

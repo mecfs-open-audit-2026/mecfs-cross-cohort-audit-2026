@@ -18,10 +18,8 @@ deposited, so the voxel-level linear SVM cannot be retrained from raw scans.
 All checks below operate directly on the deposited ROI tables, clinical table,
 analysis scripts, and protocol/supplementary PDFs.
 
-Privacy & hygiene: Zero raw subject IDs, zero single-year age counts under five,
-zero per-group test-half confusion-matrix counts, fractions, or percentages, and
-zero exact minimum/maximum individual age, BMI, symptom, or illness-duration
-endpoints are printed. Research use only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python wu-2025-front-neurosci-cfs-mvpa-mri/reproduce.py
@@ -242,7 +240,7 @@ def main() -> None:
     cfs = demo[demo["is_cfs"] == 1]
     hc = demo[demo["is_cfs"] == 0]
 
-    # 1. Privacy-safe demographics & inclusion audit (NO raw IDs, NO <5 age bins, NO min/max endpoints!)
+    # 1. Aggregate demographics & inclusion audit
     print(f"\n[1] Demographics & inclusion audit (N={len(demo)}: CFS={len(cfs)}, HC={len(hc)}):")
     for col in ("age", "BMI", "SF-36", "PRI", "FS-14"):
         _, u_p = stats.mannwhitneyu(cfs[col], hc[col], alternative="two-sided")
@@ -338,7 +336,7 @@ def main() -> None:
 
     print(
         "  Test-half classification: article reports 70% balanced accuracy (p=0.023) on the test half "
-        "(matching line 36 cv=2 inside x_test; per-group test-half fractions/percentages omitted for small-cell protection)"
+        "(matching line 36 cv=2 inside x_test)"
     )
 
     supp_txt = read_pdf_text(paths["Supplementary-Materials.pdf"])
@@ -444,7 +442,7 @@ def main() -> None:
         f"  Case-control (37 vs 34, df=69): nominal MDE80 d = {mde_nom:.3f} SD | Bonferroni-12 d = {mde_bonf12:.3f} SD\n"
         f"  Within-CFS correlation (n=37, df=35): nominal MDE80 |r| = {mde_r_cfs:.3f}"
     )
-    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

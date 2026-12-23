@@ -39,7 +39,7 @@ and should not be labeled as cow-serum carry-over.
 Raw instrument timestamps confirm that all 18 recovered-group runs occurred on
 15–17 May 2025 and all 16 Long COVID runs on 29–31 May 2025 (11.4 days apart). In all
 17 recruits, baseline was injected right before follow-up, and spectra dropped from
-baseline to follow-up in 88% of pairs, confounding time point with injection order.
+baseline to follow-up in most pairs, confounding time point with injection order.
 Within-batch paired change comparisons across all 17 pairs yield 0 of 37 testable
 proteins passing a 5% false-discovery rate (minimum q = 0.136 normalized; 0.372 raw),
 and sensitivity runs matching the paper's follow-up exclusion likewise leave 0 adjusted
@@ -58,7 +58,7 @@ and `CD81` are absent in all 34 runs, and no SARS-CoV-2 protein appears in any r
 |---|---|---|
 | Three contaminant lists combined | 96.95% MS1, 92.50% spectra, 37.79% entries | Keratins alone 93.27% MS1; outside lists 3.05% (0.58% >= 2 peptides) |
 | Peptide species (`UP000009136`) | `ALB` 17/23 human-only (34/34 runs); `AHSG` 5/5 bovine | Follow-up `C3`/`C4A`/`APOB`/`A2M` peptides 88%–100% bovine-compatible |
-| Batch timing & injection order | 15–17 May vs 29–31 May 2025 (11.4 days apart) | Baseline right before follow-up in 17/17; spectra fall in 88% of pairs |
+| Batch timing & injection order | 15–17 May vs 29–31 May 2025 (11.4 days apart) | Baseline right before follow-up in 17/17; spectra fall in most pairs |
 | Within-batch paired `DiD` | 0 of 37 (all 17 pairs, min q = 0.136 / 0.372) | Sensitivity exclusion: 0 of 35 (min q = 0.288 / 0.409); 80% MDE ~10x |
 | Skin-protein noise & viral check | Skin ratios 0.07–6.80-fold (encloses 89% of Table S3) | No SARS-CoV-2 protein in any run (0/34); `CD63`/`CD81` 0/34 |
 

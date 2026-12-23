@@ -22,7 +22,7 @@ Reading raw Illumina headers from all 300 public RNA files shows that every prim
 patient blood sample was processed and sequenced in one lab batch (Run 125) and
 every comparison sample in a different batch (Run 129, p = 1.14e-44). The published
 classifier gets 93.0% of its separation from four RNA features and sorts follow-up
-patients by which sequencing batch they landed in (AUROC 0.970 on 35 truly held-out
+patients by which sequencing batch they landed in (discrimination score 0.970 on 35 truly held-out
 follow-ups). By contrast, plasma proteomics and lipidomics plates were properly
 randomized across groups, and moderate single-site proteomics signals (`FCN3`,
 `C4B`, `NOTCH3`, `NRP1`) are not explained by the RNA batch — though both waves
@@ -53,7 +53,7 @@ fifth (0.21) of the broader transcript shift remains.
 
 Two further details appear in the R code and tables. First, the authors corrected
 p-values jointly across all 24,868 features; removing RNA still leaves 40 lipids
-when pooled with proteins, so pooled FDR is valid for the combined list, though
+when pooled with proteins, so pooled false-discovery rate (FDR) is valid for the combined list, though
 within lipidomics alone none passes 5% (min q = 0.072; 4 at 10%, 29 at 20%,
 lipid-specific FDR ~14%–23%), and the unsaturation prose contrasts with Figure 2H
 (-0.068 vs +0.115, p = 1.25e-8). Second, while Methods mention `edgeR`/`limma-voom`
@@ -76,8 +76,8 @@ signal outside the RNA batch that still requires multi-center validation.
 
 1. Because all 150 primary PASC RNA samples sit on Run 125 and all 44 controls on
    Run 129, and `formula_id = 52` separates 35 held-out follow-ups by batch (AUROC
-   0.970), could the authors share RNA processing-batch metadata and benchmark a
-   non-RNA model?
+   0.970), could the authors share RNA processing-batch metadata under controlled
+   access and benchmark a non-RNA model?
 2. Can the Discussion clarify that counted `RNR1` (`NCBI Gene 4549`) is
    mitochondrial 12S rRNA (`MT-RNR1`) rather than nuclear 45S `RNR1` (`NCBI Gene
    6052`), and document `#1 HBE1`'s trace reads?

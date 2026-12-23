@@ -29,9 +29,8 @@ Verifies directly from the live XML:
      and internal text/table discrepancies.
   5. Exact noncentral-t MDE80 statistical power for pairwise arm comparisons.
 
-Privacy & scope: Summary-table audit only. Arm-level attrition counts (< 5),
-pairs of totals differing by < 5, and Table 1/2 small counts or complements are
-never printed. Research use only; not clinical advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kabir-2026-trials-longcovid-rehab-rct/reproduce.py
@@ -400,7 +399,7 @@ def main() -> None:
         cvs = [round(s / m * 100.0, 2) for _, m, s in post_arms[oc]]
         print(f"  {oc:<14} post-intervention arm CVs = {cvs}% (normal adult biological CV ~15-22%; stated device = Contec SP80B flow spirometer)")
 
-    # Parse Table 2 overall comorbidity counts (>= 5 only; never print per-arm CKD < 5)
+    # Parse Table 2 overall comorbidity counts
     print("  Table 2 baseline comorbidities violating stated respiratory/cardiovascular exclusion criteria:")
     for tag in ("DM", "HTN", "COPD", "IHD", "CKD"):
         row = next(r for r in tables["Table 2"] if r[0].strip() == tag)
@@ -442,7 +441,7 @@ def main() -> None:
     d_bonf27 = exact_mde80(n_base[0], n_base[1], 0.05 / 27.0)
     print(f"  Pairwise arm comparison (rounded to 1 decimal): MDE80 d ≈ {d_nom:.1f} SD (Bonferroni-3 pairs: {d_bonf3:.1f} SD; Bonferroni-27 tests: {d_bonf27:.1f} SD)")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -670,7 +670,7 @@ def main() -> None:
         print(f"  {slbl:<22s} ({mcol}): base={b0:+.3f} (p={p0:.4f}) -> +tilt={b1:+.3f} (p={p1:.4f})")
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

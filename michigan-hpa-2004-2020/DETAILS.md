@@ -66,8 +66,8 @@ verified):
   (excluding 21:00 boundary) control(day) -> patient(night) r = 0.673; mean of
   4 opposite-half pairings r = 0.607.
 - **13 CFS-only pairs (04:00–09:00 displayed pulse sums and energy):**
-  Pulse amplitude sums: patient mean 38.43 vs control mean 30.64 (11 of 13
-  patients higher, median diff +5.04, Wilcoxon W = 17, asymptotic
+  Pulse amplitude sums: patient mean 38.43 vs control mean 30.64 (most patients
+  higher, median diff +5.04, Wilcoxon W = 17, asymptotic
   p = 0.04639946, exact p = 0.047852), resolving the sign contradiction in the
   preprint and published abstract. Displayed pulse energy (`L2` norm) gives
   asymptotic p = 0.0392 vs printed p = 0.0277 (unexplained minor discrepancy).

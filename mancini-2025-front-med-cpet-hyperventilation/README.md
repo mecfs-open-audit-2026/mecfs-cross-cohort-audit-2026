@@ -21,7 +21,7 @@ Mancini, Natelson, and colleagues analyzed two-day cardiopulmonary exercise test
 
 ## What holds up and limits
 
-The authors deserve credit for honestly reporting similar Day-1 Peak VO2 (22.3 vs 23.4 mL/kg/min) and resting `PetCO2` (34.2 vs 34.3 mmHg) in Table 1, and for acknowledging in the Discussion that dysfunctional breathing lacks consensus criteria and that mouthpiece discomfort can itself induce resting hyperventilation. Because breath-by-breath CPET traces are not public, blinded re-scoring is not possible here (fewer than 5 controls were classified with hyperventilation or dysfunctional breathing in Table 2), nor can we tell from the XML whether any participants in this Day-2 breathing report received the `NCT04740736` saline or sham infusion. At 57 versus 25 participants, two-sided minimum detectable effect at 80% power (MDE80, alpha = 0.05) is 0.68 standard deviations (SD) nominally and 0.95 SD Bonferroni-adjusted across 18 objective variables.
+The authors deserve credit for honestly reporting similar Day-1 Peak VO2 (22.3 vs 23.4 mL/kg/min) and resting `PetCO2` (34.2 vs 34.3 mmHg) in Table 1, and for acknowledging in the Discussion that dysfunctional breathing lacks consensus criteria and that mouthpiece discomfort can itself induce resting hyperventilation. Because breath-by-breath CPET traces are not public, blinded re-scoring is not possible here, nor can we tell from the XML whether any participants in this Day-2 breathing report received the `NCT04740736` saline or sham infusion. At 57 versus 25 participants, two-sided minimum detectable effect at 80% power (MDE80, alpha = 0.05) is 0.68 standard deviations (SD) nominally and 0.95 SD Bonferroni-adjusted across 18 objective variables.
 
 ## Questions for the authors
 

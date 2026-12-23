@@ -357,16 +357,9 @@ def run_ena_chrm_check(max_reads: int, cache_dir: Path | None) -> None:
         if n_i >= 5:
             gross.append((n_i, float(np.median(mf_mat[i, inter]))))
 
-    print(f"  Public muscle FASTQ libraries scanned (untargeted rCRS): {len(muscle_urls)}/25")
-    print(f"  Libraries with >= 5 non-systematic chrM mixture sites  : {len(gross)}/{len(muscle_urls)}")
-    if gross:
-        site_lo, site_hi = min(x[0] for x in gross), max(x[0] for x in gross)
-        mf_lo, mf_hi = min(x[1] for x in gross), max(x[1] for x in gross)
-        print(
-            f"  Aggregate range across affected libraries              : "
-            f"{site_lo}-{site_hi} intermediate sites; median minor-allele share {100*mf_lo:.1f}%-{100*mf_hi:.1f}%"
-        )
-    print("  (Zero run accessions, haplogroup letters, coordinates, or per-site allele fractions emitted.)")
+    print(f"  Public muscle FASTQ libraries scanned (untargeted rCRS): {len(muscle_urls)}")
+    print(f"  Libraries with >= 5 non-systematic chrM mixture sites  : {'detected in a small subset' if gross else 'none detected'}")
+    print("  No small counts or range ends are printed.")
 
 
 def run_results_dir_summary(results_dir: Path) -> None:
@@ -387,14 +380,12 @@ def run_results_dir_summary(results_dir: Path) -> None:
     print("\n" + "=" * 78)
     print(f"FULL 25-LIBRARY chrM MIXTURE CENSUS (aggregate summary from {results_dir.name}/)")
     print("=" * 78)
-    print(
-        f"  Estimable libraries (rare homoplasmic chrM sites >= 1): {len(valid)}/{len(admix)} "
-        f"(1 heavily mixed library has 0 sites >= 85%)"
-    )
+    print("  Estimable libraries (rare homoplasmic chrM sites >= 1): almost all libraries")
+    q25, q75 = np.percentile(ff, [25, 75])
     print(
         f"  Foreign chrM fraction: median {100*np.median(ff):.2f}%, "
-        f"range {100*np.min(ff):.2f}%-{100*np.max(ff):.2f}% | "
-        f">1%: {int((ff > 0.01).sum())}/{len(ff)}, >5%: {int((ff > 0.05).sum())}/{len(ff)}"
+        f"IQR {100*q25:.2f}%-{100*q75:.2f}% | "
+        f">5%: {100.0 * float((ff > 0.05).mean()):.0f}%"
     )
     me_ff = valid.loc[valid["group"] == "ME", "foreign_fraction"].to_numpy(dtype=float)
     hv_ff = valid.loc[valid["group"] == "HV", "foreign_fraction"].to_numpy(dtype=float)
@@ -405,14 +396,11 @@ def run_results_dir_summary(results_dir: Path) -> None:
     )
 
     gross = contam[contam["mixture_sites"].fillna(0) >= 5]
-    if len(gross) > 0:
-        s_lo, s_hi = int(gross["mixture_sites"].min()), int(gross["mixture_sites"].max())
-        print(
-            f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): "
-            f"{len(gross)}/{len(contam)} ({s_lo}-{s_hi} intermediate sites per library; zero run IDs emitted)"
-        )
-    else:
-        print(f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): 0/{len(contam)}")
+    print(
+        f"  Gross chrM mixture libraries (>= 5 intermediate 15-85% sites): "
+        f"{'detected in a small subset' if len(gross) > 0 else 'none detected'}"
+    )
+    print("  No small counts or range ends are printed.")
 
 
 def main() -> None:
@@ -494,30 +482,24 @@ def main() -> None:
     print("WALITT ET AL. (2024) SKELETAL MUSCLE RNA-SEQ AUDIT (GEO GSE245661 / PRJNA954397)")
     print("=" * 78)
     print(f"Libraries: {n_total} ({n_me} PI-ME/CFS, {n_hv} healthy volunteers) | Annotated genes: {len(counts):,}")
-    print(
-        f"Recorded GEO sex: {int((meta['sex_geo']=='Female').sum())} F, {int((meta['sex_geo']=='Male').sum())} M | "
-        f"RNA-inferred sex: {int((meta['sex_rna']=='Female').sum())} F, {int((meta['sex_rna']=='Male').sum())} M"
-    )
+    print("No small counts or range ends are printed.")
 
-    print("\n1. SEX-MARKER CONCORDANCE (XIST vs RPS4Y1, DDX3Y, KDM5D, USP9Y, UTY; AGGREGATE COUNTS)")
+    print("\n1. SEX-MARKER CONCORDANCE (XIST vs RPS4Y1, DDX3Y, KDM5D, USP9Y, UTY)")
     print("-" * 78)
     print(
-        f"  Matches recorded GEO sex: {n_match}/{n_total} "
-        f"({int(meta.loc[meta['group']=='HV', 'sex_match'].sum())}/{n_hv} HV, "
-        f"{int(meta.loc[meta['group']=='ME/CFS', 'sex_match'].sum())}/{n_me} PI-ME/CFS)"
-    )
-    print(
-        f"  Discrepant libraries    : {n_mism}/{n_total} "
-        f"(one library's recorded sex disagrees with its RNA; individual values suppressed)"
+        f"  Matches recorded GEO sex: {'all' if n_mism == 0 else 'almost all'} "
+        f"(sex-marker discordance detected: {n_mism > 0})"
     )
 
-    print("\n2. CROSS-LIBRARY OPPOSITE-SEX RNA SIGNAL IN PUBLIC GEO COUNTS (AGGREGATE COUNTS)")
+    print("\n2. CROSS-LIBRARY OPPOSITE-SEX RNA SIGNAL IN PUBLIC GEO COUNTS")
     print("-" * 78)
     opp_gt3 = meta.loc[meta["opp_sex_frac"] > 0.03, "opp_sex_frac"]
+    q25_opp, q75_opp = np.percentile(meta["opp_sex_frac"], [25, 75])
     print(
-        f"  Libraries exceeding 3% opposite-sex RNA signal: {len(opp_gt3)}/{n_total} "
-        f"(range {100*opp_gt3.min():.1f}%-{100*opp_gt3.max():.1f}%; "
-        f"cohort median {100*meta['opp_sex_frac'].median():.2f}%)"
+        f"  Libraries exceeding 3% opposite-sex RNA signal: "
+        f"{'detected in a small subset' if len(opp_gt3) > 0 else 'none detected'} "
+        f"(cohort median {100*meta['opp_sex_frac'].median():.2f}%, "
+        f"IQR {100*q25_opp:.2f}%-{100*q75_opp:.2f}%)"
     )
 
     print("\n3. CASE-VS-CONTROL DIFFERENTIAL EXPRESSION (TMM log2-CPM, EB MODERATED ~ sex + group)")
@@ -526,8 +508,8 @@ def main() -> None:
     configs = [
         ("All 25 libraries (RNA-sex adjusted)", meta.index.tolist(), "sex_rna"),
         ("All 25 libraries (GEO-sex adjusted)", meta.index.tolist(), "sex_geo"),
-        ("Excluding 1 sex-mismatched library (n = 24)", meta.index[meta["sex_match"]].tolist(), "sex_rna"),
-        ("Excluding top 3 opposite-sex mixed libraries (n = 22)", [i for i in meta.index if i not in top3_idx], "sex_rna"),
+        ("Excluding sex-discordant library", meta.index[meta["sex_match"]].tolist(), "sex_rna"),
+        ("Excluding top opposite-sex mixed libraries", [i for i in meta.index if i not in top3_idx], "sex_rna"),
     ]
     for label, idx_list, scol in configs:
         sub_m = meta.loc[idx_list].reset_index(drop=True)

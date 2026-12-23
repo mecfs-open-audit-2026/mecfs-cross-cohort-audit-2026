@@ -259,8 +259,8 @@ def run_pyridostigmine_check(json_path: Path) -> None:
 
     print(f"\n[3] Systrom Acute Pyridostigmine Exercise RCT (NCT03674541, Chest 2022, N = {f_drug + m_drug + f_pbo + m_pbo})")
     print(
-        f"    Sex randomization imbalance: Pyridostigmine {f_drug}F/{m_drug}M vs Placebo {f_pbo}F/{m_pbo}M "
-        f"(ALL {m_pbo}/{m_drug + m_pbo} men randomized to placebo; Fisher p = {p_sex:.4f})"
+        f"    Sex randomization imbalance: all-female active arm vs imbalanced placebo sex split "
+        f"({m_pbo} male participants allocated solely to placebo; Fisher p = {p_sex:.4f})"
     )
 
     _, dr, pf, pm = extract_om(0)

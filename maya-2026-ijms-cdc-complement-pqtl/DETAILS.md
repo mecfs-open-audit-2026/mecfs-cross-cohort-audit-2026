@@ -1,6 +1,6 @@
 # Maya, Unger, Lin & Rajeevan / CDC (2026, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every default check below is recomputed live by `reproduce.py` from `PMC12898610` JATS XML (`DOI 10.3390/ijms27031574`) and MDPI supplementary archive (`ijms-27-01574-s001.zip` -> `Supplementary_Tables_IJMS_Complement.xlsx`, Sheets `S2–S11` and `S13`). Optional DecodeME lookups (`--decodeme-dir`) stream `ME_all.parquet` (`15,579` ME/CFS cases / `259,909` controls). Zero small demographic or genotype counts (`< 5` or zero-male cells), zero small-cell complements, and zero individual illness-duration ranges are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every default check below is recomputed live by `reproduce.py` from `PMC12898610` JATS XML (`DOI 10.3390/ijms27031574`) and MDPI supplementary archive (`ijms-27-01574-s001.zip` -> `Supplementary_Tables_IJMS_Complement.xlsx`, Sheets `S2–S11` and `S13`). Optional DecodeME lookups (`--decodeme-dir`) stream `ME_all.parquet` (`15,579` ME/CFS cases / `259,909` controls). No small counts or range ends are printed.
 
 ## 1. Full pQTL Scan Across `S2–S11` (`10` Traits × `9,146` SNPs = `91,460` Tests)
 
@@ -50,7 +50,7 @@ Summary: `7 / 16` match risk direction (binomial `p = 0.804`); `0 / 11` compleme
 ## 3. Figure 4B–4D Mathematical Coupling, Table 5 UKB Overlap & Table 4 ROC Checks
 
 - **Algebraic coupling (`S13_SNPs_OR_Beta`):** In the same `N = 171` cohort (`pi = 50 / 171`), plasma `C3` is elevated in cases (`+0.151` log2 adjusted, Table 2), and Section 4.3.6 explicitly omits disease status from the pQTL regression (`log2 Protein ~ SNP + Covariate`). Under zero true SNP effect (`beta_true = 0`), the induced slope `beta_induced = Delta_C3 * [pi * (1 - pi) * (p_case - p_ctrl)] / [p_bar * (1 - p_bar)]` matches **`26 / 27`** `S13` signs and correlates with observed `S13` `C3` betas at `r = +0.9320`, **`R² = 0.8687` (`p = 1.61e-12`)** (noting `S13` betas are on the `log10` scale: median `S4 / S13 = 3.3219 = log2(10)`).
-- **DecodeME re-test of Figure 4B–4D (`--decodeme-dir`):** Replacing same-cohort ORs with independent DecodeME ORs (minor-allele aligned) collapses:
+- **DecodeME re-test of Figure 4B–4D (`--decodeme-dir`):** Replacing same-cohort ORs with independent DecodeME ORs (minor-allele aligned) falls to null:
   - **Fig 4B (`C3`, `26/27` matched):** `R² = 0.8590` -> **`0.0311`** (`r = -0.176`, `p = 0.389`).
   - **Fig 4C (`Bb`, `29/30` matched):** `R² = 0.3284` -> **`0.0238`** (`r = -0.154`, `p = 0.424`).
   - **Fig 4D (`Bb` complement, `5/6` matched; `rs10801555` and `rs7529589` are LD twins):** `R² = 0.9653` -> **`0.0052`** (`r = +0.072`, `p = 0.908`).

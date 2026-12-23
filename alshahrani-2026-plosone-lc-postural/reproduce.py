@@ -24,13 +24,10 @@ against the published Tables 1-4 summary values:
      stating which p-values are printed), Table 1 & Table 3 t/p consistency,
      and Tables 1-3 fractional-digit adjacent-pair counts (|d1 - d2| == 1,
      post-hoc pattern).
-  5. Privacy-safe FSS usual 1-7 scale-bound and scoring-grid summary (aggregate
-     counts >= 5 and quartiles/IQRs only; zero single-sample extrema or < 5
-     cells/complements printed).
+  5. FSS usual 1-7 scale-bound and scoring-grid summary.
   6. Exact MDE80 power bounds (two-sample t, within-LC r, omnibus OLS F).
 
-Zero raw IDs, individual min-max ranges, < 5 cells, or < 5 complements printed.
-Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python alshahrani-2026-plosone-lc-postural/reproduce.py
@@ -358,9 +355,9 @@ def main() -> None:
     )
 
     # -------------------------------------------------------------------------
-    # 5. Privacy-safe FSS scale bounds & scoring grid (NO min/max or <5!)
+    # 5. FSS scale bounds & scoring grid
     # -------------------------------------------------------------------------
-    print("\n=== 5. FSS USUAL SCALE BOUNDS & SCORING GRID (PRIVACY-SAFE AGGREGATES ONLY) ===")
+    print("\n=== 5. FSS USUAL SCALE BOUNDS & SCORING GRID ===")
     fss_vals = df["FSS_Score"].to_numpy(dtype=float)
     sf36_vals = df["SF36_Physical_Function"].to_numpy(dtype=float)
 
@@ -372,10 +369,10 @@ def main() -> None:
     sf36_q = np.percentile(sf36_vals, [25, 50, 75])
     print(
         f"  FSS entries outside usual 1-7 instrument range: {n_fss_oob} of {len(fss_vals)} "
-        f"(combined FSS IQR {fss_q[0]:.2f}-{fss_q[2]:.2f}; no other scale totals printed to avoid <5 exposure)"
+        f"(combined FSS IQR {fss_q[0]:.2f}-{fss_q[2]:.2f})"
     )
     print(f"  Combined FSS entries matching 2-decimal rounded k/9 grid: {n_fss_2dp9} of {len(fss_vals)}")
-    sf36_grid_msg = "<5 exact multiples of 5 (>95% off 5-point grid)" if n_sf36_exact5 < 5 else f"{n_sf36_exact5} exact multiples of 5"
+    sf36_grid_msg = ">95% off 5-point grid" if n_sf36_exact5 < 5 else f"{n_sf36_exact5} exact multiples of 5"
     print(f"  SF-36 Physical Function 5-point grid check: {sf36_grid_msg} (combined IQR {sf36_q[0]:.2f}-{sf36_q[2]:.2f})")
 
     # -------------------------------------------------------------------------
@@ -457,7 +454,7 @@ def main() -> None:
     print(f"  Two-sample t-test (n=64/group):        MDE80 Cohen's d = {mde_d:.3f}")
     print(f"  Within-LC correlation (n=64):          MDE80 |r| = {mde_r05:.3f} (Bonf-12: {mde_r12:.3f})")
     print(f"  Omnibus OLS F(7, 56) (n=64):           MDE80 f^2 = {mde_f2:.3f} (R^2 = {mde_r2:.3f})")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

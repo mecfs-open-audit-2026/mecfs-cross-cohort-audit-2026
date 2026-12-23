@@ -35,12 +35,8 @@ Recomputes live:
   6. Cohort-level carrier-rate probability benchmarks at N = 25 probands using
      overall gnomAD v4 database allele frequencies.
 
-Privacy & scope: Strict genetic privacy. Zero raw participant IDs, family
-codes, pedigrees, carrier counts, per-gene tier breakdowns, variant
-coordinates, database accession numbers, per-participant variant notations,
-single-population frequencies, database homozygote counts, or carrier
-ancestry/demographics are printed or hardcoded. Research use only; not clinical
-advice.
+Privacy & scope: Gene-level and aggregate cohort audit only. No small counts or
+range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python worthey-2025-jtm-mecfs-wgs/reproduce.py
@@ -533,7 +529,7 @@ def main() -> None:
         f"at {kcnj_overall_carrier:.2%} (combined overall database genome carrier frequency across Table 1 pathogenic-labeled KCNJ18 alleles) = {p_kcnj_any:.1%}"
     )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

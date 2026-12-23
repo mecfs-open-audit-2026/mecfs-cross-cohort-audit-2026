@@ -2,7 +2,7 @@
 
 Full technical output backing [README.md](README.md), recomputed strictly from
 [`Zenodo 8211331`](https://zenodo.org/records/8211331) (`ARALONGCOV_22_english.csv`).
-Zero individual rows, participant identifiers, or small-cell sub-counts are shown.
+No small counts or range ends are printed.
 Research use only; not clinical advice.
 
 ## 1. Unsupervised Two-Set Quantised Cytokine Partition (`Zenodo 8211331`, n = 169)
@@ -84,8 +84,8 @@ Key secondary summaries from Section 2:
 
 All nine models (`LogReg_L2_scaled`, `LogReg_weakReg_scaled`, `LogReg_unscaled`,
 `RF_200`, `SVM_RBF`, `SVM_Linear`, `LDA`, `GaussianNB`, `MLP_16`) use in-fold median
-imputation and scaling. Whole-sample accuracies and model ranges are reported without
-per-set error sub-counts (which would permit deriving counts below 5 by subtraction).
+imputation and scaling. Whole-sample accuracies and model ranges are reported below.
+No small counts or range ends are printed.
 
 | Feature set (`Zenodo 8211331`) | Accuracy range (9 models) | AUC range (9 models) | LogReg L2 (Acc / AUC) | LogReg weak (Acc / AUC) | RF-200 (Acc / AUC) |
 |---|---|---|---|---|---|
@@ -112,8 +112,7 @@ Additional cross-validation and null checks:
   set-level calibration differences, and also removes any real group difference that
   coincides with set membership.
 - **Clinical reference ranges:** as the paper itself states, almost all values for the
-  non-bead markers sit inside standard hospital reference ranges (small-cell threshold
-  counts and cutoff Fisher p-values are intentionally omitted).
+  non-bead markers sit inside standard hospital reference ranges.
 
 ## 4. Printed-Table Discrepancies in Companion Paper (`PMC10645778`, *Sci Rep* 2023)
 

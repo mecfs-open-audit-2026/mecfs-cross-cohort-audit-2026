@@ -1,6 +1,6 @@
 # Shankar et al. (2025, *PNAS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from `PMC12280928` JATS XML (`DOI 10.1073/pnas.2426564122`), `GEO:GSE224615`, and streamed 11-pool `GEO:GSE262861`. Primary flow-cytometry, sorted T-cell mass-spectrometry, and metformin drug-assay data are not publicly deposited and were not re-tested. Zero raw sample, sequencing-run, or individual donor IDs are hardcoded or printed; every `Dx x Sex` cell in `GSE224615` (`15`, `8`, `5`, `8`) and `GSE262861` (`5`, `5`, `5`, `5`) contains `>= 5` donors.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from `PMC12280928` JATS XML (`DOI 10.1073/pnas.2426564122`), `GEO:GSE224615`, and streamed 11-pool `GEO:GSE262861`. Primary flow-cytometry, sorted T-cell mass-spectrometry, and metformin drug-assay data are not publicly deposited and were not re-tested. No small counts or range ends are printed.
 
 ## 1. Author Disclosures & Scope vs. Independent Audit Findings
 

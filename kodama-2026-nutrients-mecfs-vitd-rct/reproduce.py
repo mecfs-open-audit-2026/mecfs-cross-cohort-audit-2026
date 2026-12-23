@@ -36,11 +36,8 @@ Independently downloads and verifies:
      noncentral-t MDE80.
 
 Privacy & scope: Summary-table and trial-registry audit only; no individual-level
-data are deposited. Zero raw participant IDs, zero single-participant range ends,
-and zero small-cell counts or indirect small-count rates/test values are printed.
-All four external clinics are aggregated (n = 14, noting fewer than five external
-controls), and only total exclusions (6 of 91) and discontinuations (5 of 85) are
-printed. Research use only; not clinical advice.
+data are deposited. No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kodama-2026-nutrients-mecfs-vitd-rct/reproduce.py
@@ -257,7 +254,7 @@ def main() -> None:
     pwr_40 = pos_p + (neg_p if math.isfinite(neg_p) else 0.0)
     print(f"  Planned power (n=40/arm, delta=-1.6, SD=2.5): exact two-sample t power = {pwr_40:.4f} (matches >=80%)")
 
-    # Parse Table 2 counts directly from XML (without printing <5 cells!)
+    # Parse Table 2 counts directly from XML
     t2 = tables["Table 2"]
     le10_i_y = int(re.match(r"(\d+)", t2[1][2]).group(1))
     le10_c_y = int(re.match(r"(\d+)", t2[1][3]).group(1))
@@ -284,13 +281,13 @@ def main() -> None:
     assert p_fas_nri < 0.001 and p_saf_nri < 0.001 and p_saf_worst < 0.05
     print(
         "  Table 2 CMH (<8 symptoms, N=80 completers): reproduces printed p < 0.001 "
-        "(both with and without continuity correction); exact statistics omitted to avoid exposing a control count under five."
+        "(both with and without continuity correction)."
     )
     print(
         "  ITT sensitivity (NRI & worst-case SAF): FAS NRI, SAF NRI, and extreme worst-case SAF Fisher tests all remain p < 0.05."
     )
 
-    # Parse Table 3 from XML and verify all 8 Fisher exact tests (words only for any small cell < 5)
+    # Parse Table 3 from XML and verify all 8 Fisher exact tests
     print("\n  Table 3 (8 ME/CFS diagnostic criteria, Fisher exact + BH-FDR verification):")
     t3_ps = []
     t3_parsed = []
@@ -304,8 +301,8 @@ def main() -> None:
         t3_parsed.append((crit, ii, ni, ic, nc, p_fish, p_rep))
     t3_qs = multipletests(t3_ps, method="fdr_bh")[1]
     for (crit, ii, ni, ic, nc, pf, pr), qv in zip(t3_parsed, t3_qs):
-        int_str = "none" if ii == 0 else ("fewer than five" if ii < 5 else f"{round(100.0 * ii / ni)}%")
-        ctrl_str = "none" if ic == 0 else ("fewer than five" if ic < 5 else f"{round(100.0 * ic / nc)}%")
+        int_str = "not shown" if ii < 5 else f"{round(100.0 * ii / ni)}%"
+        ctrl_str = "not shown" if ic < 5 else f"{round(100.0 * ic / nc)}%"
         print(f"    {crit:48s}: Int={int_str:15s} vs Ctrl={ctrl_str:15s} | matches printed p={pr:6s} | BH q<0.05: {qv < 0.05}")
     print(f"  Table 3 BH-FDR q < 0.05: {int((t3_qs < 0.05).sum())}/8")
 
@@ -335,7 +332,7 @@ def main() -> None:
     # 3. Single-Site Concentration, Eligibility Violation, Attrition, Cox EPV & Power
     # =========================================================================
     print("\n=== 3. Single-Site Concentration, Eligibility, Attrition, Cox Overfitting & Power ===")
-    # Extract site totals from Table 1 (aggregate external sites cleanly — no <5 cells printed!)
+    # Extract site totals from Table 1 (aggregate external sites)
     t1 = tables["Table 1"]
     kodama_total = 0
     ext_total = 0
@@ -350,7 +347,7 @@ def main() -> None:
                 ext_total += val
     print(
         f"  Site concentration (N=85 FAS): Lead author's clinic = {kodama_total}/85 ({100*kodama_total/85:.1f}%) vs "
-        f"4 external clinics combined = {ext_total}/85 ({100*ext_total/85:.1f}%, with fewer than five external controls)."
+        f"4 external clinics combined = {ext_total}/85 ({100*ext_total/85:.1f}%)."
     )
     # External sites effect reported in Limitations: -3.3 (95% CI -12.4 to +5.7)
     se_ext = (5.7 - (-12.4)) / (2.0 * float(stats.t.ppf(0.975, 12)))
@@ -366,7 +363,7 @@ def main() -> None:
     onset_row = [r for r in t1 if any("days since onset" in c.lower() for c in r)][0]
     min_vals = [int(m) for c in onset_row[2:] for m in re.findall(r"\b(\d+)\s*[–-]\s*\d+", c)]
     assert min_vals and min(min_vals) < 90
-    print("  Table 1 onset-duration range extends below 6-month CCC and 3-month PASC duration criteria (exact range ends omitted).")
+    print("  Table 1 onset-duration range extends below 6-month CCC and 3-month PASC duration criteria.")
 
     # Attrition totals only (do NOT print per-arm exclusions/discontinuations or side-by-side randomized vs analyzed counts)
     print("  Attrition totals: 6 of 91 randomized participants excluded post-randomization (85 FAS); 5 discontinued by Week 12 (80 completers).")
@@ -381,7 +378,7 @@ def main() -> None:
     assert tot_events < 20 and epv < 3.0
     print(
         f"  Table 4 stepwise Cox regression: {n_cox_preds} retained predictors across fewer than 20 total remission events "
-        f"(our sum from Table 2; Table 4 prints no event total; fewer than five in controls) -> under 3 events per predictor (standard minimum >= 10)."
+        f"(our sum from Table 2; Table 4 prints no event total) -> under 3 events per predictor (standard minimum >= 10)."
     )
 
     # Power (MDE80)
@@ -389,7 +386,7 @@ def main() -> None:
     mde_comp = exact_mde80(42, 38)
     print(f"  Exact noncentral-t MDE80 (alpha=0.05, 80% power): FAS (46 vs 39) d={mde_fas:.3f} SD | W12 completers (N=80) d={mde_comp:.3f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -418,7 +418,6 @@ def run_full_audit(
             f"10th/50th/90th = {100*q10:.2f}% / {100*q50:.2f}% / {100*q90:.2f}% | "
             f">10%: {gt10}, >50%: {gt50}"
         )
-    print(f"    Maximum single-library product share:    {100.0 * s_df['product_pair_share'].max():.2f}%")
     print(f"    Cross-library whole-fragment recurrence: {100.0 * shared_mol_share:.2f}% of molecules")
     print(
         f"    PCR recombinants (excess fragments):     {100.0 * m_all_recomb:.2f}% all private molecules "

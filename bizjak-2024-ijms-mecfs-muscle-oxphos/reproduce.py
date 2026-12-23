@@ -33,12 +33,8 @@ Recomputes live:
   5. Exact noncentral-t MDE80 power for the published arm sizes (15 vs 13 and
      15 vs 15).
 
-Privacy & scope: Zero raw participant IDs, zero small-cell (< 5) sex or
-subgroup counts, zero raw mean +/- SD pairs beside test statistics, zero exact
-sex-test or illness-duration p-values, and zero individual height endpoints are
-printed; all OXPHOS and EM p/q-values are rounded to one significant digit so
-analyzed group sizes cannot be back-solved. Research use only; not clinical
-advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python bizjak-2024-ijms-mecfs-muscle-oxphos/reproduce.py
@@ -240,11 +236,11 @@ def main() -> None:
             df[c] = pd.to_numeric(df[c].astype(str).str.replace(",", "."), errors="coerce")
     df["Female"] = (df["Gender"].astype(str).str.strip().str.upper() == "W").astype(int)
 
-    print("\n=== 1. Cohort Overview & Workbook Discrepancies (Privacy-Safe) ===")
+    print("\n=== 1. Cohort Overview & Workbook Discrepancies ===")
     grp_n = df["disease"].value_counts().to_dict()
     print(f"Published arm totals in workbook (total = {len(df)}): CFS = {grp_n['CFS']}, PCS = {grp_n['PCS']}, historical CON = {grp_n['CON']}")
 
-    # Verify historical CON sex discrepancy & PCS vs CON sex difference without printing < 5 counts or exact p-values
+    # Verify historical CON sex discrepancy and PCS vs CON sex balance qualitatively
     con_f = int(((df["disease"] == "CON") & (df["Female"] == 1)).sum())
     con_m = int(((df["disease"] == "CON") & (df["Female"] == 0)).sum())
     assert con_f != 7 and con_m != 6  # differs from 7f/6m printed in Methods and Table 1
@@ -418,7 +414,7 @@ def main() -> None:
     print(f"  Patient vs historical control arm (15 vs 13): nominal MDE80 d = {d_15_13:.3f} SD; Bonferroni(5) = {d_15_13_b5:.3f} SD (larger where data are missing)")
     print(f"  CFS vs PCS arm (15 vs 15):                    nominal MDE80 d = {d_15_15:.3f} SD; Bonferroni(5) = {d_15_15_b5:.3f} SD; Bonferroni(22) = {d_15_15_b22:.3f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

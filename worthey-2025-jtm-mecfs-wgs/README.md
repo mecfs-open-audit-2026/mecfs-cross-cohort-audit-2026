@@ -4,7 +4,9 @@ Paper: Camille L. Birch, Brandon M. Wilk, Manavalan Gajapathy, Shaurita D. Hutch
 Public data: `PMC12888368` XML (Table 1) and Springer Nature supplementary workbooks `MOESM7`, `MOESM8`, `MOESM10`, and `MOESM11`, cross-checked live against Ensembl, gnomAD v4, NCBI ClinVar, Open Targets Platform (UK Biobank gene burden), PheWeb UKB-TOPMed 798.1, and GitHub. Individual whole-genome BAM/VCF files and whole-blood RNA-seq matrices are not publicly deposited and are not tested here.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — the rows marked as top tier in Table 1 do not add up to the figure in the abstract, and Table 1's top tier includes paralogous `KCNJ18` calls flagged for segmental duplication in gnomAD v4 alongside heterozygous carriers of alleles in genes linked to autosomal-recessive disorders (such as `SPTA1` and `SLC12A3`), so much of the top tier does not represent established autosomal-dominant pathogenic findings.
+**Verdict:** **Not supported** — the rows marked as top tier in Table 1 do not add up to the figure in the abstract, and much of the top tier does not represent established autosomal-dominant pathogenic findings.
+
+Specifically, Table 1's top tier includes paralogous `KCNJ18` calls flagged for segmental duplication in gnomAD v4 alongside heterozygous carriers of alleles in genes linked to autosomal-recessive disorders (such as `SPTA1` and `SLC12A3`).
 
 ## Summary
 
@@ -12,7 +14,7 @@ Birch, Younger, Worthey, and colleagues sequenced 31 ME/CFS patients from 25 fam
 
 ## Main findings
 
-To protect participant genetic privacy in a small rare-variant family study, no participant IDs, family codes, pedigrees, carrier counts, per-gene tier breakdowns, per-participant variant notations, genome coordinates, database accessions, or carrier demographics are reported here; all checks rely on published cohort totals, gene-level annotations, and overall population database frequencies.
+All checks below rely on published cohort totals, gene-level annotations, and overall population database frequencies. No small counts or range ends are printed.
 
 | Audit check (`PMC12888368`, `MOESM7–11`, live APIs) | Paper reported | Re-analysis on public files & live databases | Assessment |
 |---|---|---|---|
@@ -43,7 +45,7 @@ At 25 probands, an individual gene requires a 6.23% carrier frequency to have an
 
 ## Reproduce
 
-Runs cold in about 10–30 seconds (~128 MiB peak memory), downloading `PMC12888368` XML and `MOESM7/8/10/11` live and querying Ensembl, gnomAD v4, NCBI ClinVar, Open Targets, PheWeb, and GitHub live. Zero raw participant IDs, family codes, pedigrees, carrier counts, per-gene tier breakdowns, variant notations, coordinates, database accessions, single-population allele frequencies, or carrier demographics are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 10–30 seconds (~128 MiB peak memory), downloading `PMC12888368` XML and `MOESM7/8/10/11` live and querying Ensembl, gnomAD v4, NCBI ClinVar, Open Targets, PheWeb, and GitHub live. No small counts or range ends are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python worthey-2025-jtm-mecfs-wgs/reproduce.py

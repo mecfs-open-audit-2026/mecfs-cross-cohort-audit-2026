@@ -497,7 +497,7 @@ def main() -> None:
     print(f"  Table 1 proportion check: 6 / 14 = {100.0 * 6 / 14:.1f}% (printed as '6/46%' for Exercise Intolerance vs '6 (43%)' for female sex)")
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

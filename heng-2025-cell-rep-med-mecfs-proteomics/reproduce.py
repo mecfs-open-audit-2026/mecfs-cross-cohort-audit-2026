@@ -355,7 +355,7 @@ def main() -> None:
     del_bon = np.sqrt(2.0 * (stats.norm.ppf(1.0 - 0.05 / 644.0) + z_b) ** 2 / (3.0 * 61.0))
     print(f"  Two-sample t-test:     MDE80 Cohen's d = {d_nom:.3f} (alpha=0.05) | {d_bon:.3f} (Bonferroni-322)")
     print(f"  Noether Mann-Whitney:  MDE80 |Cliff's delta| = {del_nom:.3f} (alpha=0.05) | {del_bon:.3f} (Bonferroni-322)")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

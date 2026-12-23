@@ -4,7 +4,9 @@ Paper: Kathryn E. McCauley, Carlotta Vizioli, Ayaan Ahmed, Shreni Mistry, Andrew
 Public data: `PMC13796053` XML, the authors' public GitHub repository (`niaid/pi-mecfs-iggseq`), and Springer supplementary workbook (`41598_2026_64807_MOESM2_ESM.xlsx`).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — for the claim of functional pathway and gene enrichment in immunoglobulin-G-targeted gut bacteria, the published script computes normalized relative abundances then subsets raw unnormalized counts instead, turning a 24.1% lower IgG-negative read depth in patients into 169 pathway and 965 gene hits that all drop to 0 across 11 standard normalizations (amplicon sequence variants already have 0 adjusted hits).
+**Verdict:** **Not supported** — for the claim of functional pathway and gene enrichment in immunoglobulin-G-targeted gut bacteria, the published script computes normalized relative abundances then subsets raw unnormalized counts instead.
+
+This turns a 24.1% lower IgG-negative read depth in patients into 169 pathway and 965 gene hits that all drop to 0 across 11 standard normalizations (amplicon sequence variants already have 0 adjusted hits).
 
 ## Summary
 

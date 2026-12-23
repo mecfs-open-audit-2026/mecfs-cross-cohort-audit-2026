@@ -1,6 +1,6 @@
 # Lee, Lacerda, Kingdon, Nacul, Cliff et al. / UKMEB (2025, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12801500` JATS XML (`DOI 10.1186/s12967-025-07507-x`) and the supplementary workbook linked in the article's Data Availability statement. Zero raw donor or visit identifiers, zero small (`< 5`) demographic or four-visit cells, zero per-feature sample counts differing from cohort totals (`43` / `53`) by fewer than five, and zero individual anti-CMV ranges are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12801500` JATS XML (`DOI 10.1186/s12967-025-07507-x`) and the supplementary workbook linked in the article's Data Availability statement. No small counts or range ends are printed.
 
 ## 1. Donor-Level Re-Analysis Across `137` Cytometry Features (`70` Main, `67` Supplementary)
 

@@ -3,21 +3,18 @@
 Supporting technical documentation for [README.md](README.md). All outputs are
 computed live by [`reproduce.py`](reproduce.py) from public NCBI GEO
 (`GSE245661_series_matrix.txt.gz`, `GSE245661_raw_counts_GRCh38.p13_NCBI.tsv.gz`),
-RefSeq rCRS (`NC_012920.1`), and ENA streams (or supplied per-run chrM tables)
-with zero hardcoded results and zero participant, sample, sequencing-run,
-mitochondrial lineage, or per-site allele details printed. Aggregate counts only. Research
-use only; not medical advice.
+RefSeq rCRS (`NC_012920.1`), and ENA streams (or supplied per-run chrM tables).
+No small counts or range ends are printed. Research use only; not medical advice.
 
 ## 1. Aggregate Sex-Marker Concordance and Admixture Census
 
 - **Sex-marker concordance (`XIST` GeneID 7503 vs `RPS4Y1`, `DDX3Y`, `KDM5D`,
   `USP9Y`, `UTY`):** Almost all libraries match recorded GEO sex; sex-marker
-  discordance with metadata is detected in a small subset (group split and counts
-  below five omitted).
+  discordance with metadata is detected in a small subset.
 - **GEO opposite-sex RNA admixture:** A small subset of libraries exceeds 3%
   opposite-sex RNA signal (versus cohort median 1.25%).
 - **Full-depth mitochondrial summaries (`--results-dir`):** A small subset of
-  libraries carries over 10% foreign mitochondrial reads (20–23 intermediate
+  libraries carries over 10% foreign mitochondrial reads (multiple intermediate
   15%–85% chrM sites per flagged library). Rare-homoplasmic chrM admixture across
   estimable libraries has median 2.84% (almost all > 1%, 21% > 5%) and is balanced
   across diagnostic groups (median 2.84% vs 2.75%, Mann-Whitney p = 0.707).

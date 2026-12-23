@@ -36,12 +36,12 @@ The authors deserve clear credit for openly depositing processed multimodal file
 ## Questions for the authors
 
 1. Because `CovidStudy_sev.fsgd` declares `Class Hospitalised` before `Class Non-hospitalised`, do the authors confirm that the deposited `control-hospital.mtx` (`0 -1 1 ...`) compares controls with non-hospitalised patients and reproduces Table 2, that Table 2 printed `-log10(p)` values evaluated at uncentred `Age = 0`, and whether any cortical surface cluster survives FreeSurfer cluster-wise inference when age is centred or modelled with `DOSS`?
-2. Could the authors deposit the missing `'ROI-Based Morphological Features'` subcortical region tables (FIRST, FAST, and `aparc` CSVs) publicly or under controlled access, and clarify whether the reported right-hemisphere FIRST subcortical differences survive age and sex adjustment?
+2. Could the authors deposit the missing `'ROI-Based Morphological Features'` subcortical region tables (FIRST, FAST, and `aparc` CSVs) under controlled access, and clarify whether the reported right-hemisphere FIRST subcortical differences survive age and sex adjustment?
 3. Because the deposited `Networks14.dr/design.mat` and `Networks14_severity.dr/design.mat` files have no age or sex column, were these the files of the published `randomise` runs or were separate covariate matrices used, and which Table 3 clusters survive whole-brain TFCE correction with age, sex, and multiple networks (14 ICs) accounted for?
 
 ## Reproduce
 
-Runs cold in under 1 minute (~300 MiB transferred via HTTP Range requests from the 4.33 GB OSF archive, ~500 MiB peak memory; zero participant IDs or small subgroup counts printed). Full SBM tables (including surface and centring notes), separate peak-voxel rsfMRI sensitivity checks\*, and all 6 cross-sectional dMRI sensitivity models are in [DETAILS.md](DETAILS.md).
+Runs cold in under 1 minute (~300 MiB transferred via HTTP Range requests from the 4.33 GB OSF archive, ~500 MiB peak memory). No small counts or range ends are printed. Full SBM tables (including surface and centring notes), separate peak-voxel rsfMRI sensitivity checks\*, and all 6 cross-sectional dMRI sensitivity models are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python mishra-2025-imaging-neurosci-covid-mri/reproduce.py

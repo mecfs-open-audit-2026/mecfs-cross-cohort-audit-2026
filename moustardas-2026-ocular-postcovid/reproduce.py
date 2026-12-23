@@ -26,8 +26,7 @@ and independently recomputes from scratch:
      repeated nested CV across clinical measures, Mature DCs alone, clinical +
      177 pre-screened proteins, and a simulated 768-protein sensitivity check.
 
-Zero hardcoded results; zero participant IDs, minor counts, or small-cell (<5)
-control ceiling percentages printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python moustardas-2026-ocular-postcovid/reproduce.py

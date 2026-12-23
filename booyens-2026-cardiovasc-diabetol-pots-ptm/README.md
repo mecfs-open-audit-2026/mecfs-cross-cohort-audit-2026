@@ -1,10 +1,12 @@
 # Booyens, Raj, Pretorius et al. (2026): Microclot Post-Translational Modifications in POTS and Long COVID Audit
 
-Paper: Booyens, Vlok, Bester, Hira, Khan, Kell, Raj & Pretorius, *Cardiovascular Diabetology* (Jul 23, 2026; Vol. 25, `305`), [DOI 10.1186/s12933-026-03296-9](https://doi.org/10.1186/s12933-026-03296-9) (`PMC13679111`, PMID `42897639`).  
+Paper: Booyens, Vlok, Bester, Hira, Khan, Kell, Raj & Pretorius, *Cardiovascular Diabetology* (Jul 23, 2026; Vol. 25, 305), [DOI 10.1186/s12933-026-03296-9](https://doi.org/10.1186/s12933-026-03296-9) (`PMC13679111`, PMID `42897639`).  
 Public data: Springer Nature [`12933_2026_3296_MOESM1_ESM.xlsx`](https://static-content.springer.com/esm/art%3A10.1186%2Fs12933-026-03296-9/MediaObjects/12933_2026_3296_MOESM1_ESM.xlsx) (`Tables S1–S4`) and `PMC13679111` Tables 1–2 and Methods (raw DIA-PASEF/Skyline files are not public).  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — age, sex and storage era are not separable from diagnosis in the comparisons with the pre-pandemic group; the paper cautions on age and BMI only — 66.7% (88 of 132) of `Table S4` PTM rows involve pre-pandemic `PC-POTS` plasma (above the 50% design share by rows, though not clearly by sequence at 58.7%, p = 0.21*; against healthy controls alone, `PC-POTS` exceeds its one-third share by sequence at 59.5%, p = 0.001*, cause not identifiable), where `PC-POTS` is 17.6–22.3 years younger than `Healthy`/`LC-IOH` (Welch p <= 0.0005) and sex-imbalanced as reported in Table 1, while obese-range BMI in `LC-IOH` (31.13 vs 23.98–26.48; our Welch tests on Table 1 summaries give p <= 0.027, whereas the paper's Table 2 prints p = 1 against healthy controls) could contribute to glycation and `ZA2G` differences with no covariate adjustment; 90.9% (120 of 132) carry modification types the page regards as storage-associated (`Dea`, `Oxi`, `2Ox`, `PYD`, though no searched-modification background is published and the share is similar with or without `PC-POTS`, 92% vs 89%*); the 132 rows span 29 distinct sequences in 16 proteins (effective number about 9 sequences or 6 proteins*); `Fig. 1` notes manual retention-time window adjustment after screening while blinding is not reported and raw spectra are withheld; and `Table S4` contains non-integer values in a count column (three rows, one combined entry) plus an orphan `=SUM(E40:E121)` row.
+**Verdict:** **Partial** — age, sex and storage era are not separable from diagnosis in the comparisons with the pre-pandemic group; the paper cautions on age and BMI only.
+
+Specifically, 66.7% (88 of 132) of `Table S4` PTM rows involve pre-pandemic `PC-POTS` plasma (above the 50% design share by rows, though not clearly by sequence at 58.7%, p = 0.21*; against healthy controls alone, `PC-POTS` exceeds its one-third share by sequence at 59.5%, p = 0.001*, cause not identifiable), where `PC-POTS` is 17.6–22.3 years younger than `Healthy`/`LC-IOH` (Welch p <= 0.0005) and sex-imbalanced as reported in Table 1, while obese-range BMI in `LC-IOH` (31.13 vs 23.98–26.48; our Welch tests on Table 1 summaries give p <= 0.027, whereas the paper's Table 2 prints p = 1 against healthy controls) could contribute to glycation and `ZA2G` differences with no covariate adjustment. Overall, 90.9% (120 of 132) carry modification types the page regards as storage-associated (`Dea`, `Oxi`, `2Ox`, `PYD`, though no searched-modification background is published and the share is similar with or without `PC-POTS`, 92% vs 89%*). The 132 rows span 29 distinct sequences in 16 proteins (effective number about 9 sequences or 6 proteins*). `Fig. 1` notes manual retention-time window adjustment after screening while blinding is not reported and raw spectra are withheld, and `Table S4` contains non-integer values in a count column (three rows, one combined entry) plus an orphan `=SUM(E40:E121)` row.
 
 ## Summary
 
@@ -34,13 +36,13 @@ The authors deserve clear credit for framing the work as a *"preliminary study"*
 
 ## Questions for the authors
 
-1. Will the authors deposit raw DIA-PASEF spectra, Skyline files, the full list of searched and detected modifications, and sample storage dates on PRIDE or MassIVE (publicly or under controlled access) for blinded re-integration?
+1. Will the authors deposit raw DIA-PASEF spectra, Skyline files, the full list of searched and detected modifications, and sample storage dates on PRIDE or MassIVE (under controlled access) for blinded re-integration?
 2. Which `Table S2` and `Table S4` differences survive adjustment for age, sex, BMI, and storage duration after normalizing modified peptides to unmodified parent peptides?
 3. Will an erratum fix the non-integer count-column values (10.5, 17.5) on Excel rows 98, 99, and 106 and remove orphan formula row 136 (`=SUM(E40:E121)`) in `Table S4`?
 
 ## Reproduce
 
-Runs cold in under 1 second (~179 MiB peak memory), downloading `12933_2026_3296_MOESM1_ESM.xlsx` (26 KB) and `PMC13679111` XML live (zero raw patient numbers, zero zero-count sex cells, and zero `< 5` clinical or medication counts hardcoded or printed). Full demographic Welch tests, PTM inventories, and `Table S4` checks are in [DETAILS.md](DETAILS.md).
+Runs cold in under 1 second (~179 MiB peak memory), downloading `12933_2026_3296_MOESM1_ESM.xlsx` (26 KB) and `PMC13679111` XML live. No small counts or range ends are printed. Full demographic Welch tests, PTM inventories, and `Table S4` checks are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python booyens-2026-cardiovasc-diabetol-pots-ptm/reproduce.py

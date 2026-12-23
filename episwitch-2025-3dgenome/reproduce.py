@@ -532,7 +532,7 @@ def main() -> None:
         test_me = val_me - indep_me
         test_ct = val_ct - indep_ct
         print(
-            f"Silent pooling check: Methods specifies independent validation = ({indep_me} cases / {indep_ct} controls); "
+            f"Undisclosed pooling check: Methods specifies independent validation = ({indep_me} cases / {indep_ct} controls); "
             f"Table 2 adds internal test set ({test_me} cases / {test_ct} controls) -> ({val_me} / {val_ct})."
         )
         print(

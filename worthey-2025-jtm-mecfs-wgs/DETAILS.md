@@ -1,6 +1,6 @@
 # Birch, Younger, Worthey et al. (2025, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. All gene-level population database metrics, OMIM enrichment counts, UK Biobank rare-variant burden queries, and Table 1 versus `MOESM8` checks below are recomputed live by `reproduce.py`. To enforce strict rare-variant genetic privacy, zero participant IDs, zero family codes, zero individual pedigrees, zero carrier counts or per-gene tier breakdowns, zero per-participant variant notations, zero genome coordinates or database accessions, zero single-population allele frequencies, zero database homozygote counts, and zero carrier demographics appear here.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. All gene-level population database metrics, OMIM enrichment counts, UK Biobank rare-variant burden queries, and Table 1 versus `MOESM8` checks below are recomputed live by `reproduce.py`. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

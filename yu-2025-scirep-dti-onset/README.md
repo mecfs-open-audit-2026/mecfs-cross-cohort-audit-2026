@@ -1,10 +1,12 @@
 # Yu et al. (2025): Diffusion MRI Slice-Tilt Confound Across ME/CFS Onset Subtypes
 
-Paper: Yu, Kwiatek, Del Fante, Bonner, Calhoun, Bateman, Yamamura & Shan, *Scientific Reports* (Jul 7, 2025; Vol. 15, `24256`), [DOI 10.1038/s41598-025-09379-z](https://doi.org/10.1038/s41598-025-09379-z) (`PMC12234658`, PMID `40624094`).  
+Paper: Yu, Kwiatek, Del Fante, Bonner, Calhoun, Bateman, Yamamura & Shan, *Scientific Reports* (Jul 7, 2025; Vol. 15, 24256), [DOI 10.1038/s41598-025-09379-z](https://doi.org/10.1038/s41598-025-09379-z) (`PMC12234658`, PMID `40624094`).  
 Public data: Zenodo record [`12791948`](https://doi.org/10.5281/zenodo.12791948) (`DTI_Data_sharing.zip`, 587 MB, MD5 `be49128ebecbcf3a3eae36ae0ac92fad`; 142 unique participants: 43 post-infectious ME/CFS, 33 gradual-onset ME/CFS, and 66 healthy controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Confounded** (possible acquisition confound; post-infectious against control difference smaller after adjusting for tilt) — the paper reports higher axial diffusivity in post-infectious ME/CFS across named association and projection tracts (including right superior longitudinal fasciculus, right uncinate fasciculus, right external capsule, cerebellar peduncles, corticospinal tract, left medial lemniscus, right sagittal stratum, and right superior and posterior corona radiata) and lower values in the body and genu of the corpus callosum in gradual-onset ME/CFS.
+**Verdict:** **Confounded** (possible acquisition confound; post-infectious against control difference smaller after adjusting for tilt).
+
+The paper reports higher axial diffusivity in post-infectious ME/CFS across named association and projection tracts (including right superior longitudinal fasciculus, right uncinate fasciculus, right external capsule, cerebellar peduncles, corticospinal tract, left medial lemniscus, right sagittal stratum, and right superior and posterior corona radiata) and lower values in the body and genu of the corpus callosum in gradual-onset ME/CFS.
 
 `Zenodo 12791948` carries a bimodal 29.4-degree sagittal image-grid pitch split not mentioned in the paper's main text (a similar split was seen in a later deposit from the same centre, [yu-2026-mri](../yu-2026-mri/)), with the two geometries used in different periods (inferred, so angle and period cannot be separated) and tilted scans nearly twice as common in patients (44.2% post-infectious, 42.4% gradual-onset) as in controls (22.7%; not statistically significant in the 1:1 matched sheets). Inside healthy controls alone after rigid alignment, scans with the tilted geometry show higher axial diffusivity in inferior brainstem and cerebellar white matter (+1.67 standard deviations, p < 1e-6; survives rigid alignment, untested under the paper's pipeline) and lower values in superior white matter (so tilt would not be expected to raise upper tracts such as the corona radiata). Adjusting for tilt lowers the post-infectious vs control difference in our regional means by about an eighth to a third (the brainstem difference stays nominally significant while the global white-matter difference does not), while corpus callosum gradual-onset vs control and tilt-balanced direct post-infectious vs gradual-onset comparisons are not explained by tilt, and the paper's native 1 mm FSL TBSS pipeline was not rerun.
 
@@ -35,11 +37,11 @@ The authors deserve credit for releasing all native DTI maps and demographics op
 
 1. Did the DTI slice-prescription protocol change partway through recruitment (cause not recorded in Zenodo), producing a 29.4-degree pitch shift consistent with a change in slice angle and similar to the split seen in a later deposit from the same centre ([yu-2026-mri](../yu-2026-mri/))?
 2. Because scans with the tilted geometry show higher inferior brainstem and cerebellar axial diffusivity (+1.67 SD) and lower superior white-matter values inside healthy controls alone even after rigid alignment, which named `PI > HC` and `GO < HC` tracts survive when header pitch (or high- vs low-tilt batch) is added as a nuisance covariate in FSL TBSS `randomise`, or when restricted to the 94 low-tilt scans?
-3. Why does the global white-matter and right-association `PI > GO` difference concentrate in the high-tilt scans (+0.89 to +1.00 SD) while appearing near zero in low-tilt scans (+0.09 to +0.12 SD), and could scan dates or protocol logs be shared publicly or under controlled access?
+3. Why does the global white-matter and right-association `PI > GO` difference concentrate in the high-tilt scans (+0.89 to +1.00 SD) while appearing near zero in low-tilt scans (+0.09 to +0.12 SD), and could scan dates or protocol logs be shared under controlled access?
 
 ## Reproduce
 
-Runs in about 2 minutes (~343 MiB peak memory) once `DTI_Data_sharing.zip` (587 MB) is cached or supplied via `--zip-path` (zero participant IDs or small subgroup counts printed). Full Z-band gradients, HC-only checks, and 2,000-draw paired bootstrap tables are in [DETAILS.md](DETAILS.md).
+Runs in about 2 minutes (~343 MiB peak memory) once `DTI_Data_sharing.zip` (587 MB) is cached or supplied via `--zip-path`. No small counts or range ends are printed. Full Z-band gradients, HC-only checks, and 2,000-draw paired bootstrap tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python yu-2025-scirep-dti-onset/reproduce.py

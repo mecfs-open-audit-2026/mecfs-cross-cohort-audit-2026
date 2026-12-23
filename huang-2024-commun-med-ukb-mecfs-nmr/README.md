@@ -4,7 +4,9 @@ Paper: Huang, de Sá, Thomas, Phair, Gooley, Ascher & Armstrong, *Communications
 Public data: Springer Nature aggregate supplementary workbooks `MOESM7`, `MOESM9`, `MOESM10`, `MOESM12`, and `MOESM16`–`MOESM19` (1,194 self-reported ME/CFS participants [882 women, 312 men], 53,009 non-diseased controls, 7 single-comorbidity comparison arms, 249 Nightingale NMR blood markers, and 13 blind-test classifier confusion matrices; controlled-access UK Biobank participant records were not accessed).  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — the 168 UK Biobank blood-metabolite associations, blind-test area under the curve (AUC, 0.83), and recall (0.70) stand, and the authors disclose poor test precision and slightly stronger baseline-only models; however, the Plain Language Summary turns the 0.83 AUC into *"correctly 83% of the time"* (true accuracy is 80% with 4.7% precision), no sex difference is shown for the highlighted energy markers (1 of 249 passes formal interaction), one zero-biomarker model beats the chosen classifier on every metric while a second matches it on most, and one supplement table (`MOESM16`) misprints test specificity across all seven forward-selection rows (making models look worse than the counts show).
+**Verdict:** **Partial** — the 168 UK Biobank blood-metabolite associations, blind-test area under the curve (AUC, 0.83), and recall (0.70) stand, and the authors disclose poor test precision and slightly stronger baseline-only models.
+
+However, the Plain Language Summary turns the 0.83 AUC into *"correctly 83% of the time"* (true accuracy is 80% with 4.7% precision), no sex difference is shown for the highlighted energy markers (1 of 249 passes formal interaction), one zero-biomarker model beats the chosen classifier on every metric while a second matches it on most, and one supplement table (`MOESM16`) misprints test specificity across all seven forward-selection rows (making models look worse than the counts show).
 
 ## Summary
 
@@ -39,7 +41,7 @@ The core observational UK Biobank blood-metabolite associations (168 of 249 mark
 
 ## Reproduce
 
-Runs cold in under 1 second (~202 MiB peak memory), downloading Springer Nature `MOESM7`, 9, 10, 12, and 16–19 live without accessing controlled-access UK Biobank individual-level records. Zero individual participant records are accessed or printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in under 1 second (~202 MiB peak memory), downloading Springer Nature `MOESM7`, 9, 10, 12, and 16–19 live without accessing controlled-access UK Biobank individual-level records. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 *Figure from a separate independent re-derivation on the same public deposit; not printed by `reproduce.py`.
 

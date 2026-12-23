@@ -743,7 +743,7 @@ def main() -> None:
         except Exception as exc:
             print(f"  {sym:8s}: HGNC lookup skipped ({exc})")
 
-    print(f"\nPeak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nPeak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ Independently recomputes directly from live public endpoints:
      (p = 0.0093, matching Fig. 5D's unadjusted t-test direction), while
      0 / 18,708 pass genome-wide BH-FDR (PLA2G6 overall padj = 0.9997, male
      BH q = 0.966, Dx x Sex q = 0.401); female GPX4 trends opposite (-0.236).
-  3. GSE262861 streamed pool-by-pool inside a temporary directory (peak RSS
+  3. GSE262861 streamed pool-by-pool inside a temporary directory (peak memory
      < 500 MiB; all archives deleted immediately): confirms 20 unique donors
      (5F/5M LC vs 5F/5M Ctrl), verifies corruption of the 4-month Pool 1
      matrix.mtx.gz file (valid columns stop at cell 572/6,576), extracts the
@@ -721,7 +721,7 @@ def main() -> None:
 
     audit_gse224615(cache, ens_to_sym)
     audit_gse262861(cache, pools, sym_list, skip_rds=args.skip_rds)
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

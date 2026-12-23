@@ -47,7 +47,7 @@ the same 24-of-24 cortisol step and an opposite-sign hourly step in plasma ACTH
 (24 of 24 combined in 2015, paired r = 0.524).
 
 Three vector-PDF details also emerge. In the 13 CFS-only pairs (04:00–09:00),
-pulse amplitude sums are higher in patients (38.43 vs 30.64, 11 of 13, Wilcoxon
+pulse amplitude sums are higher in patients (38.43 vs 30.64, higher in most pairs, Wilcoxon
 p = 0.0464, exact 0.0479), resolving a preprint/abstract sign contradiction. In
 accepted preprint Fig. 6, both panels show the same duplicated `Energy` box
 plot (`Energy of Hormone Secretion Events`, matching to 0.005 pt), omitting the
@@ -61,7 +61,7 @@ fewer than 15 pulses in 11 of 62 traces despite a stated 15–22 range.
 | Alternating hourly step (`Pednekar 2020`, 62 traces) | 24/24 hrs, mean +0.311 | Shift <= +0.027; ULTRADIAN -0.0010 |
 | Patient vs control step diff (31 pairs) | -0.003 [-0.037, +0.031] | p = 0.856 (pair r = 0.905) |
 | Pulse amplitude / count 20 min before even vs odd | 36.56% / 35.92% vs 5.62% / 5.91% | 16.7% expected in each |
-| 13 CFS-only pairs 04:00–09:00 amplitude sum | 38.43 vs 30.64 (11/13) | Wilcoxon p = 0.0464 (exact 0.0479) |
+| 13 CFS-only pairs 04:00–09:00 amplitude sum | 38.43 vs 30.64 (most pairs higher) | Wilcoxon p = 0.0464 (exact 0.0479) |
 | Directed ACTH lead after dephasing (`Liu 2014`) | Patients 0.185 vs Ctrl 0.248 | Diff -0.063 [-0.160, +0.036] |
 
 ## What holds up and limits

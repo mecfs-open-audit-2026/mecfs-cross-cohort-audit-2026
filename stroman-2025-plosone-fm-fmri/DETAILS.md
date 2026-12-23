@@ -1,6 +1,6 @@
 # Stroman, Staud & Pukall (2025, *PLOS ONE*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from *PLOS ONE* `S1 Appendix` and `S2 Appendix` DOCX files, `PMC11759356` JATS XML, and `stromanp/pantheon-fMRI` (`scripts/pypreprocess.py`, `scripts/pysapm.py`) (`DOI: 10.1371/journal.pone.0316672`). Raw Figshare neuroimaging archives (`27103864`, `27105808`) returned HTTP 403 and were not accessed. Zero raw participant IDs, zero individual min–max ranges, and zero `< 5` medication cells or complements are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from *PLOS ONE* `S1 Appendix` and `S2 Appendix` DOCX files, `PMC11759356` JATS XML, and `stromanp/pantheon-fMRI` (`scripts/pypreprocess.py`, `scripts/pysapm.py`) (`DOI: 10.1371/journal.pone.0316672`). Raw Figshare neuroimaging archives (`27103864`, `27105808`) returned HTTP 403 and were not accessed. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 

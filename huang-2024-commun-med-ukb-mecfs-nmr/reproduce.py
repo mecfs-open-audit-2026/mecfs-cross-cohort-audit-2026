@@ -358,7 +358,7 @@ def main() -> None:
         if r[2] in ("Blood pressure medication", "Cholesterol lowering medication"):
             print(f"  {cur_field:15s} {r[2]:32s}: ME/CFS = {r[3]} vs C2 = {r[5]}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

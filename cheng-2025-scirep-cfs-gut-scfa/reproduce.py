@@ -32,9 +32,8 @@ Independently verifies:
      t = +0.238 vs printed -0.060).
   4. Exact noncentral-t MDE80 statistical power.
 
-Privacy & scope: Summary-table audit only. Zero raw participant IDs and zero
-small subgroup counts (< 5) from Table 2 are printed. Research use only; not
-clinical advice.
+Privacy & scope: Summary-table audit only. No small counts or range ends are
+printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python cheng-2025-scirep-cfs-gut-scfa/reproduce.py
@@ -293,7 +292,7 @@ def main() -> None:
         print(f"    rank {rank} {nm:<12}: p={pv:.3f}, q_rep={q_rep:.3f}, exact_BH(m=7)={q7:.4f}, implied m={imp_m:.2f}")
 
     # =========================================================================
-    # 3. Table 1 & Table 2 Continuous Arithmetic (No <5 cells printed)
+    # 3. Table 1 & Table 2 Continuous Arithmetic
     # =========================================================================
     print("\n=== 3. Table 1 & Table 2 Continuous-Variable Arithmetic ===")
     tws = root.findall(".//table-wrap")
@@ -328,7 +327,7 @@ def main() -> None:
     print(f"  CFS (40) vs HC (40): d = {exact_mde80(40, 40):.3f} (Bonf 7 SCFAs: {exact_mde80(40, 40, 0.05/7):.3f}) | LFD (24) vs HFD (16): d = {exact_mde80(24, 16):.3f}")
     print(f"  Correlations |r|: pooled (N=80) {exact_mde80_corr(80):.3f} | within CFS (n=40) {exact_mde80_corr(40):.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

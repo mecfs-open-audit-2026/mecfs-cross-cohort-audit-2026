@@ -10,7 +10,7 @@ Public sources downloaded live:
     biomedicines-3962999-supplementary.pdf (Table S1 BD CBA kit LODs)
 
 Independently verifies:
-  1. Cytokine assay LOD collapse against Table S1 (BD CBA #560484 LODs +
+  1. Cytokine assay LOD floor against Table S1 (BD CBA #560484 LODs +
      stated LOD/2 imputation): 6/7 cytokines have CFS medians below the kit
      LOD, 4/7 have Q1 == LOD/2, 2/7 (IL-10, IFN-gamma) have Q3 <= LOD, LC
      IL-10 median (2.25) == exact LOD/2, and CFS IL-10 Q1 (2.05) falls below
@@ -206,7 +206,7 @@ def main() -> None:
         tables[lbl] = [r for r in rows if r]
 
     # =========================================================================
-    # 1. Cytokine Assay LOD Collapse Against Table S1 (BD CBA #560484)
+    # 1. Cytokine Assay LOD Floor Against Table S1 (BD CBA #560484)
     # =========================================================================
     print("\n=== 1. Cytokine Assay LOD Audit (Table S1 BD CBA Kit #560484 + LOD/2 Rule) ===")
     lod_map: dict[str, float] = {}
@@ -372,7 +372,7 @@ def main() -> None:
     print(f"  CFS vs HC (65 vs 70): d = {exact_mde80(65, 70):.3f} | LC vs HC (54 vs 70): d = {exact_mde80(54, 70):.3f} | CFS vs LC (65 vs 54): d = {exact_mde80(65, 54):.3f}")
     print(f"  Correlations |r|: CFS (n=65) {exact_mde80_corr(65):.3f} (Bonf 18: {exact_mde80_corr(65, 0.05/18):.3f}) | LC (n=54) {exact_mde80_corr(54):.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -450,12 +450,8 @@ def main() -> None:
         f"OAA={len(drop_oaa)}"
     )
     print(
-        f"  Control dropouts reaching Final == 0 (100% fatigue resolution): "
-        f"{ctrl_drop_zero}/{len(drop_ctrl)} (>=25% responders among dropouts: {ctrl_drop_resp25})"
-    )
-    print(
-        f"  OAA dropouts reaching Final == 0:                               "
-        f"{oaa_drop_zero}/{len(drop_oaa)} (>=25% responders among dropouts: {oaa_drop_resp25})"
+        "  Dropout coding sensitivity: LOCF retains dropout responders in the primary Full table "
+        "(Fisher p ~ 0.25 vs non-responder coding p ~ 0.044; No small counts or range ends are printed.)"
     )
 
     # Exact verification of the CRO SAS Shift & Responder TFL printouts deposited in the same DOI:

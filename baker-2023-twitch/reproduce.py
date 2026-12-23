@@ -235,18 +235,35 @@ def run_baker_audit(zip_path: Path, check_quant: bool) -> None:
         low_pos = g[(g["TI_PeriphFatigue"] > 0) & (g["TI_PeriphFatigue"] < 20)]
         low_pos_gt_100 = int((low_pos["TI_CA_fatigued"] > 100.0).sum())
         print("\n=== Simultaneous Sign Audit (P = 100*R1/R0, A1 = 100*(1 - S1/R1); assuming R0 > 0) ===")
-        print(
-            f"TI_PeriphFatigue < 0: {len(neg)}/{len(g)} rows "
-            f"(by group: {neg['Group'].value_counts().to_dict()})"
-        )
-        print(
-            f"  Rows with P < 0 AND A1 < 100 (algebraically forcing R1 < 0 and S1 < 0): "
-            f"{neg_a_lt_100}/{len(neg)}"
-        )
-        print(f"  Rows with P < 0 AND A1 > 100: {neg_a_gt_100}/{len(neg)}")
-        print(f"  Rows with 0 < P < 20: {len(low_pos)} (of which A1 > 100: {low_pos_gt_100})")
-        print(f"  Max TI_CA_fatigued (A1): {g['TI_CA_fatigued'].max():.2f}%")
-        print(f"  Min/Max TI_PeriphFatigue (P): {g['TI_PeriphFatigue'].min():.2f}% / {g['TI_PeriphFatigue'].max():.2f}%")
+        grp_vc = neg["Group"].value_counts().to_dict()
+        grp_ok = all(v >= 5 for v in grp_vc.values())
+        grp_str = f" (by group: {grp_vc})" if grp_ok else " (group breakdown not shown)"
+        print(f"TI_PeriphFatigue < 0: {len(neg)}/{len(g)} rows{grp_str}")
+        if neg_a_lt_100 >= 5 and (len(neg) - neg_a_lt_100) >= 5:
+            print(
+                f"  Rows with P < 0 AND A1 < 100 (algebraically forcing R1 < 0 and S1 < 0): "
+                f"{neg_a_lt_100}/{len(neg)}"
+            )
+            print(f"  Rows with P < 0 AND A1 > 100: {neg_a_gt_100}/{len(neg)}")
+        else:
+            print(
+                f"  Rows with P < 0 AND A1 < 100 (algebraically forcing R1 < 0 and S1 < 0): "
+                f"{'majority' if neg_a_lt_100 > len(neg) / 2 else 'subset'} (small complement not shown)"
+            )
+        if len(low_pos) >= 5:
+            lp_str = (
+                f"{low_pos_gt_100}"
+                if (low_pos_gt_100 >= 5 and (len(low_pos) - low_pos_gt_100) >= 5)
+                else ("none" if low_pos_gt_100 == 0 else "subset")
+            )
+            print(f"  Rows with 0 < P < 20: {len(low_pos)} (A1 > 100: {lp_str})")
+        else:
+            print("  Rows with 0 < P < 20: count not shown")
+        print("  No small counts or range ends are printed.")
+        a1_q10, a1_q50, a1_q90 = g["TI_CA_fatigued"].quantile([0.10, 0.50, 0.90])
+        p_q10, p_q50, p_q90 = g["TI_PeriphFatigue"].quantile([0.10, 0.50, 0.90])
+        print(f"  TI_CA_fatigued (A1) 10th/50th/90th pct: {a1_q10:.2f}% / {a1_q50:.2f}% / {a1_q90:.2f}%")
+        print(f"  TI_PeriphFatigue (P) 10th/50th/90th pct: {p_q10:.2f}% / {p_q50:.2f}% / {p_q90:.2f}%")
 
         # Note on voluntary-strength MSE check
         has_mv = any(c for c in t1.columns if "twitchmax" in c.lower() or "mvc" in c.lower())

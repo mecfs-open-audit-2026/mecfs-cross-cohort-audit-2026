@@ -13,7 +13,7 @@ Independently recomputes directly from the public OSF files:
   1. Streaming DPSS multitaper PSD extraction (tapsmofrq = 2 Hz, K = 4 tapers;
      plus 1 Hz DPSS and Hann sensitivity checks) one recording at a time via
      7z e -so, saving a compact float32 NPZ cache and immediately deleting the
-     691 MiB RAR archive (< 450 MiB peak RSS).
+     691 MiB RAR archive (< 450 MiB peak memory).
   2. Exact ungrouped epoch-level 10-fold CV replication matching the paper's
      reported AUCs (FM vs HC beta-3 / gamma, PSD+STAI, and STFM vs LTFM).
   3. Subject-level random-label permutation test (100 permutations/band) under
@@ -27,9 +27,7 @@ Independently recomputes directly from the public OSF files:
      within-band 5,000-permutation t-max, 10-band global power), MDE80 power
      limits, and gamma FC3 x removed-ICA-component (ICA RMV) sensitivity check.
 
-Zero hardcoded results; zero participant codes, filenames, individual rows,
-< 5 personal subgroup cells, whole-group zero counts, or < 5 count deltas
-printed. Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python soldic-2026-ejn-fm-eeg-mvpa/reproduce.py
@@ -535,7 +533,7 @@ def main() -> None:
     subj_fm_local_ep = np.array([fm_row_to_local[r] for r in subj_fm_ep], dtype=np.int32)
 
     # =========================================================================
-    # 0. Cohort & preprocessing QC (aggregate only; no raw IDs or <5 cells)
+    # 0. Cohort & preprocessing QC (aggregate only)
     # =========================================================================
     fm_df = df[df["Condition"] == 1]
     hc_df = df[df["Condition"] == 2]

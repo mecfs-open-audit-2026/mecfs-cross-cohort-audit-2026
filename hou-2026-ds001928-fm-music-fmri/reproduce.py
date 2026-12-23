@@ -33,10 +33,7 @@ Independently recomputes directly from live public downloads:
      complete-record p-values or fixed-r adjusted q-values are printed).
   5. Exact MDE80 power bounds (n = 20; paired Bonferroni-10,011 = 1.652).
 
-Zero raw subject IDs, side-by-side zero-imputed-vs-complete means, counts of
-correlations crossing p = 0.05, or exact complete-record t/p/q figures are
-printed (the missing-record count is not printed).
-Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python hou-2026-ds001928-fm-music-fmri/reproduce.py
@@ -148,7 +145,7 @@ def main() -> None:
     print(f"  PMC13168264 XML lists 'gender and age' as covariates in an all-female paired design: {'gender and age' in xml_a.lower()}")
     print(f"  PMC13183803 XML Limitation #6 states 'without a separate control group' (without mentioning ds001928 control runs): {'without a separate control group' in xml_b.lower()}")
 
-    # 2. Exact zero-imputation parity vs complete pain records (the missing-record count is not printed)
+    # 2. Exact zero-imputation parity vs complete pain records
     print("\n=== 1. ZERO-IMPUTATION PARITY (ALL 12 PUBLISHED BEHAVIORAL STATS) vs COMPLETE PAIN RECORDS ===")
     pub = {
         "PI": {"post_m": 3.350, "post_sd": 3.249, "pre_m": 4.300, "pre_sd": 3.011, "t": -2.967, "p": 0.008},
@@ -292,7 +289,7 @@ def main() -> None:
 
     print(f"  Paired t-test (n=20):  MDE80 dz = {mde80_paired(20, 0.05):.3f} (alpha=0.05) | {mde80_paired(20, 0.05/10011):.3f} (Bonferroni-10,011)")
     print(f"  Pearson r (n=20):      MDE80 |r| = {mde80_corr(20, 0.05):.3f} (alpha=0.05) | {mde80_corr(20, 0.05/24):.3f} (Bonferroni-24)")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

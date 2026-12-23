@@ -36,8 +36,7 @@ Independently parses the live primary XML and supplementary PDF and recomputes:
      25.0), and exact noncentral-t MDE80 power.
 
 Privacy & scope: Summary-table mathematical audit only; no individual-level raw
-data are publicly deposited. Zero raw participant or sample IDs, zero small-cell
-counts, and zero indirect small-count rates or remainders are printed.
+data are publicly deposited. No small counts or range ends are printed.
 Research use only; not clinical advice.
 
 Usage:
@@ -471,7 +470,7 @@ def main() -> None:
     print(f"  HC_F (8) vs HC_M (8):     MDE80 Cohen's d = {exact_mde80(8, 8):.3f}")
     print(f"  Correlations MDE80 |r|:   n=56 -> {exact_mde80_corr(56):.3f}, n=16 (HC) -> {exact_mde80_corr(16):.3f} (even larger thresholds in the two small outer strata)")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

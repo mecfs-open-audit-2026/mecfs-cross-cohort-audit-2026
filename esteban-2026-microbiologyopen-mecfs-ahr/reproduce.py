@@ -197,7 +197,7 @@ def main() -> None:
         print(f"  {lbl:<40} | F({d1},{d2:2d})={fval:5.3f} | printed p={prep:7.5f} vs exact p={pex:7.5f}{extra}")
 
     # =========================================================================
-    # 3. Table 1 Arithmetic (Female Row-Sum & Denominator Anomalies; Privacy-Safe)
+    # 3. Table 1 Arithmetic (Female Row-Sum & Denominator Anomalies)
     # =========================================================================
     print("\n=== 3. Table 1 Arithmetic & Denominator Checks (n = 32 ME/CFS, n = 35 Control) ===")
     t1_rows = tables["Table 1"]
@@ -247,7 +247,7 @@ def main() -> None:
     print(f"  AhR luciferase (23 vs 27; qPCR set is slightly smaller): d = {exact_mde80(23, 27):.3f} SD")
     print(f"  Within-control Neurocog+ vs Neurocog- (10 vs 17): d = {exact_mde80(10, 17):.3f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

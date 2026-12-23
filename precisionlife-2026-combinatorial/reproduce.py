@@ -19,7 +19,7 @@ Verifies:
     and All of Us LCxME (76) gene lists + decile hit-rate ratio (~27x).
   - Residual gene-length bias INSIDE all three bins of PrecisionLife's 3-bin
     permutation (<=50 kb, 50-250 kb, >250 kb), invalidating the Table S10 control.
-  - Complete collapse of 259-core-gene GO enrichments after continuous cubic
+  - Attenuation of 259-core-gene GO enrichments after continuous cubic
     log10(length) adjustment (tested BOTH on PrecisionLife's own Ext T10 GO
     definitions with ontology descendants AND on broad GOA categories).
   - Pure zero-biology length-weighted Poisson null predicting A1∩A2 and LC∩ME
@@ -374,7 +374,7 @@ def main() -> None:
     )
 
     print("\n" + "=" * 86)
-    print("4. 259 CORE GENES: GO ENRICHMENT COLLAPSE UNDER CUBIC log10(LENGTH) ADJUSTMENT")
+    print("4. 259 CORE GENES: GO ENRICHMENT ATTENUATION UNDER CUBIC log10(LENGTH) ADJUSTMENT")
     print("=" * 86)
     go_name, children, gene_go = load_go_ontology_and_gaf(obo_p, gaf_p)
     n_core_mapped = int(pc["in_core"].sum())

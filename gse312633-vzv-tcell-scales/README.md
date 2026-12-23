@@ -8,7 +8,9 @@ Public data: NCBI GEO
 (`GSE312633_salmon_counts.csv.gz`; 32 matched Pre-COVID and Post-COVID VZV-stimulated CD4+ memory T-cell RNA-seq libraries from 16 donors).
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (Figure 2 bulk RNA-seq) — standard paired tests on the raw counts find zero altered genes once contaminated post-COVID signal is excluded, and the 2,048 reported gene hits come from a circular projection onto minor noise components (`PC25–31`) that produces false positives even on shuffled labels and pure random noise; the separate flow-cytometry, mitochondrial-dye, metabolomics, and cytokine assays in Figures 3–5 lie outside `GSE312633` and are not tested here.
+**Verdict:** **Not supported** (Figure 2 bulk RNA-seq) — standard paired tests on the raw counts find zero altered genes once contaminated post-COVID signal is excluded, and the 2,048 reported gene hits come from a circular projection onto minor noise components (`PC25–31`) that produces false positives even on shuffled labels and pure random noise.
+
+The separate flow-cytometry, mitochondrial-dye, metabolomics, and cytokine assays in Figures 3–5 lie outside `GSE312633` and are not tested here.
 
 ## Summary
 
@@ -18,7 +20,7 @@ Carroll et al. compared memory T cells responding to varicella-zoster virus befo
 
 Across all 16 donor pairs (8 female, 8 male), primary biological sex matches 16 of 16 pairs, polymorphic donor markers correlate tightly between matched draws (`GSTM1` r = 0.950, `ERAP2` r = 0.952, `XIST` r = 0.973), and sequencing depth is balanced (7.68 million vs 7.18 million reads, paired p = 0.397). Yet across 15,556 expressed genes, standard paired t-tests, paired Wilcoxon tests, unpaired Welch tests, and library-size-adjusted paired models all leave 0 genes passing a 5% false-discovery adjustment (smallest q = 0.9998 to 1.000; test-statistic inflation factor 0.656). Every named headline gene highlighted in Figure 2 and the text (`SLC5A3`, `TCF7`, `LY6E`, `ERAP2`, `IL2RA`, `IL2RB`, `MX1`, `CISH`, `MT-ND5`, and `MAN1C1`) sits at adjusted q = 0.9999, with five moving opposite to the paper's reported direction (`ERAP2`, `IL2RA`, `IL2RB`, `CISH`, and `MT-ND5`), and 9 of 13 mitochondrial respiratory genes tilt slightly downward rather than upward (all q = 0.9999).
 
-Inspecting the raw counts also uncovers severe sample contamination in the post-COVID libraries: elevated cross-sex Y-chromosome expression (`RPS4Y1`) alongside 36 non-T-cell genes spiked above 500 counts (top 15 reaching 4,127 to 66,365 raw counts against a median below 20 across other libraries). That contamination drives 1 false hit in `limma-voom` on the 15,556-gene filter (FDR = 0.021) and 8 false hits in unpaired `edgeR` (17,942 genes). Dropping the contaminated pair leaves 0 of 17,655 genes passing 5% FDR in paired `edgeR` quasi-likelihood (smallest FDR = 0.9999), unpaired `edgeR` (smallest FDR = 1.000), `limma-voom` (smallest FDR = 0.411), and `limma-trend` (smallest FDR = 0.9999).
+Inspecting the raw counts also uncovers severe sample contamination in the post-COVID libraries: elevated cross-sex Y-chromosome expression (`RPS4Y1`) alongside 36 non-T-cell genes spiked above 500 counts (top 15 exceeding 4,000 raw counts against a median below 20 across other libraries). That contamination drives 1 false hit in `limma-voom` on the 15,556-gene filter (false-discovery rate, FDR = 0.021) and 8 false hits in unpaired `edgeR` (17,942 genes). Dropping the contaminated pair leaves 0 of 17,655 genes passing 5% FDR in paired `edgeR` quasi-likelihood (smallest FDR = 0.9999), unpaired `edgeR` (smallest FDR = 1.000), `limma-voom` (smallest FDR = 0.411), and `limma-trend` (smallest FDR = 0.9999).
 
 | Audit check (`GSE312633`, 16 matched Pre/Post donors) | Observed result | Interpretation |
 |---|---|---|

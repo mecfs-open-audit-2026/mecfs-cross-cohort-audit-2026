@@ -34,7 +34,7 @@ Because the raw sequencing deposit cannot be demultiplexed externally without th
 
 ## Questions for the authors
 
-1. Could the authors deposit the 10-row Parse Evercode Round-1 well-to-donor barcode mapping table (mapping each plate well to LC-ME/CFS versus recovered status) and the donor-labeled filtered single-cell count matrix (`h5ad` or `Matrix Market`) publicly or under controlled access so independent researchers can reproduce the analysis from `PRJNA1257454`?
+1. Could the authors deposit the 10-row Parse Evercode Round-1 well-to-donor barcode mapping table (mapping each plate well to LC-ME/CFS versus recovered status) and the donor-labeled filtered single-cell count matrix (`h5ad` or `Matrix Market`) under controlled access so independent researchers can reproduce the analysis from `PRJNA1257454`?
 2. Which differential-expression pipeline generated the gene counts in Figures 2–10 (`Seurat::FindAllMarkers`, pseudobulk `edgeR-QL`, or `DESeq2`), and how many genes and cell-proportion differences remain significant when tested strictly at the donor level (`n = 5 vs 5`) with multiple-testing adjustment?
 3. Did the stated sequencing depth of *"approximately 35,000 reads per cell"* refer to individual R1+R2 reads per QC-retained cell (39,111 reads across 50,856 cells) rather than read pairs across the 322,000 input cells?
 

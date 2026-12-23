@@ -4,7 +4,9 @@ Paper: Takakazu Oka, Battuvshin Lkhagvasuren, and Yu Yamada, *BioPsychoSocial Me
 Public data: `PMC12512564` XML (Tables 1–7) and live University Hospital Medical Information Network Clinical Trials Registry (`UMIN-CTR`) records. No individual-level data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — for the Abstract's primary claim that post-trial Performance Status (PS) was *"significantly lower than that of the control group (P < 0.001)"*, between-arm tests are null (p = 0.858, 0.157, and 0.112; severe p = 0.561); both printed Table 3 values match pooled pre-versus-post tests rather than arm comparisons, and both registries were filed late with switched primary outcomes, while unblinded fatigue-change arithmetic verifies.
+**Verdict:** **Not supported** — for the Abstract's primary claim that post-trial Performance Status (PS) was *"significantly lower than that of the control group (P < 0.001)"*, between-arm tests are null (p = 0.858, 0.157, and 0.112; severe p = 0.561).
+
+Both printed Table 3 values match pooled pre-versus-post tests rather than arm comparisons, and both registries were filed late with switched primary outcomes, while unblinded fatigue-change arithmetic verifies.
 
 ## Summary
 

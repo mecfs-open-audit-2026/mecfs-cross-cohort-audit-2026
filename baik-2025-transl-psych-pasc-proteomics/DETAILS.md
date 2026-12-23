@@ -1,6 +1,6 @@
 # Baik et al. (2025, *Translational Psychiatry*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41398_2025_3590_MOESM3_ESM.xlsx` (`607 × 51` dried blood spot proteomics matrix + `Supplement table2`) (`PMC12514250`). Zero raw participant or sample IDs, zero individual min–max ranges, and zero `< 5` demographic sub-counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41398_2025_3590_MOESM3_ESM.xlsx` (`607 × 51` dried blood spot proteomics matrix + `Supplement table2`) (`PMC12514250`). No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 

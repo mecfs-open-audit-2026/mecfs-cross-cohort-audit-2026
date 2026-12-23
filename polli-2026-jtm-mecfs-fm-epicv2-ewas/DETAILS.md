@@ -1,6 +1,6 @@
 # Polli et al. (2026, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC13625321` JATS XML (`DOI 10.1186/s12967-026-08824-5`), Springer supplementary files (`MOESM1`, `MOESM2`, `MOESM4`, `MOESM5`, `MOESM6`, `MOESM8`), and ClinicalTrials.gov REST API v2 records (`NCT04378634`, `NCT06475859`). Raw IDATs and individual-level methylation matrices are not publicly deposited. Zero raw participant IDs and zero small subgroup counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC13625321` JATS XML (`DOI 10.1186/s12967-026-08824-5`), Springer supplementary files (`MOESM1`, `MOESM2`, `MOESM4`, `MOESM5`, `MOESM6`, `MOESM8`), and ClinicalTrials.gov REST API v2 records (`NCT04378634`, `NCT06475859`). Raw IDATs and individual-level methylation matrices are not publicly deposited. No small counts or range ends are printed.
 
 ## 1. Study Collinearity (`EPIME` vs `EPISIP`), ComBat & Post-Correction PCs
 

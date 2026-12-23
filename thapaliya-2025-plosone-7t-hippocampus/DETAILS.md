@@ -35,7 +35,7 @@ Table 1 caption defines `a = Long COVID vs HC`, `b = ME/CFS vs HC`, and `c = Lon
 | Within best single scale — LC Pain (44 subfields) | `44` | `2.2` | `4` (`0.008–0.045`) | **`0 / 44`** | `0.337` |
 | Within best single scale — ME/CFS Sleep (44 subfields) | `44` | `2.2` | `2` (`0.010, 0.022`) | **`0 / 44`** | `0.440` |
 
-- **Additional Figure 3 & Discussion checks:** Partial-correlation degrees of freedom indicate undisclosed missing survey observations; `Fig. 3` Left Panel D (`LC Fatigue`, `r = -0.65`) collapses to two x-values (`3.0` and `4.0`); `Fig. 3` Right Panel C caption names *"left subiculum and fimbria"* when the plot displays `Left presubiculum head`; minor p-value discrepancies appear between text and `Fig. 3`/Discussion (`0.020` vs `0.022`; `0.045` vs `0.044`); and Discussion cites enlarged-hippocampus chronic-pain studies as supporting ME/CFS's opposite-polarity `SF-36 Pain` association (`r = +0.47`, where higher SF-36 score means *less* pain).
+- **Additional Figure 3 & Discussion checks:** Partial-correlation degrees of freedom indicate undisclosed missing survey observations; `Fig. 3` Left Panel D (`LC Fatigue`, `r = -0.65`) concentrates on two x-values (`3.0` and `4.0`); `Fig. 3` Right Panel C caption names *"left subiculum and fimbria"* when the plot displays `Left presubiculum head`; minor p-value discrepancies appear between text and `Fig. 3`/Discussion (`0.020` vs `0.022`; `0.045` vs `0.044`); and Discussion cites enlarged-hippocampus chronic-pain studies as supporting ME/CFS's opposite-polarity `SF-36 Pain` association (`r = +0.47`, where higher SF-36 score means *less* pain).
 
 ## 4. Author Disclosures & Statistical Power (`MDE80`)
 

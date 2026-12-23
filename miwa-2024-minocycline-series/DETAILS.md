@@ -9,7 +9,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Trial registration | None reported | Zero mentions of `ClinicalTrials`, `NCT0`, `UMIN`, `jRCT`, `ISRCTN`, or `ICTRP` anywhere in XML |
 | Control arm & blinding | Single-arm consecutive private-clinic series; concurrent medications continued | Unblinded, uncontrolled; ethics approval from clinic's own committee (2020-001); ratings *"after verification by the only doctor (author)"* |
 | Overall completer outcome | 41 of 51 (80.4%) favorable (PS drop >= 2 points) | 41 of 51 (80.4%) favorable, 10 of 51 (19.6%) unfavorable (excluding early withdrawals) |
-| Completer illness duration | Inclusion allowed illness duration >= 2 months (0 patients >= 3 years) | 30 of 51 completers (58.8%) had duration < 6 months; 21 of 51 (41.2%) had duration >= 6 months |
+| Completer illness duration | Inclusion allowed illness duration >= 2 months (none had illness duration of 3 years or longer) | 30 of 51 completers (58.8%) had duration < 6 months; 21 of 51 (41.2%) had duration >= 6 months |
 | Table 2 Long COVID completers (N = 18) | Mean age 35.8 ± 18.2 yr (printed 36 ± 18), duration 6.4 ± 4.7 months | 10 of 18 (55.6%) had duration < 6 months; 9 of 18 (50.0%) were <= 3 months, including patients below the WHO >= 3-month definition cited in Methods |
 
 ## 2. Internal Table & Corrigendum Contradictions (Aggregate Verification Only)

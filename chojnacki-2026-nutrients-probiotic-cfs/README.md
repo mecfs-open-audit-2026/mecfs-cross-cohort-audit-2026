@@ -4,7 +4,9 @@ Paper: Cezary Chojnacki, Marta Mędrek-Socha, Jan Chojnacki, Anita Gąsiorowska,
 Public data: `PMC12787903` XML (Tables 1–6). No individual-level trial data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — for the reported laboratory, tryptophan-ratio, and clinical efficacy numbers, 5 of 13 Table 1 paired t-tests stay mathematically impossible even under worst-case rounding, control kynurenic-to-xanthurenic acid (`KYNA/XA`) violates quantile bounds and reverses text direction, 45% already met fatigue remission at baseline, the Chalder Fatigue Questionnaire (`CFQ-11`) is omitted, and the open-label trial bundled dietitian counseling and laxatives.
+**Verdict:** **Not supported** — for the reported laboratory, tryptophan-ratio, and clinical efficacy numbers, 5 of 13 Table 1 paired t-tests stay mathematically impossible even under worst-case rounding, and control kynurenic-to-xanthurenic acid (`KYNA/XA`) violates quantile bounds and reverses text direction.
+
+In addition, 45% already met fatigue remission at baseline, the Chalder Fatigue Questionnaire (`CFQ-11`) is omitted, and the open-label trial bundled dietitian counseling and laxatives.
 
 ## Summary
 

@@ -37,9 +37,8 @@ Recomputes live:
      interaction tests.
   5. Exact noncentral-t MDE80 power for N = 197 (106 vs 91).
 
-Privacy & scope: Zero Metabolomics Workbench sample IDs and zero Table 1
-small-cell (< 5) control counts are printed. Research use only; not clinical
-advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python yagin-2026-ijms-mecfs-ebm-ml/reproduce.py
@@ -620,7 +619,7 @@ def main() -> None:
     d_bonf_884 = exact_mde80_two_sample(106, 91, alpha=0.05 / 884)
     print(f"  106 ME/CFS vs 91 HC (df = 195): nominal alpha = 0.05 -> MDE80 d = {d_nom:.3f} SD | Bonf(99) = {d_bonf_pm:.3f} SD | Bonf(884) = {d_bonf_884:.3f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

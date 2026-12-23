@@ -23,11 +23,9 @@ Independently recomputes:
      multiplier, and verification of the six IFN response genes named in Fig 7c).
   4. Line-by-line automated audit across all 21 GitHub R scripts (model terms,
      batch adjustment, age/sex/donor random effects, and verified code bugs).
-  5. MOESM1 Supplementary Table S4 vs Table S5 PASC age-string check (never
-     printing individual ages from small control arms or any GEO GSM IDs).
+  5. MOESM1 Supplementary Table S4 vs Table S5 PASC age-string check.
 
-Zero hardcoded results; zero GEO sample IDs, individual ages from small arms, or
-< 5 deposit-vs-paper count deltas printed. Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kumar-2026-nat-immunol-lc-monocytes/reproduce.py

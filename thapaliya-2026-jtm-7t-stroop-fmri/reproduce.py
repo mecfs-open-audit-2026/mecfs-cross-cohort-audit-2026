@@ -319,7 +319,7 @@ def main() -> None:
     print(f"  Within-contrast CONN FDR & age/sex covariates confirmed: {has_conn_fdr_cov}")
 
     # =========================================================================
-    # 3. MOESM1 Aggregate Demographic & WHODAS Audit (No Small-Cell Breakdowns)
+    # 3. MOESM1 Aggregate Demographic & WHODAS Audit
     # =========================================================================
     print("\n=== 3. MOESM1 Aggregate Demographics & Total Missingness (N = 68) ===")
     groups = parse_moesm1_aggregate(docx_path)

@@ -10,13 +10,9 @@ Public data: [Zenodo 20821345](https://zenodo.org/records/20821345) (`Figure 4
 and 3 scrambled negative-control peptides). Research use only; not clinical
 advice.
 
-**Verdict:** **Confounded** (early `HHV-6` IgA and individual peptide
-associations with Long COVID) — Long COVID sera bind scrambled negative-control
-peptides more strongly for IgA (p = 0.019), minimum-scrambled subtraction leaves
-background correlated with `HHV-6` and rare `HHV-8` (rho = 0.530), median
-subtraction plus two-sided adjustment drops `HHV-6` IgA to false-discovery rate (FDR) = 0.057, and 0
-of 63 IgA peptides pass full-panel Fisher correction; virus-family clustering
-and borderline `HHV-4` IgA / `HHV-1–3` IgG shifts remain.
+**Verdict:** **Confounded** (early `HHV-6` IgA and individual peptide associations with Long COVID) — Long COVID sera bind scrambled negative-control peptides more strongly for IgA (p = 0.019), and minimum-scrambled subtraction leaves background correlated with `HHV-6` and rare `HHV-8` (rho = 0.530).
+
+Median subtraction plus two-sided adjustment drops `HHV-6` IgA to false-discovery rate (FDR) = 0.057, and 0 of 63 IgA peptides pass full-panel Fisher correction; virus-family clustering and borderline `HHV-4` IgA / `HHV-1–3` IgG shifts remain.
 
 ## Summary
 
@@ -43,7 +39,7 @@ After the authors' minimum-scrambled subtraction, sample median scrambled IgA
 still correlates with post-subtraction `HHV-6` (Spearman rho = 0.344,
 p = 4.0e-7), `HHV-4` (rho = 0.375, p = 2.5e-8), and rare `HHV-8` (rho = 0.380,
 p = 1.7e-8), while `HHV-6` tracks `HHV-8` at rho = 0.530 (p = 2.2e-16) and
-`HHV-8` itself shows 10 of 124 vs 0 of 83 upper-tail hits — matching broad IgA
+`HHV-8` itself was detected in the upper tail only in the case group — matching broad IgA
 polyreactivity rather than selective viral reactivation.
 
 | Audit check (Zenodo 20821345, N = 207) | Authors' setup (`min_IRR`, 1-sided) | Sensitivity check (`median_IRR`, 2-sided / full panel) |
@@ -75,7 +71,7 @@ virus family, and `HHV-4` IgA (2-sided `median_IRR` FDR = 0.039) and
 `HHV-1/2/3` IgG (FDR = 0.048; 0.094 under `min_IRR`) remain borderline in the
 upper tail. Because RECOVER age, sex, and total serum IgA sit under controlled
 access, we cannot run age- or IgA-adjusted models, and modest antibody shifts in
-a patient subset are not ruled out. Counts between 1 and 4 are masked as <5.
+a patient subset are not ruled out. No small counts or range ends are printed.
 
 ## Questions for the authors
 

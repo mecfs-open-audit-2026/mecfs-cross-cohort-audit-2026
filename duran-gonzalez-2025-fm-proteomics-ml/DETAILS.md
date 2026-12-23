@@ -1,6 +1,6 @@
 # Durán-González et al. (2025, PRIDE `PXD059894` Proteomics & ML) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every deposit figure below is recomputed directly by `reproduce.py` from `raw_data_proteomics.xlsx` and `checksum.txt` in PRIDE `PXD059894` (`PMC12528038`); separate re-derivation checks (cross-variant non-nested range `0.66–0.80` and raw-file size run-order check) are marked below. Zero individual sample IDs and zero `< 5` personal cells are printed.
+Companion technical notes for [README.md](README.md). Every deposit figure below is recomputed directly by `reproduce.py` from `raw_data_proteomics.xlsx` and `checksum.txt` in PRIDE `PXD059894` (`PMC12528038`); separate re-derivation checks (cross-variant non-nested range `0.66–0.80` and raw-file size run-order check) are marked below. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
@@ -16,7 +16,7 @@ Companion technical notes for [README.md](README.md). Every deposit figure below
 
 ## 2. Proteins Reaching Unadjusted 5% BH-FDR (Student's t-Test or Mann-Whitney U)
 
-*(Exact zero rates below 5% are shown as `< 5%` to avoid small-cell counts.)*
+*(No small counts or range ends are printed.)*
 
 | Accession | Entry | Student t BH q | MWU BH q | Welch p | MWU p | Median Ctrl vs FM | Raw zero rate (FM / Ctrl) | In Table 3? |
 |---|---|---:|---:|---:|---:|---|---:|---|

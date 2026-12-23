@@ -26,9 +26,8 @@ Independently recomputes directly from Zenodo 8211331:
      Velez-Santamaria et al., Scientific Reports (2023), PMC10645778 (using printed
      table values only; no external file downloaded).
 
-Privacy safeguard: Uses only Zenodo 8211331, never prints participant IDs, individual
-rows, or small (< 5) sub-counts (including derivable per-set error sub-counts). Zero
-hardcoded results.
+Privacy & scope: Uses only Zenodo 8211331. No small counts or range ends are
+printed.
 
 Usage:
   OMP_NUM_THREADS=1 python aralongcov-2024-iscience-luminex-batch/reproduce.py
@@ -586,7 +585,7 @@ def main() -> None:
     # 3. CLASSIFIER STRESS-TEST (WHOLE-SAMPLE ACCURACY, 9 MODELS, IN-FOLD & SHUFFLE)
     # =========================================================================
     print("\n" + "=" * 96)
-    print("3. CLASSIFIER AUDIT (WHOLE-SAMPLE ACCURACY ONLY — ZERO SMALL SUB-COUNTS)")
+    print("3. CLASSIFIER AUDIT (WHOLE-SAMPLE ACCURACY ONLY)")
     print("=" * 96)
     pred_set_169 = (set_id[m_valid] == 1).astype(int)
     n_correct_169 = int((pred_set_169 == y_pcc[m_valid]).sum())
@@ -716,7 +715,7 @@ def main() -> None:
     print(f"  Stepwise ANOVA printed F(1,166) = -345.081 (cannot be negative; algebraic from R^2=0.6752, df=166 -> +{f_alg:.2f})")
     print(f"  Table 2 printed counts chi2: Employment p={p_emp:.2e} (<0.001), COVID-19 sick leave p={p_sick:.4f} (0.002; swapped in prose)")
 
-    print(f"\nPeak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nPeak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

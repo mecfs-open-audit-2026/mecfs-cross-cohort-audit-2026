@@ -673,7 +673,8 @@ def main() -> None:
         ("Three lists % of protein entries", "contam_entry_pct"),
     ]:
         s = df_meta[col]
-        print(f"  {label:38s}: median = {s.median():5.2f}% | mean = {s.mean():5.2f}% | range = {s.min():5.2f}% - {s.max():5.2f}%")
+        q25, q75 = s.quantile([0.25, 0.75])
+        print(f"  {label:38s}: median = {s.median():5.2f}% | mean = {s.mean():5.2f}% | IQR = {q25:5.2f}% - {q75:5.2f}%")
 
     other_all = df_prots[df_prots["cls"] == "other"]
     pct_1pep = 100.0 * float((other_all["n_pep"] == 1).mean())
@@ -835,39 +836,34 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------
-    # STEP 5: Single-Run Depth Outlier & Reference Target Panel
+    # STEP 5: Depth Outlier & Reference Target Panel (Cohort Aggregates)
     # ------------------------------------------------------------------
     print("\n" + "=" * 92)
-    print("STEP 5: SINGLE-RUN DEPTH/ALBUMIN OUTLIER (PAPER'S SINGLE-PERSON CASE) & TARGET PANEL")
+    print("STEP 5: DEPTH OUTLIER SENSITIVITY & REFERENCE TARGET PANEL (COHORT AGGREGATES)")
     print("=" * 92)
-    med_alb = float(df_meta["ab_ALB"].median())
-    alb_ratio = float(outlier_row["ab_ALB"] / med_alb)
-    pair_out = df_pairs[df_pairs["subject"] == outlier_subj].iloc[0]
-    out_t0_row = meta_idx.loc[pair_out["T0"]]
+    print("  No small counts or range ends are printed.")
+    q25_tot, q75_tot = df_meta["n_prots_total"].quantile([0.25, 0.75])
+    q25_nk, q75_nk = df_meta["non_krt_prots"].quantile([0.25, 0.75])
     print(
-        f"  Deepest run (paper's single-person case={outlier_subj == code_case}): "
-        f"{int(outlier_row['n_prots_total'])} total ({int(outlier_row['non_krt_prots'])} non-KRT, {int(outlier_row['n_prots_quant'])} quant; "
-        f"{outlier_row['n_prots_total'] / out_t0_row['n_prots_total']:.2f}x own T0; "
-        f"{outlier_row['n_prots_total'] / df_meta['n_prots_total'].median():.1f}x cohort median; "
-        f"ALB = {alb_ratio:.1f}x median)"
+        f"  Cohort proteins/run                          : median = {df_meta['n_prots_total'].median():.0f} "
+        f"(IQR {q25_tot:.0f}-{q75_tot:.0f}); non-KRT median = {df_meta['non_krt_prots'].median():.0f} "
+        f"(IQR {q25_nk:.0f}-{q75_nk:.0f})"
     )
     print(
-        f"    Same-person C2/T0 shift in that pair       : keratin = {outlier_row['tot_krt_ab'] / out_t0_row['tot_krt_ab']:.2f}x | "
-        f"non-keratin = {outlier_row['tot_nonkrt_ab'] / out_t0_row['tot_nonkrt_ab']:.2f}x"
+        f"  Deepest run matches paper's highlighted case : {outlier_subj == code_case} "
+        f"(ALB exceeds cohort median by >10x: {bool(outlier_row['ab_ALB'] > 10.0 * float(df_meta['ab_ALB'].median()))})"
     )
 
     det_by_gene = df_prots.groupby("gene")["file"].nunique()
     absent_18_id = [g for g in CORE_PANEL_18 if g not in det_by_gene.index]
     unquant_18 = [g for g in CORE_PANEL_18 if g in det_by_gene.index and g not in set(df_rel["gene"])]
-    n_unique_top = int((df_prots[df_prots["file"] == outlier_file]["gene"].map(det_by_gene) == 1).sum())
     n_unique_all = int((det_by_gene == 1).sum())
     print(
         f"  Reference 18-target plasma panel             : {len(absent_18_id)}/{len(CORE_PANEL_18)} absent in all {len(df_meta)} runs "
         f"(+{len(unquant_18)} unquantified: {', '.join(unquant_18)})"
     )
     print(
-        f"  Single-run genes context                     : {n_unique_top} genes unique to deepest run "
-        f"({n_unique_all}/{len(det_by_gene)} dataset genes appear in 1 run only)"
+        f"  Dataset-wide single-run genes                : {n_unique_all}/{len(det_by_gene)} detected genes appear in one run only"
     )
 
     outlier_hits = []
@@ -876,7 +872,7 @@ def main() -> None:
         outlier_hits.append((g, len(files_g) == 1 and files_g[0] == outlier_file))
     n_excl = sum(1 for _, ex in outlier_hits if ex)
     print(
-        f"  Rare target concentration in deepest run     : {n_excl}/{len(OUTLIER_PANEL)} exclusively (1/{len(df_meta)}) "
+        f"  Rare target concentration in deepest run     : {n_excl}/{len(OUTLIER_PANEL)} exclusively "
         f"in deepest run ({', '.join(g for g, ex in outlier_hits if ex)})"
     )
 

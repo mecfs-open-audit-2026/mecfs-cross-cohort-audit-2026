@@ -36,10 +36,8 @@ Verifies:
      CD8+), and Fig 8f column C disagrees with Fig 8b column L for 87/87 donors.
   7. Exact noncentral-t MDE80 statistical power.
 
-Privacy & scope: Zero raw participant or visit IDs, zero < 5 Age x Group x Sex
-cells, zero 4-visit counts (< 5), zero per-feature missingness counts differing
-from cohort totals by < 5, and zero CMV min-max ranges are printed. Research
-use only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python lee-2025-jtm-ukmeb-mait-tcells/reproduce.py
@@ -485,7 +483,7 @@ def main() -> None:
     assert abs(chi2_sex - 0.2346) < 0.001
     print(f"  Table 1 Sex ({ct_sex[0,0]}/{ct_sex[0,1]} vs {ct_sex[1,0]}/{ct_sex[1,1]}): Pearson Chi-square = {chi2_sex:.4f} (matches printed P = 0.235!), true p = {p_chi2:.4f}, Fisher p = {p_fisher_sex:.4f}")
 
-    # Visit-count imbalance computed directly from 'Number of visit' sheet (never print 4-visit counts < 5)
+    # Visit-count imbalance computed directly from 'Number of visit' sheet
     vis_rows = list(wb["Number of visit"].iter_rows(values_only=True))
     v_mm_counts, v_sa_counts = [], []
     for r in vis_rows:
@@ -681,7 +679,7 @@ def main() -> None:
     print(f"  ME-MM (43) vs ME-SA (53): d = {exact_mde80(43, 53):.3f} SD (Bonf 70 main: {exact_mde80(43, 53, 0.05/70):.3f} SD; Bonf 137 all: {exact_mde80(43, 53, 0.05/137):.3f} SD)")
     print(f"  Donor-level correlation |r| (N = 96): {exact_mde80_corr(96):.3f} (ME-SA n = 53: {exact_mde80_corr(53):.3f}; ME-MM n = 43: {exact_mde80_corr(43):.3f})")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -12,14 +12,8 @@ Public data downloaded live (no individual-level data are publicly deposited):
   - PMC JATS XML full text and Table 2 (PMC13244963).
   - Springer Nature Supplementary Material S1 (12967_2026_8324_MOESM1_ESM.docx).
 
-Privacy & hygiene (strict small-cell protection):
-  Zero individual-level IDs, zero Table 1 or dropout subgroup counts under five,
-  zero complement counts under five, zero individual minimum/maximum range
-  endpoints, zero missing-scan complement counts, zero named dropout health
-  reasons, and zero pooled levels or baseline-SD columns for coarse-step
-  subscales sitting at a scale end (SF-36 Role physical) are printed. Dropouts
-  are reported only in aggregate (7 of 37 enrolled, 18.9%, for reasons listed in
-  the article). Research use only; not clinical advice.
+Privacy & scope: Summary-table and registry audit only. No small counts or
+range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python kim-2026-jtm-charite-hbot/reproduce.py
@@ -273,7 +267,7 @@ def main() -> None:
         base_sds[row["outcome"]] = p_sd
         if "role" in row["outcome"].lower() and "physical" in row["outcome"].lower():
             print(
-                f"  {row['outcome'][:42]:42s} | Pool: level at scale end, not shown (delta={d_pool:+6.2f}) "
+                f"  {row['outcome'][:42]:42s} | Pool: not shown (delta={d_pool:+6.2f}) "
                 f"| R:{rm - rb:+6.2f} ({row['R_sig']:3s}) | NR:{nm - nb:+6.2f} ({row['NR_sig']:3s})"
             )
         else:
@@ -331,7 +325,7 @@ def main() -> None:
         f"  Paired pre-post (N=30, df=29): d_z = {mde_p30:.3f} SD | Paired ITT (N=37, df=36): d_z = {mde_p37:.3f} SD\n"
         f"  Responder vs non-responder (11 vs 19, df=28): two-sample d = {mde_r_nr:.3f} SD"
     )
-    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

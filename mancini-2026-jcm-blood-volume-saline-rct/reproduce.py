@@ -375,7 +375,7 @@ def main() -> None:
     print(f"  Saline-vs-sham RCT (n = 10 vs 10):     ~{exact_mde80_two_sample(10, 10):.1f} SD")
     print(f"  ME/CFS (n = 58) vs Low-Act HC (n = 25): ~{exact_mde80_two_sample(58, 25):.1f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

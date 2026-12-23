@@ -7,8 +7,7 @@ scripts; N = 137 unique participants by numeric values) and companion GEO record
 `GSE352406`. Zero raw participant numbers are printed; IDs are reduced to
 anonymized prefix patterns (`POTS-#` [Calgary-type, inferred from prefixes and
 affiliations], `TEM-#`, `ME-#-T0`, `EM-#`, `#-T0` [Montreal-type, inferred]).
-Small sex cells (n < 5) are masked as `>90% F`, and no single-row maxima are
-reported. Research use only; not medical advice.
+No small counts or range ends are printed. Research use only; not medical advice.
 
 ## 1. Cohort Demographics, Prefix Composition, and Within-Site Checks
 

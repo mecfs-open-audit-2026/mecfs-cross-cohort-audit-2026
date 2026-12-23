@@ -1,6 +1,6 @@
 # Rostami-Afshari, Armstrong, Moreau et al. (2025, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unstarred figure below is recomputed live by `reproduce.py` directly from the PMC JATS XML (`PMC12470165`, `DOI 10.3390/ijms26188882`) and MDPI Supplementary Information PDF (`ijms-26-08882-s001.zip` -> `ijms-3802051-SI.pdf`). No individual-level participant data are deposited. Zero raw participant IDs and zero small-cell counts or indirect small-count rates are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unstarred figure below is recomputed live by `reproduce.py` directly from the PMC JATS XML (`PMC12470165`, `DOI 10.3390/ijms26188882`) and MDPI Supplementary Information PDF (`ijms-26-08882-s001.zip` -> `ijms-3802051-SI.pdf`). No individual-level participant data are deposited. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Mathematical Audit
 

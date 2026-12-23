@@ -37,10 +37,8 @@ match cleanly):
   6. t-SNE intra-subject stability regression (mmc6.xlsx: null Phenotype vs
      LA vs Ithaca site association) and exact noncentral-t MDE80 bounds.
 
-Privacy & scope: Zero raw participant or sample IDs are printed. Some three-way
-diagnosis-by-sex-by-site cells are under five, so none are shown (two-way
-Sex x Site counts and per-arm paired counts are also omitted). Research use
-only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python germain-2025-mcp-mecfs-cpet-proteomics/reproduce.py
@@ -257,8 +255,7 @@ def main() -> None:
     print("\nPhenotype x Site (Site 1=Ithaca, 2=LA, 3=NYC; all cells >= 9):")
     print(ct_dx_site.to_string())
     print(f"Site x Diagnosis chi2 = {chi2_dx_site:.3f}, p = {p_dx_site:.4f}")
-    if has_lt5:
-        print("Privacy note: Some three-way cells are under five, so none are shown.")
+    print("No small counts or range ends are printed.")
 
     wb = openpyxl.load_workbook(paths["mmc1.xlsx"], read_only=True, data_only=True)
     ws = wb["Somalogic_dataset"]
@@ -594,7 +591,7 @@ def main() -> None:
             f"Bonferroni-7,288 = {exact_mde80(n1, n2, 0.05/7288):.2f} SD"
         )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

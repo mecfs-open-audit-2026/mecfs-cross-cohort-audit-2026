@@ -11,11 +11,7 @@ Downloads live from primary public endpoints:
 Note: Table 1 in PMC13134710 XML is embedded as an image, so the Table 1 aggregate
 counts used in Section 1 were transcribed by hand from the published Table 1 image.
 
-Privacy & integrity: zero raw participant IDs, zero individual min-max ranges, zero
-< 5 cells or counts derivable under 5 by subtraction, zero odd-subgroup medians for
-the small infected-control subgroup, and no cross-sheet row alignment across
-person-level tabs.
-Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 """
 
 from __future__ import annotations
@@ -147,11 +143,10 @@ def main() -> None:
         print(f"  Abstract describes controls 'at 3 months after acute infection': {has_3mo_claim}")
         print(
             "  Prior SARS-CoV-2 infection (Table 1): more than half of controls were never infected "
-            "vs all Long COVID patients infected (exact control split omitted for small-cell privacy)"
+            "vs all Long COVID patients infected"
         )
         print(
-            "  Vaccinated prior to sampling (Table 1): ~16% of Long COVID vs ~72% of controls "
-            "(rounded percentages only; no control counts hardcoded)"
+            "  Vaccinated prior to sampling (Table 1): ~16% of Long COVID vs ~72% of controls"
         )
 
         # 2. Supp.Fig.4 timing & Figure 5A-I antibody pattern (medians & IQRs of larger groups only)
@@ -240,7 +235,7 @@ def main() -> None:
         )
 
         wb.close()
-        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()

@@ -7,10 +7,9 @@ DOI 10.3389/fimmu.2025.1710783) on NCBI GEO GSE286325
 44 controls recruited from a monitored healthcare-worker cohort; 132,402 cells
 across 7 raw .h5mu runs).
 
-Streams all 7 raw .h5mu archives directly in 4,000-cell chunks (< 1.0 GiB RSS,
-single-threaded) and dynamically resolves GEO FTP URLs from the series matrix so
-zero GSM accessions, donor IDs, named sample tags, single-sample cell counts, or
-small-cell donor or sex counts appear anywhere in code or stdout.
+Streams all 7 raw .h5mu archives directly in 4,000-cell chunks (< 1.0 GiB memory,
+single-threaded) and dynamically resolves GEO FTP URLs from the series matrix.
+No small counts or range ends are printed.
 
 Independently recomputes:
   1. Run-by-run cell and multiplet census showing:
@@ -24,7 +23,7 @@ Independently recomputes:
        from a patient and a control).
   2. Cohort-wide Runs 1-6 genetically inferred sex balance via bimodal chrY
      separation (sex is balanced between groups, Fisher p = 1.00, consistent
-     with Table 1; per-run sex counts omitted) and cell-type proportion balance.
+     with Table 1) and cell-type proportion balance.
   3. Donor-level HSPA1A (HSP70) difference: 2x higher in control T cells
      (-0.923 log2-CPM, p = 1.5e-8), tracking monocyte HSPA1A donor-by-donor
      (rho = +0.819, p = 8.2e-17) while internal SPIKE CD3+ controls stay flat
@@ -467,7 +466,7 @@ def main() -> None:
         {tag_group.get(("WTA7", f"SampleTag{i:02d}_hs")), tag_group.get(("WTA8", f"SampleTag{i:02d}_hs"))} == {"LC", "CTL"}
         for i in range(1, 13)
     )
-    print(f"WTA78 tag-mixing check: {n_mixed_tags} tag in the merged file holds cells from a patient and a control (tag name and cell count omitted)")
+    print(f"WTA78 tag-mixing check: merged file mixes patient and control cells under a shared tag: {n_mixed_tags > 0}")
     if wta78_info:
         print(f"WTA78 Pipeline_Inputs: {wta78_info}")
 
@@ -595,7 +594,7 @@ def main() -> None:
     else:
         print("\n=== 5. OPTIONAL R edgeR/limma-voom SKIPPED (R/edgeR/limma unavailable or --no-r) ===")
 
-    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

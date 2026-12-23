@@ -17,7 +17,7 @@ Downloads directly from 100% public bioRxiv supplementary Excel workbook
        (ICC_log10 = 0.047 to 0.341).
   2. Asymmetric 12.5% (75/600) Tukey outlier deletion (up to 4/20 = 20% of HC
      wells vs 0/20 of LC-19 in CD41/61).
-  3. Complete collapse across all 60 pairwise Mann-Whitney U tests (10 pairs x
+  3. Null results across all 60 pairwise Mann-Whitney U tests (10 pairs x
      6 markers) from 18/60 (published pseudorep + post-outlier) -> 8/60 (0/6
      ME/CFS vs HC, 0/6 LC-19 vs HC pre-outlier) -> 1/60 unadjusted (below 3.0
      chance expectation) and 0/60 BH-FDR (min q = 0.980) at true patient level!
@@ -166,7 +166,7 @@ def main() -> None:
     print(f"  Summary ICC_log10 range: {min(icc_vals):.3f} to {max(icc_vals):.3f}")
 
     print("\n" + "=" * 88)
-    print("2. ASYMMETRIC OUTLIER DELETION & COMPLETE COLLAPSE ACROSS ALL 60 PAIRWISE MWU TESTS")
+    print("2. ASYMMETRIC OUTLIER DELETION & NULL RESULTS ACROSS ALL 60 PAIRWISE MWU TESTS")
     print("=" * 88)
     print(f"  Deleted wells (S12_Removed_Outliers): {len(rem_out)} / {len(raw_long)} ({100*len(rem_out)/len(raw_long):.1f}%)")
     print(rem_out.groupby(["marker", "group"]).size().unstack(fill_value=0).to_string())

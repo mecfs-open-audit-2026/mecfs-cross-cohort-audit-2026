@@ -10,7 +10,7 @@ IDs or personal dates are emitted.
 - `DataSheet1.xlsx` (`protein-IgG`) contains 10 high-AFU cells across five antibodies
   stored as text with a decimal comma and trailing asterisk (no legend for `*` appears
   in the workbook; genuine `'nd'` remains missing).
-- Naive `pd.to_numeric(..., errors="coerce")` silently drops those 10 cells. Stripping
+- Naive `pd.to_numeric(..., errors="coerce")` drops those 10 cells without warning. Stripping
   `*` and converting `,` to `.` changes all-patients-vs-HC Mann–Whitney p from
   0.0089 to 0.0115 (`ADRA2C`) and from 0.2876 to 0.2093 (`ADRA1D`), leaving panel-wide
   BH-FDR at 0 of 42 under both codings.

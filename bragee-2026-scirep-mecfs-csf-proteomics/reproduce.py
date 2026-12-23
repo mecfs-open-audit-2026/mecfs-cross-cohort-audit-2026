@@ -325,7 +325,7 @@ def main() -> None:
     mde_bonf_bench = mde80_two_sample(n_samp // 2, n_samp - n_samp // 2, 0.05 / 902)
 
     # 1. Matrix overview & single-protein FDR verification
-    print("\n[1] MATRIX OVERVIEW, POWER CONTEXT & SINGLE-PROTEIN FDR (zero subgroup counts <5 printed)")
+    print("\n[1] MATRIX OVERVIEW, POWER CONTEXT & SINGLE-PROTEIN FDR")
     obs_per_samp = np.isfinite(y_mat).sum(axis=0)
     obs_per_prot = np.isfinite(y_mat).sum(axis=1)
     print(f"  Matrix: {n_prot} proteins x {n_samp} ME/CFS CSF samples | Mean quantified/sample: {obs_per_samp.mean():.1f}")
@@ -362,8 +362,8 @@ def main() -> None:
             f"FDR<0.05={int((qv < 0.05).sum())}, min q={qv.min():.4f}"
         )
 
-    # 2. Verbatim Table 2 reproduction & Storey pi0 collapse
-    print("\n[2] VERBATIM TABLE 2 REPRODUCTION & STOREY PI0 COLLAPSE")
+    # 2. Verbatim Table 2 reproduction & Storey pi0 sensitivity
+    print("\n[2] VERBATIM TABLE 2 REPRODUCTION & STOREY PI0 SENSITIVITY")
     sev31_mask = np.any(np.isfinite(eb_sev["p_mod"]) & (eb_sev["p_mod"] < 0.05) & (np.abs(eb_sev["logfc"]) > math.log2(1.5)), axis=1)
     sev31_idx = np.where(sev31_mask)[0]
     r_31, psp_31, pkw_31, n_31 = eval_pair_pool(y_mat[sev31_idx], sev, min_n=10)
@@ -689,7 +689,7 @@ def main() -> None:
     )
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

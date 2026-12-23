@@ -1,6 +1,6 @@
 # Abbasi et al. (2026, *Scientific Reports*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41598_2025_23760_MOESM1_ESM.xlsx` (`91,372 × 56` raw EV RNA counts + `Stats`) and `41598_2025_23760_MOESM2_ESM.xlsx` (IPA canonical pathways) (`PMC12835237`, 10-week aerobic exercise training program of twenty 1.5 h sessions). Zero raw participant or sample IDs and zero individual library-size min–max ranges are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `41598_2025_23760_MOESM1_ESM.xlsx` (`91,372 × 56` raw EV RNA counts + `Stats`) and `41598_2025_23760_MOESM2_ESM.xlsx` (IPA canonical pathways) (`PMC12835237`, 10-week aerobic exercise training program of twenty 1.5 h sessions). No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 

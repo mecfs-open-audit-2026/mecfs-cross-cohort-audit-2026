@@ -10,8 +10,7 @@ Downloads live from primary public endpoints:
   2. NCBI PMC JATS XML (PMC11759356 via E-utilities efetch; Main Table 3 + Methods)
   3. Lightweight Python scripts from github.com/stromanp/pantheon-fMRI (pypreprocess.py, pysapm.py)
 
-Privacy & integrity: zero raw participant IDs, zero individual min-max ranges, and
-zero < 5 medication/demographic cells or complements are printed.
+Privacy & scope: No small counts or range ends are printed.
 Research use only; not clinical advice.
 """
 
@@ -368,7 +367,7 @@ def main() -> None:
         print(f"  pypreprocess.py motion column list: {mot_lines[:2]}")
         print(f"  pysapm.py optional fft_bandpass_filter present (fair credit): {has_bandpass}")
 
-        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+        print(f"\nCompleted in {time.perf_counter() - t0:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
     finally:
         if tmp_ctx is not None:
             tmp_ctx.cleanup()

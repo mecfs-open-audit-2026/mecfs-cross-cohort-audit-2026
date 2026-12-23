@@ -4,7 +4,9 @@ Paper: Feroz Kabir, Khin Nyein Yin, Mohammad Saffree Jeffree, Fatimah Binti Ahme
 Public data: `PMC13508266` XML (Tables 1–6). Mendeley Data (`10.17632/5hsb3fvmvk.1`) metadata is reachable via public API, while direct `.sav` downloads return HTTP 403 and were not bypassed.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — all 27 between-group p-values across Tables 3–6 match SPSS Levene's variance-equality F-test instead of the two-sample t-test (flipping 9 of 27 significance calls), three Table 2 baseline means fall outside all three arm means, the randomized and analyzed baseline means differ by more than the loss of a few participants per arm can explain, the handheld flow spirometer cannot measure reported lung volumes, excluded heart and lung diseases were enrolled, and trial-registry numbers conflict.
+**Verdict:** **Not supported** — all 27 between-group p-values across Tables 3–6 match SPSS Levene's variance-equality F-test instead of the two-sample t-test (flipping 9 of 27 significance calls), and three Table 2 baseline means fall outside all three arm means.
+
+The randomized and analyzed baseline means also differ by more than the loss of a few participants per arm can explain, the handheld flow spirometer cannot measure reported lung volumes, excluded heart and lung diseases were enrolled, and trial-registry numbers conflict.
 
 ## Summary
 
@@ -32,7 +34,7 @@ The authors state that *"This study did not employ an intention-to-treat analysi
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~106 MiB peak memory), downloading `PMC13508266` XML live and pinging the Mendeley Data public API without bypassing HTTP 403 gates. Zero small per-arm attrition counts or small Table 1–2 cells are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~106 MiB peak memory), downloading `PMC13508266` XML live and pinging the Mendeley Data public API without bypassing HTTP 403 gates. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python kabir-2026-trials-longcovid-rehab-rct/reproduce.py

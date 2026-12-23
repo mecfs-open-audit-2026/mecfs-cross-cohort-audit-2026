@@ -1,6 +1,6 @@
 # Huang, Armstrong et al. (2024, *Communications Medicine*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature aggregate workbooks `MOESM7`, `MOESM9`, `MOESM10`, `MOESM12`, and `MOESM16`–`MOESM19` (`DOI 10.1038/s43856-024-00669-7`, `PMC11599898`). Controlled-access UK Biobank individual-level records were not accessed and zero participant IDs are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature aggregate workbooks `MOESM7`, `MOESM9`, `MOESM10`, `MOESM12`, and `MOESM16`–`MOESM19` (`DOI 10.1038/s43856-024-00669-7`, `PMC11599898`). Controlled-access UK Biobank individual-level records were not accessed. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

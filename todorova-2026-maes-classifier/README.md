@@ -5,7 +5,9 @@ Todorova, Maes, Nikolova et al. *International Journal of Molecular Sciences* (O
 [`PMC13763008`](https://pmc.ncbi.nlm.nih.gov/articles/PMC13763008/). Public data:
 full-text NCBI PMC JATS XML (no raw individual-level CSVs deposited).
 
-**Verdict:** **Not supported** — controls are 15 to 18 years younger and age alone gives an area under the curve (AUC) of 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people; the age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
+**Verdict:** **Not supported** — controls are 15 to 18 years younger and age alone gives an area under the curve (AUC) of 0.74 to 0.85, so the classifiers are not shown to do more than separate older from younger people.
+
+The age-adjusted Table 2 tests rest on about 38 of 294 people (complete-case selection), and 0 of 6 markers separate Long COVID from ME/CFS after age adjustment; raw individual CSVs were not deposited.
 
 ## Summary
 
@@ -78,7 +80,8 @@ cross-validation, and left-censored ELISA modeling.
 2. What cross-validated accuracy remains after matching for the 14.6–18.4 year age gap
    and modeling `MDA`/`GPX1` floor censoring?
 3. Will the team correct the Section 2.5 AUC-as-accuracy text and the 57% vs 33.7%
-   Long COVID sensitivity figure, and release anonymized individual-level data?
+   Long COVID sensitivity figure, and release anonymized individual-level data
+   under controlled access?
 
 ## Reproduce
 

@@ -8,7 +8,9 @@ Public data:
 GEO (54 ME/CFS patients, 21 sedentary controls; `GPL21145` manifest) and open-access
 supplement Table S3.
 
-**Verdict:** **Confounded** — the 22-point saliva PTPRN2 methylation drop is absent in the raw scanner files (-0.10 points, 95% CI -2.5 to +2.3) and created by a slide-wise correction that had diagnosis in its model, in a design where 11 of 14 slides hold one group; a standard re-run on the deposited arrays does not reproduce the size, so the exact cause remains open.
+**Verdict:** **Confounded** — the 22-point saliva PTPRN2 methylation drop is absent in the raw scanner files (-0.10 points, 95% CI -2.5 to +2.3) and created by a slide-wise correction that had diagnosis in its model, in a design where 11 of 14 slides hold one group.
+
+A standard re-run on the deposited arrays does not reproduce the size, so the exact cause remains open.
 
 ## Summary
 

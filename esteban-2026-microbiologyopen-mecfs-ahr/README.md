@@ -4,7 +4,9 @@ Paper: David J. Esteban, Brynn Conrad, Autumn Cullinan, Sharon Luong, Jason Alba
 Public data: `PMC13284739` XML (Table 1 and full text). Figshare (`10.6084/m9.figshare.30278434`) and Wiley/PMC supplementary files (`Tables A1–A7`) returned HTTP 403 and were not bypassed.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — for the aryl-hydrocarbon receptor (AhR) and tryptophan-subcommunity findings, all 3 primary ME/CFS-versus-control AhR assays are null and uncultured stool showed no activity, the post-hoc neurocognitive grouping nests diagnosis inside symptomatic participants, 8 F-tests mismatch exact p-values (including a 10-fold decimal shift), Table 1 prints row-sum sex percentages, and storage time shifts diversity (raw files are gated and untested here).
+**Verdict:** **Partial** — for the aryl-hydrocarbon receptor (AhR) and tryptophan-subcommunity findings, all 3 primary ME/CFS-versus-control AhR assays are null, uncultured stool showed no activity, and the post-hoc neurocognitive grouping nests diagnosis inside symptomatic participants.
+
+In addition, 8 F-tests mismatch exact p-values (including a 10-fold decimal shift), Table 1 prints row-sum sex percentages, and storage time shifts diversity (raw files are gated and untested here).
 
 ## Summary
 

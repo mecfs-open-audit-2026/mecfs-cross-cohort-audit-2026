@@ -31,9 +31,7 @@ Independently recomputes directly from live public downloads:
   4. MDE80 power bounds for main group and within-FM correlation checks (exact
      within-FM daily-medication subgroup power omitted).
 
-Zero raw subject IDs, < 5 clinical counts, < 5 subtraction pairs, individual
-min-max ranges, or zero-count whole-group control health attributes are printed.
-Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python quide-2026-hbm-fm-cerebellar-mri/reproduce.py
@@ -292,7 +290,7 @@ def main() -> None:
     print(f"  Two-sample t-test (33 vs 33):         MDE80 Cohen's d = {mde80_t(n_fm, n_hc, 0.05):.3f} (alpha=0.05) | {mde80_t(n_fm, n_hc, 0.0125):.3f} (Bonferroni-4)")
     print(f"  Within-FM correlation (n=33):         MDE80 |r| = {np.tanh((stats.norm.ppf(0.975) + stats.norm.ppf(0.80)) / np.sqrt(n_fm - 3)):.3f} (alpha=0.05)")
     print("  Within-FM binary daily-med contrast:  underpowered for moderate differences (exact subgroup power omitted)")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

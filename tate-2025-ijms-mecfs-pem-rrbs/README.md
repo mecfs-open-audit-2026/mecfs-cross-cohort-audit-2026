@@ -42,7 +42,7 @@ With five patients, finding zero adjusted hits cannot by itself carry the verdic
 
 ## Reproduce
 
-Runs cold in about 19 seconds (~534 MiB peak memory), downloading `PMC12429597` XML, the MDPI supplementary workbook, and both GEO `GSE304805` processed matrices live. Zero raw participant IDs or GEO sample accessions are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 19 seconds (~534 MiB peak memory), downloading `PMC12429597` XML, the MDPI supplementary workbook, and both GEO `GSE304805` processed matrices live. No small counts or range ends are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 *Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.
 

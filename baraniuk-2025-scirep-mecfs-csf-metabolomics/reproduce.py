@@ -27,12 +27,8 @@ Independently recomputes directly from the live public files:
      exercise female choline cannot be tested there; mannose and acetylcarnitine
      are Lipkin/Fiehn's own findings), with exact noncentral-t MDE80 power bounds.
 
-Privacy & scope: Zero raw sample or subject IDs are printed. Because the
-post-exercise female sedentary control cell contains fewer than five
-participants, no exact count or analyte values for that cell, no sex-by-exercise
-control cell counts or percentages whose subtraction exposes it, and no exact
-CYSTEAMINE p/q values are printed (reported only as above 0.3). Research use
-only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python baraniuk-2025-scirep-mecfs-csf-metabolomics/reproduce.py
@@ -199,7 +195,7 @@ def main() -> None:
         )
 
     # =========================================================================
-    # 2. MOESM2 subject-level audit (strict privacy: no <5 counts or subtractions)
+    # 2. MOESM2 subject-level audit (aggregate outputs only)
     # =========================================================================
     print("\n=== 2. MOESM2 Subject-Level Data (N = 92, 446 Analytes) ===")
     rows2 = load_xlsx_rows(moesm_paths["41598_2025_91324_MOESM2_ESM.xlsx"])
@@ -234,7 +230,7 @@ def main() -> None:
     n_nonex = int((meta_df["Exercise"] == "nonexercise").sum())
     n_postex = int((meta_df["Exercise"] == "postexercise").sum())
 
-    # Verify small-cell status qualitatively (do NOT print <5 integer count or any values inside that cell)
+    # Verify subgroup structure qualitatively
     f_post_sc_mask = (
         (meta_df["Disease"] == "sc") & (meta_df["Sex"] == "female") & (meta_df["Exercise"] == "postexercise")
     ).values
@@ -249,8 +245,8 @@ def main() -> None:
     )
     if int(f_post_sc_mask.sum()) < 5:
         print(
-            "Small-cell privacy check: the post-exercise female SC cell has fewer than five participants; "
-            "that cell is too small to estimate a within-cell variance, so the simple effect cannot be judged."
+            "Subgroup variance note: the post-exercise female SC cell is too small to estimate a within-cell variance, "
+            "so the simple effect cannot be judged. No small counts or range ends are printed."
         )
 
     # =========================================================================
@@ -290,7 +286,7 @@ def main() -> None:
     def fmt_min_q(d: dict) -> str:
         if "CYSTEAMINE" in d["top_analyte"].upper():
             assert d["min_q"] > 0.3
-            return "above 0.3 (exact q withheld)"
+            return "above 0.3"
         return f"= {d['min_q']:.3g} ({d['top_analyte']})"
 
     for lbl, d in [
@@ -439,7 +435,7 @@ def main() -> None:
             f"and Baraniuk's post-exercise female choline finding cannot be tested there."
         )
     print(f"Baraniuk MOESM2 MDE80 (60 ME vs 32 SC): nominal = {exact_mde80(60, 32, 0.05):.2f} SD, Bonf-446 = {exact_mde80(60, 32, 0.05/446):.2f} SD")
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

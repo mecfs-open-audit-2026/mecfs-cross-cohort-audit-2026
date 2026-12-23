@@ -5,9 +5,8 @@ This document records the complete numerical tables recomputed live by
 (`Figure 4 - IgG data.csv` and `Figure 4 - IgA data.csv`, N = 207 NIH RECOVER
 samples: 124 LC+ vs 83 LC-; 87 herpesvirus peptides + 3 scrambled negative
 controls `IRR 1 6`, `IRR 4 5`, `IRR 5 11`) for Choudhury et al., *eBioMedicine*
-(Aug 27, 2026; `PMC13544345`, DOI `10.1016/j.ebiom.2026.106455`). Zero
-participant IDs are printed, and counts between 1 and 4 are masked as `<5`.
-Research use only; not clinical advice.
+(Aug 27, 2026; `PMC13544345`, DOI `10.1016/j.ebiom.2026.106455`). No small
+counts or range ends are printed. Research use only; not clinical advice.
 
 ---
 
@@ -55,7 +54,7 @@ peptides exceeding both the pooled 90th percentile and 3,000 MFI.
 | `HHV_5` (17) | +4.07 | 56/124 vs 27/83 | 0.0048 (0.0116) | 0.0135 (0.0262) | 0.0142 (0.0337) | 0.0297 (0.0686) | 0.1288 |
 | `HHV_6` (8) | +6.38 | 52/124 vs 21/83 | 0.0058 (0.0116) | 0.0129 (0.0262) | 0.0063 (0.0252) | 0.0143 (0.0572) | 0.1146 |
 | `HHV_7` (1) | +1.64 | 11/124 vs 6/83 | 0.4434 (0.4434) | 0.7991 (0.7991) | 0.6912 (0.6912) | 1.0000 (1.0000) | 0.2029 |
-| `HHV_8` (1) | +8.06 | 10/124 vs 0/83 | 0.0049 (0.0116) | 0.0061 (0.0262) | 0.0256 (0.0410) | 0.0428 (0.0686) | 0.0623 |
+| `HHV_8` (1) | +8.06 | case group only | 0.0049 (0.0116) | 0.0061 (0.0262) | 0.0256 (0.0410) | 0.0428 (0.0686) | 0.0623 |
 
 ### IgG Virus-Level Comparison (`MinIRR` Authors vs `MedIRR` Robust)
 

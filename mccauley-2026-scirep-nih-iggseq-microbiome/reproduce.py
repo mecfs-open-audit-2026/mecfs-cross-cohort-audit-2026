@@ -454,7 +454,7 @@ def main() -> None:
     print(f"  ASVs with <= 10 missing out of 35 (n >= 25): {n_ge25}/{n_asv} (code filters n() > 10 instead)")
     print(f"  Exact MDE80 (analyzed N = {len(prefixes)}): d ~ {exact_mde80(n_hv, n_me):.1f} SD nominal | {exact_mde80(n_hv, n_me, 0.05/365):.1f} SD Bonf-365 pathways")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

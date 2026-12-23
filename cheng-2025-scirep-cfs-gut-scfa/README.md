@@ -4,7 +4,9 @@ Paper: Xinxin Cheng, Wenkuan Wang, Tingting Xu, Yanjie Wang, Xina Zhen, Wenxuan 
 Public data: `PMC12700865` XML (Tables 1–2) and Springer `MOESM1` (`Supplement Table 1`). Raw 16S reads at NGDC GSA `CRA028172` sit behind a JavaScript anti-bot check and were not accessed.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (for the correlation statements; case-control group differences could not be re-run and stay unresolved) — the paper contradicts itself on the analytical platform (GC–MS in Abstract and Discussion vs underivatized LC–MS/MS in Methods), seven of eight bacteria–SCFA correlations would fit, under the usual formula, about a fifth of the cohort\* (*Alistipes*–butyrate was not reproduced exactly\*; the article does not state the number), all seven clinical correlations fit roughly the full combined cohort\* and are of a size group separation could produce (all non-significant at N = 40), and sign, caption, missing-table, and false-discovery contradictions recur.
+**Verdict:** **Not supported** (for the correlation statements; case-control group differences could not be re-run and stay unresolved) — the paper contradicts itself on the analytical platform (GC–MS in Abstract and Discussion vs underivatized LC–MS/MS in Methods).
+
+Seven of eight bacteria–SCFA correlations would fit, under the usual formula, about a fifth of the cohort\* (*Alistipes*–butyrate was not reproduced exactly\*; the article does not state the number), all seven clinical correlations fit roughly the full combined cohort\* and are of a size group separation could produce (all non-significant at N = 40), and sign, caption, missing-table, and false-discovery contradictions recur.
 
 ## Summary
 
@@ -33,7 +35,7 @@ The authors disclose small effect sizes, cross-sectional design, limited sample 
 
 ## Reproduce
 
-Runs cold in about 14 seconds (~195 MiB peak memory), downloading `PMC12700865` XML and `MOESM1` live. Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 14 seconds (~195 MiB peak memory), downloading `PMC12700865` XML and `MOESM1` live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python cheng-2025-scirep-cfs-gut-scfa/reproduce.py

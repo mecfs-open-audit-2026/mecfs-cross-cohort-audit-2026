@@ -1,6 +1,6 @@
 # Bizjak, Steinacker et al. (2024, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every test below is recomputed live by `reproduce.py` directly from `PMC10855807` XML (`DOI 10.3390/ijms25031675`) and `Raw data_COME_IJMS.xlsx` (`COME_DATA_complete_IJMS` sheet: 15 CFS, 15 PCS, and 13 controls measured before the pandemic *"based on data from Buck et al. [40]"*; zero healthy EM controls). To protect participant privacy against back-solving small missing-data remainders, zero raw participant IDs, small-cell (`< 5`) sex or subgroup counts, raw `mean ± SD` pairs beside test statistics, exact sex-test or illness-duration p-values, or individual height endpoints are printed, and all OXPHOS and EM p/q-values are rounded to one significant digit.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every test below is recomputed live by `reproduce.py` directly from `PMC10855807` XML (`DOI 10.3390/ijms25031675`) and `Raw data_COME_IJMS.xlsx` (`COME_DATA_complete_IJMS` sheet: 15 CFS, 15 PCS, and 13 controls measured before the pandemic *"based on data from Buck et al. [40]"*; zero healthy EM controls). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

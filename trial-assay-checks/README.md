@@ -19,10 +19,10 @@ assay-label issues from open public records. In `RituxME`, keeping physical-func
 scores (`SF-36 PF`) continuous cuts 18-month step-count prediction error more than a
 10-point binary cutoff (29.8% vs 6.7%, a 23.1-point gap), though dichotomizing any
 continuous score loses roughly half that gap by construction and confidence intervals
-are wide. A typo in the DePaul Short Form (`DSQ-SF`) SPSS script (`> 0` instead of
-`>= 2`) inflates screening counts by 15 to 19 percentage points across 499 patients. In
-the 45-person pyridostigmine exercise trial (`NCT03674541`), all 6 men landed in placebo
-(p = 0.043 in women vs p = 0.690 across all 45); and SomaScan `5412-53` (labeled CD27)
+are wide. A typo in the DePaul Short Form (`DSQ-SF`) SPSS script (> 0 instead of
+>= 2) inflates screening counts by 15 to 19 percentage points across 499 patients. In the 45-person pyridostigmine exercise trial (`NCT03674541`), an all-female
+active arm faced an imbalanced placebo sex split (6 male participants allocated
+solely to placebo; p = 0.043 in women vs p = 0.690 across all 45); and SomaScan `5412-53` (labeled CD27)
 has low published Olink CD27 correlation and tracks HRG in paired plasma.
 
 ## Main findings
@@ -38,13 +38,14 @@ from dichotomizing alone. The 10-point cutoff performed worse than most other th
 (a 20-point cutoff reaches 22.1%), and concurrent error reduction is not trial power.
 
 In Jason & Sunnquist's `DSQ-SF` supplement (`Data_Sheet_3.docx`), prose requires
-frequency and severity >= 2, whereas the SPSS script codes `> 0` on all 14 Canadian and
-7 IOM items (DSQ-1, DSQ-2, and pediatric sheets code `>= 2`). On Froehlich et al. (499
-patients), SPSS `> 0` classifies 499/499 on both definitions, vs 403/499 under Canadian
-`>= 2` prose (-19.24 pp) and 423/499 under IOM `>= 2` prose (-15.23 pp).
+frequency and severity >= 2, whereas the SPSS script codes > 0 on all 14 Canadian and
+7 IOM items (DSQ-1, DSQ-2, and pediatric sheets code >= 2). On Froehlich et al. (499
+patients), SPSS > 0 classifies 499/499 on both definitions, vs 403/499 under Canadian
+>= 2 prose (-19.24 pp) and 423/499 under IOM >= 2 prose (-15.23 pp).
 
-ClinicalTrials.gov v2 records for `NCT03674541` (45 participants) show all 6 men landed
-in placebo (23F/0M drug vs 16F/6M placebo, p = 0.0092). For `ΔVO2peak`, women-only
+ClinicalTrials.gov v2 records for `NCT03674541` (45 participants) show an
+all-female active arm versus an imbalanced placebo sex split (6 male participants
+allocated solely to placebo, p = 0.0092). For `ΔVO2peak`, women-only
 analysis (23 vs 16 — an exclusion of male placebo recipients that the team states in the
 registry and a conference abstract, but which the published abstract does not mention and
 the September 2020 analysis plan did not foresee) gives +53.6 mL/min (p = 0.043), whereas
@@ -64,7 +65,7 @@ it specifically to HRG.
 |---|---|---|
 | Continuous vs binary `SF-36 PF` | `RituxME` `S3 File` (112 of 151) | MSE cut 29.8% vs 6.7% (gap 23.1 pp [1.3, 44.2]; ~13.2 pp from dichotomizing) |
 | `DSQ-SF` SPSS vs prose | Jason 2018 + Froehlich (499) | SPSS `> 0`: 499/499 vs `>= 2` prose: 403/499 Can, 423/499 IOM |
-| Acute pyridostigmine RCT | `NCT03674541` (45) | 6/6 men in placebo (p = 0.0092); `ΔVO2peak` p = 0.043 women vs 0.690 ITT |
+| Acute pyridostigmine RCT | `NCT03674541` (45) | All-female active arm vs 6 men solely in placebo (p = 0.0092); `ΔVO2peak` p = 0.043 women vs 0.690 ITT |
 | `SomaScan 5412-53` (CD27) | Eldjarn 2023 + Kadoorie 2025 | Olink CD27 -0.031 / +0.078; 1 locus (`chr3_395`, 14 variants, 170-aptamer cluster); Kadoorie HRG +0.920 / +0.412 |
 
 ## What holds up and limits
@@ -74,13 +75,13 @@ already published by the source papers: Eldjarn et al. list `5412-53` in confide
 tier 3 (`ST29`; 672 of 2,023 matched pairs in `ST6` fall below 0.1), and Kadoorie
 Supplementary Data 1 already publishes its +0.025 correlation with Olink CD27. Our
 cross-check adds which other protein (HRG) it appears to track. Correlation and genetics
-suggest what a reagent binds, but do not prove physical binding. In `NCT03674541`, zero
-men received drug, so neither contrast rules out a sex-specific effect.
+suggest what a reagent binds, but do not prove physical binding. In `NCT03674541`, no
+male participants received drug, so neither contrast rules out a sex-specific effect.
 
 ## Questions for the authors
 
 1. Should trials retain continuous `SF-36 PF` alongside any responder cutoff?
-2. Which version of `Data_Sheet_3.docx`'s `DSQ-SF` SPSS syntax is right (`> 0` or `>= 2`)?
+2. Which version of `Data_Sheet_3.docx`'s `DSQ-SF` SPSS syntax is right (> 0 or >= 2)?
 3. Will future small exercise trials stratify by sex and report primary ITT contrasts
    alongside resting and peak hemodynamics?
 

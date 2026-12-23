@@ -48,8 +48,8 @@ Technical supplement to [README.md](README.md). All figures below are computed b
 
 ## 3. Systrom Acute Pyridostigmine Exercise RCT (`NCT03674541`, N = 45)
 
-- Randomization sex split: 23F / 0M pyridostigmine vs 16F / 6M placebo (all 6 of 6 men
-  in placebo; Fisher p = 0.0092).
+- Randomization sex split: an all-female active arm versus an imbalanced placebo
+  sex split (6 male participants allocated solely to placebo; Fisher p = 0.0092).
 - Primary repeat-CPET `ΔVO2peak` (drug minus placebo) reconstructed from posted
   stratum summaries:
   - Women only (23 vs 16 — an exclusion of male placebo recipients that the team states in

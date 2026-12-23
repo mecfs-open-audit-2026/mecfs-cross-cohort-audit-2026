@@ -18,13 +18,13 @@ Downloads directly from 100% public upstream endpoints (Mendeley Data public API
 
 Programmatically verifies:
   - Phase I: BKY P-threshold = 0.5238 promoting null SF-36 BP (p=0.1054 -> *q=0.010)
-    + 7 null Dunnett p-values (0.0509-0.0944 -> *q<0.05); 5/5 silent T2->T3 LOCF
+    + 7 null Dunnett p-values (0.0509-0.0944 -> *q<0.05); 5/5 undisclosed T2->T3 LOCF
     copy-paste duplicates in PCS/MCS; 4 contradictory responder counts; pSer258-ATG13
     0/21 BH-FDR null (min q=0.695) & null correlation with delta BECLIN-1 (rho=+0.168,
     p=0.358) — WHILE FAIRLY HIGHLIGHTING the genuine surviving delta log2(BECLIN-1)
     correlation across 6/21 clinical scales (BH-FDR q<0.05 AND LOO max p <= 0.031)
     plus 28/32 pSer258-ATG13 target engagement (p=3.0e-6).
-  - Phase II: De novo cohort check (0 baseline PCS overlap) & clean PCS (0 silent
+  - Phase II: De novo cohort check (0 baseline PCS overlap) & clean PCS (0 undisclosed
     LOCF); verbatim concealed null daily step counts in JTM Review Response DOCX;
     6 null p=0.069-0.16 endpoints promoted via BKY FDR in Tables 5-6; responder
     arithmetic (26+31+5=62 != 65) & raw T3 n=59-63; 0/6 LC-MS spike recoveries
@@ -35,7 +35,7 @@ Programmatically verifies:
     IMP/XMP N=8 from overnight unspun FedEx K2EDTA blood (12-24h, citing own Ref [45]);
     Seahorse 269-270 technical wells pseudoreplicated as independent N (vs 48 subject-
     timepoints; fairly noting subject-level open-label Reserve Capacity rose p=0.0006),
-    longitudinal pooling (demeaning collapses 4/5 testable clinical scales, PEM p=0.661),
+    longitudinal pooling (demeaning reduces 4/5 testable clinical scales to null, PEM p=0.661),
     and IMPDH N=3/group (NOT 6) x 8 kinetic reads (true n=3 ANOVA F=2.87, p=0.133 vs
     pseudoreplicated p=2.87e-9).
 
@@ -197,7 +197,7 @@ def audit_phase1(p1_prism_path: Path, p1_xml_path: Path) -> set[float]:
         f"{len(promoted)} non-significant raw p-values promoted to *q<0.05: {[round(x, 4) for x in promoted]}"
     )
 
-    # 1.2 Silent LOCF copy-paste in PCS & MCS
+    # 1.2 Undisclosed LOCF copy-paste in PCS & MCS
     pf = tables["pf"].iloc[:70, :4].apply(pd.to_numeric, errors="coerce")
     pcs = tables["pcs"].iloc[:70, :4].apply(pd.to_numeric, errors="coerce")
     mcs = tables["mcs"].iloc[:70, :4].apply(pd.to_numeric, errors="coerce")
@@ -205,7 +205,7 @@ def audit_phase1(p1_prism_path: Path, p1_xml_path: Path) -> set[float]:
     dup_pcs = int((pcs.loc[extra, 3] == pcs.loc[extra, 2]).sum())
     dup_mcs = int((mcs.loc[extra, 3] == mcs.loc[extra, 2]).sum())
     print(
-        f"  Silent T2->T3 LOCF copy-paste: {int(extra.sum())} dropouts with NaN PF at T3 have "
+        f"  Undisclosed T2->T3 LOCF copy-paste: {int(extra.sum())} dropouts with NaN PF at T3 have "
         f"non-null PCS/MCS (inflating T3 N {int(pf[3].notna().sum())}->{int(pcs[3].notna().sum())}); "
         f"exact T2==T3 duplicates: PCS={dup_pcs}/{int(extra.sum())}, MCS={dup_mcs}/{int(extra.sum())}"
     )
@@ -344,7 +344,7 @@ def audit_phase2(p2_zip_path: Path, p2_xml_path: Path, p1_bsl_pcs: set[float]) -
     extra_p2 = int((p2_pcs["T3"].notna() & p2_pf["T3"].isna()).sum())
     print(
         f"  Honest clearances vs Phase I: baseline PCS exact 4-dec overlap={len(p1_bsl_pcs & s2_pcs)} "
-        f"(de novo cohort: {len(p1_bsl_pcs)} vs {len(s2_pcs)} unique); PCS-only T3 silent LOCF={extra_p2} (clean)"
+        f"(de novo cohort: {len(p1_bsl_pcs)} vs {len(s2_pcs)} unique); PCS-only T3 undisclosed LOCF={extra_p2} (clean)"
     )
     print(
         f"  T3 sample-size mismatch vs claimed 65 completers (and 26+31+5={26+31+5} responders): "
@@ -516,7 +516,7 @@ def audit_phase2(p2_zip_path: Path, p2_xml_path: Path, p1_bsl_pcs: set[float]) -
             f"    {title:22s}: pooled (38 pts/{n_uniq} subj) rho={rho_pool:+.3f} (p={p_pool:.4f}) -> "
             f"timepoint-demeaned rho={rho_dm:+.3f} (p={p_dm:.4f})"
         )
-    print(f"    Timepoint-demeaning collapses {n_testable_null}/{n_testable_tot} testable clinical correlations to NS (p>=0.05).")
+    print(f"    Timepoint-demeaning reduces {n_testable_null}/{n_testable_tot} testable clinical correlations to NS (p>=0.05).")
 
     # 2.7 IMPDH Activity N=3/group x 8 kinetic reads pseudoreplication (Fig 4N)
     imp_tbls = open_inner_prism("Fig 4_IMPDH activity.prism")

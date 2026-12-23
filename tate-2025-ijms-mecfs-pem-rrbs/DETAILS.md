@@ -1,6 +1,6 @@
 # Sharma, Chatterjee, Tate et al. (2025, *IJMS*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every number below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from GEO `GSE304805` (`GSE304805_ME_PEM_PBMC_processed.txt.gz` and `GSE304805_Controls_PEM_PBMC_processed.txt.gz`), `PMC12429597` XML (`DOI 10.3390/ijms26178563`), and the MDPI supplementary workbook (`TatePEM manuscript supplementar tables.xlsx`). Zero raw participant labels or GEO `GSM` accessions are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every number below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from GEO `GSE304805` (`GSE304805_ME_PEM_PBMC_processed.txt.gz` and `GSE304805_Controls_PEM_PBMC_processed.txt.gz`), `PMC12429597` XML (`DOI 10.3390/ijms26178563`), and the MDPI supplementary workbook (`TatePEM manuscript supplementar tables.xlsx`). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

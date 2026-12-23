@@ -34,7 +34,7 @@ Research use only; not clinical advice.
    discovery set under independence rather than to each individual p > 0.05
    scale; under standard Benjamini-Hochberg, 0 of 8 of those p > 0.05 items
    pass.
-2. **Silent LOCF copy-paste (`PCS` / `MCS`):** 5 T3 dropouts with `NaN` on
+2. **Undisclosed LOCF copy-paste (`PCS` / `MCS`):** 5 T3 dropouts with `NaN` on
    `PF` have exact T2 values duplicated into T3 (`PCS` 5 of 5, `MCS` 5 of 5),
    increasing T3 N from 40 to 45.
 3. **Four incompatible responder breakdowns (n = 40 completers):** 95%
@@ -55,7 +55,7 @@ Research use only; not clinical advice.
 ## Part 2 — Phase II Purine Study (`PMC13374298`, Mendeley `tkgms4pmdz.3`)
 
 1. **Clearances vs Phase I:** 0 exact 4-decimal baseline `PCS` matches (70 vs
-   76 unique values, confirming a de novo cohort) and 0 silent PCS-only T3 LOCF
+   76 unique values, confirming a de novo cohort) and 0 undisclosed PCS-only T3 LOCF
    rows.
 2. **Omitted daily step-count subset (`JTM Review Response_Final_6.2.26.docx`):**
    Verbatim author quote extracted live: *"Average daily step counts were

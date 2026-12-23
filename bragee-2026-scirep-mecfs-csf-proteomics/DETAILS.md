@@ -1,6 +1,6 @@
 # Bragée et al. (2026, ME/CFS CSF Proteomics) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed directly by `reproduce.py` from Springer Nature `41598_2026_46965_MOESM1_ESM.xlsx` (`PMC13194927`; raw MS data `PXD076216`); figures marked with `*` come from a separate independent re-derivation of the deposited workbook not run by `reproduce.py`. Zero sample column identifiers, `< 5` subgroup counts, or subtraction-recoverable subgroup remainders are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed directly by `reproduce.py` from Springer Nature `41598_2026_46965_MOESM1_ESM.xlsx` (`PMC13194927`; raw MS data `PXD076216`); figures marked with `*` come from a separate independent re-derivation of the deposited workbook not run by `reproduce.py`. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
@@ -15,7 +15,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Verbatim Table 2 Reproduction (Pre-Selected 6,063 Pool vs. Full 393,951 Matrix)
 
-Per-severity subgroup counts are omitted because individual severity strata drop below 5. Every `n`, Spearman `rho`, and `p` below was also reproduced in a separate independent re-derivation\*. No Table 2 correlation rests on a single sample (leave-one-out `|rho|` ranges lie between `0.71` and `0.88`\*), though bootstrap intervals reach down to `0.30–0.51`\* and none of this accounts for the pre-selection.
+Every `n`, Spearman `rho`, and `p` below was also reproduced in a separate independent re-derivation\*. No Table 2 correlation rests on a single sample (leave-one-out `|rho|` ranges lie between `0.71` and `0.88`\*), though bootstrap intervals reach down to `0.30–0.51`\* and none of this accounts for the pre-selection.
 
 | Rank | Protein ratio | Observed `n` (`%` miss) | Both in `DEPs_LIMMA` | Spearman `rho` (`p`) | KW `p` | Published `q` | Pre-sel KW BH `q` | Pre-sel KW Storey `q` | Full 393,951 KW BH `q` | Full 393,951 Sp BH `q` |
 |---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ Nested 5-fold cross-validation (re-selecting DEPs and top ratios strictly inside
 
 ## 4. CSF Blood/Plasma Variation, PC1 Loadings & 901-Protein Adjusted Screens
 
-PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`. The first component (`19.0%` of variance) correlates with plasma proteins (composite plasma/BBB score vs PC1: `rho = -0.673, p = 3.40e-5`; composite RBC score vs PC1: `rho = +0.314, p = 0.085`; leakage itself was not tested). Selected markers (`n` masked as `>= 27/31` whenever `27 <= n < 31` so `< 5` missingness is never exposed):
+PCA across the 458 complete proteins: `PC1 = 19.0%`, `PC2 = 12.2%`, `PC3 = 8.0%`. The first component (`19.0%` of variance) correlates with plasma proteins (composite plasma/BBB score vs PC1: `rho = -0.673, p = 3.40e-5`; composite RBC score vs PC1: `rho = +0.314, p = 0.085`; leakage itself was not tested). Selected markers (No small counts or range ends are printed.):
 
 | Marker | Observed `n` | Log2 IQR (linear fold) | Log2 P10–P90 (linear fold) | Spearman `rho` vs PC1 | PC1 `p` |
 |---|---:|---:|---:|---:|---:|

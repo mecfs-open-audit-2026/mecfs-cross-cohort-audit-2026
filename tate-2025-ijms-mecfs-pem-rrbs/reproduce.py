@@ -33,9 +33,8 @@ Recomputes live:
      Table S9 mistitled "Late Response" instead of Gradual response) and exact
      within-ME statistical power (MDE80 via nct.sf + finite lower tail).
 
-Privacy & scope: Zero raw participant labels, GEO GSM accessions, individual
-CPET measurements, or small-cell (< 5) participant counts are printed or stored
-in code. Research use only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python tate-2025-ijms-mecfs-pem-rrbs/reproduce.py
@@ -193,7 +192,7 @@ def detect_timepoint_columns(gz_path: Path) -> tuple[list[str], int]:
 
 
 def load_complete_dmap2(gz_path: Path, sample_cols: list[str], extra_cols: list[str]) -> tuple[dict, int]:
-    """Stream DMAP2 processed file in chunks to keep peak RSS well under 1 GiB."""
+    """Stream DMAP2 processed file in chunks to keep peak memory well under 1 GiB."""
     usecols = extra_cols + sample_cols
     total_rows = 0
     y_parts: list[np.ndarray] = []
@@ -324,7 +323,7 @@ def main() -> None:
     dmap_hc_sig = int((hc_pr < 0.05).sum())
 
     print(f"ME/CFS file: {n_me_total:,} total rows -> {n_me_comp:,} complete fragments across all 5 patients x 3 timepoints (paper: 188,343)")
-    print(f"Control file: {n_hc_total:,} total rows -> {n_hc_comp:,} complete fragments across adjunct control group (< 5 controls)")
+    print(f"Control file: {n_hc_total:,} total rows -> {n_hc_comp:,} complete fragments across adjunct control group")
     print(f"DMAP2 nominal p < 0.05: ME/CFS = {dmap_me_sig:,} ({dmap_me_sig / n_me_comp:.2%}, paper: 5,272); Controls = {dmap_hc_sig:,} ({dmap_hc_sig / n_hc_comp:.2%}, paper: 14,054)")
 
     me_keys = np.array([f"{c}:{s}-{e}" for c, s, e in zip(me_data["Chr"], me_data["Start"], me_data["End"])])
@@ -401,7 +400,7 @@ def main() -> None:
         q_did = bh_fdr(p_did)
         print(f"  Pairwise DiD ({lbl:10s}): BH q < 0.05 = {int((q_did < 0.05).sum())}/{n_shared:,}, min q = {q_did.min():.4f}")
 
-    # Free control arrays immediately to minimize peak RSS
+    # Free control arrays immediately to minimize peak memory
     del hc_data, Y_hc, Yc_me, Yc_hc, hc_keys, hc_idx_map, shared_me_idx, shared_hc_idx, hc_pr, hc_max_diff
     gc.collect()
 
@@ -540,7 +539,7 @@ def main() -> None:
     print(f"Paired within-ME change (n = 5, df = 4): nominal MDE80 d_z = {dz_05:.3f} SD; Bonferroni ({n_me_comp:,} tests) d_z = {dz_bonf:.2f} SD")
     print(f"Within-ME RM-ANOVA F(2, 8): nominal MDE80 Cohen's f = {f_rm_05:.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

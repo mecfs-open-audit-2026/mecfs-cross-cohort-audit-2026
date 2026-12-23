@@ -24,8 +24,7 @@ recomputes from scratch:
      BH-FDR across individual peptides (Mann-Whitney, log1p Welch t, and
      upper-tail >90th pct & >3,000 MFI exact Fisher tests).
 
-Zero hardcoded results; zero participant identifiers printed; small cell counts
-between 1 and 4 are masked as "<5".
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python choudhury-2026-recover-hhv6-iga/reproduce.py
@@ -65,7 +64,7 @@ HEADERS = {"User-Agent": "mecfs-public-audit/1.0 (scientific replication)"}
 
 
 def mask_count(n: int) -> str:
-    return "<5" if 0 < n < 5 else str(n)
+    return "not shown" if n < 5 else str(n)
 
 
 def fetch_zenodo_csv(urls: tuple[str, ...], dest: Path, override: Path | None) -> Path:
@@ -220,13 +219,14 @@ def main() -> None:
             q2 = multipletests(p2_list, method="fdr_bh")[1]
             print(f"\n  [{iso} | {bg_lbl} | 63 dispersion-filtered peptides]:")
             for (vir, np_, dp, alc, aco, p1, p2, pany, pmw), qq1, qq2 in zip(recs, q1, q2):
+                any_str = f"{alc}/124 vs {aco}/83" if (alc >= 5 and aco >= 5) else "not shown"
                 print(
-                    f"    {vir:5s} ({np_:2d} pep) | diff={dp:+5.2f} pp | any={mask_count(alc):>3s}/124 vs {mask_count(aco):>3s}/83 | "
+                    f"    {vir:5s} ({np_:2d} pep) | diff={dp:+5.2f} pp | any={any_str:17s} | "
                     f"1s p={p1:.4f} (FDR={qq1:.4f}) | 2s p={p2:.4f} (FDR={qq2:.4f}) | mean-log MWU p={pmw:.4f}"
                 )
 
     print("\n" + "=" * 94)
-    print("3. PEPTIDE-LEVEL FULL-PANEL (87 & 63) vs TOP-5 DISPLAYED-ONLY BH-FDR (counts 1-4 masked)")
+    print("3. PEPTIDE-LEVEL FULL-PANEL (87 & 63) vs TOP-5 DISPLAYED-ONLY BH-FDR")
     print("=" * 94)
     pep_rows = []
     for iso, X_min in [("IgG", Xg_min), ("IgA", Xa_min)]:

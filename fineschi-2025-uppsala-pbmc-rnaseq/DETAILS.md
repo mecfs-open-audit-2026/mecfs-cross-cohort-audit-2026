@@ -1,6 +1,6 @@
 # Fineschi, Klar, Bergquist, Dahl et al. (2025, Uppsala PBMC RNA-Seq) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every deposit figure below is recomputed by `reproduce.py` directly from `salmon.merged.gene_counts.tsv` (MD5 `3750224fda8e2d9c15085046691054e8`) and `SamplesPC.txt` (MD5 `d9e2c54105686e68d6d0ac59c51534ef`) in SciLifeLab Data Repository `10.17044/scilifelab.28832492` (`PMC12162955`); separate checks on the paper's 463-gene list and scrambled-score calibration are marked below. `SamplesPC.txt` holds no BMI column; the paper's Supplementary Table 1 holds per-participant clinical values (not analysed here). Zero raw sample IDs and zero `< 5` `Condition × Wave × Sex` cells are tabulated.
+Companion technical notes for [README.md](README.md). Every deposit figure below is recomputed by `reproduce.py` directly from `salmon.merged.gene_counts.tsv` (MD5 `3750224fda8e2d9c15085046691054e8`) and `SamplesPC.txt` (MD5 `d9e2c54105686e68d6d0ac59c51534ef`) in SciLifeLab Data Repository `10.17044/scilifelab.28832492` (`PMC12162955`); separate checks on the paper's 463-gene list and scrambled-score calibration are marked below. `SamplesPC.txt` holds no BMI column; the paper's Supplementary Table 1 holds per-participant clinical values (not analysed here). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

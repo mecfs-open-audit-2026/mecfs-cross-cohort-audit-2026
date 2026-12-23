@@ -26,8 +26,8 @@ What each step tests:
            sex-chromosome concordance (75/75).
   STEP 2 — Compare unadjusted ME/CFS vs control means and 95% CIs in raw IDATs vs
            released matrix.
-  STEP 3 — Inspect BeadChip slide design (11/14 single-group, 3/14 mixed; aggregate
-           summary only, no small-cell slide counts or values printed).
+  STEP 3 — Inspect BeadChip slide design (11/14 single-group, 3/14 mixed; No small
+           counts or range ends are printed.).
   STEP 4 — Recompute cell-adjusted and fully adjusted (cells + demographics + slide)
            case-control contrasts on both raw and released scales (matching Table S4).
   STEP 5 — Regress the within-sample paired difference (released - raw_scanner) on
@@ -404,7 +404,7 @@ def main() -> None:
             )
 
     # ==========================================================================
-    # STEP 3: BeadChip slide confounding (aggregate summary only; no small cells)
+    # STEP 3: BeadChip slide confounding (aggregate summary only)
     # ==========================================================================
     print("\n=== 2. BeadChip slide design ===")
     n_mixed = 0

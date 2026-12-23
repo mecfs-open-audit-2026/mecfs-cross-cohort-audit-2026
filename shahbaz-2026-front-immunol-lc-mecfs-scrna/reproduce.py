@@ -365,7 +365,7 @@ def main() -> None:
         f"5/10 top bulk up-genes undetected; 5/8 detected top bulk down-genes reversed sign; "
         f"overall detected concordance = 7/13 (53.8%, exact two-sided binomial p = {p_binom:.4f} vs coin flip)."
     )
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -246,8 +246,8 @@ def main() -> int:
         p_bmi_no = float(stats.mannwhitneyu(lc_b_no, ct_b).pvalue)
         print(f"  Sample counts : n_LC = {int(y.sum())}, n_Control = {int((y == 0).sum())}, genes = {len(gene_cols)}")
         print(
-            f"  BMI audit     : {int(out_bmi.sum())} record holds an implausible BMI value (omitted for privacy). "
-            f"Table 1 medians: LC {np.median(lc_b_all):.1f} -> {np.median(lc_b_no):.1f} without that record "
+            f"  BMI audit     : An implausible BMI value is excluded in the sensitivity check. "
+            f"Table 1 medians: LC {np.median(lc_b_all):.1f} -> {np.median(lc_b_no):.1f} after exclusion "
             f"(Ctrl {np.median(ct_b):.1f}; MWU p = {p_bmi_all:.3f} -> {p_bmi_no:.3f})."
         )
 

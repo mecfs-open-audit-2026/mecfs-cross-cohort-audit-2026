@@ -1,6 +1,6 @@
 # Yu et al. (2025, ME/CFS Onset-Subtype DTI) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed directly by `reproduce.py` from `DTI_Data_sharing.zip` in Zenodo record `12791948` (MD5 `be49128ebecbcf3a3eae36ae0ac92fad`, `PMC12234658`). Zero participant IDs, ID ranges, min–max individual scan angles, or small (`n < 5`) individual or subtraction-recoverable subgroup counts are printed. Related deposit from the same centre: [yu-2026-mri](../yu-2026-mri/).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed directly by `reproduce.py` from `DTI_Data_sharing.zip` in Zenodo record `12791948` (MD5 `be49128ebecbcf3a3eae36ae0ac92fad`, `PMC12234658`). No small counts or range ends are printed. Related deposit from the same centre: [yu-2026-mri](../yu-2026-mri/).
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

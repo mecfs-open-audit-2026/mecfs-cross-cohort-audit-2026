@@ -22,14 +22,13 @@ Independently recomputes directly from the public CORA archive:
      across groups (CORA confirms 0.0468 molar ratio matches published PCC
      0.05 vs Control 4.11 and Acute COVID 3.34), plus column mismatches and
      group-specific missingness in published S3/S4.
-  4. Table 2 Control Obesity (10/13 = 76.9%) vs BMI (28.6 [25.0-29.0])
-     mathematical quantile proof across all 9 Hyndman-Fan R quantile methods.
+  4. Table 2 Control Obesity vs BMI (28.6 [25.0-29.0]) mathematical quantile
+     proof across all 9 Hyndman-Fan R quantile methods.
   5. Fair credit — Table 1 Visit-1 clinical/CPET reproduction (n = 46; maximal
      effort and chronotropic incompetence) and unreported paired Visit-1 to
      Visit-2 physical recovery in the same deposited CSV.
 
-Zero hardcoded outputs; identifier columns are not loaded and no counts under
-5 or small-subset follow-up cells are printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python pavon-2026-plosone-lc-cpet-nmr/reproduce.py
@@ -189,7 +188,7 @@ def load_nmr_xlsx(path: Path) -> pd.DataFrame:
 
 
 def fmt_row_count(cnt: int) -> str:
-    return "<5" if cnt < 5 else str(cnt)
+    return "not shown" if cnt < 5 else str(cnt)
 
 
 # All 58 analytes matched between published PLOS One Tables S1-S4 and CORA NMR workbooks.
@@ -356,7 +355,7 @@ def main() -> None:
         f"  TOTAL: {len(fdf)} analytes | median impossible: {int((~fdf['med_ok_ulp']).sum())}/{len(fdf)} | "
         f"median-or-IQR impossible: {int((~fdf['iqr_ok_ulp']).sum())}/{len(fdf)} half-ULP ({int((~fdf['iqr_ok_05']).sum())}/{len(fdf)} at +/-0.5%)"
     )
-    print("  All 11 median-impossible analytes (CORA 42-row median vs published PCC n=13 median; counts <5 masked):")
+    print("  All 11 median-impossible analytes (CORA 42-row median vs published PCC n=13 median):")
     for _, r in fdf[~fdf["med_ok_ulp"]].iterrows():
         side = (
             f"<={r['pub_med']:g}: {fmt_row_count(int(r['le_strict']))}/42 (half-ULP {fmt_row_count(int(r['le_ulp']))}/42)"
@@ -365,7 +364,7 @@ def main() -> None:
         )
         print(f"    {r['table']} {r['name']:18s}: CORA med={r['cora_med']:7.3g} vs pub {r['pub_med']:7.3g} | {side}")
 
-    # Glucose Q3 extra count (masked when < 5)
+    # Glucose Q3 check
     gluc = pd.to_numeric(nmr["LMWM"]["Glucose(mmol/L)"], errors="coerce").dropna() * 1000.0
     gluc_q3_cnt = int((gluc <= 3588.0).sum())
     print(f"  Glucose <= published PCC Q3 (3,588 uM): {fmt_row_count(gluc_q3_cnt)}/42 (median {gluc.median():.1f} [IQR {gluc.quantile(0.25):.1f}-{gluc.quantile(0.75):.1f}] uM)")
@@ -390,7 +389,7 @@ def main() -> None:
     print(f"  CORA Lipid has PLA/TG columns: PLA={has_pla}, TG={has_tg} | Extra CORA LMWM cols absent from S4: {extra_lmwm}")
 
     # 4. Table 2 Control Obesity vs BMI quantile impossibility proof
-    print("\n[4] TABLE 2 CONTROL OBESITY (10/13 = 76.9%) VS BMI (28.6 [25.0-29.0]) QUANTILE PROOF")
+    print("\n[4] TABLE 2 CONTROL OBESITY (n=13) VS BMI (28.6 [25.0-29.0]) QUANTILE PROOF")
     worst_x = np.array([0.0] * 3 + [30.0] * 10)
     methods = [
         "inverted_cdf",
@@ -409,9 +408,9 @@ def main() -> None:
         q75 = float(np.quantile(worst_x, 0.75, method=m))
         if (q50 > 28.6) and (q75 > 29.0):
             n_imp += 1
-    print(f"  All 9 Hyndman-Fan R quantile definitions (type 1..9) contradict BMI >= 30 for 10/13 controls: {n_imp}/9 impossible")
+    print(f"  All 9 Hyndman-Fan R quantile definitions (type 1..9) contradict BMI >= 30 for Table 2's control obesity share: {n_imp}/9 impossible")
     print("  (Minimum possible Median = 30.0 and Q3 = 30.0 under all 9 definitions vs printed 28.6 [25.0-29.0];")
-    print("   BMI >= 25.0 [overweight + obese] matches printed Q1 = 25.0 [10/13 = 76.9%] exactly.)")
+    print("   BMI >= 25.0 [overweight + obese] matches printed Q1 = 25.0.)")
 
     # 5. Fair credit: Table 1 Visit-1 reproduction & unreported Visit-2 recovery + power
     print("\n[5] FAIR CREDIT — TABLE 1 VISIT-1 REPRODUCTION (n=46) & UNREPORTED VISIT-2 RECOVERY")
@@ -448,7 +447,7 @@ def main() -> None:
         f"VO2max < 80% pred in {100.0 * (vo2p < 80).mean():.1f}%"
     )
 
-    print("  Unreported Visit-1 -> Visit-2 paired recovery (n > 5; small CPET subset and third-visit rows omitted):")
+    print("  Unreported Visit-1 -> Visit-2 paired recovery (No small counts or range ends are printed.):")
     for lbl, c1, c2 in [
         ("Dynamometry (kg)", "dynamo_1_strength_kg", "dynamo_2_strength_kg"),
         ("6MWT Distance (m)", "6mwt_1_distance_m", "6mwt_2_distance_m"),
@@ -464,7 +463,7 @@ def main() -> None:
     print("    (A small subset also completed repeat CPET and a few participants had a third visit.)")
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

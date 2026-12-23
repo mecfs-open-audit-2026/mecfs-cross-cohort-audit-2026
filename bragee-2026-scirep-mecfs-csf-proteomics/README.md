@@ -1,10 +1,12 @@
 # Bragée et al. (2026): ME/CFS Cerebrospinal Fluid Proteomics Audit
 
-Paper: Bragée, Li, Meadows, Widgren, Sjögren, Ghatan, Bertilson, Xiao & Bergquist, *Scientific Reports* (Apr 3, 2026; Vol. 16, `15848`), [DOI 10.1038/s41598-026-46965-1](https://doi.org/10.1038/s41598-026-46965-1) (`PMC13194927`, PMID `41932997`).  
+Paper: Bragée, Li, Meadows, Widgren, Sjögren, Ghatan, Bertilson, Xiao & Bergquist, *Scientific Reports* (Apr 3, 2026; Vol. 16, 15848), [DOI 10.1038/s41598-026-46965-1](https://doi.org/10.1038/s41598-026-46965-1) (`PMC13194927`, PMID `41932997`).  
 Public data: Springer Nature Supporting Data Values (`41598_2026_46965_MOESM1_ESM.xlsx`, 902 cerebrospinal fluid proteins across 31 ME/CFS patients; raw mass-spectrometry deposit PRIDE [`PXD076216`](https://www.ebi.ac.uk/pride/archive/projects/PXD076216)).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (adjusted significance of Table 2 exploratory ratios; the adjustment does not account for selection) — the paper fairly discloses that 0 of 902 individual CSF proteins pass false-discovery adjustment (N = 31, no healthy controls), discloses that candidate proteins were pre-filtered on nominal criteria, and already frames the ratio analysis as exploratory and needing validation (alongside separate pathway findings reported at FDR < 0.05).
+**Verdict:** **Not supported** (adjusted significance of Table 2 exploratory ratios; the adjustment does not account for selection).
+
+The paper fairly discloses that 0 of 902 individual CSF proteins pass false-discovery rate (FDR) adjustment (N = 31, no healthy controls), discloses that candidate proteins were pre-filtered on nominal criteria, and already frames the ratio analysis as exploratory and needing validation (alongside separate pathway findings reported at FDR < 0.05).
 
 In our reconstruction of the ratio workflow (the authors' ratio code is not public), pre-selecting 112 nominal severity proteins on the same 31 samples and restricting Storey's `qvalue` to those 6,063 missing-heavy pairs (51.6% to 67.7% missing, n = 10 to 15) causes shuffled severity labels to produce a "significant" ratio in about three of four runs (75.0% here; 72–73% with and 83% without the fold-change filter across 1,000 shuffles in an independent re-derivation\*), while testing all 393,951 pairs without pre-selection yields 0 hits and no out-of-sample support is detected (scheme-dependent). This shows that Table 2 is not distinguishable from shuffled labels, not that the ratios are unrelated to severity. Nominal single-protein severity hits are within the chance range before and after adjusting for plasma-correlated variation, while an externally motivated `YWHAG/NPTX2` ratio (n = 18) shows a borderline nominal trend (p = 0.035).
 
@@ -37,11 +39,11 @@ The authors deserve clear credit for releasing the complete normalized protein m
 
 1. Because 3 of 14 Table 2 proteins (`PDIA4`, `CHST15`, `CD99`) are absent from the deposited POTS-adjusted `DEPs_LIMMA` sheet, were the Table 2 candidate ratios pre-selected from a POTS-unadjusted severity screen on the same 31 samples before applying `qvalue` strictly to those pre-selected pairs?
 2. Since testing all 393,951 pairs without pre-selection yields 0 adjusted hits (smallest q = 0.678–0.867) and label shuffles inside our reconstruction of the pre-selection workflow produce similar Table 2 q-values in about three of four runs, could the q-values in Table 2 carry a note clarifying that they do not account for the nominal pre-selection?
-3. Could de-identified CSF quality-control parameters (such as erythrocyte count, total CSF protein, Q-albumin, age, sex, and run batch) be shared publicly or under controlled access to evaluate how much of the plasma-protein axis reflects blood-brain-barrier permeability or micro-hemolysis?
+3. Could de-identified CSF quality-control parameters (such as erythrocyte count, total CSF protein, Q-albumin, age, sex, and run batch) be shared under controlled access to evaluate how much of the plasma-protein axis reflects blood-brain-barrier permeability or micro-hemolysis?
 
 ## Reproduce
 
-Runs cold in about 86 seconds (~278 MiB peak memory), downloading `41598_2026_46965_MOESM1_ESM.xlsx` (407 KB) directly from Springer Nature (zero sample identifiers, `< 5` subgroup counts, or subtraction-recoverable subgroup remainders printed). Full Table 2 verification, permutation tables, plasma/RBC markers, and adjusted screens are in [DETAILS.md](DETAILS.md).
+Runs cold in about 86 seconds (~278 MiB peak memory), downloading `41598_2026_46965_MOESM1_ESM.xlsx` (407 KB) directly from Springer Nature. No small counts or range ends are printed. Full Table 2 verification, permutation tables, plasma/RBC markers, and adjusted screens are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python bragee-2026-scirep-mecfs-csf-proteomics/reproduce.py

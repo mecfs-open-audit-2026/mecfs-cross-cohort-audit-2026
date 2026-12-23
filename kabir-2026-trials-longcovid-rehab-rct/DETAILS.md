@@ -1,6 +1,6 @@
 # Kabir et al. (2026, *Trials*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13508266` JATS XML (`DOI 10.1186/s13063-026-09769-2`). Mendeley Data (`10.17632/5hsb3fvmvk.1`) public metadata confirms two SPSS `.sav` files, whose direct downloads return HTTP 403 and were not bypassed. Small per-arm attrition counts, pairs of group totals differing by fewer than five, and Table 1–2 small counts or complements are omitted throughout.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from `PMC13508266` JATS XML (`DOI 10.1186/s13063-026-09769-2`). Mendeley Data (`10.17632/5hsb3fvmvk.1`) public metadata confirms two SPSS `.sav` files, whose direct downloads return HTTP 403 and were not bypassed. No small counts or range ends are printed.
 
 ## 1. All 9 Flipped Between-Group Significance Calls (27 / 27 Match SPSS Levene's F-Test)
 

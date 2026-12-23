@@ -1,6 +1,6 @@
 # Germain et al. (2025, *Mol Cell Proteomics*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Elsevier Supplementary Data `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` (`DOI 10.1016/j.mcpro.2025.101467`, `PMC12757482`), normalizing `SeqId` trailing-zero differences between sheets so all 7,288 probes match cleanly. Zero raw participant or sample IDs are printed. Some three-way cells are under five, so none are shown (two-way `Sex x Site` counts and per-arm paired counts are also omitted).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Elsevier Supplementary Data `mmc1.xlsx`, `mmc2.xlsx`, `mmc3.xlsx`, and `mmc6.xlsx` (`DOI 10.1016/j.mcpro.2025.101467`, `PMC12757482`), normalizing `SeqId` trailing-zero differences between sheets so all 7,288 probes match cleanly. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

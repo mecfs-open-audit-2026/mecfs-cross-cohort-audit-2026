@@ -32,9 +32,8 @@ Independently verifies:
   5. Exact noncentral-t MDE80 statistical power.
 
 Privacy & scope: Summary-table audit only; no participant-level raw data are
-publicly deposited. Only patient counts >= 5 are printed for imbalanced
-medication classes (without per-class control counts below 5); zero small cells
-and zero raw IDs are printed. Research use only; not clinical advice.
+publicly deposited. No small counts or range ends are printed. Research use
+only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python wyns-2026-ijms-mecfs-oprm1-methylation/reproduce.py
@@ -329,7 +328,7 @@ def main() -> None:
     print(f"  Patients (28) vs HC (26): d = {exact_mde80(28, 26):.3f} (Bonferroni 6 tests: d = {exact_mde80(28, 26, 0.05/6):.3f})")
     print(f"  Correlations |r|: pooled (N=54) {exact_mde80_corr(54):.3f} | within patients (n=28) {exact_mde80_corr(28):.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

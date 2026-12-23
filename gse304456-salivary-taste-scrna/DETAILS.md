@@ -18,7 +18,7 @@ totals, or per-group min/max ranges are printed anywhere. Figures marked with an
   pooled UMI count is exactly 100, indicating that deposited matrices were cut at 100
   pooled counts (genes without rows in the deposit sit below that cutoff or were removed).
 - **Submitter `GSE304456_feature_README.txt` plate-row listing:** Controls are listed in
-  Rows A–B (6 HC, 0 LC-D) and Long COVID patients in Rows C–D (0 HC, 6 LC-D) of the plate
+  Rows A–B (all 6 controls) and Long COVID patients in Rows C–D (all 6 Long COVID donors) of the plate
   named in the deposit's README. Loading samples in group order is an ordinary
   explanation, and whether plate row affects expression is not shown here.
 - **Control sourcing & taste-testing note:** Controls were cryopreserved cells from

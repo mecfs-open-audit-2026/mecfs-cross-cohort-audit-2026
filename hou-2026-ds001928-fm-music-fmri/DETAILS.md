@@ -1,6 +1,6 @@
 # Pan, Hou, Sun et al. (2026, *Sci Rep* & *Front Hum Neurosci*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed live by `reproduce.py` directly from `OpenNeuro:ds001928` (`participants.tsv` and BIDS run tree) and both PMC full-text XMLs (`PMC13168264`, `DOI 10.1038/s41598-026-45376-6`; `PMC13183803`, `DOI 10.3389/fnhum.2026.1622082`). Figures marked with an asterisk (\*) come from a separate independent re-derivation on the same public deposit. Zero raw subject IDs, side-by-side zero-imputed-versus-complete means, counts of correlations crossing `p = 0.05`, or exact complete-record `t`/`p`/`q` figures are printed (the missing-record count is not printed).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unmarked figure below is recomputed live by `reproduce.py` directly from `OpenNeuro:ds001928` (`participants.tsv` and BIDS run tree) and both PMC full-text XMLs (`PMC13168264`, `DOI 10.1038/s41598-026-45376-6`; `PMC13183803`, `DOI 10.3389/fnhum.2026.1622082`). Figures marked with an asterisk (\*) come from a separate independent re-derivation on the same public deposit. No small counts or range ends are printed.
 
 ## 1. Disclosures & Scope vs. Independent Audit Findings
 
@@ -21,7 +21,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Pink Noise `PU` (`puc1 -> puc2`) | Not used in either paper | — | Slight upward drift pre-to-post pink noise | `Music − Pink Noise` `DiD`: paired `p < 0.05`, Wilcoxon `p < 0.05` |
 
 - **Match check across methods:** All `12/12` printed decimals match only if blanks count as zero (`max |err| = 0.00049`; how the zeros came in is not shown); complete records match `1/12`\* and mean imputation matches `0/12`\*. The behavioural conclusion does not change (`PI` significant either way `p < 0.01`; `PU` null either way).
-- **Pre-run baseline & post-run comparison (complete pain records; exact means and `t`/`p` pairs omitted to avoid revealing the missing-record count):** Pre-music `PU` exceeded pre-pink-noise `PU` (paired `p < 0.05`; `PI` trended higher, `p > 0.05`), while post-run ratings did not differ between music and pink noise (`PI` and `PU` both `p > 0.4`).
+- **Pre-run baseline & post-run comparison (complete pain records):** Pre-music `PU` exceeded pre-pink-noise `PU` (paired `p < 0.05`; `PI` trended higher, `p > 0.05`), while post-run ratings did not differ between music and pink noise (`PI` and `PU` both `p > 0.4`).
 
 ## 3. `PMC13168264` Table 2 Edge Audit (`12` Edges out of `10,011` Dosenbach Pairs)
 

@@ -7,7 +7,9 @@ Springer ESM workbooks `MOESM5`–`MOESM8` (550 miRNAs x 20 subjects), PMC XML, 
 independent GEO ME/CFS vesicle cohort
 [`GSE141770`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE141770) (15 vs 15).
 
-**Verdict:** **Confounded** — the 30- to 65-fold vesicle miRNA gap tracks one overall-abundance axis of unknown cause (75% of variance; low-RNA comparison samples are the simplest account), leaving 0 of 7 tested markers significant after abundance adjustment and 0 of 9 replicating in `GSE141770` on a different platform and control type; modest effects remain open at n = 6 per group.
+**Verdict:** **Confounded** — the 30- to 65-fold vesicle miRNA gap tracks one overall-abundance axis of unknown cause (75% of variance; low-RNA comparison samples are the simplest account), leaving 0 of 7 tested markers significant after abundance adjustment.
+
+Zero of 9 markers replicate in `GSE141770` on a different platform and control type, and modest effects remain open at n = 6 per group.
 
 ## Summary
 

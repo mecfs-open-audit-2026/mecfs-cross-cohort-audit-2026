@@ -1,6 +1,6 @@
 # Felix-Gonzalez et al. (2026, *BMC Med Inform Decis Mak*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` from `Zenodo 20272363` (`fibromyalgia-rTMS-trajectories` v1.0.2; `DOI 10.1186/s12911-026-03740-6`, `PMC13726113`). Treatment-response comparisons below were computed by `reproduce.py` and were not separately re-derived outside this script. Persistence rates are reported strictly as whole-number percentages without confidence intervals, persistence p-values are rounded to one significant figure, only one restored-cohort estimate (frozen model) is reported, paired cluster p-values are reported coarsely (`p < 0.05`), and zero raw patient IDs, clinic codes, record numbers, persistence numerator–denominator pairs, `< 5` counts, `< 5` complements, or `< 5` side-by-side total deltas are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` from `Zenodo 20272363` (`fibromyalgia-rTMS-trajectories` v1.0.2; `DOI 10.1186/s12911-026-03740-6`, `PMC13726113`). Treatment-response comparisons below were computed by `reproduce.py` and were not separately re-derived outside this script. No small counts or range ends are printed.
 
 ## 1. Disclosures & Scope vs. Independent Audit Findings
 
@@ -13,14 +13,14 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Severe-Cluster (`CP3`) Persistence Sensitivity (`T1 -> T3`)
 
-Table 6 in the article prints percentages only (about `15%` and `30%`) and no significance test; the authors describe transition patterns as comparable across cohorts. To prevent reconstructing or subtracting underlying numerator–denominator counts across filters, persistence rates below are reported strictly as whole-number percentages without confidence intervals, derived Fisher p-values are rounded to one significant figure, and only one restored-cohort specification (frozen model) is reported.
+Table 6 in the article prints percentages only (about `15%` and `30%`) and no significance test; the authors describe transition patterns as comparable across cohorts. Persistence rates below are reported as whole-number percentages with one-significant-figure derived Fisher p-values under the frozen model. No small counts or range ends are printed.
 
 | Cohort & curation specification | Persistence `%` (whole-number, derived) | Derived Fisher `p` (1 sig. fig.; not in paper) |
 |---|---:|---|
 | Cohort A processed (published asymmetric filter) | `15%` | Reference (derived `p ≈ 0.05` vs Cohort B) |
 | Cohort B processed (published; keeps static fatigue) | `30%` | Derived `p ≈ 0.05` vs processed Cohort A |
 | **Cohort A restored (+30 patients, frozen model)** | **`26%`** | **`p ≈ 0.04`** vs processed A; **`p ≈ 0.7`** vs Cohort B |
-| Cohort B with symmetric static-fatigue filter | `< 5` remaining (exact rate suppressed) | Exact count, rate, and `p`-value suppressed to prevent small-cell back-calculation |
+| Cohort B with symmetric static-fatigue filter | not shown | not shown |
 
 ## 3. Published Table 4 vs. Paired `T1 -> T3` Trajectories in `reproduce.py` (`FIQ Total Score`)
 
@@ -42,4 +42,4 @@ Table 6 in the article prints percentages only (about `15%` and `30%`) and no si
 | Z-scored centroid `r` (A scaler / internal B scaler) | `CP1: -0.0661` / `-0.3978`; `CP2: +0.9094` / `+0.9814`; `CP3: +0.7684` / `+0.9151` | Scale-free `CP1` correlation flips negative |
 | Bootstrap Jaccard (100 resamples, real vs unimodal 5D Gaussian null) | Real Cohort A: `CP1 0.816`, `CP2 0.718`, `CP3 0.803` (`mean = 0.779`) vs 10 null draws **`0.767 ± 0.077`** (`0.659–0.878`) | `validation_metrics.csv` lists `0.92 / 0.88 / 0.95` (article text prints mean `0.776 ± 0.14`, `CP1 0.707 ± 0.18`, `CP3 0.826 ± 0.10`) |
 | External algorithm & re-execution agreement | PAM K-medoids (Gower) `ARI = 0.3588` (article text prints `0.19`); K-means++ re-run `ARI = 1.0000` (article text prints `0.76`) | Cell 0 reordered `cluster_centers_` (`[0, 2, 1]`) without reordering `labels_` |
-| Statistical power (`80%`, two-sided `alpha = 0.05`) | `CP3` persistence between published severe clusters detects only large gaps (`> 20` percentage points); within-stratum paired tests are powered for small-to-moderate within-patient changes | Exact sub-cluster denominators and sub-cluster power values omitted to prevent small-cell back-calculation |
+| Statistical power (`80%`, two-sided `alpha = 0.05`) | `CP3` persistence between published severe clusters detects only large gaps (`> 20` percentage points); within-stratum paired tests are powered for small-to-moderate within-patient changes | Large-gap power only for severe-cluster persistence |

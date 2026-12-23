@@ -293,7 +293,7 @@ def main() -> None:
     print(f"  Case-control (40 vs 40): d = {exact_mde80_two_sample(40, 40):.3f} SD")
     print(f"  Paired pre-post (n = 40): d_z = {exact_mde80_paired(40):.3f} SD nominal ({exact_mde80_paired(40, 0.05/13):.3f} SD Bonf-13)")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

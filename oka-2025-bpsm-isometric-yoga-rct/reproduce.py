@@ -523,7 +523,7 @@ def main() -> None:
     print(f"  Severe subgroup (n = 14 vs 13):      ~{exact_mde80_two_sample(14, 13):.1f} SD")
     print(f"  FM subgroup (n = 6 vs 7):            ~{exact_mde80_two_sample(6, 7):.1f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,9 @@ Audit of Baker et al., *Brain Communications* (2023, 5(3):fcad122,
 `41598_2024_59232_MOESM3_ESM.xlsx`, 26 KB). Research use only; not clinical
 advice.
 
-**Verdict:** **Main result holds** (secondary note) — no sign changes between the two tables (all 31 Table 2 patient z-score means are half of Table 1's values; whether any reported test used the halved Table 2 z-scores is not known), and a few negative fatigue rows (<5 of 84) yield negative twitch values whose cause is open.
+**Verdict:** **Main result holds** (secondary note) — no sign changes between the two tables (all 31 Table 2 patient z-score means are half of Table 1's values; whether any reported test used the halved Table 2 z-scores is not known).
+
+A small subset of negative fatigue rows also yields negative twitch values whose cause is open.
 
 ## Summary
 

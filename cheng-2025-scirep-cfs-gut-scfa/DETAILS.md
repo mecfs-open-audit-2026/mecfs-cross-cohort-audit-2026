@@ -1,6 +1,6 @@
 # Cheng, Yin et al. (2025, *Sci Rep*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12700865` JATS XML (`DOI 10.1038/s41598-025-27564-y`) and Springer `41598_2025_27564_MOESM1_ESM.docx` (`Supplement Table 1`). Raw 16S reads referenced under GSA `CRA028172` sit behind a JavaScript anti-bot portal check and were not accessed or bypassed here. Zero raw participant IDs and zero small subgroup counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12700865` JATS XML (`DOI 10.1038/s41598-025-27564-y`) and Springer `41598_2025_27564_MOESM1_ESM.docx` (`Supplement Table 1`). Raw 16S reads referenced under GSA `CRA028172` sit behind a JavaScript anti-bot portal check and were not accessed or bypassed here. No small counts or range ends are printed.
 
 ## 1. Platform Contradiction & Text / Caption Conflicts
 

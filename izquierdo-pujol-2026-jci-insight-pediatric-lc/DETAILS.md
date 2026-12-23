@@ -1,6 +1,6 @@
 # Izquierdo-Pujol et al. (2026, *JCI Insight*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every workbook figure and Abstract check below is recomputed live by `reproduce.py` from *JCI Insight* `jci.insight.201111.sdval.xlsx` (30 sheets) and `PMC13134710` JATS XML (`DOI: 10.1172/jci.insight.201111`). Table 1 is embedded as an image in the open-access XML; to protect privacy in a pediatric cohort, no control-arm infection/vaccination counts are hardcoded in `reproduce.py`, and no raw participant IDs, individual min–max ranges, `< 5` cells or counts yielding `< 5` by subtraction, small-subgroup medians, exact small-subgroup rank-test p-values, or cross-sheet row alignments are performed or printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every workbook figure and Abstract check below is recomputed live by `reproduce.py` from *JCI Insight* `jci.insight.201111.sdval.xlsx` (30 sheets) and `PMC13134710` JATS XML (`DOI: 10.1172/jci.insight.201111`). Table 1 is embedded as an image in the open-access XML. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 
@@ -14,7 +14,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Timing & Antibody Comparisons (`Supp.Fig.4` & `Figure 5A–I`, Larger-Group Medians & IQRs)
 
-Workbook IQRs below use standard linear interpolation on `sdval.xlsx` and differ in the first decimal from the two timing IQRs printed in the article text. Medians are omitted for the `< 17 wk` subsets (`Supp.Fig.4C/E`) so no small-subset median is printed.
+Workbook IQRs below use standard linear interpolation on `sdval.xlsx` and differ in the first decimal from the two timing IQRs printed in the article text. No small counts or range ends are printed.
 
 | Sheet / biomarker | Long COVID median (`IQR`) | Controls median (`IQR`) | Two-sided Mann-Whitney `p` |
 |---|---|---|---:|
@@ -28,7 +28,7 @@ Workbook IQRs below use standard linear interpolation on `sdval.xlsx` and differ
 
 ## 3. `Supp.Fig.8`: Long COVID vs. Infected-Control and Uninfected-Control Subgroups
 
-To avoid exposing individual-child values or narrowing suppressed small-subgroup sizes in this pediatric cohort, subgroup sizes and small-subgroup medians are omitted and small-subgroup rank-test p-values and AUCs are rounded; tests are computed directly on the deposited `Supp.Fig.8` columns.
+Tests below are computed directly on the deposited `Supp.Fig.8` columns. No small counts or range ends are printed.
 
 | `Supp.Fig.8` biomarker | Long COVID `IQR` | LC vs All Ctrl (`MW p`) | **LC vs Infected ONLY** (`MW p`, `d`) | LC vs Uninfected (`MW p`) | Inf vs Uninf Ctrl (`MW p`) |
 |---|---:|---:|---|---:|---:|

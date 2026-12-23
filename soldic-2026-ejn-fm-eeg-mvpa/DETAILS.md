@@ -1,6 +1,6 @@
 # Soldic et al. (2026, Fibromyalgia EEG MVPA) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed directly by `reproduce.py` from `OSF:gyk89` (`clean-eeg-data.rar` and `participant-data-osf.xlsx`, `PMC13121099`; preprocessing code `dinosoldic/EEG-Preproc-ERP`). Zero participant codes, filenames, individual rows, `< 5` demographic/preprocessing sub-cells, whole-group zero medication counts, or `< 5` epoch-count discrepancies are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed directly by `reproduce.py` from `OSF:gyk89` (`clean-eeg-data.rar` and `participant-data-osf.xlsx`, `PMC13121099`; preprocessing code `dinosoldic/EEG-Preproc-ERP`). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

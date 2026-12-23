@@ -515,7 +515,7 @@ def main() -> None:
     p_perm = (1 + sum(a >= obs_5f for a in perm_5f)) / (len(perm_5f) + 1)
     print(f"  Clean 5-fold L2 permutation test (200 perms): obs={obs_5f:.4f}, null={np.mean(perm_5f):.4f}±{np.std(perm_5f):.4f}, perm p={p_perm:.4f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

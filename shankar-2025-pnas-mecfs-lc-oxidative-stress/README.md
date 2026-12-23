@@ -4,7 +4,9 @@ Paper: Shankar, Wilhelmy, Curtis, Michael, R.W. Davis, Snyder, Bonilla & M.M. Da
 Public data: `PMC12280928` full-text JATS XML, NCBI GEO [`GSE262861`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE262861) (longitudinal single-cell RNA-seq across 11 pooled libraries; 20 unique donors; 103,072 quality-passing singlets), and NCBI GEO [`GSE224615`](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE224615) (bulk PBMC RNA-seq; 36 donors, 18,708 genes). Primary flow-cytometry, T-cell mass-spectrometry, and metformin drug-assay data were not publicly deposited and are not re-tested here.  
 Research use only; not clinical advice.
 
-**Verdict:** **Unresolved** — the paper's primary flow-cytometry, T-cell mass-spectrometry, and drug-assay data are not publicly deposited and are not tested here; in the public transcriptomic datasets, Figure 5A's female central-memory `GPX4` elevation is not seen at 4 and 8 months in the deposited donors under our cell labels (while 24 months does not pass genome-wide adjustment or sex interaction), and Figure 5D's nominal male `PLA2G6` suppression is recovered in the same direction (without genome-wide adjustment).
+**Verdict:** **Unresolved** — the paper's primary flow-cytometry, T-cell mass-spectrometry, and drug-assay data are not publicly deposited and are not tested here.
+
+In the public transcriptomic datasets, Figure 5A's female central-memory `GPX4` elevation is not seen at 4 and 8 months in the deposited donors under our cell labels (while 24 months does not pass genome-wide adjustment or sex interaction), and Figure 5D's nominal male `PLA2G6` suppression is recovered in the same direction (without genome-wide adjustment).
 
 ## Summary
 
@@ -33,13 +35,13 @@ Because Shankar et al. did not deposit their primary Stanford flow-cytometry, T-
 
 ## Questions for the authors
 
-1. Could the de-identified donor-level primary flow-cytometry MFI tables, sorted T-cell mass-spectrometry peak tables, and individual metformin/NAC/liproxstatin-1 proliferation spreadsheets be shared publicly or under controlled access so independent researchers can test multiplicity control and sex-by-diagnosis interactions directly?
+1. Could the de-identified donor-level primary flow-cytometry MFI tables, sorted T-cell mass-spectrometry peak tables, and individual metformin/NAC/liproxstatin-1 proliferation spreadsheets be shared under controlled access so independent researchers can test multiplicity control and sex-by-diagnosis interactions directly?
 2. Which exact donor list and central-memory T-cell annotation (e.g., `CD4` alone versus `CD4 + CD8` central memory) produced Figure 5A's donor counts and P-values (0.0024, 0.00077, 0.0032), given that the public `GSE262861` deposit lists 20 unique donors (5 per sex-by-diagnosis cell) and shows null donor-level `CD4` central-memory `GPX4` at 4 and 8 months?
 3. Do the flow-cytometry oxidative-stress differences remain present when ME/CFS and Long COVID clinic patients are compared against clinic-drawn sedentary controls processed identically, rather than Stanford Blood Bank donors?
 
 ## Reproduce
 
-Runs cold in about 7 minutes (~325 MiB peak memory), dynamically discovering and streaming all 11 pooled `GSE262861` libraries one at a time inside a temporary directory (deleting each archive immediately so zero large files remain on disk), plus `PMC12280928` JATS XML and `GSE224615`. Requires base `R` with the `Matrix` package to read the intact Pool 1 `.rds.gz` file whose companion `.mtx.gz` is corrupted on GEO (pass `--skip-rds` to run pure Python on the 10 uncorrupted `.mtx.gz` pools). Zero raw sample, sequencing-run, or individual donor IDs are hardcoded or printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 7 minutes (~325 MiB peak memory), dynamically discovering and streaming all 11 pooled `GSE262861` libraries one at a time inside a temporary directory (deleting each archive immediately so zero large files remain on disk), plus `PMC12280928` JATS XML and `GSE224615`. Requires base `R` with the `Matrix` package to read the intact Pool 1 `.rds.gz` file whose companion `.mtx.gz` is corrupted on GEO (pass `--skip-rds` to run pure Python on the 10 uncorrupted `.mtx.gz` pools). No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python shankar-2025-pnas-mecfs-lc-oxidative-stress/reproduce.py

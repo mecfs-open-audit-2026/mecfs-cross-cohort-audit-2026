@@ -33,9 +33,8 @@ Independently verifies:
   5. Exact noncentral-t MDE80 statistical power.
 
 Privacy & scope: Summary-table and supplementary-file audit only; raw IDATs and
-participant-level betas are not publicly deposited. Zero raw participant IDs,
-zero small subgroup counts (< 5), and zero enrollment-vs-analyzed differences
-below five are printed. Research use only; not clinical advice.
+participant-level betas are not publicly deposited. No small counts or range
+ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python polli-2026-jtm-mecfs-fm-epicv2-ewas/reproduce.py
@@ -574,7 +573,7 @@ def main() -> None:
     print(f"  ME (71) vs HC (73): d = {exact_mde80(71, 73):.3f} | FM (44) vs HC (73): d = {exact_mde80(44, 73):.3f} | ME vs FM: d = {exact_mde80(71, 44):.3f}")
     print(f"  Correlations |r|: pooled (N=188) {exact_mde80_corr(188):.3f} | within ME (n=71) {exact_mde80_corr(71):.3f} | within FM (n=44) {exact_mde80_corr(44):.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

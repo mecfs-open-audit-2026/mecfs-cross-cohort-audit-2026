@@ -96,7 +96,7 @@ triple-, or quadruple-blind.*
 | 15 | Home tDCS (`NCT05092516`, 31) | Active vs Sham Home tDCS | Null (Inhibitory Control g = +0.201, p = 0.635) |
 | 16 | Beet-It Nitrite (`NCT05618574`, 17) | Nitrate juice vs Placebo | Null (Fatigability p = 0.9461; Walking p = 0.4566) |
 | 17 | IgPro20 (`NCT06524739`, 16) | SubQ IgG vs Placebo | Null, terminated early (Period-1 n <= 11 per arm) |
-| 18 | Beclomethasone (`NCT05970731`, 16) | Topical steroid vs Placebo | 13 analyzed; inconclusive (SIT MCID Fisher p = 0.286; posted est 2.14 [0.73, 7.29]) |
+| 18 | Beclomethasone (`NCT05970731`, 16) | Topical steroid vs Placebo | Reduced analyzed subset; inconclusive (SIT MCID Fisher p = 0.286; posted est 2.14 [0.73, 7.29]) |
 | 19 | Naik / Nacul LDN (`NCT05430152`, 160) | Low-Dose Naltrexone vs Placebo | Null (preprint; FSS -0.76 [-4.18, +2.67]; 5/5 + PEM pass TOST) |
 | 20 | HOT-LoCO (`NCT04842448`, 80) | Hyperbaric Oxygen vs Sham | Null (RAND-36 PF +0.63 p = 0.87; RP +2.35 p = 0.57) |
 | 21 | España-Cueto PLEX (`NCT05445674`, 50) | Plasma Exchange vs Sham | Null efficacy; safety primary; higher study-related AEs (Fisher p = 0.011) |
@@ -231,7 +231,7 @@ CT.gov SF-36 PF). Key primary-source verification points:
 - `REGAIN` (`PMC12313680` Table 3): Reports mean ± SE (45 ± 3.9 at Visit 1
   n = 34 -> SD = 22.74; 53 ± 4.2 at Visit 3 n = 29 -> SD = 22.62; change +8.0).
 - `HOT-LoCO` (`PMC11997836`): Primary FAS Week-13 placebo change is
-  +8.59 ± 16.02 (n = 39); PPAS Table 3 sensitivity (+7.90 ± 16.92, n = 35)
+  +8.59 ± 16.02 (n = 39); PPAS Table 3 sensitivity (+7.90 ± 16.92)
   shifts the core-10 mean by -0.11 points.
 - `Sur-Long-Covid` (`Zenodo 21570751` IPD): Exact Dutch SF-36 PF scoring
   (0/50/100) gives Day-90 placebo n = 7, baseline 40.71 ± 22.44, Day 90
@@ -282,8 +282,8 @@ k = 6 vs 4, and +4.82 points (p = 0.128) with RESTORE ME included (k = 6 vs 5).
 ### 3.2 Blinded-Placebo Clinical Responder Rate Meta-Analysis
 
 Thirteen core blinded placebo responder arms from 11 unique PAIS trials
-(N = 837 placebo participants total: `RituxME` 26/74, `RESTORE ME` 8/40,
-`HOT-LoCO` 20/40, `RECOVER-VITAL` Cognitive 53/97 / Autonomic 73/104 / Exercise
+(N = 837 placebo participants total: `RituxME` 35.1%, `RESTORE ME` 8/40,
+`HOT-LoCO` 50.0%, `RECOVER-VITAL` Cognitive 53/97 / Autonomic 73/104 / Exercise
 36/110, `STOP-PASC` 22/53, `Korea Metformin/UDCA` 90/132, `PLEX` 10/25, `VSL#3`
 10/28, `REGAIN` 12/29, `LAU-7b` marked PGI-C 15/90, `Efgartigimod` 8/15) were
 pooled via logit-scale REML with Hartung–Knapp intervals. No small counts or

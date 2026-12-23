@@ -4,7 +4,9 @@ Paper: Donna M. Mancini, Dane B. Cook, Michelle Blate, Patrick Quan, Tadahiro Ya
 Public data: `PMC13859084` XML (Tables 1–6) and live ClinicalTrials.gov v2 API (`NCT04740736`). No individual-level data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — adjusted blood-volume to peak oxygen uptake correlation (r = 0.43, p = 0.0018), hypervolemic advantage (p = 0.003), saline stroke-volume rise (+19.63 mL/beat, p = 0.0008), and null ME/CFS-versus-control 2-day exercise tests hold up; however, primary trial peak oxygen uptake is null (p = 0.051), 40% autocorrected before infusion, Table 5 and 6 cardiac outputs disagree >2.3-fold, `NCT04740736` is uncited, and the 48% anemia rate reflects a spun-versus-Coulter hematocrit offset without controls.
+**Verdict:** **Partial** — adjusted blood-volume to peak oxygen uptake correlation (r = 0.43, p = 0.0018), hypervolemic advantage (p = 0.003), saline stroke-volume rise (+19.63 mL/beat, p = 0.0008), and null ME/CFS-versus-control 2-day exercise tests hold up.
+
+However, primary trial peak oxygen uptake is null (p = 0.051), 40% autocorrected before infusion, Table 5 and 6 cardiac outputs disagree >2.3-fold, `NCT04740736` is uncited, and the 48% anemia rate reflects a spun-versus-Coulter hematocrit offset without controls.
 
 ## Summary
 

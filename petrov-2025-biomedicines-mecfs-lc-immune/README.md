@@ -4,7 +4,9 @@ Paper: Steliyan Petrov, Martina Bozhkova, Mariya Ivanovska, Teodora Kalfova, Dob
 Public data: `PMC12730569` XML (Tables 1–9) and MDPI supplementary PDF (`Table S1` BD CBA kit detection limits). No participant-level data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (for the statement of *"higher levels of proinflammatory cytokines"* read as concentrations; lymphocyte-subset results were not tested here) — 6 of 7 serum cytokines have ME/CFS medians below the assay kit's limit of detection (control medians are not given as numbers; Figure 2 shows individual values as points, and medians below the limit weaken concentration statements without excluding a rank difference), Table 2 mean ages exceed both male and female averages in every group, 8 of 9 median confidence levels in Tables 3–5 do not fit stated group sizes, controls are 13.6–19.6 years younger (as the authors state) with an unadjusted Long COVID sex gap in our own two-group test, Section 3.2 contradicts itself on `IFN-γ`, `CD8+`–`IL-6` flips sign between illnesses (p = 0.0013), and 0 of 18 Table 7 correlations pass 5% false-discovery adjustment when all 18 are pooled (taking the fatigue scale's 6 tests as one family leaves 5 passing at q = 0.036\*).
+**Verdict:** **Not supported** (for the statement of *"higher levels of proinflammatory cytokines"* read as concentrations; lymphocyte-subset results were not tested here) — 6 of 7 serum cytokines have ME/CFS medians below the assay kit's limit of detection.
+
+Control medians are not given as numbers; Figure 2 shows individual values as points, and medians below the limit weaken concentration statements without excluding a rank difference. Table 2 mean ages exceed both male and female averages in every group, 8 of 9 median confidence levels in Tables 3–5 do not fit stated group sizes, and controls are 13.6–19.6 years younger (as the authors state) with an unadjusted Long COVID sex gap in our own two-group test. Section 3.2 contradicts itself on `IFN-γ`, `CD8+`–`IL-6` flips sign between illnesses (p = 0.0013), and 0 of 18 Table 7 correlations pass 5% false-discovery adjustment when all 18 are pooled (taking the fatigue scale's 6 tests as one family leaves 5 passing at q = 0.036\*).
 
 ## Summary
 
@@ -33,7 +35,7 @@ The authors disclose younger controls, cross-sectional design, limited ME/CFS-ve
 
 ## Reproduce
 
-Runs cold in about 4 seconds (~201 MiB peak memory), downloading `PMC12730569` XML and `Table S1` live. Zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 4 seconds (~201 MiB peak memory), downloading `PMC12730569` XML and `Table S1` live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python petrov-2025-biomedicines-mecfs-lc-immune/reproduce.py

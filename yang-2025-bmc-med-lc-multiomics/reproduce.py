@@ -24,8 +24,7 @@ Independently recomputes directly from the downloaded archive:
      absence of Decision Tree, Train vs Test AUC substitution, Sens/Spec swap,
      and impossible Neutral Network aDLco-6m/con F1 = 0.871 alongside 100% Acc.
 
-Zero hardcoded results; zero raw participant IDs or < 5 integer personal
-counts printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python yang-2025-bmc-med-lc-multiomics/reproduce.py
@@ -322,7 +321,7 @@ def main() -> None:
         f"Fisher exact p = {p_split:.6f}"
     )
 
-    print("  aDLco-6m / nDLco-6m model metrics (AUCs & majority-weighted F1 match; small-cell-invertible rates omitted):")
+    print("  aDLco-6m / nDLco-6m model metrics (AUCs & majority-weighted F1 match):")
     for r in t4_an:
         tp = round(r["te_sens"] * P_te)
         fn = P_te - tp
@@ -344,7 +343,7 @@ def main() -> None:
     )
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -25,12 +25,10 @@ Independently recomputes directly from live public downloads:
      --no-r pure-Python fallback): raw vs within-sample GC+length spline/loess
      normalization, 7 cell-score adjustment, balanced Batch 1, women-only,
      6 genes chosen from the text (TFRC, NR3C1, ESR1, FOXP3, ESR2, GYPA), and exact
-     ~ group * sex interaction + main-effect MDE80 (men-only contrast and exact
-     interaction power omitted because one sex-by-group cell is < 5).
+     ~ group * sex interaction + main-effect MDE80.
 
 Sex is assigned from Y-chromosome counts strictly in memory as a modeling stratum
-(never written per sample to disk). Zero raw GSM/SRR/sample IDs, individual min-max
-ranges, < 5 demographic cells, or men-only subgroup tests are printed.
+(never written per sample to disk). No small counts or range ends are printed.
 Research use only; not clinical advice.
 
 Usage:
@@ -251,7 +249,7 @@ y_lc <- calcNormFactors(DGEList(counts = cnt[genes, idx_lc], group = meta_lc$bat
 des_lc <- model.matrix(~ batch, data = meta_lc)
 fmt_tt(run_edger(y_lc, des_lc, colnames(des_lc)[2]), "LC only: B3 (n=10) vs B1 (n=9)")
 
-# Women-only sensitivity (men-only contrast omitted because one arm is < 5)
+# Women-only sensitivity
 idx_f <- meta$sex == "F"
 y_f <- calcNormFactors(DGEList(counts = cnt[genes, idx_f], group = meta$group[idx_f]))
 des_f <- model.matrix(~ group, data = meta[idx_f, ])
@@ -303,7 +301,7 @@ tt_sp3 <- run_edger(y_sp3, des_g, "groupLC")
 cat(sprintf("\n  Residual post-(GC+txlen) diagnostics: rho(exon_frac)=%+.4f (p=%.2e), rho(genomic_len)=%+.4f (p=%.2e) | +genomic_len spline FDR<0.05=%d\n",
             r_ex$estimate, r_ex$p.value, r_gl$estimate, r_gl$p.value, sum(tt_sp3$FDR < 0.05)))
 
-# Main-effect MDE80 (exact interaction power omitted because it depends on subgroup sizes < 5)
+# Main-effect MDE80
 se_main <- sqrt(1/19 + 1/17)
 mde80_t <- function(se_m, df_t, alpha) {
   tc <- qt(1 - alpha / 2, df_t)
@@ -314,7 +312,7 @@ d_m_bon <- mde80_t(se_main, 34, 0.05 / length(genes))
 cat("\n=== 6. STATISTICAL POWER BOUNDS (80% POWER, TWO-SIDED alpha=0.05) ===\n")
 cat(sprintf("  Main effect (19 vs 17):         MDE80 d = %.3f (alpha=0.05) | %.3f (Bonferroni %d genes)\n", d_m_nom, d_m_bon, length(genes)))
 cat("  Group x Sex interaction:        could have detected only large interactions (exact interaction power omitted)\n")
-cat(sprintf("  R subprocess Peak RSS (VmHWM):  %.2f MiB\n", get_vmhwm_mib()))
+cat(sprintf("  R subprocess Peak memory:  %.2f MiB\n", get_vmhwm_mib()))
 """
 
 
@@ -622,7 +620,7 @@ def main() -> None:
         print(f"  Raw Welch log2-CPM:      FDR<0.05={int((q_raw<0.05).sum())} | rho(lFC, GC)={stats.spearmanr(lfc_raw, gc_v).statistic:+.4f}")
         print(f"  GC+len adjusted Welch:   FDR<0.05={int((q_adj<0.05).sum())} | rho(lFC, GC)={stats.spearmanr(lfc_adj, gc_v).statistic:+.4f}")
 
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Python Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Python Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

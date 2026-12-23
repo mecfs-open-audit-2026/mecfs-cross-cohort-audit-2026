@@ -20,7 +20,7 @@ Verifies directly from the live public files:
   3. Cluster-corrected inference (design effect DEFF = 23.6x to 57.4x across
      within-person intraclass correlation ICC = 0.20 to 0.50): the LC vs ME
      reaction-time gap (+0.085 s, published p = 6.9e-7) becomes non-significant
-     (p = 0.30 to 0.50), and steeper Long COVID practice slopes collapse
+     (p = 0.30 to 0.50), and steeper Long COVID practice slopes disappear
      (p = 0.16 to 0.43 at ICC = 0.10 to 0.35), while overall slower reaction
      times in ME/CFS (+0.227 s, p = 0.00024 to 0.017) and Long COVID (+0.313 s,
      p = 0.00064 to 0.024) versus controls survive cluster correction.

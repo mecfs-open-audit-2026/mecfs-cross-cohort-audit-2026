@@ -9,11 +9,9 @@ patients and 6 cryopreserved pre-COVID saliva-bank controls, plus submitter
 `GSE304456_feature_README.txt`; the paper itself cites no GEO accession).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** (at donor level; scRNA-seq differential expression) —
-single-cell gene-expression differences do not reproduce from the GEO deposit at the
-donor level, controls come from pre-COVID saliva-bank samples placed in separate rows of
-the plate named in the deposit's README, and whether taste-related expression differs
-cannot be shown either way; PCR, staining, and flow-cytometry results were not assessed.
+**Verdict:** **Not supported** (at donor level; scRNA-seq differential expression) — single-cell gene-expression differences do not reproduce from the GEO deposit at the donor level, controls come from pre-COVID saliva-bank samples placed in separate rows of the plate named in the deposit's README, and whether taste-related expression differs cannot be shown either way.
+
+PCR, staining, and flow-cytometry results were not assessed.
 
 ## Summary
 

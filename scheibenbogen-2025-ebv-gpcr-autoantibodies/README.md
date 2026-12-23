@@ -37,7 +37,7 @@ and regression adjustment cannot separate group from day.
 
 Two supplement quirks also matter. Ten high-signal cells across five antibodies in
 `protein-IgG` are stored as European decimal-comma text with an unexplained trailing
-asterisk; standard numeric parsers drop them silently, so our script reports both
+asterisk; standard numeric parsers drop them without warning, so our script reports both
 parsed and dropped codings. In addition, 60%–83% of control values are exact zeros.
 Simple presence/absence rates (`AFU > 0`) reproduce unadjusted elevations in `ADRA1B`
 (p = 0.0083) and `ADRA2C` (p = 0.0045 parsed), while none of the three receptors

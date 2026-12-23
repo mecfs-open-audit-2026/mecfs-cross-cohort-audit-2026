@@ -38,18 +38,16 @@ Direct inspection of all 34 PRIDE files confirms the following manuscript disclo
 Denominator for all three contamination measures is proteins matched to the human
 search database:
 
-- Skin and hair keratins (`KRT*`): median 93.27% of summed MS1 signal (range
-  79.53%–96.45%), with 82.58% from four keratins alone (`KRT1`, `KRT9`, `KRT10`,
+- Skin and hair keratins (`KRT*`): median 93.27% of summed MS1 signal, with 82.58% from four keratins alone (`KRT1`, `KRT9`, `KRT10`,
   `KRT2`), 77.14% of identified spectra, and 17.69% of protein entries. Keratin share
   differs across the two cohort batches (`NON_PASC` median 94.2% vs `PASC` 90.9%;
   `T0` p = 0.0037, `C2` p = 0.0274).
 - Non-keratin epidermal desmosome and envelope proteins account for a median of 47.82%
   of non-keratin MS1 signal; soluble serum-list proteins account for 4.67% of
   non-keratin MS1 signal.
-- Three contaminant lists combined: median 96.95% of summed MS1 signal (range
-  84.71%–99.00%), 92.50% of identified spectra (range 58.89%–95.52%), and 37.79% of
-  protein entries (range 12.06%–48.68%).
-- Outside the three lists: median 3.05% of summed MS1 signal (range 1.00%–15.29%).
+- Three contaminant lists combined: median 96.95% of summed MS1 signal, 92.50% of identified spectra, and 37.79% of
+  protein entries.
+- Outside the three lists: median 3.05% of summed MS1 signal.
   Of those outside-list entries, 75% rest on a single peptide and 53% on a single
   spectrum. Entries supported by two or more peptides carry 0.58% of summed MS1 signal
   (median 17 proteins per run).
@@ -73,9 +71,9 @@ search database:
 | Metric | Observed result (34 of 34 runs) | Context / note |
 |---|---|---|
 | PRIDE archive & raw timestamps | 34/34 valid `.mzTab` (17 pairs); `NON_PASC` (`P1817`): 15–17 May 2025 (18 runs); `PASC` (`P1832`): 29–31 May 2025 (16 runs) | 11.4 days apart; median 188 min spacing; `2025-05-15` / `2025-05-28` strings in `.mzTab` paths are folder names |
-| Injection order | `T0` acquired directly before `C2` in 17 of 17 participants (9/9 and 8/8) | Spectra fall from `T0` to `C2` in 88% of pairs; 76% of skin-protein ratios are below 1 |
-| Skin/hair keratins (`KRT*`) | 93.27% med MS1 (79.53%–96.45%); 82.58% top-4 (`KRT1`, `KRT9`, `KRT10`, `KRT2`); 77.14% spectra; 17.69% entries | `NON_PASC` med 94.2% vs `PASC` 90.9% (`T0` p = 0.0037, `C2` p = 0.0274) |
-| Three contaminant lists combined | 96.95% med MS1 (84.71%–99.00%); 92.50% spectra (58.89%–95.52%); 37.79% entries (12.06%–48.68%) | Epidermal non-KRT = 47.82% of non-KRT MS1; serum-list = 4.67% |
+| Injection order | `T0` acquired directly before `C2` in 17 of 17 participants (9/9 and 8/8) | Spectra fall from `T0` to `C2` in most pairs; 76% of skin-protein ratios are below 1 |
+| Skin/hair keratins (`KRT*`) | 93.27% med MS1; 82.58% top-4 (`KRT1`, `KRT9`, `KRT10`, `KRT2`); 77.14% spectra; 17.69% entries | `NON_PASC` med 94.2% vs `PASC` 90.9% (`T0` p = 0.0037, `C2` p = 0.0274) |
+| Three contaminant lists combined | 96.95% med MS1; 92.50% spectra; 37.79% entries | Epidermal non-KRT = 47.82% of non-KRT MS1; serum-list = 4.67% |
 | Outside the three lists | 3.05% med MS1 (1.00%–15.29%); 0.58% MS1 for >= 2-peptide entries (17 med proteins/run) | 75% of outside-list entries rest on 1 peptide (53% on 1 PSM) |
 | Peptide species (`UP000009136`) | `ALB`: 17/23 human-only (34/34 runs); `AHSG`: 5/5 bovine-compatible; follow-up `C3` 9/10, `C4A` 7/8, `APOB` 7/8, `A2M` 5/5 bovine-compatible | `ALB` is largely human (not FBS); `AHSG` and follow-up complement/lipoprotein peptides match culture-serum carry-over |
 | Core ExoCarta (0–7) paired `T0 -> C2` | `NON_PASC` (n = 9): 7 -> 4 (-2.33, p = 0.0037); `PASC` (n = 8): 4 -> 2 (-1.62, p = 0.0887; sensitivity exclusion p = 0.1878) | Matches Fig. 2B; tracks run depth (Spearman rho = 0.74); `CD63`, `CD81`, `TSG101`, `PDCD6IP`, `FLOT1`, `FLOT2`, `SDCBP`, `PTPRC` = 0/34 |

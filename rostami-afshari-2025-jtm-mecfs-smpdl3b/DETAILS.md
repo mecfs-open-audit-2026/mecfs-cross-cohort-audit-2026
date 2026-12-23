@@ -1,6 +1,6 @@
 # Rostami-Afshari, Moreau et al. (2025, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12236014` JATS XML (`DOI 10.1186/s12967-025-06829-0`), Correction `PMC12355754` (`DOI 10.1186/s12967-025-06900-w`), Springer `12967_2025_6829_MOESM1_ESM.docx`, ClinicalTrials.gov `NCT02229942`, and Open Targets Platform v4 GraphQL. No individual-level participant data are deposited. Zero raw participant IDs and zero small subgroup counts are printed. See also the same group's separate September 2025 *IJMS* study audited in [rostami-afshari-2025-ijms-mecfs-smpdl3b](../rostami-afshari-2025-ijms-mecfs-smpdl3b/).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12236014` JATS XML (`DOI 10.1186/s12967-025-06829-0`), Correction `PMC12355754` (`DOI 10.1186/s12967-025-06900-w`), Springer `12967_2025_6829_MOESM1_ESM.docx`, ClinicalTrials.gov `NCT02229942`, and Open Targets Platform v4 GraphQL. No individual-level participant data are deposited. No small counts or range ends are printed. See also the same group's separate September 2025 *IJMS* study audited in [rostami-afshari-2025-ijms-mecfs-smpdl3b](../rostami-afshari-2025-ijms-mecfs-smpdl3b/).
 
 ## 1. Sex Balance & Live `NCT02229942` Norwegian Cohort Verification
 

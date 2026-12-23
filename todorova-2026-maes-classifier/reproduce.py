@@ -13,10 +13,10 @@ and programmatically verifies — with zero hardcoded tables and zero participan
      where zero-biology Age alone reaches Gaussian AUC = 0.853 (skewed 0.797) for LC vs HC
      — crushing their Table 7 LC vs HC biomarker model (AUC = 0.577) — and 0.785 (0.742)
      for ME/CFS vs HC, alongside BMI and COVID-19 vaccination imbalances.
-  3. Collapse under age/BMI adjustment (9/16 markers killed by Age, 10/16 by BMI),
+  3. Attenuation under age/BMI adjustment (9/16 markers null after Age, 10/16 after BMI),
      0/6 surviving markers separating LC vs ME/CFS in Table 3 (adj p = 0.14–1.00),
      0/5 FDR-significant immune-symptom correlations in Table 5 (q = 0.060–0.480).
-  4. Random Forest collapse on LC (30/89 = 33.7% correct vs Discussion claiming "57%"),
+  4. Random Forest drop on LC (30/89 = 33.7% correct vs Discussion claiming "57%"),
      near-zero Treg/Th17 permutation importances (0.000–0.008 in ME/CFS vs HC RF;
      0.010–0.023 in 3-class RF), >=50% assay-LOD censoring (Median == Q1 for MDA & GPX1),
      and Section 2.5 prose confusing Table 7 AUC (0.924 / 0.577) with classification
@@ -322,14 +322,14 @@ def main():
     m_rf_me = re.search(r"For ME/CFS versus HC,\s+MDA was clearly dominant.*?([0-9.]+)\s*\u00b1\s*[0-9.]+.*?GPX1\s*\(([0-9.]+).*?CD161\+eTreg\s*\(([0-9.]+).*?Th17\s*\(([0-9.]+).*?eTreg\s*\(([0-9.]+)", full_txt)
     m_lod = re.search(r"compared to both LC\s*\(([0-9.]+)\s*\[([0-9.]+)-[0-9.]+\],\s*([0-9.]+)\s*\[([0-9.]+)-[0-9.]+\]\)\s*and HC\s*\(([0-9.]+)\s*\[([0-9.]+)-[0-9.]+\],\s*([0-9.]+)\s*\[([0-9.]+)-[0-9.]+\]\)", full_txt)
 
-    print("\n=== 4. VERIFIED PROSE ERRORS, RF COLLAPSE & ASSAY-FLOOR CENSORING (DIRECT FROM XML) ===")
+    print("\n=== 4. VERIFIED PROSE ERRORS, RF SENSITIVITY & ASSAY-FLOOR CENSORING (DIRECT FROM XML) ===")
     assert m_acc_924 and m_acc_577 and m_lc_cm and m_disc_57 and m_miss and m_rf_me and m_lod
     print(f"  [AUC-as-Accuracy Error #1] Sec 2.5 prose states ME/CFS vs HC 'correctly classified {m_acc_924.group(1)}%' "
           f"vs Table 7 Correct Classification = {t7_map['ME/CFS vs. HC']['acc']} (AUC = {t7_map['ME/CFS vs. HC']['auc']:.3f})!")
     print(f"  [AUC-as-Accuracy Error #2] Sec 2.5 prose states LC vs HC 'correctly classified {m_acc_577.group(1)}%' "
           f"vs Table 7 Correct Classification = {t7_map['LC vs. HC']['acc']} (AUC = {t7_map['LC vs. HC']['auc']:.3f})!")
     lc_n, lc_ok, lc_hc, lc_me = map(int, m_lc_cm.groups())
-    print(f"  [3-Class RF LC Collapse]   Sec 2.5 confusion matrix: {lc_ok}/{lc_n} ({100*lc_ok/lc_n:.1f}%) LC correct "
+    print(f"  [3-Class RF LC Sensitivity] Sec 2.5 confusion matrix: {lc_ok}/{lc_n} ({100*lc_ok/lc_n:.1f}%) LC correct "
           f"({lc_hc} called HC, {lc_me} ME/CFS) — while Discussion misquotes 'only {m_disc_57.group(1)}% of LC cases'!")
     print(f"  [Declared Missingness]     Treg/Th17 missing in {m_miss.group(1)}/{total_n} ({m_miss.group(2)}%); "
           f"MDA & GPX1 missing in {m_miss.group(3)}/{total_n} ({m_miss.group(4)}%) each.")

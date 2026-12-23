@@ -1,6 +1,6 @@
 # Petrov, Murdjeva, Maes et al. (2025, *Biomedicines*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12730569` JATS XML (`DOI 10.3390/biomedicines13123001`) and MDPI supplementary PDF (`biomedicines-13-03001-s001.zip` -> `biomedicines-3962999-supplementary.pdf`, Table S1). No participant-level measurements are deposited. Zero raw participant IDs are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` from `PMC12730569` JATS XML (`DOI 10.3390/biomedicines13123001`) and MDPI supplementary PDF (`biomedicines-13-03001-s001.zip` -> `biomedicines-3962999-supplementary.pdf`, Table S1). No participant-level measurements are deposited. No small counts or range ends are printed.
 
 ## 1. Cytokine Assay Detection-Limit Audit (`Table S1`, BD CBA Kit `#560484`)
 

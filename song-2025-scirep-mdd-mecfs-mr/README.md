@@ -4,7 +4,9 @@ Paper: Wenjing Song, Xinlei Hou, Minmin Wu, and Luwen Zhu, *Scientific Reports* 
 Public data: `PMC11707087` XML, Springer Nature Supplementary Data 1 (`41598_2025_85217_MOESM1_ESM.csv`), Locke et al. (2015) GIANT European body-mass-index summary statistics (`SNP_gwas_mc_merge_nogc.tbl.uniq.gz`), and Howard et al. (2019) depression top 10,000 variants (`GCST007342`). Optional external replication (`--decodeme-dir`) uses DecodeME (15,579 cases), Howard et al. (2019) genome-wide summary statistics, and Pan-UKB (`20002-1482`).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — applies to the conclusion of *"no causal relationship between MDD and ME/CFS"* and the printed odds ratio read as evidence about depression: all 57 deposited genetic variants in Supplementary Data 1 match body mass index from the 2015 GIANT consortium rather than major depressive disorder (how the table came to be used is not known), and re-running the 52 kept rows reproduces the inverse-variance-weighted and Egger estimates and both Q statistics to four decimals (the Egger-intercept p does not match: 0.088\* vs printed 0.3785).
+**Verdict:** **Not supported** — applies to the conclusion of *"no causal relationship between MDD and ME/CFS"* and the printed odds ratio read as evidence about depression: all 57 deposited genetic variants in Supplementary Data 1 match body mass index from the 2015 GIANT consortium rather than major depressive disorder.
+
+How the table came to be used is not known, and re-running the 52 kept rows reproduces the inverse-variance-weighted and Egger estimates and both Q statistics to four decimals (the Egger-intercept p does not match: 0.088\* vs printed 0.3785).
 
 The paper's conclusion about depression is therefore untested by its own table, not shown false; three additional scale and spreadsheet-column errors affect the reported precision and deposited instrument-strength table.
 
@@ -42,7 +44,7 @@ The authors deserve credit for depositing `41598_2025_85217_MOESM1_ESM.csv` publ
 
 ## Reproduce
 
-Runs cold in about 9 seconds (~176 MiB peak memory), downloading `PMC11707087` XML, `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI summary statistics, and Howard et al. (2019) top 10,000 depression variants live. Zero individual-level data are used. Full verification tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
+Runs cold in about 9 seconds (~176 MiB peak memory), downloading `PMC11707087` XML, `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI summary statistics, and Howard et al. (2019) top 10,000 depression variants live. No small counts or range ends are printed. Full verification tables and optional `--decodeme-dir` outputs are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python song-2025-scirep-mdd-mecfs-mr/reproduce.py

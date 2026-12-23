@@ -5,9 +5,8 @@ This document records the complete numerical tables recomputed live by
 `41467_2026_74858_MOESM4_ESM.zip` (372 KB) for Moustardas et al., *Nature
 Communications* (Jul 8, 2026; `PMC13346420`, DOI `10.1038/s41467-026-74858-4`,
 N = 132: 100 POS vs 32 controls). The paper also cites a Figshare deposit
-(`10.6084/m9.figshare.30245398`) described as clinical and proteomic data. Zero
-participant IDs, minor counts, or small-cell (< 5) control percentages are
-printed or stored. Research use only; not clinical advice.
+(`10.6084/m9.figshare.30245398`) described as clinical and proteomic data. No
+small counts or range ends are printed. Research use only; not clinical advice.
 
 ---
 

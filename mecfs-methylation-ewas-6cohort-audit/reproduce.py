@@ -1057,7 +1057,7 @@ def main():
         print(f"Download time: {t_dl:.1f}s | Zero raw participant/GSM identifiers printed.")
         print("=" * 84)
 
-        print("\n[1] AGGREGATE COHORT DEDUPLICATION SUMMARY (ZERO SMALL-CELL PAIR OR RELATIVE BREAKDOWNS)")
+        print("\n[1] AGGREGATE COHORT DEDUPLICATION SUMMARY")
         total_arrays = sum(len(samps[c]) for c, *_ in COHORT_SPECS)
         npb59, ids59, _ = ov_summary[("GSE59489", "GSE93266")]
         u59 = len({x[0] for x in ids59})
@@ -1151,7 +1151,7 @@ def main():
             n_r90 += int(abs(r_neu) >= 0.90)
             n_m1_null += int(pM1 >= 0.05)
             print(f"    {cpg} ({lbl:22s}): dB_raw={dB0:+.3f} (M0 P={pM0:.2e}) | r_Neu={r_neu:+.3f} -> M1_adj dB={dB1:+.3f} (M1 P={pM1:.3f})")
-        print(f"    SUMMARY: {n_r90}/13 probes have |r_Neu| >= 0.90; {n_m1_null}/13 collapse to P >= 0.05 after Houseman cell adjustment.")
+        print(f"    SUMMARY: {n_r90}/13 probes have |r_Neu| >= 0.90; {n_m1_null}/13 fall to P >= 0.05 after Houseman cell adjustment.")
 
         # -------------------------------------------------------------------
         # SECTION 4: Epigenetic Aging Clocks Meta-Analysis (N=275 & N=278)

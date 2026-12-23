@@ -1,6 +1,6 @@
 # Sáinz-Jiménez et al. (2026, Long COVID Baroreflex Angle) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Figures without an asterisk are recomputed directly by `reproduce.py` from `OSF:hb6mn` (`PMC13410891`); figures marked with an asterisk (`*`) come from a separate independent re-derivation on `OSF:hb6mn` outside `reproduce.py`. Zero folder names, filenames, individual subject rows, or small (`n < 5`) clinical sub-cells are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Figures without an asterisk are recomputed directly by `reproduce.py` from `OSF:hb6mn` (`PMC13410891`); figures marked with an asterisk (`*`) come from a separate independent re-derivation on `OSF:hb6mn` outside `reproduce.py`. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

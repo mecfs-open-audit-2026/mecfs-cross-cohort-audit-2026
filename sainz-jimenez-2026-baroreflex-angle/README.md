@@ -4,7 +4,9 @@ Paper: Sáinz-Jiménez, Romero Fragoso, Salazar Calderon, ..., Estañol & Aceves
 Public data: OSF project [`hb6mn`](https://osf.io/hb6mn/) (50 paired supine and active-standing Finapres beat-to-beat recordings analysed: 36 Long COVID patients and 14 controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — `θ` is a gain index for which the paper states no coherence requirement, set mostly by the ratio of interval to pressure variability; its group separation survives loss of beat-to-beat pairing only in part (standing, with folded angles); export format differs by group; the patients' lower variability and lower regression slope are present in the recordings.
+**Verdict:** **Partial** — `θ` is a gain index for which the paper states no coherence requirement, set mostly by the ratio of interval to pressure variability, and its group separation survives loss of beat-to-beat pairing only in part (standing, with folded angles).
+
+Export format differs by group, while the patients' lower variability and lower regression slope are present in the recordings.
 
 ## Summary
 

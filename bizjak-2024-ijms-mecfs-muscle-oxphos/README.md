@@ -4,7 +4,9 @@ Paper: Daniel Alexander Bizjak, Birgit Ohmayer, Jasmine Leonike Buhl, Elisabeth 
 Public data: `PMC10855807` XML and MDPI supplementary archive `ijms-25-01675-s001.zip` (`Raw data_COME_IJMS.xlsx`, sheet `COME_DATA_complete_IJMS`: 15 CFS patients, 15 post-COVID syndrome [`PCS`] patients, and 13 controls measured before the pandemic *"based on data from Buck et al. [40]"* / *"a previous study of our working group"* [`CON`]; zero healthy controls for electron microscopy).  
 Research use only; not clinical advice.
 
-**Verdict:** **Partial** — the selective muscle Complex I respiration drop in Post-COVID Syndrome remains after age, sex, and BMI adjustment (adjusted false-discovery q ≈ 0.01) and internal Complex II/IV normalization, though the controls were measured in an earlier pre-pandemic period; however, ME/CFS shows no statistically significant difference on any of the 5 respiratory-chain measures (a PCS-only vs. both-groups tension already visible in the paper's own text), the omnibus 3-group test is non-significant, zero of 22 electron-microscopy metrics survive covariate-adjusted false-discovery control with zero healthy EM controls, the workbook's control sex split differs from Methods and Table 1, and the printed intermyofibrillar versus subsarcolemmal cristae labels are the reverse of the workbook's column names (if the suffixes mean what they appear to).
+**Verdict:** **Partial** — the selective muscle Complex I respiration drop in Post-COVID Syndrome remains after age, sex, and BMI adjustment (adjusted false-discovery q ≈ 0.01) and internal Complex II/IV normalization, though the controls were measured in an earlier pre-pandemic period.
+
+However, ME/CFS shows no statistically significant difference on any of the 5 respiratory-chain measures (a PCS-only vs. both-groups tension already visible in the paper's own text), the omnibus 3-group test is non-significant, zero of 22 electron-microscopy metrics survive covariate-adjusted false-discovery control with zero healthy EM controls, the workbook's control sex split differs from Methods and Table 1, and the printed intermyofibrillar versus subsarcolemmal cristae labels are the reverse of the workbook's column names (if the suffixes mean what they appear to).
 
 ## Summary
 
@@ -42,7 +44,7 @@ Two limits cut both ways. First, comparing PCS biopsies processed post-pandemic 
 
 ## Reproduce
 
-Runs cold in about 2 seconds (~240 MiB peak memory), downloading `PMC10855807` XML and `Raw data_COME_IJMS.xlsx` live. To protect participant privacy against back-solving small missing-data remainders, zero raw participant IDs, small-cell (< 5) sex or subgroup counts, raw mean ± SD pairs alongside test statistics, exact sex-test or duration p-values, or individual height endpoints are printed, and OXPHOS/EM p- and q-values are rounded to one significant digit. Full verification tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 2 seconds (~240 MiB peak memory), downloading `PMC10855807` XML and `Raw data_COME_IJMS.xlsx` live. No small counts or range ends are printed. Full verification tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python bizjak-2024-ijms-mecfs-muscle-oxphos/reproduce.py

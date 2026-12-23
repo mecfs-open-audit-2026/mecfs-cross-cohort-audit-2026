@@ -1,6 +1,6 @@
 # Kim, Cammà, Finke, Scheibenbogen et al. (2026, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from ClinicalTrials.gov REST API v2 (`NCT06118138`), `PMC13244963` XML (`DOI 10.1186/s12967-026-08324-6`), and `12967_2026_8324_MOESM1_ESM.docx`. No individual-level participant data are deposited. Zero Table 1 small counts (< 5), zero complement counts (< 5), zero per-reason dropout counts, zero named dropout health reasons, zero individual minimum or maximum endpoints, and zero pooled baseline/follow-up levels or baseline-SD columns for coarse-step subscales sitting at a scale end (`SF-36 Role physical`) are printed anywhere in this module.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every check below is recomputed live by `reproduce.py` directly from ClinicalTrials.gov REST API v2 (`NCT06118138`), `PMC13244963` XML (`DOI 10.1186/s12967-026-08324-6`), and `12967_2026_8324_MOESM1_ESM.docx`. No individual-level participant data are deposited. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Verbatim Disclosures & Live `NCT06118138` Reconciliation
 
@@ -29,12 +29,12 @@ Live `NCT06118138` registry audit:
 
 ## 2. Pooled N = 30 Arithmetic Computed from XML Table 2 Subgroups (11 Responders + 19 Non-Responders)
 
-Note on attribution: every pooled baseline mean, pooled 4-week mean, pooled delta, and `d vs. baseline SD` value in this table is **our own arithmetic computed from Table 2's printed responder (n = 11) and non-responder (n = 19) means and SDs** (the article prints the two subgroup columns rather than pooled Table 2 columns). For `SF-36 Role physical` (a coarse-step subscale sitting at the scale end), pooled baseline/follow-up levels and the SD-based column are intentionally omitted to avoid small-cell bounding.
+Note on attribution: every pooled baseline mean, pooled 4-week mean, pooled delta, and `d vs. baseline SD` value in this table is **our own arithmetic computed from Table 2's printed responder (n = 11) and non-responder (n = 19) means and SDs** (the article prints the two subgroup columns rather than pooled Table 2 columns). Pooled levels for `SF-36 Role physical` are not tabulated here. No small counts or range ends are printed.
 
 | Table 2 outcome (baseline -> 4 wk post-HBOT) | Our pooled arithmetic base -> 4 wk (delta) | Our `d` vs. baseline SD | Paper responders (n = 11) delta | Paper non-responders (n = 19) delta |
 |---|---:|---:|---:|---:|
 | **SF-36 Physical functioning (PRIMARY)** | 37.50 -> 42.00 (+4.50) | +0.22 | +17.73 (`***`) | -3.16 (ns) |
-| SF-36 Role physical | level at scale end, not shown (delta +5.00) | not shown | +13.63 (ns) | +0.00 (ns) |
+| SF-36 Role physical | not shown (delta +5.00) | not shown | +13.63 (ns) | +0.00 (ns) |
 | SF-36 Role emotional | 62.23 -> 56.66 (-5.56) | -0.13 | +21.21 (ns) | **-21.06 (`*`, worse)** |
 | SF-36 Energy/fatigue | 15.83 -> 19.84 (+4.00) | +0.23 | +8.64 (ns) | +1.32 (ns) |
 | SF-36 Emotional well-being | 56.67 -> 60.13 (+3.47) | +0.16 | +6.90 (ns) | +1.48 (ns) |

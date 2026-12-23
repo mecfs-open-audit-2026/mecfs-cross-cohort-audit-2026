@@ -17,7 +17,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Table 3 Valsalva Outlier Bounds, Duplicate Pairwise P-Values & Prose Swaps
 
-- **Valsalva ratio unit & outlier bounds:** Printed label is Valsalva ratio, beats/minute (dimensionless ratio, not beats/minute), with `hEDS` 2.17 (7.98) (n = 289) and LC 1.74 (1.79) (n = 143) vs Control 1.61 (0.25) and ME/CFS 1.54 (0.31). Assuming remaining values lie within 1.0–3.0, at least one `hEDS` entry must be >= 136.1 if at most 1 outlier exists (>= 62.1 even with up to 5 outliers), and at least one LC entry >= 16.9. Peer review `r002` Q3 confirms: *"We did not remove outliers during data cleaning."*
+- **Valsalva ratio unit & outlier bounds:** Printed label is Valsalva ratio, beats/minute (dimensionless ratio, not beats/minute), with overall `hEDS` 2.17 (7.98) and LC 1.74 (1.79) vs Control 1.61 (0.25) and ME/CFS 1.54 (0.31). Assuming remaining values lie within 1.0–3.0, at least one `hEDS` entry must be >= 136.1 if at most 1 outlier exists (>= 62.1 even with up to 5 outliers), and at least one LC entry >= 16.9. Peer review `r002` Q3 confirms: *"We did not remove outliers during data cleaning."*
 - **Four adjacent Table 3 row pairs with identical pairwise p-value triplets (ME–LC, ME–hEDS, LC–hEDS):**
   1. Valsalva ratio and Valsalva maneuver, end of phase 2 decline: 0.564, 0.052, 0.184
   2. Epidermal nerve fiber density at calf and Sweat gland nerve fiber density at proximal thigh: 0.043, 0.049, 0.622

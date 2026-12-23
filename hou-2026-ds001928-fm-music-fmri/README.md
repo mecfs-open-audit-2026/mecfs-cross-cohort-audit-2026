@@ -8,6 +8,7 @@ Public data: [`OpenNeuro:ds001928`](https://openneuro.org/datasets/ds001928) (`p
 Research use only; not clinical advice.
 
 **Verdict:** **Partial** (both papers) — see paper-by-paper breakdown below:
+
 - **First paper (*Sci Rep*, `PMC13168264`): Partial** — the printed pain table matches `ds001928` only if blank ratings count as zero (though the behavioural conclusion does not change), Table 2's printed p-values do not show the stated permutation false-discovery correction across 10,011 edges, the network maps were not re-run (no map was shown to hold), and its two brain–pain correlations are undetermined without the zero-filled patients.
 - **Second paper (*Front Hum Neurosci*, `PMC13183803`): Partial** — the behavioural pain-intensity conclusion holds without zero-filling (though printed means are too low and standard deviations too high), its regional TFCE brain maps with their stated correction were not re-run, and its three brain–pain correlations are undetermined without the zero-filled patients.
 
@@ -17,7 +18,7 @@ Two 2026 papers by the same group re-analyzed the public fibromyalgia music-list
 
 ## Main findings
 
-In `ds001928/participants.tsv`, baseline pre-experiment pain among the 20 fibromyalgia patients averages 7.15 out of 10, and neither paper mentions missing in-scanner ratings. Zero-filling reproduces the tables: all 12 printed behavioural numbers across both papers match to every printed decimal (`max |err| = 0.00049`) only if blank ratings count as zero (`PI`: 4.300 ± 3.011 to 3.350 ± 3.249, t = -2.967, p = 0.0079 versus printed 0.008; `PU`: 4.500 ± 3.137 to 3.700 ± 3.481, t = -1.775, p = 0.0919 versus printed 0.092), whereas complete records match 1 of 12\* and mean imputation matches 0 of 12\*. How the zeros came in is not shown. Importantly, the behavioural conclusion does not change: whether blanks count as zero or are left out, the fall in pain intensity after music is significant either way (p < 0.01; Wilcoxon p < 0.05) and the fall in pain unpleasantness is not significant either way (p > 0.05); the printed means are too low and the standard deviations are too high (complete-record means and exact paired `t`/`p` pairs are omitted so the missing-record count cannot be reconstructed).
+In `ds001928/participants.tsv`, baseline pre-experiment pain among the 20 fibromyalgia patients averages 7.15 out of 10, and neither paper mentions missing in-scanner ratings. Zero-filling reproduces the tables: all 12 printed behavioural numbers across both papers match to every printed decimal (`max |err| = 0.00049`) only if blank ratings count as zero (`PI`: 4.300 ± 3.011 to 3.350 ± 3.249, t = -2.967, p = 0.0079 versus printed 0.008; `PU`: 4.500 ± 3.137 to 3.700 ± 3.481, t = -1.775, p = 0.0919 versus printed 0.092), whereas complete records match 1 of 12\* and mean imputation matches 0 of 12\*. How the zeros came in is not shown. Importantly, the behavioural conclusion does not change: whether blanks count as zero or are left out, the fall in pain intensity after music is significant either way (p < 0.01; Wilcoxon p < 0.05) and the fall in pain unpleasantness is not significant either way (p > 0.05); the printed means are too low and the standard deviations are too high. No small counts or range ends are printed.
 
 | Audit check (`OpenNeuro:ds001928`, `PMC13168264` & `PMC13183803`) | Papers reported | Re-analysis on public files | Assessment |
 |---|---|---|---|
@@ -41,11 +42,11 @@ Behaviorally, the pain-intensity conclusion holds without zero-filling (p < 0.01
 1. How were ratings coded `n/a` handled in the t-tests and correlations, and what are the results without them?
 2. How were the 12 edge p-values (0.0010–0.0054) in `PMC13168264` Table 2 selected and corrected across the 10,011 Dosenbach edges, and do any edges survive `FDR < 0.05`?
 3. Why did neither paper use `OpenNeuro:ds001928`'s deposited pink-noise control runs or 20 healthy controls, and do the voxelwise `PMC13183803` maps survive a `Music − Pink Noise` interaction contrast?
-4. Could the analysis scripts and extracted per-participant regional connectivity/fALFF/ReHo values be shared publicly or under controlled access to allow direct complete-case verification?
+4. Could the analysis scripts and extracted per-participant regional connectivity/fALFF/ReHo values be shared under controlled access to allow direct complete-case verification?
 
 ## Reproduce
 
-Runs cold in about 30 seconds (~197 MiB peak memory), fetching `OpenNeuro:ds001928` `participants.tsv`, BIDS run tree, and both PMC XMLs live. Zero raw subject IDs, side-by-side zero-imputed-versus-complete means, counts of correlations crossing p = 0.05, or exact complete-record `t`/`p`/`q` values are printed (the missing-record count is not printed). Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 30 seconds (~197 MiB peak memory), fetching `OpenNeuro:ds001928` `participants.tsv`, BIDS run tree, and both PMC XMLs live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python hou-2026-ds001928-fm-music-fmri/reproduce.py

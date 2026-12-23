@@ -1,6 +1,6 @@
 # Baraniuk (2025, *Scientific Reports*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature `MOESM1`–`MOESM4.xlsx` (`DOI 10.1038/s41598-025-91324-1`, `PMC11873053`) and Metabolomics Workbench `ST000910`–`ST000913`. Zero raw sample or subject identifiers or small-cell subgroup breakdowns are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below (except `*`-marked independent re-derivation figures) is recomputed live by `reproduce.py` directly from Springer Nature `MOESM1`–`MOESM4.xlsx` (`DOI 10.1038/s41598-025-91324-1`, `PMC11873053`) and Metabolomics Workbench `ST000910`–`ST000913`. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

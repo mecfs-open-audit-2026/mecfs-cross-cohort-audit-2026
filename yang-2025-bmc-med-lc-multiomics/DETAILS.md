@@ -1,6 +1,6 @@
 # Yang et al. (2025, *BMC Medicine*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` from Springer Nature `12916_2025_3971_MOESM2_ESM.zip` (`Table S3.xlsx` and `Table S4.docx`) (`PMC11881263`). Raw mass-spectrometry files sit at iProX/[`PXD061113`](https://proteomecentral.proteomexchange.org/cgi/GetDataset?ID=PXD061113). Zero raw participant IDs and zero `< 5` integer personal counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` from Springer Nature `12916_2025_3971_MOESM2_ESM.zip` (`Table S3.xlsx` and `Table S4.docx`) (`PMC11881263`). Raw mass-spectrometry files sit at iProX/[`PXD061113`](https://proteomecentral.proteomexchange.org/cgi/GetDataset?ID=PXD061113). No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 
@@ -46,7 +46,7 @@ Exact two-sample `MDE80` for `aDLco-6m (27) vs nDLco-6m (43)`: **0.698 SD** (`al
 
 ## 5. Algebraic Reconstruction of `Table S4.docx` (`aDLco-6m / nDLco-6m`, `N = 70`)
 
-While Methods describe a `7:3` split and Results state *"We used tenfold cross-validation to assess each model's accuracy and error rate (Additional file 2: Table S4)"*, solving the rounded metrics in `Table S4.docx` across all five classifiers as a single split fits a split other than 7:3 — specifically a **60:40** split of the 70 six-month participants (`27` abnormal-DLco, `43` normal-DLco) in which the test set held very few abnormal-DLco cases (`Fisher exact p = 0.000943`). Decision Tree is absent from `Table S4`. Because the test set is heavily skewed toward normal-DLco, reconstructed positive-class precision is low on Logistic, KNN, Random Forest, and Neural Network while the table reports majority-weighted F1 (matching printed `f1-score` to `<= 0.0003`; SVM predicts positive only, giving weighted F1 = 0.036; exact test-set class counts and invertible test-set rates are omitted here to avoid small-cell inversion).
+While Methods describe a `7:3` split and Results state *"We used tenfold cross-validation to assess each model's accuracy and error rate (Additional file 2: Table S4)"*, solving the rounded metrics in `Table S4.docx` across all five classifiers as a single split fits a split other than 7:3 — specifically a **60:40** split of the 70 six-month participants (`27` abnormal-DLco, `43` normal-DLco) in which the test set held very few abnormal-DLco cases (`Fisher exact p = 0.000943`). Decision Tree is absent from `Table S4`. Because the test set is heavily skewed toward normal-DLco, reconstructed positive-class precision is low on Logistic, KNN, Random Forest, and Neural Network while the table reports majority-weighted F1 (matching printed `f1-score` to `<= 0.0003`; SVM predicts positive only, giving weighted F1 = 0.036). No small counts or range ends are printed.
 
 | Classifier (`Table S4` exact label) | Train AUC | Test AUC (`95% CI`) | Published `f1-score` | Matches majority-weighted `F1`? | Notes |
 |---|---:|---|---:|:---:|---|

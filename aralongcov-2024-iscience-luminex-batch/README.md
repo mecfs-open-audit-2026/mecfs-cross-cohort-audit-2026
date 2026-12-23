@@ -131,7 +131,7 @@ checked from printed tables only) are documented in [DETAILS.md](DETAILS.md).
 ## Reproduce
 
 Runs cold in about 1.5 minutes (~259 MiB peak memory; downloads `Zenodo 8211331`
-automatically; zero personal identifiers or small-cell sub-counts printed). Full
+automatically). No small counts or range ends are printed. Full
 16-marker tables, step-size ratios, 9-model CV results, and printed-table companion notes
 are in [DETAILS.md](DETAILS.md).
 

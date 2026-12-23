@@ -1,6 +1,6 @@
 # Fricke, Mai, Müller-Hilke et al. (2025, Rostock PBMC scRNA-Seq) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Every figure below is streamed directly by `reproduce.py` from the 7 public raw `.h5mu` archives of NCBI GEO `GSE286325` (`PMC12634634`) in 4,000-cell chunks (`OMP_NUM_THREADS=1`, peak memory < 1.0 GiB). Zero `GSM` accessions, individual sample tags, single-sample cell counts, or small-cell donor or sex counts are printed.
+Companion technical notes for [README.md](README.md). Every figure below is streamed directly by `reproduce.py` from the 7 public raw `.h5mu` archives of NCBI GEO `GSE286325` (`PMC12634634`) in 4,000-cell chunks (`OMP_NUM_THREADS=1`, peak memory < 1.0 GiB). No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 
@@ -14,7 +14,7 @@ Companion technical notes for [README.md](README.md). Every figure below is stre
 
 ## 2. Run-by-Run Raw `.h5mu` Cell & Multiplet Census (`200 <= n_genes <= 4000`, `pct_mt <= 25%`)
 
-*(Single-tag cell counts are omitted; in `WTA78`, the merged file combines Runs 7 and 8 without a run field, including cross-group mixing.)*
+*(In `WTA78`, the merged file combines Runs 7 and 8 without a run field, including cross-group mixing.)*
 
 | Run | Raw cells | `Multiplet`-flagged cells (%) | QC-pass ALL (incl. multiplets) | QC-pass assigned singlets | QC-pass multiplets |
 |---|---:|---:|---:|---:|---:|
@@ -29,7 +29,7 @@ Companion technical notes for [README.md](README.md). Every figure below is stre
 
 ## 3. Clean Runs 1–6 Donor Pseudobulk DE Across All 6 Lineages (`M1: ~ group + run + Sex`)
 
-Cohort-wide Runs 1–6 genetically inferred sex (clean bimodal `chrY` gap `[1.870, 5.128]` avoiding ambient male `SPIKE` bleed into females): sex is balanced between groups (Fisher p = 1.00), consistent with Table 1; per-run sex counts are omitted. Major cell-type proportions are balanced (MWU p = 0.079 for NK to p = 0.847 for B cells). All lineages below are tested across Runs 1–6 (33 vs 33 donors) restricted to donors with >= 20 cells per donor in that lineage (per-lineage donor sub-counts are omitted).
+Cohort-wide Runs 1–6 genetically inferred sex (clean bimodal `chrY` gap `[1.870, 5.128]` avoiding ambient male `SPIKE` bleed into females): sex is balanced between groups (Fisher p = 1.00), consistent with Table 1. Major cell-type proportions are balanced (MWU p = 0.079 for NK to p = 0.847 for B cells). All lineages below are tested across Runs 1–6 (33 vs 33 donors) restricted to donors with >= 20 cells per donor in that lineage. No small counts or range ends are printed.
 
 | Lineage (`>= 20` cells/donor) | Genes tested | `edgeR` QL FDR < 0.05 (`lambda`) | `limma-voom` FDR < 0.05 | Odd-vs-even cartridge sign match (`rho`) |
 |---|---:|---:|---:|---:|

@@ -16,10 +16,7 @@ Independently recomputes directly from the live Zenodo archive:
      Cohort A patients / 94 rows while Cohort B retains ~21% with constant
      fatigue across sessions).
   2. Impact of restoring those 30 Cohort A patients on severe-cluster (CP3)
-     persistence under the frozen model only (reported strictly as whole-number
-     percentages without confidence intervals and one-significant-figure p-values,
-     with no numerator-denominator pairs), plus symmetric Cohort B filtering
-     (suppressing exact < 5 cell counts, percentages, and p-values).
+     persistence under the frozen model, plus symmetric Cohort B filtering.
   3. Table 4 audit: all 12/12 published "Baseline" values match cross-sectional
      intermediate (T2) cluster means (and 4/4 CP1 "Final" values match T3
      cross-sectional means), contrasted with true paired T1 -> T3 trajectories
@@ -29,13 +26,9 @@ Independently recomputes directly from the live Zenodo archive:
      centroid correlations (scale-dominance artifact), unimodal 5D Gaussian
      null bootstrap Jaccard benchmark, PAM K-medoids Gower ARI, Cell 0
      cluster_centers_ vs labels_ ordering, and validation_metrics.csv vs text.
-  5. Qualitative power context (omitting exact sub-cluster power values that
-     could invert sub-cluster denominators).
+  5. Qualitative power context.
 
-Zero raw patient IDs, clinic codes, record numbers, persistence numerator-denominator
-pairs, Wilson intervals, < 5 cells, < 5 complements, or < 5 side-by-side total deltas
-printed; persistence rates are rounded to whole numbers with one-significant-figure p-values.
-Research use only; not clinical advice.
+No small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python felix-gonzalez-2026-bmc-fm-rtms/reproduce.py
@@ -412,7 +405,7 @@ def main() -> None:
     print(f"  Cohort A RESTORED (+30, frozen model): {whole_pct(s_ar, n_ar)} | vs depured A Fisher {p_1sf(p_ar_vs_ad_f)}")
     print(f"  Cohort A restored vs Cohort B:         Fisher {p_1sf(p_ab_rest_f)}")
     if s_bs < 5:
-        print("  Cohort B (symmetric static filter):    <5 patients remaining in CP3 (exact count, rate, and p-value suppressed)")
+        print("  Cohort B (symmetric static filter):    not shown")
     else:
         print(f"  Cohort B (symmetric static filter):    {whole_pct(s_bs, n_bs)} | vs depured A Fisher {p_1sf(p_ab_symm_f)}")
 
@@ -531,7 +524,7 @@ def main() -> None:
     print("\n=== 5. STATISTICAL POWER CONTEXT (80% POWER, TWO-SIDED alpha=0.05) ===")
     print("  CP3 persistence (published severe clusters): powered only for large gaps (>20 pp; exact sub-cluster power omitted)")
     print("  Within-stratum paired change:                powered for small-to-moderate within-patient changes (exact sub-cluster power omitted)")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

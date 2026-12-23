@@ -75,7 +75,7 @@ exceed the 10- and 11-trial bounds (+15.8 to +16.7) but lie inside the 12-trial
 bound (+19.3) once Hope Biosciences' blinded IV placebo (+17.21) is included,
 leaving only Fluge Daratumumab (+29.1, n = 10) above all intervals. Using the
 core-10 median change SD (19.41), 15% attrition, two-sided alpha = 0.05, and
-ANCOVA (`R² = 0.25`), 1:1 Phase 2 ME/CFS trials need 110 (80% power) to 144
+ANCOVA (R² = 0.25), 1:1 Phase 2 ME/CFS trials need 110 (80% power) to 144
 (90%) randomized participants for +10 points, and 190 to 252 for +7.5 points.
 
 ## What holds up and limits

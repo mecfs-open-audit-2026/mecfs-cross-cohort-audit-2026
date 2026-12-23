@@ -18,7 +18,7 @@ one explanation, while Wave 1 matches neither) are quantified below. BMI is not
 in the deposit (the paper's supplementary table holds it; a BMI-adjusted
 analysis was not done here).
 
-Zero hardcoded outputs; zero raw sample IDs or < 5 personal counts printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python klar-2026-uppsala-pasc-olink/reproduce.py
@@ -313,7 +313,7 @@ def main() -> None:
         _, p_alt = stats.fisher_exact([[k1, n1], [k2, n2]])
         print(f"  {label:20s} ({k1}/{n1} vs {k2}/{n2}): printed p={pub_p:.2f} | standard Fisher p={p_true:.4f} | alternative total-N p={p_alt:.4f}")
 
-    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

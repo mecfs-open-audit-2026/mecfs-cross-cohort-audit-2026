@@ -369,7 +369,7 @@ def main() -> None:
     mde_single = (stats.norm.ppf(0.975) + stats.norm.ppf(0.80)) * se_hm05
     print(f"  Nadeau-Bengio 10-split (df=9, SE={se_nb_auc:.5f}): MDE80 delta-AUROC = {mde_nb:.4f}")
     print(f"  Single 20% test split vs 0.50 chance (~130 vs ~3,310, from Table 1 >=17,200 / >=650): MDE80 = {mde_single:.4f}")
-    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
+    print(f"\nElapsed: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.2f} MiB")
 
 
 if __name__ == "__main__":

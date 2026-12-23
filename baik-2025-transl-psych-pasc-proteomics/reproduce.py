@@ -25,8 +25,7 @@ Independently recomputes directly from MOESM3_ESM.xlsx:
   6. PASC vs Recovered nested 5-fold CV with and without the 17 ANOVA proteins.
   7. 3-class Decision Tree accuracy across 500 stratified 40/11 splits.
 
-Zero hardcoded results; zero raw participant/sample IDs, individual min-max
-ranges, or < 5 demographic cells printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python baik-2025-transl-psych-pasc-proteomics/reproduce.py
@@ -413,7 +412,7 @@ def main() -> None:
         )
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

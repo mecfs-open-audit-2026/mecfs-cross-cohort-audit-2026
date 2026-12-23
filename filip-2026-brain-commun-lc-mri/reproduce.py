@@ -545,7 +545,7 @@ def main() -> None:
         f"BH q<0.05 = {(q_nc_lc < 0.05).sum()}/{n_feat}, min q = {q_nc_lc.min():.4f}"
     )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

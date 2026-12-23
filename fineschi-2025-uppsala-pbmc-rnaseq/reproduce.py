@@ -282,7 +282,7 @@ def main() -> None:
     _, dep_p = stats.mannwhitneyu(dep_pat, dep_ctl)
     ctl_hi = int((meta.loc[meta["Condition"] == "CTL", "Score"] >= 20).sum())
 
-    print("=== 1. COHORT BALANCE & AGGREGATE QC (NO SAMPLE IDS; NO <5 CELLS) ===")
+    print("=== 1. COHORT BALANCE & AGGREGATE QC ===")
     print(f"Samples: {len(meta)} ({n_pat} patients vs {n_ctl} controls)")
     print(f"Cohort-wide genetic sex: PAT {int(sex_ct.loc['PAT','F'])}F/{int(sex_ct.loc['PAT','M'])}M vs CTL {int(sex_ct.loc['CTL','F'])}F/{int(sex_ct.loc['CTL','M'])}M (Fisher p={sex_p:.4f})")
     print(f"Wave x Condition balance: chi2 p={wave_p:.4f} (all Wave x Condition cells >= 5)")
@@ -437,7 +437,7 @@ def main() -> None:
     else:
         print("\n=== 5. OPTIONAL R edgeR/limma-voom SKIPPED (R/edgeR/limma unavailable or --no-r) ===")
 
-    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak RSS: {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.perf_counter() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

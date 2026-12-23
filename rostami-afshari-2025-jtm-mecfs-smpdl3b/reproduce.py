@@ -32,8 +32,7 @@ Independently verifies:
   5. Exact noncentral-t MDE80 statistical power.
 
 Privacy & scope: Summary-table audit only; no participant-level raw data are
-publicly deposited. Zero raw participant IDs, zero small subgroup counts (< 5),
-and zero subgroup count differences below five are printed. Research use only;
+publicly deposited. No small counts or range ends are printed. Research use only;
 not clinical advice.
 
 Usage:
@@ -434,7 +433,7 @@ def main() -> None:
     print(f"  Canadian ME vs HC (249 vs 63): d = {exact_mde80(249, 63):.3f} | Female (208 vs 33): {exact_mde80(208, 33):.3f} | Male (41 vs 30): {exact_mde80(41, 30):.3f}")
     print(f"  <30 vs >=30 Female (98 vs 110): d = {exact_mde80(98, 110):.3f} | Male (28 vs 13): d = {exact_mde80(28, 13):.3f}")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

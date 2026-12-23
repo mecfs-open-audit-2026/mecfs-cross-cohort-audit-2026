@@ -1,6 +1,6 @@
 # Moezzi, Ushenkina, Bergquist, Xiao, Moreau et al. (2025, *J Transl Med*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unstarred proteomics figure below is recomputed live by `reproduce.py` directly from `PMC12395708` XML (`DOI 10.1186/s12967-025-07006-z`), Springer Nature `MOESM1` (DOCX), and `MOESM2` (846 proteins × 162 LFQ runs across 61 ME/CFS patients and 20 sedentary controls at `T0` and `T90`). Zero raw sample/patient IDs, zero small-cell counts or indirect small-count rates, and zero individual sample ratios are printed. Non-deposited HPLC, DPEMQ, BrainCheck, NIRS, and sLRP-1 datasets are not tested.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every unstarred proteomics figure below is recomputed live by `reproduce.py` directly from `PMC12395708` XML (`DOI 10.1186/s12967-025-07006-z`), Springer Nature `MOESM1` (DOCX), and `MOESM2` (846 proteins × 162 LFQ runs across 61 ME/CFS patients and 20 sedentary controls at `T0` and `T90`). No small counts or range ends are printed. Non-deposited HPLC, DPEMQ, BrainCheck, NIRS, and sLRP-1 datasets are not tested.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

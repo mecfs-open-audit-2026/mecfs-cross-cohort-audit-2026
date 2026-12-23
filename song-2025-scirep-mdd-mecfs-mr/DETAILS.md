@@ -1,6 +1,6 @@
 # Song, Hou, Wu & Zhu (2025, *Scientific Reports*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Sections 1–3 are recomputed live by `reproduce.py` directly from `PMC11707087` XML (`DOI 10.1038/s41598-025-85217-6`), `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI (`SNP_gwas_mc_merge_nogc.tbl.uniq.gz`), and Howard et al. (2019) top 10,000 depression variants (`GCST007342`). Section 4 documents the optional external check (`--decodeme-dir`) using local DecodeME, Howard et al. (2019) full-genome, UKB BMI, and Pan-UKB summary files. All data are aggregate GWAS summary statistics (zero individual-level records).
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Sections 1–3 are recomputed live by `reproduce.py` directly from `PMC11707087` XML (`DOI 10.1038/s41598-025-85217-6`), `41598_2025_85217_MOESM1_ESM.csv`, Locke et al. (2015) GIANT European BMI (`SNP_gwas_mc_merge_nogc.tbl.uniq.gz`), and Howard et al. (2019) top 10,000 depression variants (`GCST007342`). Section 4 documents the optional external check (`--decodeme-dir`) using local DecodeME, Howard et al. (2019) full-genome, UKB BMI, and Pan-UKB summary files. All data are aggregate GWAS summary statistics. No small counts or range ends are printed.
 
 ## 1. Author Disclosures, Text Search & File Forensics
 

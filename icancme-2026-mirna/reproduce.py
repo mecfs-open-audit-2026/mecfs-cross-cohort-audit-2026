@@ -5,10 +5,8 @@ Standalone live-download audit of Vahdani, Raj, Moreau et al.
 (Zenodo 23896435, N = 137 unique participants across 12 CSVs + 12 Python scripts).
 
 Downloads directly from the public Zenodo API (<120 KB total) and checks the
-companion GEO record (GSE352406). Zero hardcoded results; zero raw participant
-IDs printed (only anonymized prefix patterns with subject numbers stripped);
-small sex cells (n < 5) are masked as ">90% F" and no single-row maxima are
-printed. Strictly caps n_jobs=2 and OMP_NUM_THREADS=1.
+companion GEO record (GSE352406). No small counts or range ends are printed.
+Strictly caps n_jobs=2 and OMP_NUM_THREADS=1.
 
 Usage:
   python reproduce.py
@@ -311,7 +309,7 @@ def main() -> None:
             )
 
         print("\n" + "=" * 90)
-        print("2. COHORT DEMOGRAPHICS (PRIVACY-SAFE), PREFIXES (SITE INFERRED), & ID MISMATCH")
+        print("2. COHORT DEMOGRAPHICS, PREFIXES (SITE INFERRED), & ID MISMATCH")
         print("=" * 90)
         df_mep_me = pd.read_csv(src / "ME_Vvs_ME_POTS_age_sex_4miRNA.csv")
         df_mep_p = pd.read_csv(src / "ME_POTS_vs_POTS_Age_Sex_plus_4MIRNAs.csv")

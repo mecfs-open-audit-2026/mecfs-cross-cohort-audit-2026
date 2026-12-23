@@ -8,7 +8,9 @@ and Singh et al., *Frontiers in Neuroscience* (Dec 18, 2026,
 parsed live from XML and `Data_Sheet_1.docx`. Neither study deposited raw MRI
 features or code. Research use only; not clinical advice.
 
-**Verdict:** **Partial** (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold); in Huynh et al., sex/age alone separate groups strongly (sex-only area under the curve, AUC, 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
+**Verdict:** **Partial** (two separate papers) — in Singh et al., the two ME/CFS clusters are fragile rather than refuted (surviving correction over the paper's 18 maps, not wider families, while 3 Long COVID brainstem clusters hold).
+
+In Huynh et al., sex/age alone separate groups strongly (sex-only area under the curve, AUC, 0.69; sex + age 0.74) and pre-CV selection yields ~0.87 on simulated noise.
 
 ## Summary
 
@@ -44,7 +46,7 @@ not a re-run of the paper's pipeline), and adding `CovBat`-preserved demographic
 in 4 of 5 models.
 
 In Singh et al. (`10.3389/fnins.2026.1986467`), 4-decimal recomputation
-confirms BH-FDR ran only on the 11 pre-filtered p < 0.05 clusters. Correcting
+confirms Benjamini–Hochberg false-discovery rate (BH-FDR) ran only on the 11 pre-filtered p < 0.05 clusters. Correcting
 across 18 named directional maps keeps 8 of 11 clusters (both ME/CFS clusters
 stay at q = 0.013 and 0.036); one drops at m = 25 (q = 0.050), and both drop at
 m = 70 (0.050 and 0.140), m = 100, or Bonferroni over 18 maps (0.090 and

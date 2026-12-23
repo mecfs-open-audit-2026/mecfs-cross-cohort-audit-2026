@@ -4,7 +4,9 @@ Paper: Arne Wyns, Jolien Hendrix, Jente Van Campenhout, Yanthe Buntinx, Huan-Yu 
 Public data: `PMC12840744` XML, MDPI supplementary PDF (`Tables S1` & `S3`), and `PMC13625321` `MOESM5`. No individual-level data are deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Confounded** — the +0.524% `OPRM1` promoter methylation gap (p = 0.026) is unadjusted for opioid use in 5 of 28 patients (plus 12 on antidepressants and 7 on benzodiazepines), where medication use differed sharply between groups (see Table S1 of the article), which alone explains 43%–122% of the gap under the authors' own cited opioid effect; 0 of 6 Table 2 tests pass 5% false-discovery adjustment, one pair of positive-control readings differed by more than the group gap (1.29%, at a far higher methylation level above 90%), 0 of 6 clinical or pain-testing links hold, and `OPRM1` does not appear among the reported regions of Polli et al.'s N = 188 EWAS.
+**Verdict:** **Confounded** — the +0.524% `OPRM1` promoter methylation gap (p = 0.026) is unadjusted for opioid use in 5 of 28 patients (plus 12 on antidepressants and 7 on benzodiazepines), where medication use differed sharply between groups (see Table S1 of the article), explaining 43%–122% of the gap under the authors' own cited opioid effect.
+
+Zero of 6 Table 2 tests pass 5% false-discovery adjustment, one pair of positive-control readings differed by more than the group gap (1.29%, at a far higher methylation level above 90%), 0 of 6 clinical or pain-testing links hold, and `OPRM1` does not appear among the reported regions of Polli et al.'s N = 188 EWAS.
 
 ## Summary
 
@@ -14,7 +16,7 @@ Wyns and colleagues measured blood DNA methylation at three CpG sites in the mu-
 
 | Check (`PMC12840744`, `Tables S1 & S3`, `PMC13625321`) | Paper reported | Public-file audit |
 |---|---|---|
-| Opioid & psychotropic confounding (`Table S1`) | Noted in Methods; omitted from models and Limitations | Patient counts >= 5: opioids 5/28, antidepressants 12/28, benzodiazepines 7/28, GI drugs 7/28; medication use differed sharply between groups (see Table S1 of the article); Doehring effect in 5 users predicts +0.639% (122% abs) or +0.227% (43% rel, residual p = 0.205 NS); zero blood-cell adjustment |
+| Opioid & psychotropic confounding (`Table S1`) | Noted in Methods; omitted from models and Limitations | Patient counts: opioids 5/28, antidepressants 12/28, benzodiazepines 7/28, GI drugs 7/28; medication use differed sharply between groups (see Table S1 of the article); Doehring effect in 5 users predicts +0.639% (122% abs) or +0.227% (43% rel, residual p = 0.205 NS); zero blood-cell adjustment |
 | Multiple testing (`Table 2`) | `"Corrected using the least significant difference method"` (p = 0.026) | Fisher's LSD is uncorrected; 5% BH-FDR leaves 0 of 6 all rows (min q = 0.076), 0 of 4 `OPRM1` (q = 0.0507), 0 of 3 CpGs (q = 0.057), and 0 of 3 non-redundant rows (q = 0.078) |
 | Assay controls vs effect size (`Table S3`) | +0.524% (4.874% vs 4.349%) | One pair of `Table S3` `OPRM1` positive-control readings differed by 1.29% (93.28% vs 94.57%, larger than +0.524% at a far higher methylation level above 90%); Polli 2026 powered for *"a mean between-group methylation difference of 2%"* (3.82× larger) |
 | Clinical links & cross-study lookup | Deregulation of endogenous opioid pathway | 0 of 6 clinical/QST/CPM associations (symptom PCA beta = -0.269, p = 0.210); as authors state, *"the between-group difference in methylation disappeared"* after CPM adjustment (estimate 12% lower\*, p = 0.055 NS); 0 of 3 `COMT` links repeat at Day 4; `OPRM1` does not appear among the 844 reported regions of Polli 2026 (N = 188) |
@@ -32,7 +34,7 @@ The authors note that the sample size was *"primarily calculated to measure diff
 
 ## Reproduce
 
-Runs cold in about 16 seconds (~208 MiB peak memory), downloading `PMC12840744` XML, the MDPI supplementary PDF, and `PMC13625321` `MOESM5` live. Only medication classes with at least five patients are printed (without per-class control counts for imbalanced classes); zero small cells and zero raw participant IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 16 seconds (~208 MiB peak memory), downloading `PMC12840744` XML, the MDPI supplementary PDF, and `PMC13625321` `MOESM5` live. No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python wyns-2026-ijms-mecfs-oprm1-methylation/reproduce.py

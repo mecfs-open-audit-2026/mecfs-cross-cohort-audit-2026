@@ -44,10 +44,8 @@ Independently downloads and recomputes directly from `DataSheet_2.xlsx` and XML:
      LogReg AUROC from 0.913 -> 0.802 -> 0.682 (see README/DETAILS for
      injected-effect and top-feature drop controls).
 
-Privacy & scope: Operates strictly on `DataSheet_2.xlsx` and article XML; never
-reads or attaches person-level demographics, hospital stays, or sampling dates
-from `DataSheet_1.pdf`. Zero raw participant IDs or small-cell counts are
-printed. Research use only; not clinical advice.
+Privacy & scope: Operates strictly on `DataSheet_2.xlsx` and article XML. No
+small counts or range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python saito-2024-front-immunol-lc-mecfs-metabolomics/reproduce.py
@@ -407,7 +405,7 @@ def main() -> None:
         f"(Bonf-171 d={exact_mde80(30, 15, 0.05/171):.3f} SD); R (15) vs HC (15) nominal d={exact_mde80(15, 15):.3f} SD"
     )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

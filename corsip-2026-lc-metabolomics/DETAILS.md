@@ -6,7 +6,7 @@ Technical supplement to [README.md](README.md). All results below are computed l
 (`SubjectsNoRep.csv`, `Joined_BMI.csv`, `NormNoRepNoHK.csv`,
 `DifferentialExpression_Cohen.csv`, `Metabolomics_CORSIP.csv`, the 6 unfiltered LC-MS
 mode matrices `HILIC_Pos/Neg`, `RP_Pos/Neg`, `Lipid_Pos/Neg`, and the 6 deposited
-within-mode hit lists). Zero participant IDs or individual extreme values are emitted.
+within-mode hit lists). No small counts or range ends are printed.
 
 ## 1. Whole-Blood NanoString Transcriptomics (N = 37: 8 LC vs 29 Controls, 750 Genes)
 

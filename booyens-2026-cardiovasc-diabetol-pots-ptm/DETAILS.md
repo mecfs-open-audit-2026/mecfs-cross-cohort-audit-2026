@@ -1,6 +1,6 @@
 # Booyens, Raj, Pretorius et al. (2026, *Cardiovascular Diabetology*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `12933_2026_3296_MOESM1_ESM.xlsx` (`Tables S2–S4`) and `PMC13679111` JATS XML (`DOI: 10.1186/s12933-026-03296-9`). Raw DIA-PASEF mass-spectrometry files and Skyline transition documents are not publicly deposited and were not accessed. Zero raw patient labels from `Table S1`, zero zero-count sex cells, and zero `< 5` clinical or medication subgroup counts are hardcoded or printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every primary figure below is recomputed live by `reproduce.py` from Springer Nature `12933_2026_3296_MOESM1_ESM.xlsx` (`Tables S2–S4`) and `PMC13679111` JATS XML (`DOI: 10.1186/s12933-026-03296-9`). Raw DIA-PASEF mass-spectrometry files and Skyline transition documents are not publicly deposited and were not accessed. No small counts or range ends are printed.
 
 ## 1. Fair-Credit Disclosures & Scope vs. Independent Audit Findings
 

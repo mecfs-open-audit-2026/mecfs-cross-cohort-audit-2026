@@ -4,7 +4,9 @@ Paper: Laura Kim, Guido Cammà, Claudia Kedor Peters, Maron Mantwill, Oliver Mü
 Public data: Live ClinicalTrials.gov REST API v2 record (`NCT06118138`), `PMC13244963` XML (full text and Table 2), and Springer Nature Supplementary Material S1 (`12967_2026_8324_MOESM1_ESM.docx`). No individual-level patient data are publicly deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Unresolved** — this is a single-arm uncontrolled study whose authors transparently disclose retrospective registration, the lack of a control arm, that efficacy cannot be inferred, and the 10–13 point placebo benchmark in prior ME/CFS trials; however, the Abstract highlights end-of-treatment physical functioning (g = 0.71, p = 0.006; body Results print 6.3 points) rather than the weaker registered 4-week primary (+4.5 points, or +3.65 points in our baseline-carried-forward check counting all 7 dropouts), omits worsened standing heart rate (our pooled Table 2 arithmetic: +8.83 bpm), unchanged Bell disability scores (our pooled Table 2 arithmetic: 0.00 change), two unregistered-versus-registered outcome switches, and a published negative sham-controlled HBOT trial (`HOT-LoCO`), leaving clinical benefit unresolved pending a blinded sham-controlled trial.
+**Verdict:** **Unresolved** — this is a single-arm uncontrolled study whose authors transparently disclose retrospective registration, the lack of a control arm, that efficacy cannot be inferred, and the 10–13 point placebo benchmark in prior ME/CFS trials.
+
+However, the Abstract highlights end-of-treatment physical functioning (g = 0.71, p = 0.006; body Results print 6.3 points) rather than the weaker registered 4-week primary (+4.5 points, or +3.65 points in our baseline-carried-forward check counting all 7 dropouts), omits worsened standing heart rate (our pooled Table 2 arithmetic: +8.83 bpm), unchanged Bell disability scores (our pooled Table 2 arithmetic: 0.00 change), two unregistered-versus-registered outcome switches, and a published negative sham-controlled HBOT trial (`HOT-LoCO`), leaving clinical benefit unresolved pending a blinded sham-controlled trial.
 
 ## Summary
 
@@ -12,7 +14,7 @@ Kim, Finke, Scheibenbogen, and colleagues treated 30 completing ME/CFS patients 
 
 ## Main findings
 
-To protect participant privacy in a 30-completer clinical cohort, zero Table 1 small-cell counts under five, zero complement counts under five, zero per-reason dropout counts, zero named dropout health reasons, zero individual minimum or maximum endpoints, and zero pooled baseline/follow-up levels or baseline-SD effect sizes for coarse-step subscales sitting at a scale end (`SF-36 Role physical`) are reproduced here; dropouts are analyzed only in aggregate (7 of 37 enrolled, 18.9%, for reasons listed in the article). All pooled 30-completer means, changes, and baseline standard deviations below are our own arithmetic computed from Table 2's printed responder (n = 11) and non-responder (n = 19) means and standard deviations (the article prints subgroup tables rather than pooled Table 2 means).
+Dropouts are analyzed in aggregate (7 of 37 enrolled, 18.9%). All pooled 30-completer means, changes, and baseline standard deviations below are our own arithmetic computed from Table 2's printed responder (n = 11) and non-responder (n = 19) means and standard deviations (the article prints subgroup tables rather than pooled Table 2 means). No small counts or range ends are printed.
 
 Reconciling the live `NCT06118138` record against `PMC13244963` confirms retrospective registration (start July 15, 2023; first submission November 1, 2023, +109 days — explicitly labeled *"Retrospectively registered"* in Abstract and Methods) alongside protocol drift. The registry specifies 60 participants recruited after completing a prior Kreischa study listed in `NCT06118138` (that registry study name does not occur in the article, which recruited from Charité Berlin's contact list; Funding names a clinic), sets `healthyVolunteers: false` (yet 30 healthy controls were scanned once), and states *"The study does not focus on evaluating the efficacy of HBOT itself."* More importantly, `NCT06118138` defines the primary endpoint as SF-36 Physical Functioning (`SF-36 PF`) at **4 weeks after HBOT completion** (>= 10 points = responder). The published Abstract omits that 4-week primary (+4.50 points, 95% CI 0.15 to 8.85, p = 0.047, Hedges' g = 0.51) and reports only the higher last-day-of-treatment effect (g = 0.71, p = 0.006 in Abstract; body Results print 6.3 points, 95% CI 1.98 to 10.68).
 
@@ -44,7 +46,7 @@ Equally important, an uncontrolled study cannot disprove 40-session HBOT any mor
 
 ## Reproduce
 
-Runs cold in about 1 second (~106 MiB peak memory), downloading the live `NCT06118138` JSON from ClinicalTrials.gov, `PMC13244963` XML (parsing Table 2 dynamically), and `12967_2026_8324_MOESM1_ESM.docx`. Zero small-cell counts (< 5), zero complement counts (< 5), zero per-reason dropout counts, zero named dropout health reasons, zero individual range endpoints, and zero pooled levels/SD columns for scale-end coarse-step subscales (`SF-36 Role physical`) are printed. Full endpoint and pooled Table 2 arithmetic tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 1 second (~106 MiB peak memory), downloading the live `NCT06118138` JSON from ClinicalTrials.gov, `PMC13244963` XML (parsing Table 2 dynamically), and `12967_2026_8324_MOESM1_ESM.docx`. No small counts or range ends are printed. Full endpoint and pooled Table 2 arithmetic tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python kim-2026-jtm-charite-hbot/reproduce.py

@@ -4,9 +4,8 @@ This document records the complete numerical tables recomputed live by
 [reproduce.py](reproduce.py) from Springer Nature supplementary workbooks
 `43856_2026_1854_MOESM4_ESM.xlsx` (326 KB) and
 `43856_2026_1854_MOESM5_ESM.xlsx` (28 KB) for Han et al., *Communications
-Medicine* (Aug 20, 2026; `PMC13824411`, DOI `10.1038/s43856-026-01854-6`). Zero
-individual sample identifiers or small-cell classification counts are printed or
-stored. Research use only; not clinical advice.
+Medicine* (Aug 20, 2026; `PMC13824411`, DOI `10.1038/s43856-026-01854-6`). No
+small counts or range ends are printed. Research use only; not clinical advice.
 
 ---
 

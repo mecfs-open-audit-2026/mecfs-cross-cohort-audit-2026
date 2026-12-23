@@ -7,7 +7,9 @@ Public data: Springer Nature Source Data (`41467_2026_77925_MOESM4_ESM.xlsx`, 20
 KB) and ClinicalTrials.gov v2 API (`NCT05877508`). Research use only; not clinical
 advice.
 
-**Verdict:** **Main result holds** (secondary claim affected) — the paper's main null clinical trial result holds (`WHO-DAS` p = 0.051 reproduces); three exploratory biomarker analyses (pooled 6,204-term proteomics q-values, an imaging sub-study too small to decide either way with flat spinal-cord change scores alongside lower baseline-adjusted uptake across all four regions, none passing correction, and a Figure 8 placebo-responder coding discrepancy) need correction or clarification.
+**Verdict:** **Main result holds** (secondary claim affected) — the paper's main null clinical trial result holds (`WHO-DAS` p = 0.051 reproduces).
+
+Three exploratory biomarker analyses (pooled 6,204-term proteomics q-values, an imaging sub-study too small to decide either way with flat spinal-cord change scores alongside lower baseline-adjusted uptake across all four regions, none passing correction, and a Figure 8 placebo-responder coding discrepancy) need correction or clarification.
 
 ## Summary
 

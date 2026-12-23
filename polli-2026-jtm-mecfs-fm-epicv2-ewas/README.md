@@ -4,7 +4,11 @@ Paper: Andrea Polli, Jolien Hendrix, Arne Wyns, Jente Van Campenhout, Sabine All
 Public data: `PMC13625321` XML, Springer `MOESM1–MOESM8`, and live ClinicalTrials.gov records (`NCT04378634` `EPIME`, `NCT06475859` `EPISIP`). Raw scanner files and participant-level betas are not deposited.  
 Research use only; not clinical advice.
 
-**Verdict:** **Confounded** (specifically for `PC5` separating ME/CFS from fibromyalgia, where illness and study coincide completely; each study had its own matched controls) — as the authors state, ME/CFS came from `EPIME` and fibromyalgia from `EPISIP`, two studies run in almost entirely separate two-year eras (overlapping in April 2023) on different plates, with zero comparison of healthy controls across studies; an approximate decomposition assigns 91%–99% of headline `PC5` symptom slopes to group means (rounding ranges 82%–101%\* and 87%–110%\*; within-group r CIs -0.10 to +0.19\* and -0.14 to +0.15\*, so small links are not excluded), smoking is omitted from sensitivity models despite linking to `PC6`, and 0 of 68 KEGG pathway tests pass 5% false-discovery adjustment.
+**Verdict:** **Confounded** (specifically for `PC5` separating ME/CFS from fibromyalgia; each study had its own matched controls) — as the authors state, ME/CFS came from `EPIME` and fibromyalgia from `EPISIP`, two studies run on separate plates in nearly separate two-year eras (overlapping only in April 2023).
+
+Illness and study coincide completely across that comparison, with zero comparison of healthy controls across studies.
+
+An approximate decomposition assigns 91%–99% of headline `PC5` symptom slopes to group means (rounding ranges 82%–101%\* and 87%–110%\*; within-group r CIs -0.10 to +0.19\* and -0.14 to +0.15\*, so small links are not excluded), smoking is omitted from sensitivity models despite linking to `PC6`, and 0 of 68 KEGG pathway tests pass 5% false-discovery adjustment.
 
 `PC6` versus temporal pain summation retains an implied within-group link (~0.24, p = 0.0014), and without raw scanner files, project confounding on `PC5` stays unexcluded rather than settled.
 
@@ -30,12 +34,12 @@ The authors transparently state that ME/CFS came from `EPIME` and fibromyalgia f
 
 1. Did cross-project ComBat include a diagnostic-group covariate matrix (`mod`), and do `EPIME` and `EPISIP` healthy controls separate on `PC2`, `PC3`, `PC5`, `PC6`, `PC7`, `PC8`, or high-confidence regions?
 2. Do `PC5` and `PC6` symptom slopes hold after adjusting for diagnostic group or within ME/CFS and fibromyalgia separately?
-3. How do models shift when smoking and pack-years are added to `MOESM8`, and why were `KEGG_DMR_PC6` pathways at FDR = 0.403 highlighted in the Abstract?
+3. How do models shift when smoking and pack-years are added to `MOESM8`, and why were `KEGG_DMR_PC6` pathways at false-discovery rate (FDR) = 0.403 highlighted in the Abstract?
 4. Could the de-identified EPICv2 matrix, study/plate labels, and analysis code be shared under controlled access?
 
 ## Reproduce
 
-Runs cold in about 18 seconds (~134 MiB peak memory), downloading `PMC13625321` XML, six supplements, and live ClinicalTrials.gov JSONs (`NCT04378634`, `NCT06475859`). Zero raw participant IDs and zero small subgroup counts are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Runs cold in about 18 seconds (~134 MiB peak memory), downloading `PMC13625321` XML, six supplements, and live ClinicalTrials.gov JSONs (`NCT04378634`, `NCT06475859`). No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python polli-2026-jtm-mecfs-fm-epicv2-ewas/reproduce.py

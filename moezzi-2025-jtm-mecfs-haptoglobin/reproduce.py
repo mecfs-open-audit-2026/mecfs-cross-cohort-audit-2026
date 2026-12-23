@@ -46,9 +46,8 @@ Independently downloads and verifies directly from `MOESM1`, `MOESM2`, and XML:
      p = 9.71e-5; exploratory lead — see README/DETAILS for baseline-adjusted
      check).
 
-Privacy & scope: Zero raw sample or patient IDs are printed. No small-cell
-count, indirect small-count rate, trimmed tail count, or individual sample ratio
-is printed. Research use only; not clinical advice.
+Privacy & scope: No small counts or range ends are printed. Research use only;
+not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python moezzi-2025-jtm-mecfs-haptoglobin/reproduce.py
@@ -399,7 +398,7 @@ def main() -> None:
         f"13 unadjusted null items FWER={100*fwer_13:.1f}% (Bonf cutoff={0.05/13:.5f})"
     )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

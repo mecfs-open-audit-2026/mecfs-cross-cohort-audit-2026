@@ -415,7 +415,7 @@ def main() -> None:
     chry_mask = (comp_chrs_arr == "Y") | (comp_chrs_arr == "chrY")
     chrx_means = M[chrx_mask].mean(axis=0)
     # Identify the two biological-sex clusters cleanly from the wide chrX inactivation gap
-    # (never print sample IDs or small subgroup counts)
+    # (aggregate cohort statistics only)
     chrx_order = np.argsort(chrx_means)
     diffs_gap = np.diff(chrx_means[chrx_order])
     split_k = int(np.argmax(diffs_gap)) + 1

@@ -26,8 +26,7 @@ Independently recomputes directly from primary public sources:
      counts, sdd7 length-matched GO, S. Figure 3 immune cCRE depletion, and
      Figure 5F binomial test against both 50% and lineage sdd6 baselines.
 
-Zero hardcoded results; zero raw participant/sample/GSM IDs, individual
-min-max ranges, or < 5 personal subgroup counts printed.
+No small counts or range ends are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python madrid-2026-jci-insight-pasc-wgms/reproduce.py
@@ -379,7 +378,7 @@ def main() -> None:
     r3a = list(wbv["Figure 3A"].iter_rows(values_only=True))
     df3a = pd.DataFrame([r for r in r3a[1:] if r and r[0] is not None], columns=r3a[0])
     df3a["Mean Methylation"] = pd.to_numeric(df3a["Mean Methylation"])
-    print("  Figure 3A global methylation (mean +/- SD; median [IQR]; zero individual min-max):")
+    print("  Figure 3A global methylation (mean +/- SD; median [IQR]):")
     pasc2_vals = df3a[df3a["Group"] == "PASC 2"]["Mean Methylation"].to_numpy()
     for grp, gdf in df3a.groupby("Group", sort=False):
         vals = gdf["Mean Methylation"].to_numpy()
@@ -606,7 +605,7 @@ def main() -> None:
     print(f"  6-cluster independence bound (hypothetical 6/6 vs 50%): raw p = {p_6cl:.5f}, 6-lineage BH = {min(1.0, p_6cl * 6):.4f}")
 
     elapsed = time.perf_counter() - t0
-    print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {elapsed:.2f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

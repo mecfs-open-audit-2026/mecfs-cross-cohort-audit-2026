@@ -672,7 +672,7 @@ def main() -> None:
     else:
         print("\n[5] Optional DecodeME / full-genome Howard 2019 MDD replication skipped (pass --decodeme-dir to run).")
 
-    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\n[DONE] Runtime: {time.time() - t0:.2f} s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

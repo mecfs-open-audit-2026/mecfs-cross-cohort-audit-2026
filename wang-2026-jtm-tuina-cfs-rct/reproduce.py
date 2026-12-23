@@ -456,7 +456,7 @@ def main() -> None:
     print(f"  Appendix S1.2 usual-care advice mentions 'jogging or swimming' ({has_jog}).")
     print(f"  Exact two-sided MDE80 (randomized n = 55 vs 55, 80% power, alpha = 0.05): ~{exact_mde80_two_sample(55, 55):.1f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

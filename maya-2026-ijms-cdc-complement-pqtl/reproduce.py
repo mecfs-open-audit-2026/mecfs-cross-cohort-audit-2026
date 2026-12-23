@@ -31,17 +31,15 @@ Verifies:
      cross-validation amid a +3.11 kg/m^2 BMI gap and differing sex
      distribution between the strata (p < 0.05), plus a Fig 5A arithmetic error
      (NFhet n = 45 prints sex counts summing to 50).
-  5. Optional DecodeME check (--decodeme-dir): Fig 4B R^2 collapses 0.859 ->
+  5. Optional DecodeME check (--decodeme-dir): Fig 4B R^2 falls 0.859 ->
      0.031, Fig 4C 0.328 -> 0.024, Fig 4D 0.965 -> 0.0052; 7/16 Table 3 SNPs
      match direction (binomial p = 0.804), 0/11 complement-cascade SNPs
      replicate (all 5 CFH SNPs point opposite, p = 0.010-0.033; non-complement
      GRK4 rs1801058 shows OR = 1.044, p = 9.51e-4 with null C3 pQTL q = 0.946).
   6. Exact noncentral-t MDE80 statistical power.
 
-Privacy & scope: Summary-table and GWAS-level audit only. Zero < 5 counts, zero
-small-cell complements, zero zero-male stratum counts, zero individual duration
-ranges, and zero minor-homozygote counts are printed. Research use only; not
-clinical advice.
+Privacy & scope: Summary-table and GWAS-level audit only. No small counts or
+range ends are printed. Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python maya-2026-ijms-cdc-complement-pqtl/reproduce.py
@@ -504,7 +502,7 @@ def main() -> None:
     print(f"  ME/CFS (50) vs NF (121): d = {exact_mde80(50, 121):.3f} SD (Bonf 10 traits: {exact_mde80(50, 121, 0.05/10):.3f} SD)")
     print(f"  CFShet (26) vs NFhet (45): d = {exact_mde80(26, 45):.3f} SD")
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

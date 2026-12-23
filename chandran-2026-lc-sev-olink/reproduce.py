@@ -238,7 +238,7 @@ def main() -> None:
             f"P={r['P.Value']:.5f}, adj.P={r['adj.P.Val']:.4f}, B={r['B']:.2f}, rank={r['rank_p']}/{n}"
         )
 
-    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
+    print(f"\nCompleted in {time.time() - t0:.1f}s | Peak memory: {peak_rss_mb():.1f} MiB")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ Verifies programmatically:
     razor-thin C in [10^-1.8, 10^-1.7] narrowing + Testing > Validation paradox.
   - Part B (Singh): Exact 4-decimal recomputation proving circular BH-FDR was
     applied ONLY to the m=11 pre-filtered p<0.05 clusters (algebraically
-    guaranteeing 100% survival), vs full-family correction collapsing BOTH
+    guaranteeing 100% survival), vs full-family correction dropping BOTH
     ME/CFS vs HC clusters (0/2 at m=100 or Bonf m=18); 8x voxel count inflation
     (2 mm^3 -> 1 mm^3: 69-99 voxels = 8.6-12.4 native voxels on cortical CSF
     boundary, FWHM=0 unsmoothed RFT); impossible 95% CIs (Right amygdala mean

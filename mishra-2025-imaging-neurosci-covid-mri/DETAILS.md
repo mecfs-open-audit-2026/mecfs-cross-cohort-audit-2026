@@ -1,6 +1,6 @@
 # Mishra et al. (2025, Post-COVID Multimodal MRI) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. All unmarked archive, FreeSurfer SBM, rsfMRI design-matrix, and AFQ dMRI figures below are recomputed directly by `reproduce.py` from `OSF:ua6r3` (`Multimodal_postCOVID_data_2025.zip`, `PMC12658774`). Figures marked with `*` come from separate checks not run by `reproduce.py`: Section 3's peak-voxel sensitivity check (omitted from public code so cross-modality file matching is not published) and a separate independent re-derivation of the deposited files. Zero participant IDs, ID ranges, or small (`n < 5`) counts or count differences are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. All unmarked archive, FreeSurfer SBM, rsfMRI design-matrix, and AFQ dMRI figures below are recomputed directly by `reproduce.py` from `OSF:ua6r3` (`Multimodal_postCOVID_data_2025.zip`, `PMC12658774`). Figures marked with `*` come from separate checks not run by `reproduce.py`: Section 3's peak-voxel sensitivity check (omitted from public code so cross-modality file matching is not published) and a separate independent re-derivation of the deposited files. No small counts or range ends are printed.
 
 ## 1. Author Disclosures vs. Independent Audit Findings
 

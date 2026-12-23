@@ -9,7 +9,9 @@ Public data:
 Insight's 2023 corrected Germain et al. supplement (`jci.insight.157621.sdd1.xlsx`,
 [DOI 10.1172/jci.insight.157621](https://doi.org/10.1172/jci.insight.157621)).
 
-**Verdict:** **Not supported** (symptom-score prediction; classifier accuracy not tested here) — 213 of 257 follow-up standing-test scores equal the mean of the 6 participants with the closest baseline survey answers, 12 predicted scores mostly reflect diagnosis (with a weak overall-severity signal in 3 of 6 models), and the external sheet shifts 591 labels; cross-sectional immune and microbiome shifts were not audited here.
+**Verdict:** **Not supported** (symptom-score prediction; classifier accuracy not tested here) — 213 of 257 follow-up standing-test scores equal the mean of the 6 participants with the closest baseline survey answers, 12 predicted scores mostly reflect diagnosis (with a weak overall-severity signal in 3 of 6 models), and the external sheet shifts 591 labels.
+
+Cross-sectional immune and microbiome shifts were not audited here.
 
 ## Summary
 
@@ -47,7 +49,7 @@ values.
 
 In `score_pred.csv`, separating patients from controls at the entry visit is
 substantially weaker for people who had only one visit than for people who returned
-for multiple visits (`immune` AUC 0.61 vs 0.90), which fits cross-validation splits
+for multiple visits (`immune` area under the curve, AUC, 0.61 vs 0.90), which fits cross-validation splits
 divided by clinic visit rather than by person. In the external Cornell workbook, the
 `Original Dataset` tab matches JCI Insight's 2023 corrected file on all 1,156
 compounds, but the processed tab read by BioMapAI (`ScaledImpDataZeroDrug&Tobacco`)

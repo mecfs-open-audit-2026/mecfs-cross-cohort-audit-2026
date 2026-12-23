@@ -4,7 +4,9 @@ Paper: Jessica Maya, Elizabeth R. Unger, Jin-Mann S. Lin, and Mangalathu S. Raje
 Public data: `PMC12898610` XML and MDPI supplementary workbook (`Supplementary_Tables_IJMS_Complement.xlsx`, Sheets `S2–S11`, `S13`). Optional external check (`--decodeme-dir`) tests DecodeME summary statistics (15,579 cases / 259,909 controls).  
 Research use only; not clinical advice.
 
-**Verdict:** **Not supported** — outside the known `C5 rs17611` positive control on `C5a`, 0 of 82,314 protein quantitative trait locus (pQTL) tests and 0 of 16 Table 3 variants pass adjustment; Figure 4's `C3` slope (R² = 0.859) arises from same-cohort case-control coupling (0.031 in DecodeME), 0 of 11 complement variants replicate, UK Biobank overlap sits below chance, and Table 4 diagnostic curves are unvalidated in-sample screens.
+**Verdict:** **Not supported** — outside the known `C5 rs17611` positive control on `C5a`, 0 of 82,314 protein quantitative trait locus (pQTL) tests and 0 of 16 Table 3 variants pass adjustment.
+
+Figure 4's `C3` slope (R² = 0.859) arises from same-cohort case-control coupling (0.031 in DecodeME), 0 of 11 complement variants replicate, UK Biobank overlap sits below chance, and Table 4 diagnostic curves are unvalidated in-sample screens.
 
 ## Summary
 
@@ -33,7 +35,7 @@ The known `C5 rs17611` to `C5a` positive control (p = 1.61e-27, plus seven chr9 
 
 ## Reproduce
 
-Default live mode runs cold in about 2 seconds (~186 MiB peak memory), downloading `PMC12898610` XML and the MDPI workbook live. Passing `--decodeme-dir` adds DecodeME replication (~3 seconds, ~554 MiB peak memory). Zero small subgroup counts, minor-homozygote counts, or raw IDs are printed. Full tables are in [DETAILS.md](DETAILS.md).
+Default live mode runs cold in about 2 seconds (~186 MiB peak memory), downloading `PMC12898610` XML and the MDPI workbook live. Passing `--decodeme-dir` adds DecodeME replication (~3 seconds, ~554 MiB peak memory). No small counts or range ends are printed. Full tables are in [DETAILS.md](DETAILS.md).
 
 ```bash
 OMP_NUM_THREADS=1 python maya-2026-ijms-cdc-complement-pqtl/reproduce.py
