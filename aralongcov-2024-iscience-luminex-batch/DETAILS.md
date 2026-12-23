@@ -67,8 +67,9 @@ Key secondary summaries from Section 2:
   in the deposit rather than confounded).
 - **`IL-10` Hodges-Lehmann shift (2,000 stratified bootstrap draws):** crude difference
   2.43 pg/mL (95% CI 2.18 to 2.68) vs pooled within-set difference 0.00 pg/mL (95% CI
-  -0.24 to +0.27; -0.19 to +0.25 in independent re-derivation*). A shift of the published
-  size is excluded, whereas small differences up to about 0.25 pg/mL (80% power around
+  -0.24 to +0.27; -0.19 to +0.25 in independent re-derivation*). A shift near the crude
+  difference in the file (2.4 pg/mL) is excluded, whereas small differences up to about
+  0.25 pg/mL (80% power around
   0.25–0.5 pg/mL pooled, ~1.0 pg/mL in Set 1*) and wide within-set intervals on `TNF-α`,
   `IFN-γ`, `IFN-β`, and `CXCL10` are not.
 - **`IL-8` within sets:** lower in patients in both sets (pooled within-set AUC 0.26,

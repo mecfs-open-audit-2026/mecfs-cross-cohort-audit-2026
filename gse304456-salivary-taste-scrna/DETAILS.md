@@ -8,29 +8,30 @@ totals, or per-group min/max ranges are printed anywhere. Figures marked with an
 (`*`) come from a separate independent re-derivation on `GSE304456` outside
 `reproduce.py`. Research use only; not clinical advice.
 
-## 1. Barcoding Plate-Row Listing, Deposit Cutoff, and Aggregate Depth Unevenness
+## 1. Plate-Row Listing in README, Deposit Cutoff, and Aggregate Depth Unevenness
 
-- **Cell-count scope:** The paper analysed 8,472 cells (3,756 LC-D and 4,716 healthy;
-  7,321 post-QC) and cites no GEO accession. The `GSE304456` deposit contains 23,703
-  barcodes (9,933 LC-D, 13,770 HC; overall median 304 genes/cell) across 19,527 genes.
-  The paper's exact cell filter, 172-gene supplement, and clusters were not reproduced.
+- **Cell-count scope:** The paper reports 8,472 cells (3,756 LC-D and 4,716 healthy),
+  7,321 after quality control, and cites no GEO accession. The `GSE304456` deposit
+  contains 23,703 barcodes (9,933 LC-D, 13,770 HC; overall median 304 genes/cell) across
+  19,527 genes; the paper's cell set, gene list, and clusters were not reproduced.
 - **Exact 100-count deposit cutoff:** Across all 19,527 deposited genes, the smallest
   pooled UMI count is exactly 100, indicating that deposited matrices were cut at 100
   pooled counts (genes without rows in the deposit sit below that cutoff or were removed).
 - **Submitter `GSE304456_feature_README.txt` plate-row listing:** Controls are listed in
-  Rows A–B (6 HC, 0 LC-D) and Long COVID patients in Rows C–D (0 HC, 6 LC-D) of the
-  sample-barcoding plate. Loading samples in group order is an ordinary explanation, and
-  whether plate row affects expression is not shown here.
+  Rows A–B (6 HC, 0 LC-D) and Long COVID patients in Rows C–D (0 HC, 6 LC-D) of the plate
+  named in the deposit's README. Loading samples in group order is an ordinary
+  explanation, and whether plate row affects expression is not shown here.
 - **Control sourcing & taste-testing note:** Controls were cryopreserved cells from
   pre-COVID saliva-bank samples; patients' cells were also frozen at −80 °C, so the
   groups differ in collection period and storage time. The GEO series record states that
   both groups underwent taste testing, whereas Methods describe taste testing only for
   patients (the paper does not say whether control donors were taste-tested).
 - **Aggregate sequencing-depth unevenness:** Sequencing depth is very uneven among
-  controls: a small subset of control libraries accounts for 65.3% of raw control UMIs,
-  79.3%–80.8% at `>= 350` to `>= 400` genes per cell, and 69.7% once upper QC filters are
-  applied (68%–71% across paper-like filters). In paper-like filtered cells, median genes
-  per cell are similar between groups (LC-D / HC ratio 0.96; 0.86 to 1.07*).
+  controls: most control counts (two thirds to four fifths, depending on the filter) come
+  from a minority of control samples (65.3% of raw control UMIs, 79.3%–80.8% at `>= 350`
+  to `>= 400` genes per cell, and 69.7% once upper QC filters are applied; 68%–71% across
+  paper-like filters). In paper-like filtered cells, median genes per cell are similar
+  between groups (LC-D / HC ratio 0.96; 0.86 to 1.07*).
 - **Aggregate donor-level QC comparison (n = 6 vs 6; medians and IQRs only):**
   - Raw cells/donor: LC-D median 1,734.0 (IQR 1,214.8–2,029.0) vs HC 2,023.0
     (IQR 1,507.2–2,404.5); MWU p = 0.310, Welch p = 0.285.
@@ -111,7 +112,7 @@ The paper's own clusters were not rebuilt. In our own k-means clustering:
 
 ### Focal Genes Reported in `PMC13072927` (Cell-Level vs Donor Pseudobulk)
 
-| Gene | Cell-level QC Wilcoxon p | All-barcode donor `log2(CPM+1)` (Welch / MWU p) | `ge400_qc` `limma-voom` log2FC (95% CI) | Independent paper-like log2FC (95% CI)* | Paper printed log2 change |
+| Gene | Cell-level QC Wilcoxon p | All-barcode donor `log2(CPM+1)` (Welch / MWU p) | `ge400_qc` `limma-voom` log2FC (95% CI) | Independent paper-like log2FC (95% CI)* | Implied log2 change (computed from printed %) |
 |---|---:|---|---|---|---|
 | `PATJ` (sole reported up DEG) | 1.38e-06 | +0.059 (0.895 / 0.818) | +0.20 (-0.58 to +0.99) | -0.14 (-0.63 to +0.35) | Up |
 | `TAS1R1` (umami, HGNC:14448) | 0.935 | +0.221 (0.408 / 0.485) | +0.18 (-0.36 to +0.72) | +0.33 (-0.25 to +0.91) | -0.72 |
@@ -125,14 +126,19 @@ The paper's own clusters were not rebuilt. In our own k-means clustering:
 | `ITGA6` | 0.322 | +0.123 (0.190 / 0.132) | +0.09 (-0.12 to +0.31) | — | — |
 | `DSG1` | 0.608 | -0.164 (0.494 / 0.699) | +0.06 (-0.55 to +0.67) | — | — |
 
-All five printed percentage-based reductions (`TAS1R1`, `TAS1R2`, `CD36`, `SNAP25`,
-`GAD1`) lie outside both the `ge400_qc` `limma-voom` intervals and the independent
-paper-like intervals* (and remain outside when leaving out any one donor*). Caution: none
-of ten cell selections reproduced the paper's exact cell list or cell percentages, so
-this compares the deposit with the paper rather than re-running the paper's exact filter;
-only 2–3 of 12 named genes shift in the reported direction per donor, with no clear
-evidence of an opposite shift either (random splits give as large a mean shift 2%–11% of
-the time*).
+The values `-0.72`, `-0.67`, `-0.55`, `-0.63`, and `-0.72` are implied log2 changes
+computed from the paper's printed percentages (not printed directly in the paper). All
+five implied reductions (`TAS1R1`, `TAS1R2`, `CD36`, `SNAP25`, `GAD1`) lie outside both
+the `ge400_qc` `limma-voom` intervals and the independent paper-like intervals* (and
+remain outside when leaving out any one donor*); on detection percentages per person, the
+implied sizes are outside the intervals for all five genes in paper-like cells and inside
+for all five when all barcodes are used*. Caution: none of ten cell selections reproduced
+the paper's exact cell list or cell percentages, so this compares the deposit with the
+paper rather than re-running the paper's exact filter; only 2–3 of 12 named genes shift
+in the reported direction per donor, with no clear evidence of an opposite shift either
+(random splits give as large a mean shift 2%–11% of the time*). Note also that the
+abstract, not the body text, ties `TAS1R1`, `TAS1R2`, and `CD36` to bitter perception;
+the body calls them Type II taste cell markers.
 
 ## 5. Statistical Power Bounds (Analytical t-Test vs Empirical Spike-In Power)
 
@@ -145,11 +151,9 @@ Analytical two-sided t-test bounds for n = 6 vs 6 (df = 10):
 | BH-typical alpha = 1e-4 | 4.32 | 0.2% | 0.4% |
 | Bonferroni (0.05 / 15,618) | 6.31 | 0.0% | 0.0% |
 
-Because between-donor spread of summed counts is modest in `GSE304456`, empirical
-pseudobulk spike-in power* is much higher than the worst-case standardized d = 4.32
-bound implies: at 5% FDR, artificial **two-fold** changes in typical genes were recovered
-in **59%** (paper-like cells) to **92%** (all barcodes) of spike-ins (**94%–100%** for
-three-fold changes), whereas **1.5-fold** changes were usually missed (**7%–32%**).
+In standardised units only very large differences were detectable; a **two-fold** change
+in a typical gene was found in **59–92%** of spike-in trials (**94%–100%** for
+three-fold changes) and a **1.5-fold** change in **7–32%** (one derivation)*.
 
 Unassessed arms (not deposited on GEO or outside this audit): RT-qPCR (including `TLR2`
 and `TLR4`), immunofluorescence staining, flow cytometry, the full 172-gene supplementary

@@ -9,10 +9,11 @@ patients and 85 recovered controls; a later deposit appears to contain direct
 identifiers and was not used).  
 Research use only; not clinical advice.
 
-**Verdict:** Confounded (bead-assay cytokines and the IL-10 classifier) — in the
+**Verdict:** Confounded (IL-10 and the classifiers using it) — in the
 deposited file (`Zenodo 8211331`), `IL-10` and group cannot be separated from two
-differently calibrated sets of quantised cytokine levels; within sets `IL-10` does not
-differ by the published amount, while three non-bead markers keep modest separation.
+sets of quantised cytokine levels (cause not recorded); within sets `IL-10` does not
+differ by near the crude difference in the file (2.4 pg/mL), while three non-bead markers
+keep modest separation.
 
 ## Summary
 
@@ -26,9 +27,9 @@ all 11 deposited cytokines (nine analysed by the paper plus `IFN-α` and `IFN-β
 the paper excluded for low signal-to-noise). Set membership nearly coincides with
 diagnosis (74 of 82 in Set 1 are patients versus 76 of 87 in Set 2 who are controls, odds
 ratio 64), so set membership alone classifies 88.8% of participants — close to the
-published 88.2%. Within either set, `IL-10` does not differ by the published amount (and
-none of the 11 cytokines is higher in patients, while `IL-8` is lower in patients in both
-sets). The three non-bead markers show no clear shift between sets and keep modest
+published 88.2%. Within either set, `IL-10` does not differ by near the crude difference
+in the file (2.4 pg/mL; none of the 11 cytokines is higher in patients, while `IL-8` is
+lower in patients in both sets). The three non-bead markers show no clear shift between sets and keep modest
 separation (AUC 0.76–0.77, dropping to 0.64–0.69 when re-selected inside folds or scored
 within sets).
 
@@ -105,14 +106,14 @@ assay batches, and the three surviving markers are not shown to be free of batch
 
 ## What holds up and limits
 
-`Zenodo 8211331` holds no dates of birth or biobank identifiers. The authors transparently
-disclosed the cross-sectional design, lack of external validation, low Luminex
-signal-to-noise (leading them to exclude `IFN-α` and `IFN-β`), and — as the paper itself
-notes — that almost all marker values sit inside standard clinical reference ranges.
-Because Set 1 contains only 8 recovered controls and Set 2 only 11 Long COVID patients,
-within-set tests have limited statistical power: a difference of the published size is
-excluded for `IL-10`, whereas small differences up to about 0.25 pg/mL (or wide
-intervals on `TNF-α`, `IFN-γ`, `IFN-β`, and `CXCL10`) are not. Age, sex, the paper's
+The authors transparently disclosed the cross-sectional design, lack of external
+validation, low Luminex signal-to-noise (leading them to exclude `IFN-α` and `IFN-β`),
+and — as the paper itself notes — that almost all marker values sit inside standard
+clinical reference ranges. Because Set 1 contains only 8 recovered controls and Set 2
+only 11 Long COVID patients, within-set tests have limited statistical power: a
+difference near the crude difference in the file (2.4 pg/mL) is excluded for `IL-10`,
+whereas small differences up to about 0.25 pg/mL (or wide intervals on `TNF-α`, `IFN-γ`,
+`IFN-β`, and `CXCL10`) are not. Age, sex, the paper's
 supplement, outlier removal, and its 15-marker model were not in `Zenodo 8211331` and
 were not checked here; only laboratory records can confirm how the two quantised sets
 arose. Separately, three printed-table discrepancies in a companion paper (`PMC10645778`,
