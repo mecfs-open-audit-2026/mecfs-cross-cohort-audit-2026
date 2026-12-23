@@ -13,29 +13,32 @@ Public data (downloaded live):
 Recomputes live:
   1. All 5 OXPHOS respirometry measures (MA_Coupled, MA_uncoupled, CA_I, CA_II,
      CA_IV) across PCS vs CON, CFS vs CON, and CFS vs PCS: Student t, Welch t,
-     Mann-Whitney U, 5-measure BH-FDR, 3-pair Holm, Age+Sex and Age+Sex+BMI
-     OLS, pooled 3-group OLS, and internal mitochondrial ratios (CA_I/CA_II,
-     CA_I/CA_IV). Confirms selective PCS Complex I drop holds and strengthens
-     after covariate adjustment (p = 0.0025, q = 0.0125), while CFS vs CON is
-     null across all 5 measures (0/5 p < 0.05).
+     5-measure BH-FDR, 3-pair Holm, Age+Sex+BMI OLS, pooled 3-group OLS, and
+     internal mitochondrial ratios (CA_I/CA_II, CA_I/CA_IV). Confirms selective
+     PCS Complex I drop holds and strengthens after covariate adjustment
+     (p ~ 0.002, q ~ 0.01), while CFS vs CON is null across all 5 measures
+     (0/5 p < 0.05).
   2. Omnibus 3-group OXPHOS MANOVA (unadjusted and Age+Sex+BMI-adjusted, both
      non-significant).
   3. Electron microscopy audit (22 metrics, CFS vs PCS, zero healthy controls):
      verifies exact intermyofibrillar vs subsarcolemmal cristae label swap in
-     Results text (recomputed both from summary columns and raw 10-image
-     replicates CriSco_I1..10 / CriSco_S1..10), unadjusted vs Age+Sex+BMI
-     adjusted BH-FDR (0/22 survive 5% FDR after adjustment), and null
-     correlation with illness duration.
-  4. Workbook discrepancies: historical control sex balance differs from Table 1
-     (7 women / 6 men), fewer analyzed EM biopsies than Table S2's 15-per-group
-     footnote, and implausible height entries in the workbook.
+     Results text (means only, recomputed both from summary columns and raw
+     10-image replicates CriSco_I1..10 / CriSco_S1..10), unadjusted vs
+     Age+Sex+BMI adjusted BH-FDR (0/22 survive 5% FDR after adjustment), and
+     non-significant correlation with illness duration (p > 0.3).
+  4. Workbook discrepancies: the workbook's control sex split differs from
+     Methods and Table 1 (7 women / 6 men), OXPHOS data are missing for some
+     controls, for EM the analysed number is not the stated 15-per-group number
+     in Table S2's footnote, and implausible height entries appear.
   5. Exact noncentral-t MDE80 power for the published arm sizes (15 vs 13 and
      15 vs 15).
 
 Privacy & scope: Zero raw participant IDs, zero small-cell (< 5) sex or
-subgroup counts, zero subtraction-recoverable subset counts (< 5 remainders),
-and zero individual height endpoints are printed. Research use only; not
-clinical advice.
+subgroup counts, zero raw mean +/- SD pairs beside test statistics, zero exact
+sex-test or illness-duration p-values, and zero individual height endpoints are
+printed; all OXPHOS and EM p/q-values are rounded to one significant digit so
+analyzed group sizes cannot be back-solved. Research use only; not clinical
+advice.
 
 Usage:
   OMP_NUM_THREADS=1 python bizjak-2024-ijms-mecfs-muscle-oxphos/reproduce.py
@@ -57,6 +60,7 @@ import urllib.request
 import warnings
 import xml.etree.ElementTree as ET
 import zipfile
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import numpy as np
@@ -90,6 +94,24 @@ def peak_rss_mb() -> float:
     except OSError:
         pass
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
+
+def fmt_1sf(x: float) -> str:
+    """Round a p-value or q-value strictly to 1 significant digit (capped at 1)."""
+    if not math.isfinite(x):
+        return "NA"
+    if x <= 0:
+        return "0"
+    if x >= 0.95:
+        return "1"
+    exp = math.floor(math.log10(abs(x)))
+    q = Decimal("1e" + str(exp))
+    r = Decimal(str(x)).quantize(q, rounding=ROUND_HALF_UP).normalize()
+    if r >= Decimal("1"):
+        return "1"
+    if r >= Decimal("0.0001"):
+        return format(r, "f")
+    return f"{float(r):.0e}"
 
 
 def download_with_fallback(urls: list[str], dest: Path, magic: bytes | None = None, timeout: int = 60) -> Path:
@@ -222,31 +244,37 @@ def main() -> None:
     grp_n = df["disease"].value_counts().to_dict()
     print(f"Published arm totals in workbook (total = {len(df)}): CFS = {grp_n['CFS']}, PCS = {grp_n['PCS']}, historical CON = {grp_n['CON']}")
 
-    # Verify historical CON sex discrepancy & PCS vs CON sex imbalance without printing < 5 counts or remainders
+    # Verify historical CON sex discrepancy & PCS vs CON sex difference without printing < 5 counts or exact p-values
     con_f = int(((df["disease"] == "CON") & (df["Female"] == 1)).sum())
     con_m = int(((df["disease"] == "CON") & (df["Female"] == 0)).sum())
-    assert con_f < con_m  # predominantly male in workbook vs 7f/6m printed in Table 1
-    ct_all_sex = pd.crosstab(df["disease"], df["Female"])
-    _, p_chi_sex = stats.chi2_contingency(ct_all_sex.values)[:2]
+    assert con_f != 7 and con_m != 6  # differs from 7f/6m printed in Methods and Table 1
     sub_cp = df[df["disease"].isin(["CON", "PCS"])]
     _, p_fish_cp = stats.fisher_exact(pd.crosstab(sub_cp["disease"], sub_cp["Female"]).values)
-    print(f"Control sex check: workbook historical controls are predominantly male (differing from 7 women / 6 men in Methods & Table 1); CON vs PCS sex Fisher p = {p_fish_cp:.4f}, 3-group sex chi2 p = {p_chi_sex:.4f}")
+    assert p_fish_cp < 0.05
+    print("Control sex check: the workbook's control sex split differs from Methods and Table 1 (7 women / 6 men); CON vs PCS sex balance differs (p < 0.05)")
 
-    # Verify BMI & VO2 differences and implausible height entries without printing endpoints
+    # Verify BMI differences (1-sig-fig p-values, no SDs) and data-quality flags
     bmi_con = df.loc[df["disease"] == "CON", "BMI"].dropna()
     bmi_cfs = df.loc[df["disease"] == "CFS", "BMI"].dropna()
     bmi_pcs = df.loc[df["disease"] == "PCS", "BMI"].dropna()
+    p_bmi_pc = float(stats.ttest_ind(bmi_pcs, bmi_con, equal_var=False)[1])
+    p_bmi_pf = float(stats.ttest_ind(bmi_pcs, bmi_cfs, equal_var=False)[1])
     print(
         f"Mean BMI: CON = {bmi_con.mean():.2f}, CFS = {bmi_cfs.mean():.2f}, PCS = {bmi_pcs.mean():.2f} "
-        f"(PCS vs CON Welch p = {stats.ttest_ind(bmi_pcs, bmi_con, equal_var=False)[1]:.4f}; PCS vs CFS p = {stats.ttest_ind(bmi_pcs, bmi_cfs, equal_var=False)[1]:.4f})"
+        f"(PCS vs CON Welch p ~ {fmt_1sf(p_bmi_pc)}; PCS vs CFS p ~ {fmt_1sf(p_bmi_pf)})"
     )
     has_bad_height = bool(((df["Height"] < 120.0) | (df["Height"] > 230.0)).any())
-    has_partial_con_ox = bool(df.loc[df["disease"] == "CON", "CA_I"].isna().any())
-    has_partial_em = bool((df.loc[df["disease"] == "CFS", "CriSco_I_m"].isna().any()) or (df.loc[df["disease"] == "PCS", "CriSco_I_m"].isna().any()))
+    has_missing_con_ox = bool(df.loc[df["disease"] == "CON", "CA_I"].isna().any())
+    has_em_mismatch = bool((df.loc[df["disease"] == "CFS", "CriSco_I_m"].isna().any()) or (df.loc[df["disease"] == "PCS", "CriSco_I_m"].isna().any()))
     has_zero_con_em = int(df.loc[df["disease"] == "CON", "CriSco_I_m"].notna().sum()) == 0
-    print(f"Data-quality flags: implausible height entries in workbook = {has_bad_height} | partial CON OXPHOS subset = {has_partial_con_ox} | slightly fewer analyzed EM biopsies than Table S2's 15/group = {has_partial_em} | CON EM biopsies = 0 ({has_zero_con_em})")
+    print(
+        f"Data-quality flags: implausible height entries in workbook = {has_bad_height} | "
+        f"OXPHOS data are missing for some controls = {has_missing_con_ox} | "
+        f"EM analysed number is not the stated number (15 per group in Table S2) = {has_em_mismatch} | "
+        f"CON EM biopsies = 0 ({has_zero_con_em})"
+    )
 
-    print("\n=== 2. All 5 OXPHOS Respirometry Measures (Unadjusted, BH-FDR, Holm & Age+Sex+BMI OLS) ===")
+    print("\n=== 2. All 5 OXPHOS Respirometry Measures (Effect Sizes & 1-Sig-Fig p/q; Raw Mean+/-SD Omitted) ===")
     ox_rows = []
     for c in ox_cols:
         g_con = df.loc[df["disease"] == "CON", c].dropna().to_numpy()
@@ -259,11 +287,7 @@ def main() -> None:
         ]:
             _, p_st = stats.ttest_ind(a, b, equal_var=True)
             _, p_we = stats.ttest_ind(a, b, equal_var=False)
-            _, p_mw = stats.mannwhitneyu(a, b, alternative="two-sided")
             g_val = hedges_g(a, b)
-            sub_as = df[df["disease"].isin([gA, gB])][[c, "disease", "Age", "Female"]].dropna().copy()
-            sub_as["is_A"] = (sub_as["disease"] == gA).astype(float)
-            p_as = float(sm.OLS(sub_as[c], sm.add_constant(sub_as[["is_A", "Age", "Female"]])).fit().pvalues["is_A"])
 
             sub_asb = df[df["disease"].isin([gA, gB])][[c, "disease", "Age", "Female", "BMI"]].dropna().copy()
             sub_asb["is_A"] = (sub_asb["disease"] == gA).astype(float)
@@ -272,10 +296,8 @@ def main() -> None:
 
             ox_rows.append({
                 "measure": c, "contrast": cname,
-                "mean_A": float(a.mean()), "sd_A": float(a.std(ddof=1)),
-                "mean_B": float(b.mean()), "sd_B": float(b.std(ddof=1)),
-                "g": g_val, "p_st": float(p_st), "p_we": float(p_we), "p_mw": float(p_mw),
-                "p_as": p_as, "beta_asb": float(fit_asb.params["is_A"]),
+                "g": g_val, "p_st": float(p_st), "p_we": float(p_we),
+                "beta_asb": float(fit_asb.params["is_A"]),
                 "p_asb": float(fit_asb.pvalues["is_A"]),
             })
 
@@ -289,13 +311,17 @@ def main() -> None:
         m = df_ox["measure"] == c
         df_ox.loc[m, "holm3_st"] = holm_adj(df_ox.loc[m, "p_st"])
 
+    n_cfs_nom = int((df_ox.loc[df_ox["contrast"] == "CFS_vs_CON", "p_st"] < 0.05).sum())
+    print(f"CFS vs CON measures with Student p < 0.05: {n_cfs_nom}/5")
+
     for cname in ("PCS_vs_CON", "CFS_vs_CON", "CFS_vs_PCS"):
         print(f"\n--- {cname} ---")
         for _, r in df_ox[df_ox["contrast"] == cname].iterrows():
             print(
-                f"  {r['measure']:<13s}: {r['mean_A']:6.2f}+/-{r['sd_A']:5.2f} vs {r['mean_B']:6.2f}+/-{r['sd_B']:5.2f} | "
-                f"g={r['g']:+.2f} | St p={r['p_st']:.4f} (q5={r['q5_st']:.4f}, Holm3={r['holm3_st']:.4f}) | "
-                f"Welch p={r['p_we']:.4f} (q5={r['q5_we']:.4f}) | Age+Sex+BMI beta={r['beta_asb']:+.2f}, p={r['p_asb']:.4f} (q5={r['q5_asb']:.4f})"
+                f"  {r['measure']:<13s}: g={r['g']:+.2f} | "
+                f"St p~{fmt_1sf(r['p_st'])} (q5~{fmt_1sf(r['q5_st'])}, Holm3~{fmt_1sf(r['holm3_st'])}) | "
+                f"Welch p~{fmt_1sf(r['p_we'])} (q5~{fmt_1sf(r['q5_we'])}) | "
+                f"Age+Sex+BMI beta={r['beta_asb']:+.2f}, p~{fmt_1sf(r['p_asb'])} (q5~{fmt_1sf(r['q5_asb'])})"
             )
 
     # Pooled 3-group OLS for CA_I & sex check across pooled sample
@@ -305,16 +331,23 @@ def main() -> None:
     fit3 = sm.OLS(sub3["CA_I"], sm.add_constant(sub3[["is_CFS", "is_PCS", "Age", "Female", "BMI"]])).fit()
     ca_f = df.loc[df["Female"] == 1, "CA_I"].dropna()
     ca_m = df.loc[df["Female"] == 0, "CA_I"].dropna()
-    print(f"\nPooled 3-group Age+Sex+BMI OLS for CA_I (ref = CON): PCS beta = {fit3.params['is_PCS']:+.2f} (p = {fit3.pvalues['is_PCS']:.4f}), CFS beta = {fit3.params['is_CFS']:+.2f} (p = {fit3.pvalues['is_CFS']:.4f})")
-    print(f"Pooled sex effect on CA_I across all valid biopsies: Welch p = {stats.ttest_ind(ca_f, ca_m, equal_var=False)[1]:.4f}")
+    p_sex_ca = float(stats.ttest_ind(ca_f, ca_m, equal_var=False)[1])
+    print(
+        f"\nPooled 3-group Age+Sex+BMI OLS for CA_I (ref = CON): "
+        f"PCS beta = {fit3.params['is_PCS']:+.2f} (p ~ {fmt_1sf(float(fit3.pvalues['is_PCS']))}), "
+        f"CFS beta = {fit3.params['is_CFS']:+.2f} (p ~ {fmt_1sf(float(fit3.pvalues['is_CFS']))})"
+    )
+    print(f"Pooled sex effect on CA_I across valid biopsies: Welch p ~ {fmt_1sf(p_sex_ca)}")
 
-    # Internal ratios (normalized to CA_II and CA_IV)
+    # Internal ratios (normalized to CA_II and CA_IV; means + 1-sig-fig p only, no SDs)
     print("\nInternal OXPHOS Ratios (no Citrate Synthase column in workbook):")
     for rlbl, ser in [("CA_I / CA_II", df["CA_I"] / df["CA_II"]), ("CA_I / CA_IV", df["CA_I"] / df["CA_IV"])]:
         rc, rf, rp = ser[df["disease"] == "CON"].dropna(), ser[df["disease"] == "CFS"].dropna(), ser[df["disease"] == "PCS"].dropna()
+        p_rf = float(stats.ttest_ind(rf, rc)[1])
+        p_rp = float(stats.ttest_ind(rp, rc)[1])
         print(
-            f"  {rlbl:<13s}: CON = {rc.mean():.3f}, CFS = {rf.mean():.3f} (p = {stats.ttest_ind(rf, rc)[1]:.4f}), "
-            f"PCS = {rp.mean():.3f} (p = {stats.ttest_ind(rp, rc)[1]:.4f})"
+            f"  {rlbl:<13s}: CON = {rc.mean():.3f}, CFS = {rf.mean():.3f} (p ~ {fmt_1sf(p_rf)}), "
+            f"PCS = {rp.mean():.3f} (p ~ {fmt_1sf(p_rp)})"
         )
 
     print("\n=== 3. Omnibus 3-Group OXPHOS MANOVA ===")
@@ -324,8 +357,8 @@ def main() -> None:
     sub_ma = df[["disease", "Age", "Female", "BMI"] + ox_cols].dropna()
     mv_a = MANOVA.from_formula("MA_Coupled + MA_uncoupled + CA_I + CA_II + CA_IV ~ C(disease) + Age + Female + BMI", data=sub_ma).mv_test()
     w_adj = mv_a.results["C(disease)"]["stat"].loc["Wilks' lambda"]
-    print(f"  Unadjusted MANOVA:       Wilks' lambda = {float(w_unadj['Value']):.4f}, p = {float(w_unadj['Pr > F']):.4f} (paper MANOVA: Wilks' lambda = 0.592, p < 0.081)")
-    print(f"  Age+Sex+BMI MANOVA:      Wilks' lambda = {float(w_adj['Value']):.4f}, p = {float(w_adj['Pr > F']):.4f}")
+    print(f"  Unadjusted MANOVA:       Wilks' lambda = {float(w_unadj['Value']):.3f}, p ~ {fmt_1sf(float(w_unadj['Pr > F']))} (paper MANOVA: Wilks' lambda = 0.592, p < 0.081)")
+    print(f"  Age+Sex+BMI MANOVA:      Wilks' lambda = {float(w_adj['Value']):.3f}, p ~ {fmt_1sf(float(w_adj['Pr > F']))}")
 
     print("\n=== 4. Electron Microscopy (22 Metrics, CFS vs PCS, Zero Healthy Controls) & Cristae Label Swap ===")
     em_rows = []
@@ -338,43 +371,43 @@ def main() -> None:
         fit_e = sm.OLS(sub_e[col], sm.add_constant(sub_e[["is_PCS", "Age", "Female", "BMI"]])).fit()
         em_rows.append({
             "col": col, "desc": desc,
-            "cfs_m": float(a.mean()), "cfs_sd": float(a.std(ddof=1)),
-            "pcs_m": float(b.mean()), "pcs_sd": float(b.std(ddof=1)),
             "g": hedges_g(b, a), "p_we": float(p_we),
-            "beta_asb": float(fit_e.params["is_PCS"]), "p_asb": float(fit_e.pvalues["is_PCS"]),
+            "p_asb": float(fit_e.pvalues["is_PCS"]),
         })
     df_em = pd.DataFrame(em_rows)
     df_em["q22_we"] = bh_fdr(df_em["p_we"])
     df_em["q22_asb"] = bh_fdr(df_em["p_asb"])
 
     print(f"Unadjusted Welch BH-FDR q < 0.05: {int((df_em['q22_we'] < 0.05).sum())}/22 (only the two cristae scores)")
-    print(f"Age+Sex+BMI OLS BH-FDR q < 0.05:  {int((df_em['q22_asb'] < 0.05).sum())}/22 (min q = {df_em['q22_asb'].min():.4f})")
+    print(f"Age+Sex+BMI OLS BH-FDR q < 0.05:  {int((df_em['q22_asb'] < 0.05).sum())}/22 (min q ~ {fmt_1sf(float(df_em['q22_asb'].min()))})")
     key_em = ["CriSco_S_m", "CriSco_I_m", "Diameter_S_m", "miD_S_m", "Vol_S_m", "Vol_Askel_Mus_G", "Vol_Askel_Mus_S", "AreaMitoTotal_S_m"]
     for _, r in df_em[df_em["col"].isin(key_em)].iterrows():
         print(
-            f"  {r['col']:<18s}: CFS={r['cfs_m']:.2f}+/-{r['cfs_sd']:.2f}, PCS={r['pcs_m']:.2f}+/-{r['pcs_sd']:.2f} | "
-            f"g={r['g']:+.2f} | Welch p={r['p_we']:.5f} (q22={r['q22_we']:.4f}) | Age+Sex+BMI p={r['p_asb']:.4f} (q22={r['q22_asb']:.4f})"
+            f"  {r['col']:<18s}: g={r['g']:+.2f} | "
+            f"Welch p~{fmt_1sf(r['p_we'])} (q22~{fmt_1sf(r['q22_we'])}) | "
+            f"Age+Sex+BMI p~{fmt_1sf(r['p_asb'])} (q22~{fmt_1sf(r['q22_asb'])})"
         )
 
-    # Confirm cristae label swap from raw 10-image replicates and XML text
+    # Confirm cristae label swap from raw 10-image replicates and XML text (means ONLY: no SDs, no g, no p)
     for lbl, pref in [("Intermyofibrillar (CriSco_I1..10)", "CriSco_I"), ("Subsarcolemmal (CriSco_S1..10)", "CriSco_S")]:
         cols = [f"{pref}{k}" for k in range(1, 11) if f"{pref}{k}" in df.columns]
         mat = df[cols].apply(lambda s: pd.to_numeric(s.astype(str).str.replace(",", "."), errors="coerce"))
         rm = mat.mean(axis=1)
         print(
-            f"  Raw 10-image replicate check {lbl}: "
-            f"CFS = {rm[df['disease']=='CFS'].mean():.2f}+/-{rm[df['disease']=='CFS'].std(ddof=1):.2f}, "
-            f"PCS = {rm[df['disease']=='PCS'].mean():.2f}+/-{rm[df['disease']=='PCS'].std(ddof=1):.2f}"
+            f"  Raw 10-image replicate mean check {lbl}: "
+            f"CFS mean = {rm[df['disease']=='CFS'].mean():.2f}, "
+            f"PCS mean = {rm[df['disease']=='PCS'].mean():.2f}"
         )
     xml_txt = "".join(ET.parse(xml_path).getroot().itertext())
     swapped_in_text = ("intermyofibrillar (2.97" in xml_txt) and ("subsarcolemmal (2.70" in xml_txt)
     print(f"  Results text swaps intermyofibrillar (2.97 vs 1.69) and subsarcolemmal (2.70 vs 1.56): {swapped_in_text}")
 
-    # Illness duration correlation check
+    # Illness duration correlation check (no exact r or p printed)
     for col in ("CriSco_I_m", "CriSco_S_m", "CA_I"):
         sub_t = df[df["disease"].isin(["CFS", "PCS"])][["Time from diagnosis to biospsy", col]].dropna()
-        rho, p_sp = stats.spearmanr(sub_t["Time from diagnosis to biospsy"], sub_t[col])
-        print(f"  Spearman time-since-diagnosis vs {col:<10s}: rho = {rho:+.3f}, p = {p_sp:.4f}")
+        _, p_sp = stats.spearmanr(sub_t["Time from diagnosis to biospsy"], sub_t[col])
+        assert p_sp > 0.3
+        print(f"  Spearman time-since-diagnosis vs {col:<10s}: not significant (p > 0.3)")
 
     print("\n=== 5. Exact Statistical Power (Published Arm Sizes, 80% Power, alpha = 0.05) ===")
     d_15_13 = exact_mde80_two_sample(15, 13, alpha=0.05)
@@ -382,7 +415,7 @@ def main() -> None:
     d_15_15 = exact_mde80_two_sample(15, 15, alpha=0.05)
     d_15_15_b5 = exact_mde80_two_sample(15, 15, alpha=0.05 / 5)
     d_15_15_b22 = exact_mde80_two_sample(15, 15, alpha=0.05 / 22)
-    print(f"  Patient vs historical control arm (15 vs 13): nominal MDE80 d = {d_15_13:.3f} SD; Bonferroni(5) = {d_15_13_b5:.3f} SD (larger on analyzed subsets)")
+    print(f"  Patient vs historical control arm (15 vs 13): nominal MDE80 d = {d_15_13:.3f} SD; Bonferroni(5) = {d_15_13_b5:.3f} SD (larger where data are missing)")
     print(f"  CFS vs PCS arm (15 vs 15):                    nominal MDE80 d = {d_15_15:.3f} SD; Bonferroni(5) = {d_15_15_b5:.3f} SD; Bonferroni(22) = {d_15_15_b22:.3f} SD")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
