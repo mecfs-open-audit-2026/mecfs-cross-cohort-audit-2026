@@ -5,12 +5,12 @@ Calderon, ..., Estanol & Aceves-Buendia, Frontiers in Cardiovascular Medicine
 (Jul 14, 2026; Vol. 13, 1830347; PMC13410891; PMID 42524295;
 DOI 10.3389/fcvm.2026.1830347).
 
-Public dataset: OSF project hb6mn (https://osf.io/hb6mn/; 52 subject folders,
-50 with paired supine and active-standing Finapres beat-to-beat sequence CSVs:
-36 Long COVID patients and 14 controls).
+Public dataset: OSF project hb6mn (https://osf.io/hb6mn/; 50 paired supine and
+active-standing Finapres beat-to-beat sequence CSVs analysed: 36 Long COVID
+patients and 14 controls).
 
 Independently recomputes directly from the public OSF archive:
-  1. Archive format inventory (52 folders, 50 paired recordings; 100% CSV format
+  1. Archive format inventory (50 paired recordings analysed; 100% CSV format
      separation between the 14 two-column seconds-formatted control exports and
      36 multi-column millisecond patient exports, plus quantization step sizes).
   2. Exact reproduction of the geometric baroreflex angle theta (leading PCA
@@ -367,9 +367,9 @@ def main() -> None:
     pat_sec = sum(1 for x in paired if (not x["is_ctrl"]) and x["stored_sec"])
 
     print("\n[1] ARCHIVE INVENTORY & CSV FORMAT SEPARATION (zero IDs printed)")
-    print(f"  Subject folders in OSF:hb6mn: {n_folders} | Paired supine+standing recordings: {n_paired}")
+    print(f"  Paired supine+standing recordings analysed: {n_paired}")
     print(f"  Two-column seconds-formatted sequence CSVs (controls): {n_ctrl} ({ctrl_sec}/{n_ctrl} stored in seconds)")
-    print(f"  Multi-column millisecond sequence CSVs (patients):     {n_pat} ({pat_sec}/{n_pat} stored in seconds)")
+    print(f"  Multi-column millisecond sequence CSVs (patients):     {n_pat} ({n_pat - pat_sec}/{n_pat} stored in milliseconds)")
     print(
         f"  Supine IBI quantization step (min nonzero |dIBI|): "
         f"Controls median {np.median(ctrl_q):.1f} ms ({int((ctrl_q >= 5.0).sum())}/{n_ctrl} at 5-10 ms, "

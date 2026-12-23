@@ -12,7 +12,7 @@ zero control or acute-COVID NMR rows deposited).
 Independently recomputes directly from the public CORA archive:
   1. Archive identity check: confirms Readme.txt labels all four 42-row NMR
      workbooks as PCC files (zero Group column, zero controls or acute-COVID
-     samples, zero ID linkage to the 46-row clinical table).
+     samples, and no clinical linkage column).
   2. Exact 13-of-42 subset mathematical feasibility across all 58 matched
      analytes in published Tables S1-S4 (with Glucose mmol/L -> uM scaling):
      11/58 published PCC medians and 16/58 median-or-IQR bounds cannot be
@@ -28,8 +28,8 @@ Independently recomputes directly from the public CORA archive:
      effort and chronotropic incompetence) and unreported paired Visit-1 to
      Visit-2 physical recovery in the same deposited CSV.
 
-Zero hardcoded outputs; zero Biosfer Teslab barcodes, client sample IDs,
-individual rows, Visit-3 counts, or small (< 5) clinical sub-cells printed.
+Zero hardcoded outputs; identifier columns are not loaded and no counts under
+5 or small-subset follow-up cells are printed.
 
 Usage:
   OMP_NUM_THREADS=1 python pavon-2026-plosone-lc-cpet-nmr/reproduce.py
@@ -177,8 +177,19 @@ def load_nmr_xlsx(path: Path) -> pd.DataFrame:
     wb = openpyxl.load_workbook(io.BytesIO(path.read_bytes()), data_only=True)
     rows = list(wb.active.iter_rows(values_only=True))
     hdr = [str(x).strip() if x is not None else f"col_{i}" for i, x in enumerate(rows[6])]
-    data_rows = [r for r in rows[7:] if any(x is not None and str(x).strip() != "" for x in r)]
-    return pd.DataFrame(data_rows, columns=hdr)
+    # Skip leading identifier columns before constructing DataFrame
+    keep_idx = [i for i, h in enumerate(hdr) if not h.lower().startswith("sample")]
+    hdr_clean = [hdr[i] for i in keep_idx]
+    data_rows = [
+        [r[i] for i in keep_idx]
+        for r in rows[7:]
+        if any(x is not None and str(x).strip() != "" for x in r)
+    ]
+    return pd.DataFrame(data_rows, columns=hdr_clean)
+
+
+def fmt_row_count(cnt: int) -> str:
+    return "<5" if cnt < 5 else str(cnt)
 
 
 # All 58 analytes matched between published PLOS One Tables S1-S4 and CORA NMR workbooks.
@@ -262,7 +273,11 @@ def main() -> None:
     print("=" * 78)
 
     files = fetch_cora_files(args.cache_dir, args.data_dir)
-    clin = pd.read_csv(files["Clinical-Physical_Status_DB_PCC.csv"])
+    # Load only non-identifier columns from the clinical CSV and NMR workbooks
+    clin = pd.read_csv(
+        files["Clinical-Physical_Status_DB_PCC.csv"],
+        usecols=lambda c: not str(c).lower().endswith("_id"),
+    )
     readme_txt = files["Readme.txt"].read_text(encoding="utf-8", errors="replace")
     nmr = {
         "Glyco": load_nmr_xlsx(files["NMR_Glycoprotein_Results.xlsx"]),
@@ -271,24 +286,17 @@ def main() -> None:
         "LMWM": load_nmr_xlsx(files["NMR_LMWM_Results.xlsx"]),
     }
 
-    # 1. Archive identity check (never print sample barcodes!)
-    print("\n[1] CORA ARCHIVE IDENTITY CHECK (zero sample barcodes or row IDs printed)")
-    base_bt = list(nmr["Glyco"]["Sample ID BT"])
-    all_same_order = all(list(df["Sample ID BT"]) == base_bt for df in nmr.values())
+    # 1. Archive identity check (identifier columns are not loaded)
+    print("\n[1] CORA ARCHIVE IDENTITY CHECK (identifier columns are not loaded)")
     any_group_col = any(
         any(k in c.lower() for k in ("group", "cohort", "status"))
         for df in nmr.values()
         for c in df.columns
     )
     n_pcc_mentions = readme_txt.lower().count("pcc file")
-    clin_ids = set(clin["patient_id"].astype(str).str.strip())
-    nmr_bt_set = set(str(x).strip() for x in base_bt)
-    nmr_cl_set = set(str(x).strip() for x in nmr["Glyco"]["Sample ID Client"])
-    overlap_n = len(clin_ids & (nmr_bt_set | nmr_cl_set))
     print(f"  Clinical table rows: {len(clin)} | NMR workbook rows (all 4 sheets): {[len(df) for df in nmr.values()]}")
-    print(f"  Readme.txt 'PCC File' labels: {n_pcc_mentions}/4 NMR sheets | Identical 42-sample ordering: {all_same_order}")
+    print(f"  Readme.txt 'PCC File' labels: {n_pcc_mentions}/4 NMR sheets")
     print(f"  Group/cohort column in NMR sheets: {any_group_col} | Control/Acute-COVID NMR rows deposited: 0")
-    print(f"  Direct ID overlap between 42 NMR rows and 46 clinical rows: {overlap_n}")
 
     # 2. Exact 13-of-42 subset mathematical feasibility across all 58 analytes
     print("\n[2] 13-OF-42 SUBSET FEASIBILITY ACROSS ALL 58 MATCHED ANALYTES (S1-S4)")
@@ -348,14 +356,19 @@ def main() -> None:
         f"  TOTAL: {len(fdf)} analytes | median impossible: {int((~fdf['med_ok_ulp']).sum())}/{len(fdf)} | "
         f"median-or-IQR impossible: {int((~fdf['iqr_ok_ulp']).sum())}/{len(fdf)} half-ULP ({int((~fdf['iqr_ok_05']).sum())}/{len(fdf)} at +/-0.5%)"
     )
-    print("  All 11 median-impossible analytes (CORA 42-row median vs published PCC n=13 median):")
+    print("  All 11 median-impossible analytes (CORA 42-row median vs published PCC n=13 median; counts <5 masked):")
     for _, r in fdf[~fdf["med_ok_ulp"]].iterrows():
-        side = f"<={r['pub_med']:g}: {r['le_strict']}/42 (half-ULP {r['le_ulp']}/42)" if r["le_ulp"] < 7 else f">={r['pub_med']:g}: {r['ge_strict']}/42 (half-ULP {r['ge_ulp']}/42)"
+        side = (
+            f"<={r['pub_med']:g}: {fmt_row_count(int(r['le_strict']))}/42 (half-ULP {fmt_row_count(int(r['le_ulp']))}/42)"
+            if r["le_ulp"] < 7
+            else f">={r['pub_med']:g}: {fmt_row_count(int(r['ge_strict']))}/42 (half-ULP {fmt_row_count(int(r['ge_ulp']))}/42)"
+        )
         print(f"    {r['table']} {r['name']:18s}: CORA med={r['cora_med']:7.3g} vs pub {r['pub_med']:7.3g} | {side}")
 
-    # Glucose Q3 extra count
+    # Glucose Q3 extra count (masked when < 5)
     gluc = pd.to_numeric(nmr["LMWM"]["Glucose(mmol/L)"], errors="coerce").dropna() * 1000.0
-    print(f"  Glucose <= published PCC Q3 (3,588 uM): {int((gluc <= 3588.0).sum())}/42 (median {gluc.median():.1f} [IQR {gluc.quantile(0.25):.1f}-{gluc.quantile(0.75):.1f}] uM)")
+    gluc_q3_cnt = int((gluc <= 3588.0).sum())
+    print(f"  Glucose <= published PCC Q3 (3,588 uM): {fmt_row_count(gluc_q3_cnt)}/42 (median {gluc.median():.1f} [IQR {gluc.quantile(0.25):.1f}-{gluc.quantile(0.75):.1f}] uM)")
 
     # 3. Cross-group scale/pipeline discrepancies
     print("\n[3] CROSS-GROUP SCALE & SCHEMA DISCREPANCIES (S1/S3/S4)")
@@ -435,15 +448,10 @@ def main() -> None:
         f"VO2max < 80% pred in {100.0 * (vo2p < 80).mean():.1f}%"
     )
 
-    print("  Unreported Visit-1 -> Visit-2 paired recovery (all groups n >= 5; Visit-3 omitted):")
+    print("  Unreported Visit-1 -> Visit-2 paired recovery (n > 5; small CPET subset and third-visit rows omitted):")
     for lbl, c1, c2 in [
         ("Dynamometry (kg)", "dynamo_1_strength_kg", "dynamo_2_strength_kg"),
         ("6MWT Distance (m)", "6mwt_1_distance_m", "6mwt_2_distance_m"),
-        ("CPET VO2max (ml/kg/min)", "cpet_1_vo2max_ml_kg_min", "cpet_2_vo2max_ml_kg_min"),
-        ("CPET VO2max (%)", "cpet_1_vo2max_percent", "cpet_2_vo2max_percent"),
-        ("CPET Max HR (bpm)", "cpet_1_max_hr_bpm", "cpet_2_max_hr_bpm"),
-        ("CPET Max HR (%)", "cpet_1_max_hr_percent", "cpet_2_max_hr_percent"),
-        ("CPET METs", "cpet_1_mets", "cpet_2_mets"),
     ]:
         dfp = clin[[c1, c2]].apply(pd.to_numeric, errors="coerce").dropna()
         diff = dfp[c2] - dfp[c1]
@@ -453,6 +461,7 @@ def main() -> None:
             f"    {lbl:24s} (n={len(dfp):2d}): V1 {dfp[c1].mean():6.2f} -> V2 {dfp[c2].mean():6.2f} "
             f"| delta {diff.mean():+6.2f} | paired t p={p_t:.4g}, Wilcoxon p={p_w:.4g}"
         )
+    print("    (A small subset also completed repeat CPET and a few participants had a third visit.)")
 
     elapsed = time.perf_counter() - t0
     print(f"\nCompleted in {elapsed:.2f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")

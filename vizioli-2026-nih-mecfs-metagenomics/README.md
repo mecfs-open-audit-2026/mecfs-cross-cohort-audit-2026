@@ -28,7 +28,7 @@ Two script details further distort biological interpretation. Line 153 labels an
 
 ## What holds up and limits
 
-The authors deserve credit for releasing raw count tables, saved outputs, and full R scripts on Zenodo, clearly framing the paper as exploratory, acknowledging small sample size (within-group 80% power covers correlations above ~0.63–0.67, leaving modest associations open), and disclosing that five healthy volunteers reported current or former smoking versus zero patients (p = 0.07). Because `public_metadata.csv` does not include smoking status, smoking-adjusted sensitivity checks cannot be run publicly. Case–control differences in `Chao1`, Bray-Curtis composition, KEGG pathways, and top species reproduce cleanly.
+The authors deserve credit for releasing raw count tables, saved outputs, and full R scripts on Zenodo, clearly framing the paper as exploratory, acknowledging small sample size (within-group 80% power covers correlations above ~0.63–0.67, leaving modest associations open), and disclosing a smoking-history difference between the groups (p = 0.07). Because `public_metadata.csv` does not include smoking status, smoking-adjusted sensitivity checks cannot be run publicly. Case–control differences in `Chao1`, Bray-Curtis composition, KEGG pathways, and top species reproduce cleanly.
 
 ## Questions for the authors
 
