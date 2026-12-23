@@ -13,22 +13,23 @@ Independently recomputes directly from the public OSF archive:
   1. Archive format inventory (50 paired recordings analysed; 100% CSV format
      separation between the 14 two-column seconds-formatted control exports and
      36 multi-column millisecond patient exports, plus quantization step sizes).
-  2. Exact reproduction of the geometric baroreflex angle theta (leading PCA
+  2. Reproduction of the geometric baroreflex angle theta (leading PCA
      eigenvector / 95% confidence ellipse major-axis angle on (dSBP, dIBI/10),
-     algebraically identical to conic cot(2*theta) = (A* - C*) / B*) and close
-     reproduction of published Table 1 subgroup means and HRV correlations.
-  3. Zero-covariance spread-ratio theorem: gamma = SD(dIBI) / (10 * SD(dSBP))
-     reproduces theta (Spearman rho = 0.958 supine, 0.968 standing), matches
-     50/50 supine < 40 deg and < 45 deg classifications, and achieves higher
-     standing AUROC (0.921) than theta itself (0.901).
+     algebraically identical to conic cot(2*theta) = (A* - C*) / B* when
+     Cov > 0) and Table 1 subgroup means and HRV correlations.
+  3. Zero-covariance spread-ratio check: gamma = SD(dIBI) / (10 * SD(dSBP))
+     tracks theta (Spearman rho = 0.958 supine, 0.968 standing), matches
+     50/50 supine < 40 deg and < 45 deg classifications, and gives standing
+     AUROC 0.921 vs theta 0.901.
   4. Beat-to-beat decoupling stress tests (half-window circular shift, 50
-     random circular shifts >= 30 beats, and 50 beat shuffles) comparing theta
-     against true coupling metrics (OLS regression BRS, lag-0 r(dSBP, dIBI),
-     Baroreflex Effectiveness Index) and un-normalized Sequence BRS slope.
-  5. Unimodal log(gamma) vs bimodal theta phase-transition check in the 36
-     paired patients (Shapiro-Wilk tests + 10,000-draw unimodal simulation).
-  6. Raw unshifted beat-to-beat coupling comparison, genuine resting HR / HRV /
-     BRS differences in the deposited files, and two-sample MDE80 power.
+     random circular shifts >= 30 beats, and 50 beat shuffles) reporting both
+     folded [0, 90] deg and unfolded (-45, 135] deg theta alongside
+     covariance-based measures (OLS regression BRS, lag-0 r(dSBP, dIBI),
+     Baroreflex Effectiveness Index) and Sequence BRS slope.
+  5. Distribution check for log(gamma) and theta in the 36 paired patients
+     (Shapiro-Wilk tests + 10,000-draw unimodal log-normal simulation).
+  6. Unshifted beat-to-beat correlation, raw resting HR / HRV / BRS
+     differences in the deposited files, and two-sample MDE80 power.
 
 Zero hardcoded outputs; zero folder IDs, filenames, individual rows, or small
 (< 5) clinical subgroup counts printed.
@@ -149,8 +150,8 @@ def parse_sequence_csv(raw_bytes: bytes) -> tuple[np.ndarray, np.ndarray, str, b
     return sbp_arr, ibi_arr, schema, stored_in_sec, q_step
 
 
-def theta_pca_cov(dx: np.ndarray, dy: np.ndarray, k: float = 10.0) -> tuple[float, float, float, float, float]:
-    """Leading PCA eigenvector / 95% confidence ellipse major-axis angle in [0, 90] deg."""
+def theta_pca_cov(dx: np.ndarray, dy: np.ndarray, k: float = 10.0) -> tuple[float, float, float, float, float, float]:
+    """Leading PCA eigenvector angle: folded [0, 90] deg and unfolded (-45, 135] deg."""
     ys = dy / k
     cov = np.cov(dx, ys, ddof=1)
     vx, vy, cxy = float(cov[0, 0]), float(cov[1, 1]), float(cov[0, 1])
@@ -158,8 +159,9 @@ def theta_pca_cov(dx: np.ndarray, dy: np.ndarray, k: float = 10.0) -> tuple[floa
     v_maj = vecs[:, int(np.argmax(vals))]
     ang = float(np.degrees(np.arctan2(v_maj[1], v_maj[0]))) % 180.0
     ang_abs90 = ang if ang <= 90.0 else 180.0 - ang
+    ang_unfolded = ang if ang <= 135.0 else ang - 180.0
     ratio = abs(2.0 * cxy) / abs(vy - vx) if abs(vy - vx) > 1e-12 else float("inf")
-    return ang_abs90, ratio, vx, vy, cxy
+    return ang_abs90, ang_unfolded, ratio, vx, vy, cxy
 
 
 def theta_conic_arccot(dx: np.ndarray, dy: np.ndarray, k: float = 10.0) -> float:
@@ -282,8 +284,8 @@ def eval_pair_metrics(pair_list: list[tuple[bool, np.ndarray, np.ndarray, np.nda
     for is_ctrl, ss, is_, so, io_ in pair_list:
         dxs, dys = np.diff(ss), np.diff(is_)
         dxo, dyo = np.diff(so), np.diff(io_)
-        ths, rats, _, _, cxys = theta_pca_cov(dxs, dys, 10.0)
-        tho, rato, _, _, cxyo = theta_pca_cov(dxo, dyo, 10.0)
+        ths, thus, rats, _, _, cxys = theta_pca_cov(dxs, dys, 10.0)
+        tho, thuo, rato, _, _, cxyo = theta_pca_cov(dxo, dyo, 10.0)
         cots = theta_conic_arccot(dxs, dys, 10.0)
         coto = theta_conic_arccot(dxo, dyo, 10.0)
         gam_s = float((np.std(dys, ddof=1) / 10.0) / np.std(dxs, ddof=1))
@@ -317,6 +319,8 @@ def eval_pair_metrics(pair_list: list[tuple[bool, np.ndarray, np.ndarray, np.nda
                 "sd21_o": sd21_o,
                 "th_s": ths,
                 "th_o": tho,
+                "thu_s": thus,
+                "thu_o": thuo,
                 "cot_s": cots,
                 "cot_o": coto,
                 "cxy_s": cxys,
@@ -393,7 +397,7 @@ def main() -> None:
         )
     )
 
-    print("\n[2] EXACT THETA FORMULA & TABLE 1 REPRODUCTION")
+    print("\n[2] THETA FORMULA & TABLE 1 REPRODUCTION")
     print(f"  Max |PCA_theta - conic_arccot_theta| (Cov > 0): {max_diff_conic:.2e} deg (exact algebraic identity)")
     print(f"  Controls (n={len(ctrl)}):")
     print(f"    theta_sup   = {ctrl['th_s'].mean():5.2f} +/- {ctrl['th_s'].std(ddof=1):5.2f} deg (pub 76.71 +/- 4.66)")
@@ -434,13 +438,18 @@ def main() -> None:
     m40_o = int(((obs["gam_o"] < 1.0) == (obs["th_o"] < 40.0)).sum())
     auc_th_s = float(roc_auc_score(y_true, -obs["th_s"]))
     auc_th_o = float(roc_auc_score(y_true, -obs["th_o"]))
+    auc_thu_s = float(roc_auc_score(y_true, -obs["thu_s"]))
+    auc_thu_o = float(roc_auc_score(y_true, -obs["thu_o"]))
     auc_gm_s = float(roc_auc_score(y_true, -obs["gam_s"]))
     auc_gm_o = float(roc_auc_score(y_true, -obs["gam_o"]))
     print(f"  Supine:   Spearman(gamma, theta)={rho_gs:.4f} | gamma<1 matches theta<45: {m45_s}/{n_paired}, theta<40: {m40_s}/{n_paired}")
     print(f"  Standing: Spearman(gamma, theta)={rho_go:.4f} | gamma<1 matches theta<45: {m45_o}/{n_paired}, theta<40: {m40_o}/{n_paired}")
-    print(f"  Zero-cov gamma AUROC: Supine={auc_gm_s:.3f} (theta={auc_th_s:.3f}) | Standing={auc_gm_o:.3f} (theta={auc_th_o:.3f})")
+    print(
+        f"  Zero-cov gamma AUROC: Supine={auc_gm_s:.3f} (theta folded={auc_th_s:.3f}, unfolded={auc_thu_s:.3f}) | "
+        f"Standing={auc_gm_o:.3f} (theta folded={auc_th_o:.3f}, unfolded={auc_thu_o:.3f})"
+    )
 
-    print("\n[4] BEAT-TO-BEAT DECOUPLING STRESS TESTS (destroying SBP-IBI pairing)")
+    print("\n[4] BEAT-TO-BEAT DECOUPLING STRESS TESTS (folded [0, 90] and unfolded (-45, 135] deg)")
     half_list = [
         (is_c, ss, np.roll(is_, max(30, len(is_) // 2)), so, np.roll(io_, max(30, len(io_) // 2)))
         for is_c, ss, is_, so, io_ in pair_tuples
@@ -449,11 +458,18 @@ def main() -> None:
     half_same40_s = int(((obs["th_s"] < 40.0) == (half_df["th_s"] < 40.0)).sum())
     half_same40_o = int(((obs["th_o"] < 40.0) == (half_df["th_o"] < 40.0)).sum())
     print(
-        f"  Half-window circular shift (deterministic): "
+        f"  Half-window circular shift (deterministic, folded): "
         f"Supine <40 match {half_same40_s}/{n_paired} (rho={stats.spearmanr(obs['th_s'], half_df['th_s'])[0]:.3f}, "
         f"AUC={roc_auc_score(y_true, -half_df['th_s']):.3f} vs obs {auc_th_s:.3f}) | "
         f"Standing <40 match {half_same40_o}/{n_paired} (rho={stats.spearmanr(obs['th_o'], half_df['th_o'])[0]:.3f}, "
         f"AUC={roc_auc_score(y_true, -half_df['th_o']):.3f} vs obs {auc_th_o:.3f})"
+    )
+    print(
+        f"  Half-window circular shift (deterministic, unfolded): "
+        f"Supine AUC={roc_auc_score(y_true, -half_df['thu_s']):.3f} vs obs {auc_thu_s:.3f} "
+        f"(rho={stats.spearmanr(obs['thu_s'], half_df['thu_s'])[0]:.3f}) | "
+        f"Standing AUC={roc_auc_score(y_true, -half_df['thu_o']):.3f} vs obs {auc_thu_o:.3f} "
+        f"(rho={stats.spearmanr(obs['thu_o'], half_df['thu_o'])[0]:.3f})"
     )
 
     rng = np.random.default_rng(42)
@@ -475,13 +491,24 @@ def main() -> None:
             dxo, dyo = np.diff(so), np.diff(io_)
             dys_p = dys[rng.permutation(len(dys))]
             dyo_p = dyo[rng.permutation(len(dyo))]
-            ths = theta_pca_cov(dxs, dys_p, 10.0)[0]
-            tho = theta_pca_cov(dxo, dyo_p, 10.0)[0]
+            ths, thus = theta_pca_cov(dxs, dys_p, 10.0)[:2]
+            tho, thuo = theta_pca_cov(dxo, dyo_p, 10.0)[:2]
             ols_s = float(np.cov(dxs, dys_p, ddof=1)[0, 1] / np.var(dxs, ddof=1))
             ols_o = float(np.cov(dxo, dyo_p, ddof=1)[0, 1] / np.var(dxo, ddof=1))
             rs = float(stats.pearsonr(dxs, dys_p)[0])
             ro = float(stats.pearsonr(dxo, dyo_p)[0])
-            s_rows.append({"th_s": ths, "th_o": tho, "ols_s": ols_s, "ols_o": ols_o, "r_s": rs, "r_o": ro})
+            s_rows.append(
+                {
+                    "th_s": ths,
+                    "th_o": tho,
+                    "thu_s": thus,
+                    "thu_o": thuo,
+                    "ols_s": ols_s,
+                    "ols_o": ols_o,
+                    "r_s": rs,
+                    "r_o": ro,
+                }
+            )
         shuf_rows_all.append(pd.DataFrame(s_rows))
 
     for mode_name, dfs, metric_cols in [
@@ -489,8 +516,10 @@ def main() -> None:
             "50 random circular shifts on IBI (>=30 beats)",
             circ_dfs,
             [
-                ("th_s", "PCA theta_sup (deg)"),
-                ("th_o", "PCA theta_ortho (deg)"),
+                ("th_s", "theta_sup folded [0,90]"),
+                ("th_o", "theta_ortho folded"),
+                ("thu_s", "theta_sup unfolded"),
+                ("thu_o", "theta_ortho unfolded"),
                 ("ols_s", "OLS BRS_sup (ms/mmHg)"),
                 ("ols_o", "OLS BRS_ortho (ms/mmHg)"),
                 ("r_s", "Lag-0 r_sup"),
@@ -504,8 +533,10 @@ def main() -> None:
             "50 random dIBI shuffles (exact marginal SD preserved)",
             shuf_rows_all,
             [
-                ("th_s", "PCA theta_sup (deg)"),
-                ("th_o", "PCA theta_ortho (deg)"),
+                ("th_s", "theta_sup folded [0,90]"),
+                ("th_o", "theta_ortho folded"),
+                ("thu_s", "theta_sup unfolded"),
+                ("thu_o", "theta_ortho unfolded"),
                 ("ols_s", "OLS BRS_sup (ms/mmHg)"),
                 ("ols_o", "OLS BRS_ortho (ms/mmHg)"),
                 ("r_s", "Lag-0 r_sup"),
@@ -545,12 +576,11 @@ def main() -> None:
         s40_s = float(np.mean([np.mean((obs["th_s"] < 40.0) == (d["th_s"] < 40.0)) for d in dfs]))
         s40_o = float(np.mean([np.mean((obs["th_o"] < 40.0) == (d["th_o"] < 40.0)) for d in dfs]))
         print(
-            f"    <40 deg classification agreement: "
-            f"Supine {s40_s:.1%} ({int(round(s40_s * n_paired))}/{n_paired}), "
-            f"Standing {s40_o:.1%} ({int(round(s40_o * n_paired))}/{n_paired})"
+            f"    <40 deg classification agreement (folded, avg across shuffles): "
+            f"Supine {s40_s:.1%}, Standing {s40_o:.1%}"
         )
 
-    print("\n[5] BIMODAL 40.65 DEG SUBGROUP ARTIFACT (n=36 paired patients)")
+    print("\n[5] DISTRIBUTION CHECK FOR log(gamma) AND theta (n=36 paired patients)")
     pat_gam = obs.loc[y_true == 1, "gam_s"].to_numpy()
     pat_th = obs.loc[y_true == 1, "th_s"].to_numpy()
     w_lg, p_lg = stats.shapiro(np.log(pat_gam))
@@ -572,7 +602,7 @@ def main() -> None:
         f">50 deg={100.0 * np.mean(th_sim > 50):.1f}% | peak |dtheta/d(log gamma)| at gamma=1: {peak_jac:.1f} deg/unit"
     )
 
-    print("\n[6] UNSHIFTED COUPLING, GENUINE PHYSIOLOGICAL GAPS & POWER (n=36 vs n=14)")
+    print("\n[6] UNSHIFTED CORRELATION, RAW PHYSIOLOGICAL DIFFERENCES & POWER (n=36 vs n=14)")
     mde80_d = float((stats.t.ppf(0.975, n_paired - 2) + stats.t.ppf(0.80, n_paired - 2)) * np.sqrt(1.0 / n_pat + 1.0 / n_ctrl))
     print(f"  Two-sample MDE80 (alpha=0.05, 80% power, n={n_pat} vs {n_ctrl}): Cohen's d = {mde80_d:.3f}")
     for lbl, col in [
