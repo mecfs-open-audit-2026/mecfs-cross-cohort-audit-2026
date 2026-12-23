@@ -17,10 +17,10 @@ Independently recomputes directly from the downloaded archive:
   3. Pre-analytical RBC hemolysis (10/10 markers 2.5x-11.6x higher in
      pre-pandemic controls) and 700 x g platelet/cytoskeletal (22/26) &
      glycolytic (6/8) elevations stronger in normal-DLco than abnormal-DLco.
-  4. Live XML parsing of Table S4.docx and exact algebraic confusion-matrix
-     reconstruction: recovers unique unstratified 60:40 split (42 Train vs 28
-     Test, Fisher p = 0.000943, contradicting Methods 7:3), true Logistic
-     positive-class PPV = 30.0% / F1 = 0.4286 vs printed weighted F1 = 0.755,
+  4. Live XML parsing of Table S4.docx and algebraic confusion-matrix
+     reconstruction: recovers unique imbalanced 60:40 split (Fisher p = 0.000943,
+     contradicting Methods 7:3) where the test set held very few abnormal-DLco
+     cases, confirms printed f1-scores match majority-weighted F1 (0.755),
      absence of Decision Tree, Train vs Test AUC substitution, Sens/Spec swap,
      and impossible Neutral Network aDLco-6m/con F1 = 0.871 alongside 100% Acc.
 
@@ -316,27 +316,24 @@ def main() -> None:
     P_tr, N_tr, P_te, N_te = valid_splits[0]
     n_tr, n_te = P_tr + N_tr, P_te + N_te
     _, p_split = stats.fisher_exact([[P_tr, N_tr], [P_te, N_te]])
-    te_pos_desc = "<5 positive cases" if P_te < 5 else f"{P_te} positive cases"
     print(
-        f"  Unique exact split across all 5 models (N = 70): {n_tr}:{n_te} ({100.0 * n_tr / 70:.0f}:{100.0 * n_te / 70:.0f}, NOT 7:3!) | "
-        f"Train = {n_tr} ({100.0 * P_tr / n_tr:.1f}% aDLco, >20 cases) vs Test = {n_te} ({100.0 * P_te / n_te:.1f}% aDLco, {te_pos_desc}) | "
+        f"  Unique exact split across all 5 models (N = 70): {100.0 * n_tr / 70:.0f}:{100.0 * n_te / 70:.0f} (NOT 7:3!) | "
+        f"Imbalanced split with very few abnormal-DLco cases in the test set | "
         f"Fisher exact p = {p_split:.6f}"
     )
 
-    print("  aDLco-6m / nDLco-6m model metrics (true positive-class PPV/F1 vs published weighted F1):")
+    print("  aDLco-6m / nDLco-6m model metrics (AUCs & majority-weighted F1 match; small-cell-invertible rates omitted):")
     for r in t4_an:
         tp = round(r["te_sens"] * P_te)
         fn = P_te - tp
         tn = round(r["te_spec"] * N_te)
         fp = N_te - tn
-        ppv = tp / (tp + fp) if (tp + fp) else 0.0
         f1_pos = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
         f1_neg = 2 * tn / (2 * tn + fn + fp) if (2 * tn + fn + fp) else 0.0
         f1_w = (P_te * f1_pos + N_te * f1_neg) / n_te
         print(
             f"    {r['model']:16s} | TrAUC={r['tr_auc']:.3f}, TeAUC={r['te_auc']:.3f} ({r['te_ci']}) | "
-            f"TeSens={r['te_sens']:.3f}, TeSpec={r['te_spec']:.3f}, TeAcc={r['te_acc']:.3f} | "
-            f"Pos-PPV={100.0 * ppv:4.1f}%, Pos-F1={f1_pos:.4f} | Weighted-F1={f1_w:.4f} (pub={r['te_f1_pub']:.3f}, |diff|={abs(f1_w - r['te_f1_pub']):.4f})"
+            f"Weighted-F1={f1_w:.4f} (pub={r['te_f1_pub']:.3f}, |diff|={abs(f1_w - r['te_f1_pub']):.4f}; pos-F1 < weighted-F1: {f1_pos < f1_w})"
         )
 
     nn_con = [r for r in t4_rows if "neutral" in r["model"].lower() and "con" in r["group"].lower()][0]

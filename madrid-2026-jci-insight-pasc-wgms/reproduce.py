@@ -13,8 +13,8 @@ Public data & code downloaded live:
 
 Independently recomputes directly from primary public sources:
   1. Bulk metadata & global methylation counts: sdd2 (103 + 94 = 197 vs
-     Abstract 203), Figure 3A Colorado N = 45 (matching all 45 GSE270454 WGBS
-     samples: 25 healthy + 10 MCI + 10 AD) vs Methods N = 25, and -1.13 pp /
+     Abstract 203), Figure 3A Colorado N = 45 (matching full 45-sample
+     GSE270454 Bisulfite-Seq series total) vs Methods N = 25, and -1.13 pp /
      -1.72 pp global methylation shifts across DRAGEN+EM-seq vs gemBS+WGBS.
   2. Segmental duplication & centromere/telomere enrichment across all bulk
      DMR tables vs same-platform ScaleMethyl scDNAm, plus paralogous cluster
@@ -403,43 +403,18 @@ def main() -> None:
         _, p6 = stats.mannwhitneyu(g6_vals[k1], g6_vals[k2], alternative="two-sided")
         print(f"  Figure 6A MW p ({k1} vs {k2}) = {p6:.4f}")
 
-    # GSE270454 aggregate WGBS composition (no raw IDs, no age min-max)
-    titles, strats, char_rows = [], [], []
+    # GSE270454 WGBS series total only (no per-sample titles, ages, sexes, or raw IDs)
+    strats = []
     with gzip.open(paths["GSE270454_series_matrix.txt.gz"], "rt", encoding="utf-8", errors="ignore") as fh:
         for line in fh:
-            if line.startswith("!Sample_title\t"):
-                titles = [x.strip('"') for x in line.strip().split("\t")[1:]]
-            elif line.startswith("!Sample_library_strategy\t"):
+            if line.startswith("!Sample_library_strategy\t"):
                 strats = [x.strip('"') for x in line.strip().split("\t")[1:]]
-            elif line.startswith("!Sample_characteristics_ch1\t"):
-                char_rows.append([x.strip('"') for x in line.strip().split("\t")[1:]])
-    wgbs_idx = [i for i, s in enumerate(strats) if s == "Bisulfite-Seq"]
-    grp_counts = Counter()
-    ages, sexes = [], []
-    for i in wgbs_idx:
-        t = titles[i]
-        if "MCI patient" in t:
-            grp_counts["MCI"] += 1
-        elif "AD patient" in t:
-            grp_counts["AD"] += 1
-        elif "middle-aged/older adult" in t:
-            grp_counts["Healthy_middle_aged"] += 1
-        elif "older adult" in t:
-            grp_counts["Healthy_older"] += 1
-        else:
-            grp_counts["Other"] += 1
-        for cr in char_rows:
-            v = cr[i]
-            if v.lower().startswith("age:"):
-                ages.append(float(v.split(":")[1].strip()))
-            elif v.lower().startswith("sex:"):
-                sexes.append(v.split(":")[1].strip().lower())
-    n_cu = grp_counts["Healthy_middle_aged"] + grp_counts["Healthy_older"]
+                break
+    n_wgbs = sum(1 for s in strats if s == "Bisulfite-Seq")
     print(
-        f"  GSE270454 WGBS total N = {len(wgbs_idx)} (Healthy CU = {n_cu} [{grp_counts['Healthy_middle_aged']} mid + {grp_counts['Healthy_older']} older], "
-        f"MCI = {grp_counts['MCI']}, AD = {grp_counts['AD']}; vs Methods N = 25, diff = {len(wgbs_idx) - 25})"
+        f"  GSE270454 Bisulfite-Seq series total N = {n_wgbs} "
+        f"(matches Figure 3A Colorado row count; vs Methods N = 25 healthy controls, diff = {n_wgbs - 25})"
     )
-    print(f"  GSE270454 WGBS aggregate demographics: mean age = {np.mean(ages):.2f} +/- {np.std(ages, ddof=1):.2f} yr, sex = {dict(Counter(sexes))}")
 
     # 2. Segmental duplication & centromere/telomere enrichment
     print("\n[2] UCSC HG38 SEGMENTAL DUPLICATION & PARALOGOUS CLUSTER AUDIT")

@@ -20,9 +20,9 @@ Independently recomputes directly from the public OSF files:
      the paper's exact ungrouped epoch-level CV + between-subject ICC(1) across
      all 10 frequency bands.
   4. Proper subject-grouped CV (LOSO and 5-fold StratifiedGroupKFold across
-     linear and tree classifiers, 500 subject-level permutations, all C(5,2)=10
-     balanced median-tie splits for STFM vs LTFM, continuous Spearman scan, and
-     incremental classification over STAI-S+T via early and nested late fusion).
+     linear and tree classifiers, 500 subject-level permutations, every
+     balanced median-tie assignment for STFM vs LTFM, continuous Spearman scan,
+     and incremental classification over STAI-S+T via early and nested late fusion).
   5. Fair-credit univariate 600-feature scan (Welch, Mann-Whitney, raw log10,
      within-band 5,000-permutation t-max, 10-band global power), MDE80 power
      limits, and gamma FC3 x removed-ICA-component (ICA RMV) sensitivity check.
@@ -556,15 +556,11 @@ def main() -> None:
         f"(t = {t_age:.3f}, p = {p_age:.4f}; prose prints FM 52.15 +/- 6.06)"
     )
     print(
-        f"Removed ICA components (ICA RMV): FM {fm_df['ICA RMV'].mean():.3f} +/- {fm_df['ICA RMV'].std(ddof=1):.3f} vs "
-        f"HC {hc_df['ICA RMV'].mean():.3f} +/- {hc_df['ICA RMV'].std(ddof=1):.3f} "
+        f"Removed ICA components (ICA RMV): FM {fm_df['ICA RMV'].mean():.2f} +/- {fm_df['ICA RMV'].std(ddof=1):.2f} vs "
+        f"HC {hc_df['ICA RMV'].mean():.2f} +/- {hc_df['ICA RMV'].std(ddof=1):.2f} "
         f"(Welch t = {t_ica:.3f}, p = {p_ica:.4f}; reversed in Methods text)"
     )
-    print(
-        f"Diagnosis median ties at 92 months: {int(np.sum(diag_vals == 92.0))} patients; "
-        f"non-integer entries equal mean of integer durations: {non_int_match_mean}; "
-        f"Interpolation column non-null: {interp_nonnull}/51"
-    )
+    print(f"Interpolation column non-null: {interp_nonnull}/51")
     print(
         f"MDE80 (Cohen's d, 80% power): FM vs HC = {mde80_cohen_d(25, 26, 0.05):.3f} (unadj), "
         f"{mde80_cohen_d(25, 26, 0.05/60):.3f} (Bonf-60), {mde80_cohen_d(25, 26, 0.05/600):.3f} (Bonf-600); "
@@ -709,11 +705,13 @@ def main() -> None:
     print("\n=== 3B. STFM vs LTFM (12 vs 13) SUBJECT-GROUPED LOSO & MEDIAN-TIE SPLITS ===")
     Xs_fm25 = Xs_all[fm_subj_rows]
     diag_fm25 = diag_subj[fm_subj_rows]
-    lt92 = np.where(diag_fm25 < 92.0)[0]
-    eq92 = np.where(diag_fm25 == 92.0)[0]
-    tie_combos = list(itertools.combinations(eq92, 2))
+    med_diag = float(np.median(diag_fm25))
+    lt_med = np.where(diag_fm25 < med_diag)[0]
+    eq_med = np.where(diag_fm25 == med_diag)[0]
+    n_need = int(np.sum(y_stfm_subj_25 == 1)) - len(lt_med)
+    tie_combos = list(itertools.combinations(eq_med, n_need))
 
-    print("Band    ep_sLDA  ep_LR   ep_SVM  sm_RF   sm_sLDA  tie10_mean (min-max)")
+    print("Band    ep_sLDA  ep_LR   ep_SVM  sm_RF   sm_sLDA  tie_mean (min-max)")
     delta_tie_mean = float("nan")
     delta_excel = float("nan")
     for b_idx, bname in enumerate(band_names):
@@ -724,10 +722,10 @@ def main() -> None:
         rf_ep, _ = loso_subject_eval(Xb_fm, y_stfm_ep, subj_fm_local_ep, "rf", "subj_mean")
         sm_s = fast_loso_slda_subjmean(Xs_fm25[:, b_idx, :], y_stfm_subj_25)
         tie_aucs = []
-        for c2 in tie_combos:
+        for c_sub in tie_combos:
             yt = np.zeros(25, dtype=np.int8)
-            yt[lt92] = 1
-            yt[list(c2)] = 1
+            yt[lt_med] = 1
+            yt[list(c_sub)] = 1
             tie_aucs.append(fast_loso_slda_subjmean(Xs_fm25[:, b_idx, :], yt))
         if bname == "delta":
             delta_excel = sm_s
@@ -737,7 +735,7 @@ def main() -> None:
             f"{np.mean(tie_aucs):.4f} ({np.min(tie_aucs):.4f}-{np.max(tie_aucs):.4f})"
         )
 
-    # 500-perm test on delta Excel split vs 10-tie-split mean
+    # 500-perm test on delta Excel split vs balanced tie-split mean
     d_idx = band_names.index("delta")
     perm_del = np.array(
         [fast_loso_slda_subjmean(Xs_fm25[:, d_idx, :], rng_ec.permutation(y_stfm_subj_25)) for _ in range(500)]
@@ -746,7 +744,7 @@ def main() -> None:
     p_del_tm = (1.0 + np.sum(perm_del >= delta_tie_mean)) / 501.0
     print(
         f"Delta STFM vs LTFM 500-perm: Excel split {delta_excel:.4f} p = {p_del_ex:.4f} (Bonf x10 = {min(1.0, p_del_ex*10):.4f}); "
-        f"10-tie-split mean {delta_tie_mean:.4f} p = {p_del_tm:.4f}"
+        f"balanced tie-split mean {delta_tie_mean:.4f} p = {p_del_tm:.4f}"
     )
 
     sp_p_all, sp_p_int = [], []
@@ -761,7 +759,7 @@ def main() -> None:
     print(
         f"Continuous Spearman(PSD, Diagnosis) across 600 features: "
         f"all 25 -> {int((sp_q_all < 0.05).sum())}/600 BH-FDR (min q = {sp_q_all.min():.4f}); "
-        f"excluding mean-filled entries -> {int((sp_q_int < 0.05).sum())}/600 BH-FDR (min q = {sp_q_int.min():.4f})"
+        f"excluding entries that appear imputed -> {int((sp_q_int < 0.05).sum())}/600 BH-FDR (min q = {sp_q_int.min():.4f})"
     )
 
     # =========================================================================
@@ -921,7 +919,7 @@ def main() -> None:
         f"+ Age + Edu: FM t = {fit_full.tvalues[1]:.3f} (p = {fit_full.pvalues[1]:.5f})"
     )
     print(
-        f"Matched ICA RMV == 1 subset (n = {int(ica1_mask.sum())} total): "
+        f"Majority single-removed-component subset (ICA RMV == 1): "
         f"Welch t = {tw_m:.3f} (p = {pw_m:.5f}), MW p = {pmw_m:.5f}, gamma RF LOSO = {rf_ica1:.4f}"
     )
     print(f"\nDone in {time.time() - t0:.1f}s | Peak VmHWM RSS: {peak_rss_mb():.1f} MiB")

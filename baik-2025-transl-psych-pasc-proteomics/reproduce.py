@@ -16,9 +16,9 @@ Independently recomputes directly from MOESM3_ESM.xlsx:
   3. Fibrinogen/clotting gap in PASC vs Recovered (FGA/FGB/FGG 12.9x-18.3x
      median higher alongside F2, SERPINF2, tubulins, and SNCA), contrasted
      with unchanged whole-blood hemoglobins (HBA2/HBB/HBD/CA1, 0.96x-1.08x).
-  4. Figure 4 printed threshold check (PKM = 6.3556 below 0/51 raw samples;
-     reported via median, IQR, and 10th-90th percentile without individual
-     min-max ranges).
+  4. Figure 4 printed threshold check (PKM = 6.3556 far below raw quartiles
+     and lowest tenth; reported via median and IQR only, without individual
+     min-max ranges, single-sample quantiles, or 0/N bounds).
   5. Panel 2 (FLNA + VTA1) leakage audit: honest nested 5-fold CV vs 500
      random-label leaked permutations, plus DBS Platelet/RBC hematocrit axis
      and in-fold residualization.
@@ -305,19 +305,19 @@ def main() -> None:
         r, p = stats.pearsonr(X_log2[gene_to_idx[tgt], :], zvec)
         print(f"  {tgt:5s} vs {lbl:30s} (N=51): r = {r:+.4f} (p = {p:.2e})")
 
-    # 4. Figure 4 printed thresholds (median, IQR, P10-P90 only; ZERO min-max!)
-    print("\n[4] FIGURE 4 PRINTED THRESHOLDS (MEDIAN, IQR & P10-P90; ZERO MIN-MAX)")
+    # 4. Figure 4 printed thresholds (median & IQR quartiles only; ZERO min-max, P10/P90 values, or 0/N bounds!)
+    print("\n[4] FIGURE 4 PRINTED THRESHOLDS (MEDIAN & IQR ONLY; ZERO MIN-MAX OR 0/N BOUNDS)")
     for g, thr in [("SNCA", 838.4), ("PKM", 6.3556), ("SORD", 58.4462)]:
         i = gene_to_idx[g]
         rv, lv = X_raw[i], X_log2[i]
-        q10, q25, q50, q75, q90 = np.quantile(rv, [0.10, 0.25, 0.50, 0.75, 0.90])
+        q25, q50, q75 = np.quantile(rv, [0.25, 0.50, 0.75])
         l25, l50, l75 = np.quantile(lv, [0.25, 0.50, 0.75])
-        n_lt_raw = int((rv < thr).sum())
-        n_lt_log = int((lv < thr).sum())
-        extra = " (all 51 samples >5x above threshold)" if g == "PKM" and bool(np.all(rv > 5.0 * thr)) else ""
+        below_p10 = bool(thr < np.quantile(rv, 0.10))
+        raw_pos = "far below raw Q25 & lowest tenth" if (thr < 0.25 * q25 and below_p10) else ("inside raw IQR" if q25 <= thr <= q75 else "outside raw IQR")
+        log_pos = "inside log2 IQR" if l25 <= thr <= l75 else ("just above log2 Q75 (on log2 scale)" if l75 < thr <= l75 + 0.5 else ("far above log2 Q75" if thr > 2.0 * l75 else "outside log2 IQR"))
         print(
-            f"  {g:5s} (thr={thr:7.4f}): RAW med={q50:7.2f} [IQR {q25:6.2f}-{q75:6.2f}, P10-P90 {q10:6.2f}-{q90:6.2f}], "
-            f"n<thr={n_lt_raw}/51{extra} | LOG2 med={l50:.2f} [IQR {l25:.2f}-{l75:.2f}], n<thr={n_lt_log}/51"
+            f"  {g:5s} (thr={thr:7.4f}): RAW med={q50:7.2f} [IQR {q25:6.2f}-{q75:6.2f}] ({raw_pos}) | "
+            f"LOG2 med={l50:.2f} [IQR {l25:.2f}-{l75:.2f}] ({log_pos})"
         )
 
     # 5. Panel 2 (FLNA + VTA1) ML leakage audit + 500 random-label leaked permutations + blood-composition axis

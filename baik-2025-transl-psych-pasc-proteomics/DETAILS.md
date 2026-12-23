@@ -11,7 +11,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Panel 2 (`FLNA + VTA1`) classifier | Reports AUC `0.831` (`95% CI 0.6–1`; `0.823` in Discussion) | Honest nested 5-fold CV top-2 drops to **0.489–0.492** linear (`0.547` RF); 500 random-label leaked permutations reach median leaked 5-fold CV **0.830** (`p = 0.493`) | Consistent with selection leakage across 607 proteins |
 | Multi-protein `Psych vs Gen` & hematocrit axis | Unadjusted multi-protein models | Unadjusted nested CV (`0.669` all-607, `0.722` DEP-filt) tracks a DBS `Plt_z` up (`p = 0.029`, `FLNA` vs platelets `r = +0.892`) / `RBC_z` down (`p = 0.020`) shift (`Plt - RBC` AUC `0.729`); in-fold adjustment drops both to **0.543–0.544** | Residual multi-protein signal reflects DBS platelet/RBC composition |
 | `PASC vs Recovered` fibrinogen gap | Reports coagulation/cytoskeletal PASC biomarkers (`SNCA`, `FGB`, `FGG`, `FGA`, tubulins) | `FGA`/`FGB`/`FGG` are **12.9×–18.3×** higher by median (`10.1×–15.6×` mean, `FDR <= 2.1e-7`) while whole-blood `HBA2`/`HBB`/`HBD`/`CA1` stay `0.96×–1.08×`; removing 17 ANOVA proteins drops top-4 nested CV `0.928 -> 0.562` (`Psych vs Rec`) | Matches a fibrin-clotting or extraction-solubility gap (cause not recorded) |
-| 3-class Decision Tree & Figure 4 `PKM` threshold | Reports 82% (`9/11`) accuracy on one `40/11` split with `SNCA = 838.4`, `PKM = 6.3556`, `SORD = 58.4462` | Across 500 stratified `40/11` splits, honest DT averages **50.7%** (median `54.5%`, `1.8%` reach `81.8%`; `38.8%` / `0.0%` excl. 17 ANOVA); `0 / 51` raw `PKM` values fall below `6.3556` (all 51 >5× higher) | Single split is unstable; `PKM = 6.3556` is off-scale on raw units |
+| 3-class Decision Tree & Figure 4 `PKM` threshold | Reports 82% (`9/11`) accuracy on one `40/11` split with `SNCA = 838.4`, `PKM = 6.3556`, `SORD = 58.4462` | Across 500 stratified `40/11` splits, honest DT averages **50.7%** (median `54.5%`, `1.8%` reach `81.8%`; `38.8%` / `0.0%` excl. 17 ANOVA); printed `PKM = 6.3556` sits far below the raw lower quartile (`56.13`) and lowest tenth while sitting just above the `log2` upper quartile (`6.26`) | Single split is unstable; `PKM = 6.3556` is off-scale on raw units |
 
 ## 2. Pairwise Differential Testing & `MDE80` Power (`607` Proteins)
 
@@ -70,10 +70,10 @@ Across all 51 DBS samples, `SNCA` correlates strongly with fibrinogen (`FGA`/`FG
 | Fixed pre-selected `SNCA + PKM + SORD` (`max_depth = 3`) | 70.6% | 72.7% (`63.6%–81.8%`) | 30.8% |
 | Honest `DT` (excluding 17 ANOVA proteins, `max_depth = 3`) | **38.8%** | 36.4% (`27.3%–45.5%`) | **0.0%** |
 
-Figure 4 printed split thresholds vs. raw and `log2` sample distributions (`N = 51`; medians, IQRs, and 10th–90th percentiles only; zero individual min–max ranges):
+Figure 4 printed split thresholds vs. raw and `log2` sample quartiles (`N = 51`; medians and interquartile ranges only; zero individual min–max bounds, `0/N` cells, or single-sample quantiles):
 
-| Protein | Printed threshold | Raw median (`IQR`; `P10–P90`) | Raw `n < threshold` | `log2` median (`IQR`) | `log2` `n < threshold` |
-|---|---:|---|---:|---|---:|
-| `SNCA` | `838.4` | 1,011.53 (`614.46–1,178.39`; `474.60–1,314.75`) | 20 / 51 | 9.98 (`9.26–10.20`) | 51 / 51 |
-| **`PKM`** | **`6.3556`** | **63.94** (`56.13–76.62`; `46.34–86.17`) | **0 / 51** *(all 51 >5× higher)* | **6.00** (`5.81–6.26`) | 41 / 51 |
-| `SORD` | `58.4462` | 56.25 (`51.99–63.52`; `50.39–68.98`) | 30 / 51 | 5.81 (`5.70–5.99`) | 51 / 51 |
+| Protein | Printed threshold | Raw median (`IQR`) | Position vs raw quartiles | `log2` median (`IQR`) | Position vs `log2` quartiles |
+|---|---:|---|---|---|----|
+| `SNCA` | `838.4` | 1,011.53 (`614.46–1,178.39`) | Inside raw IQR | 9.98 (`9.26–10.20`) | Far above `log2` IQR |
+| **`PKM`** | **`6.3556`** | **63.94** (`56.13–76.62`) | **Far below raw Q25 & lowest tenth** | **6.00** (`5.81–6.26`) | **Just above `log2` Q75 (on `log2` scale)** |
+| `SORD` | `58.4462` | 56.25 (`51.99–63.52`) | Inside raw IQR | 5.81 (`5.70–5.99`) | Far above `log2` IQR |

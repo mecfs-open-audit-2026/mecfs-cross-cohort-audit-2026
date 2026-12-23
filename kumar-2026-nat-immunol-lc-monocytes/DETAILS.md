@@ -11,7 +11,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Cohort 3 (`5 vs 3`), Cohort 5 (`5 vs 4 vs 2`), Stimulation (`4 vs 14`) | Figure legends display donor sample sizes alongside `****P < 0.00001` (Figs 4c, 6c) and `MOESM6` `min p = 1.3e-53` (Fig 7a) | GitHub code uses per-cell `stat_compare_means` / Seurat `FindMarkers` Wilcoxon. Exact donor-level minimum two-sided Mann-Whitney `p` is `0.0357` (`5 vs 3`), `0.0159` (`5 vs 4`), `0.0952` (`5 vs 2`), `0.1333` (`4 vs 2`), and `0.000654` (`4 vs 14`, donor Bonferroni = `1.000`). | Cell-level pseudoreplication; published `P < 0.00001` mathematically impossible at donor level |
 | `MOESM6` named Fig 7c IFN genes | Text highlights `IRF9`, `ASCC3`, `XAF1`, `SAMD9L`, `LILRB4`, and `CGAS` as downregulated | `ASCC3`, `XAF1`, `SAMD9L`, `LILRB4` pass cell-level Bonferroni (`p_val_adj` = `8.9e-9` to `0.017`); `IRF9` (`p = 0.0055, padj = 1.000`) and `CGAS` (`p = 0.0588, padj = 1.000`) do not. | Two of six named IFN genes are null even under cell-level Bonferroni |
 | Public GitHub R code (`21` scripts) | Released openly for reproducibility | `0/21` adjust for Age/Sex; `0/21` fit donor random effects; `0/3` `miloR` scripts include batch (`#designMat$poolID` commented out in 2); `allCells_dge_analysis.R` L74–76 `ident.1`/`ident1` typo; `openChromatinAnalysis.R` L36 includes `"MC4"` in `ident.2`. | Systematic unadjusted longitudinal models plus two verified script bugs |
-| `MOESM1` Table S5 Cohort 5 ages | Lists Cohort 5 (`GSE263817`) demographics alongside Cohort 4 (Table S4) | Table S5 copies Cohort 4 `LCAM` (`51 ± 11.49`) and `LCAS` (`53 ± 15.6`) ages verbatim into Cohort 5 PASC columns, conflicting with main text median age 64. Table S3 omits SD on `50 ± `. | Verbatim Table S4 -> S5 copy-paste error |
+| `MOESM1` Table S5 Cohort 5 ages | Lists Cohort 5 (`GSE263817`) demographics alongside Cohort 4 (Table S4) | Table S5 repeats Table S4's PASC age summaries verbatim in Cohort 5's smaller PASC columns (including identical spacing), conflicting with the main text's older Cohort 5 description; Table S3 omits one small arm's age SD after `±` | Verbatim Table S4 -> S5 copy-paste error |
 | Cohort 2 plasma & Cohort 4 flow cytometry | Cohort 2 (`117 LCAM, 25 LCAS vs 33 NI` plasma cytokines); Cohort 4 (`29 LCAM, 11 LCAS vs 10 RA+NI` flow cytometry, 1 sample/donor); sex-stratified MC4 check & 5-sample `>75%` MC4 sensitivity (`MOESM3`) | Genuine donor-level assays (`MDE80` d = 0.55 Cohort 2, 1.03–1.22 Cohort 4). Cohort 4 reports 5/11 tested markers elevated and 6/11 null without age, sex, or multiple-testing adjustments. | Fair credit: donor-level protein assays not refuted; open to adjusted replication |
 
 ## 2. Complete `MOESM4` Pseudobulk GSEA Comparator Matrix (3,991 Rows, `padj < 0.1`)
@@ -102,8 +102,8 @@ Across all 21 `.R` files: **0/21** adjust for age or sex, **0/21** include a don
 
 ## 6. `MOESM1` Supplementary Table Copy-Paste Check
 
-| Table (`MOESM1_ESM.pdf`) | Printed age cells | Cross-check against main text (`PMC12864029`) |
+| Table (`MOESM1_ESM.pdf`) | Printed age-row check (small-arm values omitted) | Cross-check against main text (`PMC12864029`) |
 |---|---|---|
-| Table S4 (page 3, Cohort 4) | `LCAM`: `51 ± 11.49`; `LCAS`: `53 ± 15.6` | Consistent with Cohort 4 (`LCAM` median 49, `LCAS` median 57) |
-| Table S5 (page 4, Cohort 5 `GSE263817`) | `Non-respiratory PASC`: `51 ± 11.49`; `Respiratory PASC`: `53 ± 15.6` | Verbatim copy of Table S4 `LCAM`/`LCAS` strings; main text states Cohort 5 LC donors had median age **64** |
-| Table S3 (page 3, Cohort 3) | `Resp-PASC`: `41 ± 12.00`; `Resp-PASC-BHR`: `50 ± ` | Standard deviation missing after `±` |
+| Table S4 (page 3, Cohort 4) | `LCAM` (n = 29): `51 ± 11.49`; `LCAS` (n = 11): `53 ± 15.6` | Consistent with Cohort 4 (`LCAM` median 49, `LCAS` median 57) |
+| Table S5 (page 4, Cohort 5 `GSE263817`) | Both smaller PASC columns repeat Table S4's `LCAM`/`LCAS` age mean ± SD strings verbatim (including spacing) | Verbatim copy of Table S4 strings; conflicts with the main text's description of Cohort 5 as a substantially older cohort |
+| Table S3 (page 3, Cohort 3) | One smaller arm's age cell ends at `±` with blank SD | Standard deviation omitted after `±` |

@@ -332,18 +332,20 @@ def main() -> None:
     # 5. MOESM1 Supplementary Table S4 vs Table S5 PASC age copy-paste check
     # =========================================================================
     pages = extract_pdf_pages(moesm1_path)
-    p3_txt = pages[2] if len(pages) > 2 else ""
-    p4_txt = pages[3] if len(pages) > 3 else ""
-    s4_has_ages = ("51 ± 11.49" in p3_txt) and bool(re.search(r"53\s*±\s+15\.6", p3_txt))
-    s5_has_same_ages = ("51 ± 11.49" in p4_txt) and bool(re.search(r"53\s*±\s+15\.6", p4_txt))
-    s3_blank_sd = bool(re.search(r"50\s*±\s*$", p3_txt, re.M))
+    p3_lines = [ln.strip() for ln in (pages[2] if len(pages) > 2 else "").splitlines()]
+    p4_lines = [ln.strip() for ln in (pages[3] if len(pages) > 3 else "").splitlines()]
+    p3_age_lines = [ln for ln in p3_lines if ln.startswith("Age ")]
+    p4_age_lines = [ln for ln in p4_lines if ln.startswith("Age ")]
+    s3_blank_sd = bool(p3_age_lines) and p3_age_lines[0].endswith("±")
+    s4_age_tokens = re.findall(r"\b\d{2}\s*±\s+\d+\.\d+\b", p3_age_lines[1]) if len(p3_age_lines) >= 2 else []
+    s5_age_line = p4_age_lines[0] if p4_age_lines else ""
+    s5_repeats_s4 = len(s4_age_tokens) >= 2 and all(tok in s5_age_line for tok in s4_age_tokens[-2:])
     print("\n=== 5. MOESM1 SUPPLEMENTARY TABLE S4 vs TABLE S5 COPY-PASTE CHECK ===")
     print(
-        f"Table S4 (Cohort 4 LCAM/LCAS) contains '51 +/- 11.49' and '53 +/- 15.6': {s4_has_ages}; "
-        f"Table S5 (Cohort 5 PASC) repeats identical strings verbatim: {s5_has_same_ages} "
-        f"(vs main text Cohort 5 LC median age 64)"
+        f"Table S5 (Cohort 5 smaller PASC arms) repeats Table S4 (Cohort 4) PASC age strings verbatim: "
+        f"{s5_repeats_s4} (small-arm age values omitted)"
     )
-    print(f"Table S3 (Cohort 3 Resp-PASC-BHR) omits age SD ('50 +/- '): {s3_blank_sd}")
+    print(f"Table S3 (Cohort 3 smaller arm) omits age SD after '+/-': {s3_blank_sd}")
     print(f"\nDone in {time.time() - t0:.1f}s | Peak VmHWM RSS: {peak_rss_mb():.1f} MiB")
 
 
