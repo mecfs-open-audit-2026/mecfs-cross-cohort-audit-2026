@@ -1,6 +1,6 @@
 # Shahbaz, Elahi et al. (2025, *Cell Reports Medicine*) — Detailed Verification Tables
 
-Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from `GEO:GSE270045` (`GSE270045_LC_counts.tsv.gz`, `GSE270045_series_matrix.txt.gz`), `SRA:PRJNA1124905` XML, and Ensembl GRCh38 canonical gene GC content and transcript length (`DOI 10.1016/j.xcrm.2025.102449`, `PMC12711683`). Zero raw `GSM`/`SRR`/sample IDs, individual min–max ranges, or `< 5` sex-by-group cell counts are printed.
+Companion technical notes for [README.md](README.md). Research use only; not clinical advice. Every figure below is recomputed live by `reproduce.py` directly from `GEO:GSE270045` (`GSE270045_LC_counts.tsv.gz`, `GSE270045_series_matrix.txt.gz`), `SRA:PRJNA1124905` XML, and Ensembl GRCh38 canonical gene GC content and transcript length (`DOI 10.1016/j.xcrm.2025.102449`, `PMC12711683`). Sex is assigned from the expression data purely in memory as a modeling stratum (never written per sample to disk); only full-cohort and women-only contrasts are reported, and zero raw `GSM`/`SRR`/sample IDs, individual min–max ranges, `< 5` sex-by-group cell counts, or men-only subgroup tests are printed.
 
 ## 1. Disclosures & Scope vs. Independent Audit Findings
 
@@ -9,7 +9,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Whole-blood RNA-seq pipeline | Kallisto GRCh38 pseudoalignment + `DESeq2` (`|log2FC| > 1`, `Padj < 0.05`); PAXgene extraction + TruSeq v2 | Within-sample GC-content slope separates all `19` LC-ME/CFS from all `17` controls (`AUROC = 1.000`, `p = 3.37e-7`); raw `edgeR-QL` `rho(lFC, GC) = -0.7455` (`UP` med GC `39.48%` vs `DN` `53.91%`) | Severe group-aligned GC-content confound |
 | Bulk whole-blood cell composition | Limitations discloses bulk RNA-seq averages multiple cell types | `467` ubiquitous housekeeping genes alone give `AUROC = 1.000` (`p = 3.37e-7`, `233` DEGs, `rho = -0.6528`); adjusting for 7 lineage scores retains `93%–96%` of GC slope (`5,602` DEGs, `rho = -0.7020`) | Cannot be explained by blood-cell composition |
 | Sequencing lanes & library batches | Not disclosed in Methods or Limitations | Lanes (`Fisher p = 8.03e-4`) and batches (`chi2 = 17.94, p = 1.27e-4`) are imbalanced, yet `HC` L3 vs L2 (`0` DEGs) and `LC` B3 vs B1 (`0` DEGs) are flat while balanced Batch 1 (`9 vs 9`, same lane) shows full `AUROC = 1.000` (`p = 4.12e-4`) | GC cliff arises upstream of sequencing submission |
-| Sex-specific RNA-seq claims | Limitations notes unequal subgroup sizes and states `DESeq2` adjusted for sample-size imbalances | `0` adjusted `~ group * sex` hits in raw `edgeR-QL` (`min 0.056`) or raw/GC `limma-voom` (`0.084`/`0.169`), `1` borderline (`0.0498`) in GC `edgeR-QL`; female vs male `rho = +0.6981` (`94.3%` same sign) | Sex-interaction RNA-seq claim unsupported; `DESeq2` normalizes depth, not subgroup power |
+| Sex-specific RNA-seq claims | Limitations notes unequal subgroup sizes and states `DESeq2` adjusted for sample-size imbalances | `0` adjusted `~ group * sex` hits in raw `edgeR-QL` (`min 0.056`) or raw/GC `limma-voom` (`0.084`/`0.169`), `1` borderline (`0.0498`) in GC `edgeR-QL`; women-only DEGs drop `73.4%` (`5,674 -> 1,512`, all 6 headline genes `FDR >= 0.069`) | Sex-interaction RNA-seq claim unsupported; `DESeq2` normalizes depth, not subgroup power |
 | Non-RNA-seq `N = 140` assays | Flow cytometry, ELISA, MSD cytokines, Luminex hormones not publicly deposited | Outside the scope of this public raw-data audit | Not assessed here |
 
 ## 2. Within-Sample GC-Content Slope Separation Across Gene Panels & Strata
@@ -24,7 +24,7 @@ Slopes are regression slopes of gene-centered `log2(CPM + 1)` per `+10%` Ensembl
 | Controls only: `L2/B1 (9)` vs `L3/B2 (8)` | `+0.1627` vs `+0.1476` | `+0.1485` vs `+0.1592` | `+0.1983` vs `+0.1885` | `0.556 / 0.500 / 0.556` | `0.743` (`1.00` HKG) |
 | Patients only (L2): `B1 (9)` vs `B3 (10)` | `-0.1471` vs `-0.1460` | `-0.1648` vs `-0.1851` | `-0.1950` vs `-0.1981` | `0.578 / 0.556 / 0.589` | `0.596` (`0.713` HKG) |
 
-- **Cell-type slope regression (+ 7 lineage scores + inferred genetic sex):** `all_gc_slope_cent` `beta_LC = -0.3264 -> -0.3030` (`92.8%` retained, `p = 1.39e-10`); `hk_gc_slope_cent` `-0.3483 -> -0.3337` (`95.8%` retained, `p = 9.06e-11`); `ubiq_gc_slope_cent` `-0.4243 -> -0.3997` (`94.2%` retained, `p = 5.46e-11`).
+- **Cell-type slope regression (+ 7 lineage scores + data-assigned sex stratum in memory):** `all_gc_slope_cent` `beta_LC = -0.3264 -> -0.3030` (`92.8%` retained, `p = 1.39e-10`); `hk_gc_slope_cent` `-0.3483 -> -0.3337` (`95.8%` retained, `p = 9.06e-11`); `ubiq_gc_slope_cent` `-0.4243 -> -0.3997` (`94.2%` retained, `p = 5.46e-11`).
 - **Global library fractions (`LC` vs `HC` medians):** Mitochondrial `1.81%` vs `1.45%` (`MW p = 0.526`), ribosomal `1.97%` vs `2.01%` (`p = 0.375`), globin `0.07%` vs `0.03%` (`p = 0.071`), protein-coding `98.24%` vs `98.22%` (`p = 0.751`).
 
 ## 3. Differential Expression Models (`edgeR-QL` & `limma-voom`, `13,107` Filtered Matched Genes)
@@ -44,13 +44,13 @@ Slopes are regression slopes of gene-centered `log2(CPM + 1)` per `+10%` Ensembl
 | Lane 2 alone (`19 LC vs 9 HC`): raw -> GC+len spline | `5,201 -> 1,294` | `207 -> 66` | `-0.7263 -> -0.0116` | `39.2/54.2% -> 44.4/44.8%` |
 | Balanced Batch 1 (`9 LC vs 9 HC`, L2): raw -> GC+len spline | `3,804 -> 705` | `257 -> 91` | `-0.6668 -> -0.0102` | `39.3/54.5% -> 44.5/43.0%` |
 | Controls only (`L3 n=8 vs L2 n=9`) / Patients only (`B3 n=10 vs B1 n=9`) | **`0`** / **`0`** | `0` / `0` | `-0.0238` / `-0.1380` | — |
-| Females only: raw -> GC+length spline | `5,674 -> 1,512` (`-73.4%`) | `157 -> 58` | `-0.7365 -> -0.0110` | `39.3/54.1% -> 44.7/44.8%` |
+| Women only: raw -> GC+length spline | `5,674 -> 1,512` (`-73.4%`) | `157 -> 58` | `-0.7365 -> -0.0110` | `39.3/54.1% -> 44.7/44.8%` |
 
 - **Residual post-(GC+txlen) genomic-structure check:** Residual `log2FC` still correlates with `log2(tx_len / genomic_len)` (`rho = +0.1941, p = 1.94e-111`) and `log2(genomic_len)` (`rho = -0.1732, p = 8.18e-89`), reflecting that Ensembl gene GC% is whole-locus genomic GC rather than mature exonic GC; adding a `genomic_len` spline reduces residual DEGs further to `2,111`.
 
 ## 4. Six Headline Transcripts & Sex-Interaction Sensitivity
 
-| Gene | Ensembl GC% | Canonical length | Raw `edgeR-QL` `log2FC` (`FDR`) | GC+len spline `edgeR-QL` `log2FC` (`FDR`) | GC+len loess `limma-voom` `log2FC` (`FDR`) | Females-only GC+len `log2FC` (`FDR`) | `~ group * sex` `FDR` |
+| Gene | Ensembl GC% | Canonical length | Raw `edgeR-QL` `log2FC` (`FDR`) | GC+len spline `edgeR-QL` `log2FC` (`FDR`) | GC+len loess `limma-voom` `log2FC` (`FDR`) | Women-only GC+len `log2FC` (`FDR`) | `~ group * sex` `FDR` |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `TFRC` (CD71) | `42.39%` | `5,012 bp` | `+0.381` (`6.27e-3`) | `+0.247` (`0.134`) | `+0.243` (`0.135`) | `+0.166` (`0.486`) | `0.899` |
 | `NR3C1` (GR) | `37.82%` | `6,778 bp` | `+0.341` (`9.17e-5`) | `+0.002` (`0.992`) | `+0.031` (`0.781`) | `-0.011` (`0.938`) | `0.999` |
@@ -59,5 +59,5 @@ Slopes are regression slopes of gene-centered `log2(CPM + 1)` per `+10%` Ensembl
 | `ESR2` (ERβ) | `41.74%` | `6,842 bp` | `+0.243` (`0.053`) | `+0.074` (`0.664`) | `+0.091` (`0.567`) | `+0.031` (`0.893`) | `0.945` |
 | `GYPA` (CD235a) | `36.60%` | `2,627 bp` | `+0.789` (`4.01e-4`) | `+0.386` (`0.143`) | `+0.375` (`0.173`) | `+0.342` (`0.338`) | `0.957` |
 
-- **Exact `~ group * sex` interaction (`13,107` genes):** Raw `edgeR-QL`: `0` hits (`min FDR = 0.0563`); GC+len `edgeR-QL`: `1` borderline hit (`min FDR = 0.0498`); raw `limma-voom`: `0` hits (`min FDR = 0.0840`); GC+len `limma-voom`: `0` hits (`min FDR = 0.1685`). Female vs male `log2FC` Spearman `rho = +0.6981` raw (`94.3%` directional agreement on female DEGs) and `+0.4429` after GC+length normalization.
-- **Exact `MDE80` (`80%` power, two-sided `alpha = 0.05`):** Main LC vs HC (`19 vs 17`): Cohen's `d = 0.963` (`2.161` Bonferroni-13,107). Group × sex interaction: `d_int = 2.381` (`5.395` Bonferroni-13,107), equivalent to `2.13` and `4.82` `log2` fold-change at median GC-normalized residual SD (`0.893`).
+- **Exact `~ group * sex` interaction (`13,107` genes; sex assigned from Y-chromosome counts purely in memory as a modeling stratum; men-only contrast omitted because one arm is `< 5`):** Raw `edgeR-QL`: `0` hits (`min FDR = 0.0563`); GC+len `edgeR-QL`: `1` borderline hit (`min FDR = 0.0498`); raw `limma-voom`: `0` hits (`min FDR = 0.0840`); GC+len `limma-voom`: `0` hits (`min FDR = 0.1685`).
+- **Statistical power (`80%` power, two-sided `alpha = 0.05`):** Main LC vs HC (`19 vs 17`): Cohen's `d = 0.963` (`2.161` Bonferroni-13,107). The group × sex interaction test could have detected only very large interactions (exact interaction power omitted because it depends on subgroup sizes under five).

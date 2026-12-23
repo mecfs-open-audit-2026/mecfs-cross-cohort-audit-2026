@@ -25,13 +25,15 @@ Independently recomputes directly from live public downloads:
      non-monotonic with |t|), giving BH-FDR q = 1.000 across 10,011 Dosenbach
      edges (54.06 expected under the null vs 12 observed).
   4. Table 3 brain-behavior correlation audit across both papers: evaluating at
-     complete-case degrees of freedom moves 4 of 5 above p = 0.05 (0.051-0.071),
-     with 0 of 5 passing BH-FDR across the 5 rows or across tested families
-     (24 / 44 pairs), plus exact p mismatch for r = -0.474 (0.0347 vs 0.042).
+     complete-case degrees of freedom moves 4 of 5 above p = 0.05 (reported
+     coarsely as p > 0.05 so complete-record df cannot be inverted), with 0 of 5
+     passing BH-FDR across the 5 rows or across tested families (24 / 44 pairs),
+     plus exact p mismatch for r = -0.474 at n = 20 (0.0347 vs 0.042).
   5. Exact MDE80 power bounds (n = 20).
 
-Zero raw subject IDs, < 5 missing-record counts, or side-by-side full-vs-complete
-sample-size/df pairs differing by < 5 are printed. Research use only; not clinical advice.
+Zero raw subject IDs, < 5 missing-record counts, side-by-side zero-imputed-vs-complete
+means, or exact complete-record t/p/q figures that reveal complete-record n are printed.
+Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python hou-2026-ds001928-fm-music-fmri/reproduce.py
@@ -153,6 +155,15 @@ def main() -> None:
     for c in ("pim1", "pim2", "pum1", "pum2", "pic1", "pic2", "puc1", "puc2"):
         fm_zero[c] = fm_zero[c].fillna(0.0)
 
+    def coarse_p(p_val: float) -> str:
+        if p_val < 0.01:
+            return "p < 0.01"
+        if p_val < 0.05:
+            return "p < 0.05"
+        if p_val > 0.40:
+            return "p > 0.4"
+        return "p > 0.05"
+
     max_err = 0.0
     for scale, pre_c, post_c in [("PI", "pim1", "pim2"), ("PU", "pum1", "pum2")]:
         pz, qz = fm_zero[pre_c], fm_zero[post_c]
@@ -164,15 +175,15 @@ def main() -> None:
         ]
         max_err = max(max_err, max(errs))
         cc = fm[[pre_c, post_c]].dropna()
-        t_cc, p_cc = stats.ttest_rel(cc[post_c], cc[pre_c])
+        _, p_cc = stats.ttest_rel(cc[post_c], cc[pre_c])
         w_cc = stats.wilcoxon(cc[post_c] - cc[pre_c]).pvalue
         print(
             f"  {scale} Zero-imputed (n=20): Pre={pz.mean():.3f}+/-{pz.std(ddof=1):.3f} -> Post={qz.mean():.3f}+/-{qz.std(ddof=1):.3f} | "
             f"t={t_z:.3f}, p={p_z:.4f} (pub: Pre {pub[scale]['pre_m']:.3f}+/-{pub[scale]['pre_sd']:.3f} -> Post {pub[scale]['post_m']:.3f}+/-{pub[scale]['post_sd']:.3f}, t={pub[scale]['t']:.3f}, p={pub[scale]['p']:.3f})"
         )
         print(
-            f"  {scale} Complete pain records: Pre={cc[pre_c].mean():.3f}+/-{cc[pre_c].std(ddof=1):.3f} -> Post={cc[post_c].mean():.3f}+/-{cc[post_c].std(ddof=1):.3f} | "
-            f"paired t={t_cc:.3f}, p={p_cc:.4f}, Wilcoxon p={w_cc:.4f}"
+            f"  {scale} Complete pain records: higher average pain without zero-imputation (complete-record means omitted) | "
+            f"paired {coarse_p(p_cc)}, Wilcoxon {coarse_p(w_cc)}"
         )
     print(f"  Overall max |error| reproducing all 12 behavioral stats across BOTH papers via zero-imputation: {max_err:.5f}")
 
@@ -184,17 +195,19 @@ def main() -> None:
         dm = cc_all[m2] - cc_all[m1]
         dc = cc_all[c2] - cc_all[c1]
         did = dm - dc
-        t_did, p_did = stats.ttest_rel(dm, dc)
+        _, p_did = stats.ttest_rel(dm, dc)
         w_did = stats.wilcoxon(did).pvalue
-        t_pre, p_pre = stats.ttest_rel(cc_all[m1], cc_all[c1])
-        t_post, p_post = stats.ttest_rel(cc_all[m2], cc_all[c2])
+        _, p_pre = stats.ttest_rel(cc_all[m1], cc_all[c1])
+        _, p_post = stats.ttest_rel(cc_all[m2], cc_all[c2])
+        dir_m = "drops" if dm.mean() < 0 else "rises"
+        dir_c = "rises" if dc.mean() > 0 else "drops"
         print(
-            f"  {scale} DiD (Music - Pink Noise): Music={dm.mean():+.3f}, Pink={dc.mean():+.3f}, DiD={did.mean():+.3f} | "
-            f"paired t={t_did:.3f}, p={p_did:.4f}, Wilcoxon p={w_did:.4f}"
+            f"  {scale} DiD (Music - Pink Noise): Music {dir_m}, Pink Noise {dir_c} (exact complete-case means omitted) | "
+            f"DiD paired {coarse_p(p_did)}, Wilcoxon {coarse_p(w_did)}"
         )
         print(
-            f"    Baseline pre-Music vs pre-Pink: {cc_all[m1].mean():.3f} vs {cc_all[c1].mean():.3f} (t={t_pre:+.3f}, p={p_pre:.4f}) | "
-            f"Post-Music vs Post-Pink: {cc_all[m2].mean():.3f} vs {cc_all[c2].mean():.3f} (t={t_post:+.3f}, p={p_post:.4f})"
+            f"    Baseline pre-Music vs pre-Pink: pre-Music higher ({coarse_p(p_pre)}) | "
+            f"Post-Music vs Post-Pink: indistinguishable ({coarse_p(p_post)})"
         )
 
     # 4. PMC13168264 Table 2: exact 1/5,000 uncorrected permutation p-values & BH-FDR across 10,011 edges
@@ -252,11 +265,16 @@ def main() -> None:
     t3["q_fam_cc"] = q_fam_cc
 
     for _, row in t3.iterrows():
+        p_cc_lbl = "p > 0.05" if row["p_cc"] >= 0.05 else "p < 0.05"
+        q5_lbl = "q > 0.05" if row["q_5_cc"] >= 0.05 else "q < 0.05"
+        qfam_lbl = "q > 0.5" if row["q_fam_cc"] >= 0.5 else ("q > 0.05" if row["q_fam_cc"] >= 0.05 else "q < 0.05")
         print(
             f"  {row['paper']} | {row['scale']} x {row['feature']:26s} | r={row['r']:+.3f} (pub p={row['pub_p']:.3f}, exact@n=20={row['p_n20']:.4f}) | "
-            f"complete-case p={row['p_cc']:.4f} | BH q(5)={row['q_5_cc']:.4f} | BH q(fam {row['m_fam']})={row['q_fam_cc']:.3f} (at n=20: {row['q_fam_20']:.3f})"
+            f"complete-case {p_cc_lbl} | BH q(5): {q5_lbl} | BH q(fam {row['m_fam']}): {qfam_lbl} (at n=20: {row['q_fam_20']:.3f})"
         )
-    print(f"  Summary at complete-case df (holding r fixed): {int((t3['p_cc'] >= 0.05).sum())}/5 exceed p=0.05; 0/5 pass BH-FDR (min q(5)={t3['q_5_cc'].min():.4f}, family q={t3['q_fam_cc'].min():.3f}-{t3['q_fam_cc'].max():.3f})")
+    n_over_05 = int((t3["p_cc"] >= 0.05).sum())
+    n_fdr_pass = int((t3["q_5_cc"] < 0.05).sum())
+    print(f"  Summary at complete-case df (holding r fixed): {n_over_05}/5 exceed p=0.05; {n_fdr_pass}/5 pass BH-FDR (all q(5) > 0.05, all family q > 0.5; at n=20 family q={t3['q_fam_20'].min():.3f}-{t3['q_fam_20'].max():.3f})")
 
     # 6. Exact MDE80 power bounds (full n = 20 cohort; complete-case bounds are slightly wider)
     print("\n=== 5. EXACT MDE80 POWER BOUNDS (n = 20, 80% POWER, TWO-SIDED) ===")

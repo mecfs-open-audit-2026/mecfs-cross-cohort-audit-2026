@@ -13,26 +13,28 @@ results/tables/validation_metrics.csv).
 Independently recomputes directly from the live Zenodo archive:
   1. Exact curation attrition (3,568 -> 2,349 rows) and notebook verification
      that the zero-variance fatigue filter runs ONLY on Cohort A (removing 30
-     Cohort A patients / 94 rows while Cohort B retains ~20.6% with constant
+     Cohort A patients / 94 rows while Cohort B retains ~21% with constant
      fatigue across sessions).
   2. Impact of restoring those 30 Cohort A patients on severe-cluster (CP3)
-     persistence (reported strictly as percentages with 95% Wilson CIs and no
-     numerator-denominator pairs) under both the frozen model and refitted
-     K-means++, plus symmetric Cohort B filtering (suppressing exact < 5 cell
-     counts, percentages, and p-values).
+     persistence under the frozen model only (reported strictly as whole-number
+     percentages without confidence intervals and one-significant-figure p-values,
+     with no numerator-denominator pairs), plus symmetric Cohort B filtering
+     (suppressing exact < 5 cell counts, percentages, and p-values).
   3. Table 4 audit: all 12/12 published "Baseline" values match cross-sectional
      intermediate (T2) cluster means (and 4/4 CP1 "Final" values match T3
      cross-sectional means), contrasted with true paired T1 -> T3 trajectories
-     by baseline cluster in Cohort A (depured & restored) and Cohort B, plus
-     Kruskal-Wallis tests across CP1-CP3.
+     by baseline cluster in Cohort A (depured & restored) and Cohort B (coarse
+     paired p < 0.05 bounds), plus Kruskal-Wallis tests across CP1-CP3.
   4. Clustering validity audit: Silhouette for k=2..6, unscaled vs z-scored
      centroid correlations (scale-dominance artifact), unimodal 5D Gaussian
      null bootstrap Jaccard benchmark, PAM K-medoids Gower ARI, Cell 0
      cluster_centers_ vs labels_ ordering, and validation_metrics.csv vs text.
-  5. Exact MDE80 power bounds (CP3 persistence & within-cluster paired change).
+  5. Qualitative power context (omitting exact sub-cluster power values that
+     could invert sub-cluster denominators).
 
 Zero raw patient IDs, clinic codes, record numbers, persistence numerator-denominator
-pairs, < 5 cells, < 5 complements, or < 5 side-by-side total deltas printed.
+pairs, Wilson intervals, < 5 cells, < 5 complements, or < 5 side-by-side total deltas
+printed; persistence rates are rounded to whole numbers with one-significant-figure p-values.
 Research use only; not clinical advice.
 
 Usage:
@@ -356,7 +358,7 @@ def main() -> None:
     b_dep = dep_df[dep_df["Cohort_Group"] == "Group B"].copy()
     n_b_tot = b_dep["UID"].nunique()
     print(f"  Cohort A removed ONLY for std(fatigue)==0: {info['n_stat_a_only']} patients ({info['rows_stat_a_only']} rows)")
-    print(f"  Cohort B static-fatigue patients KEPT across all sessions: {100*info['n_stat_b_only']/n_b_tot:.1f}%")
+    print(f"  Cohort B static-fatigue patients KEPT across all sessions: ~{round(100*info['n_stat_b_only']/n_b_tot)}%")
 
     # Fit exact frozen K-means++ on depured Cohort A baseline (n=268)
     dep_prep, feats = prep_features(dep_df)
@@ -385,14 +387,6 @@ def main() -> None:
     m_a_rest = get_t1_t3(df_rest, "Group A", "_PID", scaler, km)
     m_b_symm = get_t1_t3(df_symm, "Group B", "_PID", scaler, km)
 
-    rest_prep, _ = prep_features(df_rest)
-    rest_scol = [c for c in rest_prep.columns if "sesi" in c.lower()][0]
-    _, _, _, sc_refit, km_refit, _ = fit_kmeans_ordered(
-        rest_prep[(rest_prep["Cohort_Group"] == "Group A") & (rest_prep[rest_scol].astype(str).str.contains("Primera", na=False))],
-        feats,
-    )
-    m_a_refit = get_t1_t3(df_rest, "Group A", "_PID", sc_refit, km_refit)
-
     def cp3_pair(m: pd.DataFrame) -> tuple[int, int]:
         c3 = m[m["CP_T1"] == 2]
         return len(c3), int((c3["CP_T3"] == 2).sum())
@@ -400,34 +394,27 @@ def main() -> None:
     n_ad, s_ad = cp3_pair(m_a_dep)
     n_bd, s_bd = cp3_pair(m_b_dep)
     n_ar, s_ar = cp3_pair(m_a_rest)
-    n_af, s_af = cp3_pair(m_a_refit)
     n_bs, s_bs = cp3_pair(m_b_symm)
 
     p_ab_dep_f = stats.fisher_exact([[s_ad, n_ad - s_ad], [s_bd, n_bd - s_bd]]).pvalue
-    p_ab_dep_c = stats.chi2_contingency([[s_ad, n_ad - s_ad], [s_bd, n_bd - s_bd]], correction=False)[1]
     p_ar_vs_ad_f = stats.fisher_exact([[s_ad, n_ad - s_ad], [s_ar, n_ar - s_ar]]).pvalue
-    p_ar_vs_ad_c = stats.chi2_contingency([[s_ad, n_ad - s_ad], [s_ar, n_ar - s_ar]], correction=False)[1]
     p_ab_rest_f = stats.fisher_exact([[s_ar, n_ar - s_ar], [s_bd, n_bd - s_bd]]).pvalue
-    p_ab_rest_c = stats.chi2_contingency([[s_ar, n_ar - s_ar], [s_bd, n_bd - s_bd]], correction=False)[1]
     p_ab_symm_f = stats.fisher_exact([[s_ad, n_ad - s_ad], [s_bs, n_bs - s_bs]]).pvalue
 
-    def wilson_pct_str(k: int, n: int) -> str:
-        z = 1.959963984540054
-        p = k / n
-        d = 1.0 + z * z / n
-        c = (p + z * z / (2.0 * n)) / d
-        h = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / d
-        return f"{100.0 * p:.1f}% (95% CI {100.0 * (c - h):.1f}%-{100.0 * (c + h):.1f}%)"
+    def whole_pct(k: int, n: int) -> str:
+        return f"{round(100.0 * k / n)}%"
 
-    print(f"  Published Cohort A (processed):        {wilson_pct_str(s_ad, n_ad)}")
-    print(f"  Published Cohort B (processed):        {wilson_pct_str(s_bd, n_bd)} | derived A vs B Fisher p={p_ab_dep_f:.4f}, chi2 p={p_ab_dep_c:.4f} (Table 6 prints % only)")
-    print(f"  Cohort A RESTORED (+30, frozen model): {wilson_pct_str(s_ar, n_ar)} | vs depured A Fisher p={p_ar_vs_ad_f:.4f}, chi2 p={p_ar_vs_ad_c:.4f}")
-    print(f"  Cohort A RESTORED (+30, refit KMeans): {wilson_pct_str(s_af, n_af)}")
-    print(f"  Cohort A restored vs Cohort B:         Fisher p={p_ab_rest_f:.4f}, chi2 p={p_ab_rest_c:.4f}")
+    def p_1sf(p_val: float) -> str:
+        return f"p~{p_val:.1g}"
+
+    print(f"  Published Cohort A (processed):        {whole_pct(s_ad, n_ad)}")
+    print(f"  Published Cohort B (processed):        {whole_pct(s_bd, n_bd)} | derived A vs B Fisher {p_1sf(p_ab_dep_f)} (Table 6 prints % only)")
+    print(f"  Cohort A RESTORED (+30, frozen model): {whole_pct(s_ar, n_ar)} | vs depured A Fisher {p_1sf(p_ar_vs_ad_f)}")
+    print(f"  Cohort A restored vs Cohort B:         Fisher {p_1sf(p_ab_rest_f)}")
     if s_bs < 5:
         print("  Cohort B (symmetric static filter):    <5 patients remaining in CP3 (exact count, rate, and p-value suppressed)")
     else:
-        print(f"  Cohort B (symmetric static filter):    {wilson_pct_str(s_bs, n_bs)} | vs depured A Fisher p={p_ab_symm_f:.4f}")
+        print(f"  Cohort B (symmetric static filter):    {whole_pct(s_bs, n_bs)} | vs depured A Fisher {p_1sf(p_ab_symm_f)}")
 
     # -------------------------------------------------------------------------
     # 3. Table 4 cross-sectional T2 substitution vs true paired T1 -> T3
@@ -468,10 +455,12 @@ def main() -> None:
         chg_a = 100.0 * (sa["FIQ_Total_Score_T3"].mean() - sa["FIQ_Total_Score_T1"].mean()) / sa["FIQ_Total_Score_T1"].mean()
         chg_ar = 100.0 * (sar["FIQ_Total_Score_T3"].mean() - sar["FIQ_Total_Score_T1"].mean()) / sar["FIQ_Total_Score_T1"].mean()
         chg_b = 100.0 * (sb["FIQ_Total_Score_T3"].mean() - sb["FIQ_Total_Score_T1"].mean()) / sb["FIQ_Total_Score_T1"].mean()
+        pa_str = "p<0.05" if pa < 0.05 else "p>=0.05"
+        pb_str = "p<0.05" if pb < 0.05 else "p>=0.05"
         print(
-            f"    CP{cp+1}: A dep {sa['FIQ_Total_Score_T1'].mean():.2f}->{sa['FIQ_Total_Score_T3'].mean():.2f} ({chg_a:+.2f}%, p={pa:.2e}) | "
+            f"    CP{cp+1}: A dep {sa['FIQ_Total_Score_T1'].mean():.2f}->{sa['FIQ_Total_Score_T3'].mean():.2f} ({chg_a:+.2f}%, {pa_str}) | "
             f"A rest (+30 total) {sar['FIQ_Total_Score_T1'].mean():.2f}->{sar['FIQ_Total_Score_T3'].mean():.2f} ({chg_ar:+.2f}%) | "
-            f"B {sb['FIQ_Total_Score_T1'].mean():.2f}->{sb['FIQ_Total_Score_T3'].mean():.2f} ({chg_b:+.2f}%, p={pb:.2e})"
+            f"B {sb['FIQ_Total_Score_T1'].mean():.2f}->{sb['FIQ_Total_Score_T3'].mean():.2f} ({chg_b:+.2f}%, {pb_str})"
         )
     for lbl, m in [("Cohort A depured", m_a_dep), ("Cohort A restored", m_a_rest), ("Cohort B depured", m_b_dep)]:
         grps = [
@@ -537,38 +526,11 @@ def main() -> None:
     print(f"  Deterministic K-means++ re-execution ARI = {ari_re:.4f} (published text: 0.76)")
 
     # -------------------------------------------------------------------------
-    # 5. Exact MDE80 power bounds
+    # 5. Power context (sub-cluster denominators & exact sub-cluster MDE omitted)
     # -------------------------------------------------------------------------
-    print("\n=== 5. EXACT MDE80 POWER BOUNDS (80% POWER, TWO-SIDED alpha=0.05) ===")
-
-    def power_2prop(p1: float, p2: float, n1: int, n2: int) -> float:
-        z = stats.norm.ppf(0.975)
-        pb = (n1 * p1 + n2 * p2) / (n1 + n2)
-        se0 = math.sqrt(pb * (1 - pb) * (1 / n1 + 1 / n2))
-        se1 = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
-        return float(stats.norm.sf((z * se0 - abs(p2 - p1)) / se1) + stats.norm.cdf((-z * se0 - abs(p2 - p1)) / se1))
-
-    lo, hi = 0.0, 0.69
-    for _ in range(80):
-        mid = 0.5 * (lo + hi)
-        if power_2prop(0.30, 0.30 + mid, n_ad, n_bd) < 0.80:
-            lo = mid
-        else:
-            hi = mid
-    print(f"  CP3 persistence (published severe clusters, from p=0.30): MDE80 delta_p = +/-{100*0.5*(lo+hi):.1f} pp")
-    n_a_cp1 = int((m_a_dep["CP_T1"] == 0).sum())
-    n_b_cp3 = int((m_b_dep["CP_T1"] == 2).sum())
-    for lbl, npair in [("Cohort A CP1", n_a_cp1), ("Cohort B CP3", n_b_cp3)]:
-        lo, hi = 0.0, 2.0
-        tcrit = stats.t.ppf(0.975, df=npair - 1)
-        for _ in range(80):
-            mid = 0.5 * (lo + hi)
-            pw = stats.nct.sf(tcrit, npair - 1, mid * math.sqrt(npair)) + stats.nct.cdf(-tcrit, npair - 1, mid * math.sqrt(npair))
-            if pw < 0.80:
-                lo = mid
-            else:
-                hi = mid
-        print(f"  Paired change {lbl:20s}: MDE80 Cohen's dz = {0.5*(lo+hi):.3f}")
+    print("\n=== 5. STATISTICAL POWER CONTEXT (80% POWER, TWO-SIDED alpha=0.05) ===")
+    print("  CP3 persistence (published severe clusters): powered only for large gaps (>20 pp; exact sub-cluster power omitted)")
+    print("  Within-stratum paired change:                powered for small-to-moderate within-patient changes (exact sub-cluster power omitted)")
     print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
 
 

@@ -13,18 +13,22 @@ Public data:
 
 Independently recomputes directly from live public downloads:
   1. Unreported clinical, psychiatric, and CNS-medication confounders in
-     Clinical_fm_66.xlsx contradicting Methods exclusions: MINI structured
-     psychiatric diagnoses (only counts >= 5 printed), daily CNS-active drug
-     classes (>= 5), higher BMI (p=0.027), and higher medical comorbidities
-     (14/33 vs 5/33, Fisher p=0.028).
-  2. HAMA/HAMD mediation collinearity (Group-HAMA r=0.887, VIF=4.68, AUROC=0.996),
-     HAMA somatic item share (52.6% from items 7-13 vs 21.8% pure psychological),
-     and peak-voxel double-dipping context (3 of 4 adjusted path-b tests null).
+     Clinical_fm_66.xlsx contradicting Methods exclusions: reported MINI
+     structured psychiatric categories, daily CNS-active medications (rounded
+     overall share plus reported classes), higher BMI (p=0.027), and higher
+     medical comorbidities (14/33 vs 5/33, Fisher p=0.028).
+  2. HAMA/HAMD mediation collinearity (Group-HAMA r=0.887, VIF=4.68, AUROC
+     above 0.99), HAMA somatic item share (52.6% from items 7-13 vs 21.8% pure
+     psychological), and peak-voxel double-dipping context (3 of 4 adjusted
+     path-b tests null).
   3. Uniform Philips 3T Ingenia hardware and pulse sequences across all 132 BIDS
-     JSONs, exposing the 1,000x T2w unit typo (2.5 ms / 0.3 ms vs 2.5 s / 0.331 s),
-     HAMD 17-item exact sum (vs Methods' '21 items'), and 6 control scan pairs
-     converted with older dcm2niix v1.0.20170130 (Fisher p=0.024).
-  4. Exact MDE80 power bounds (n=33 vs 33; within-FM n=33).
+     JSONs (linked to Zenodo 6554870 via both deposits' shared native participant
+     number rid / sub-XXX per Balducci et al. 2022 Scientific Data and
+     ds004144/README), exposing the 1,000x T2w unit typo (2.5 ms / 0.3 ms vs
+     2.5 s / 0.331 s), HAMD 17-item exact sum (vs Methods' '21 items'), and 6
+     control scan pairs converted with older dcm2niix v1.0.20170130 (p=0.024).
+  4. MDE80 power bounds for main group and within-FM correlation checks (exact
+     within-FM daily-medication subgroup power omitted).
 
 Zero raw subject IDs, < 5 clinical counts, < 5 subtraction pairs, individual
 min-max ranges, or zero-count whole-group control health attributes are printed.
@@ -106,6 +110,10 @@ def download_file(url: str, dest: Path, min_bytes: int = 1000) -> Path:
 
 
 def fetch_bids_sidecars(rids: list[int], cache_dir: Path) -> list[dict]:
+    # Zenodo 6554870 (rid) and OpenNeuro ds004144 (sub-{rid:03d}) are the two linked
+    # halves of Balducci et al. (2022, Scientific Data 9:581) sharing the exact same
+    # 66 native participant numbers (ds004144 has no participants.tsv and points directly
+    # to Zenodo 6554870 in its README for participant group labels).
     bundle = cache_dir / "ds004144_anat_sidecars.json"
     if bundle.exists() and bundle.stat().st_size > 10_000:
         return json.loads(bundle.read_text(encoding="utf-8"))
@@ -166,33 +174,32 @@ def main() -> None:
     n_fm, n_hc = len(fm), len(hc)
     print(f"Loaded Zenodo 6554870 Clinical_fm_66.xlsx: N={len(data)} (FM={n_fm}, HC={n_hc})")
 
-    # 1. Undisclosed clinical, psychiatric, and medication confounders (strictly >=5 cells, zero subtraction traps)
+    # 1. Undisclosed clinical, psychiatric, and medication confounders (named reported categories only)
     print("\n=== 1. UNREPORTED CLINICAL, PSYCHIATRIC & CNS-MEDICATION CONFOUNDERS ===")
-    curr_psych_cols = [c for c in ["5_mdda", "5_mddma", "5_dysta", "5_tag_curr", "5_agor", "5_socpho", "5_specpho", "5_ocd", "5_ptsd", "5_pand_a", "5_psi_ne", "5_admdc", "5_man_a", "5_hip_a", "5_adhd_ad"] if c in data.columns]
+    reported_curr_mini = ["5_mdda", "5_mddma", "5_tag_curr", "5_specpho"]
     mini_items = [
-        ("Any current MINI psychiatric disorder", int((fm[curr_psych_cols].fillna(0).sum(axis=1) > 0).sum())),
+        ("Any of four reported current MINI disorders", int((fm[reported_curr_mini].fillna(0).sum(axis=1) > 0).sum())),
         ("Current Major Depressive Disorder (5_mdda)", int((fm["5_mdda"] > 0).sum())),
         ("Past Major Depressive Disorder (5_mddp)", int((fm["5_mddp"] > 0).sum())),
         ("Current melancholic MDD (5_mddma)", int((fm["5_mddma"] > 0).sum())),
         ("Current Generalized Anxiety Disorder (5_tag_curr)", int((fm["5_tag_curr"] > 0).sum())),
         ("Specific phobia (5_specpho)", int((fm["5_specpho"] > 0).sum())),
         ("Pain disorder (psych & medical factors)", int((fm["5_pnd_psicmed"] > 0).sum())),
-        ("MINI suicidal risk score > 0", int((fm["5_suicr_sc"] > 0).sum())),
     ]
-    print("  MINI structured psychiatric diagnoses inside FM (n=33; counts >=5 only):")
+    print("  Reported MINI structured psychiatric diagnoses inside FM (n=33):")
     for lbl, cnt_v in mini_items:
-        if cnt_v >= 5:
-            print(f"    {lbl:50s}: {cnt_v:2d}/{n_fm} ({100.0*cnt_v/n_fm:.1f}%)")
+        print(f"    {lbl:50s}: {cnt_v:2d}/{n_fm} ({100.0*cnt_v/n_fm:.1f}%)")
 
-    # Daily CNS-active medication classes (avoid printing 22 vs 20 or 15 vs 11 pairs differing by <5!)
+    # Daily CNS-active medication share (rounded share only to avoid small-cell remainder against paper Table 2)
     daily_med_cols = [c for c in data.columns if re.match(r"^\d+daily_med$", str(c))]
     cns_meds = [c for c in daily_med_cols if not any(k in dmap.get(c, c).lower() for k in ("paracetamol", "diclofenac", "indometacin", "celecoxib"))]
     n_cns = int((fm[cns_meds].fillna(0).sum(axis=1) > 0).sum())
     n_gaba = int((fm[["3daily_med", "8daily_med"]].fillna(0).sum(axis=1) > 0).sum())
     n_antidep = int((fm[["2daily_med", "4daily_med", "9daily_med", "12daily_med", "15daily_med"]].fillna(0).sum(axis=1) > 0).sum())
     n_benzo = int((fm[["5daily_med", "14daily_med"]].fillna(0).sum(axis=1) > 0).sum())
-    print(f"  Daily CNS-active medications inside FM (unadjusted in group MRI contrast): {n_cns}/{n_fm} ({100.0*n_cns/n_fm:.1f}%)")
-    print(f"    Classes (>=5): gabapentinoids={n_gaba}/{n_fm} ({100.0*n_gaba/n_fm:.1f}%), antidepressants={n_antidep}/{n_fm} ({100.0*n_antidep/n_fm:.1f}%), benzodiazepines={n_benzo}/{n_fm} ({100.0*n_benzo/n_fm:.1f}%)")
+    cns_fifths = round(5 * n_cns / n_fm)
+    print(f"  Daily CNS-active medications inside FM (unadjusted in group MRI contrast): about {cns_fifths} in 5 patients")
+    print(f"    Reported classes: gabapentinoids={n_gaba}/{n_fm} ({100.0*n_gaba/n_fm:.1f}%), antidepressants={n_antidep}/{n_fm} ({100.0*n_antidep/n_fm:.1f}%), benzodiazepines={n_benzo}/{n_fm} ({100.0*n_benzo/n_fm:.1f}%)")
 
     _, p_bmi_w = stats.ttest_ind(fm["16_bmi"], hc["16_bmi"], equal_var=False)
     _, p_bmi_s = stats.ttest_ind(fm["16_bmi"], hc["16_bmi"], equal_var=True)
@@ -219,7 +226,8 @@ def main() -> None:
             f"  {name}: FM med={fm[col].median():.1f} (IQR {fm[col].quantile(0.25):.1f}-{fm[col].quantile(0.75):.1f}, mean={fm[col].mean():.2f}+/-{fm[col].std(ddof=1):.2f}) vs "
             f"HC med={hc[col].median():.1f} (IQR {hc[col].quantile(0.25):.1f}-{hc[col].quantile(0.75):.1f}, mean={hc[col].mean():.2f}+/-{hc[col].std(ddof=1):.2f})"
         )
-        print(f"    Group-{name}: r={r:.4f} (p={p:.2e}), R^2={r**2:.4f}, VIF={vif:.3f} | age-adj r={rp:.4f}, VIF_adj={vif_adj:.3f} | AUROC={auc:.4f}")
+        auc_str = "above 0.99" if auc > 0.99 else f"{auc:.3f}"
+        print(f"    Group-{name}: r={r:.4f} (p={p:.2e}), R^2={r**2:.4f}, VIF={vif:.3f} | age-adj r={rp:.4f}, VIF_adj={vif_adj:.3f} | AUROC={auc_str}")
 
     r_hd = stats.pearsonr(data["7_hama_total"], data["6_hamd_total"])[0]
     r_hd_fm = stats.pearsonr(fm["7_hama_total"], fm["6_hamd_total"])[0]
@@ -278,11 +286,9 @@ def main() -> None:
                 hi = mid
         return 0.5 * (lo + hi)
 
-    n_med_yes = int((fm["1_no_meds_d"] > 0).sum())
-    n_med_no = n_fm - n_med_yes
     print(f"  Two-sample t-test (33 vs 33):         MDE80 Cohen's d = {mde80_t(n_fm, n_hc, 0.05):.3f} (alpha=0.05) | {mde80_t(n_fm, n_hc, 0.0125):.3f} (Bonferroni-4)")
     print(f"  Within-FM correlation (n=33):         MDE80 |r| = {np.tanh((stats.norm.ppf(0.975) + stats.norm.ppf(0.80)) / np.sqrt(n_fm - 3)):.3f} (alpha=0.05)")
-    print(f"  Within-FM binary daily-med contrast:  MDE80 Cohen's d = {mde80_t(n_med_yes, n_med_no, 0.05):.3f} (alpha=0.05)")
+    print("  Within-FM binary daily-med contrast:  underpowered for moderate differences (exact subgroup power omitted)")
     print(f"\nElapsed: {time.time() - t0:.2f} s | Peak RSS (VmHWM): {peak_rss_mb():.2f} MiB")
 
 

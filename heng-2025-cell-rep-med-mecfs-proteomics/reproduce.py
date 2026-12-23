@@ -14,11 +14,11 @@ Public data:
     restricted on Figshare and were not accessed.
 
 Independently recomputes directly from live public downloads:
-  1. Exhaustive sample-index changepoint scan discovering an unlabelled
-     structural cliff between Block 1 (indices 1-100, n=98) and Block 2
-     (indices 101-133, n=24): FN1 AUROC=1.0000 (3.33x median-normalized),
-     raw median jump +21.8%, missingness jump 18.3% -> 24.8%, complete-protein
-     PC1 AUROC=0.9337, and unimodality inside Block 1 (GMM BIC[1-2] < 0).
+  1. Exhaustive sample-order changepoint scan discovering an unlabelled
+     structural cliff between the first 98 and the last 24 samples in order of
+     sample number: FN1 AUROC=1.0000 (3.33x median-normalized), raw median jump
+     +21.8%, missingness jump 18.3% -> 24.8%, and complete-protein PC1
+     AUROC=0.9337.
   2. Exact Block 1 vs Block 2 alignment with 26 of 28 published Table 2 protein
      directions (binomial p=3.03e-6, Spearman rho=+0.5095) and raw-to-MNAR sign
      inversions in 9 of the top 15 reported UP proteins (5 flipped by median
@@ -32,7 +32,8 @@ Independently recomputes directly from live public downloads:
      missing FDR column (min q=0.3285), and prose medians outside their own 95% CIs.
   4. Exact MDE80 power bounds (n=61 vs 61).
 
-Zero raw sample labels, missing index lists, or individual min-max ranges printed.
+Zero raw sample labels, sample-number ranges beside counts, missing index lists,
+group-key inference models, or individual min-max ranges printed.
 Research use only; not clinical advice.
 
 Usage:
@@ -61,7 +62,6 @@ from scipy import stats
 from scipy.stats import nct
 from sklearn.decomposition import PCA
 from sklearn.metrics import roc_auc_score
-from sklearn.mixture import GaussianMixture
 from statsmodels.stats.multitest import multipletests
 
 warnings.filterwarnings("ignore")
@@ -157,28 +157,28 @@ def main() -> None:
     print(f"PRIDE .wiff manifest: {len(wiff_files)} files, acquisition prefix counts={prefixes}")
     print(f"PMC12765951 XML Methods check: unadjusted p<0.05 & FC>1.2 rule={has_unadj_rule}; IPA claims 'FDR <0.05'={has_ipa_fdr}")
 
-    # 2. Empirical changepoint scan across contiguous sample-index splits
+    # 2. Empirical changepoint scan across sample-number order (no sample-number ranges printed beside counts)
     meta = pd.DataFrame({
         "col": sample_cols,
         "me_num": me_nums,
         "miss_rate": X_raw.isna().mean(axis=0).values,
         "obs_median": X_raw.median(axis=0, skipna=True).values,
         "fn1_raw": X_raw.loc["FN1"].values,
-    })
+    }).sort_values("me_num").reset_index(drop=True)
 
-    best_k, best_sep = -1, -1.0
-    for k in sorted(meta["me_num"].unique())[5:-5]:
-        g1 = meta["me_num"] <= k
-        fn1_ok = meta["fn1_raw"].notna()
+    best_pos, best_sep = -1, -1.0
+    fn1_ok = meta["fn1_raw"].notna().to_numpy()
+    for pos in range(5, len(meta) - 5):
+        g1 = np.arange(len(meta)) < pos
         auc_fn1 = roc_auc_score((~g1[fn1_ok]).astype(int), meta.loc[fn1_ok, "fn1_raw"])
         sep = abs(auc_fn1 - 0.5)
         if sep > best_sep:
-            best_sep, best_k = sep, int(k)
+            best_sep, best_pos = sep, int(pos)
 
-    blk1 = meta["me_num"] <= 100
-    blk2 = meta["me_num"] > 100
+    blk1 = pd.Series(np.arange(len(meta)) < best_pos, index=meta.index)
+    blk2 = ~blk1
     n1, n2 = int(blk1.sum()), int(blk2.sum())
-    print(f"\n=== 1. UNLABELLED SAMPLE-INDEX DISCONTINUITY (BEST CUTOFF = {best_k}; BLOCK 1 n={n1} vs BLOCK 2 n={n2}) ===")
+    print(f"\n=== 1. UNLABELLED SAMPLE-ORDER DISCONTINUITY (FIRST {n1} vs LAST {n2} SAMPLES IN ORDER OF SAMPLE NUMBER) ===")
     for col_name, scale in [("fn1_raw", 1.0), ("obs_median", 1.0), ("miss_rate", 100.0)]:
         v1 = meta.loc[blk1, col_name].dropna() * scale
         v2 = meta.loc[blk2, col_name].dropna() * scale
@@ -197,7 +197,7 @@ def main() -> None:
     X_mednorm = X_raw.div(X_raw.median(axis=0, skipna=True), axis=1) * global_med
     X_mednorm_l2 = np.log2(X_mednorm.replace(0, np.nan))
     comp_genes = X_mednorm_l2.index[X_mednorm_l2.notna().mean(axis=1) == 1.0]
-    Z = X_mednorm_l2.loc[comp_genes].T.to_numpy()
+    Z = X_mednorm_l2.loc[comp_genes, meta["col"]].T.to_numpy()
     Z = (Z - Z.mean(axis=0)) / Z.std(axis=0)
     pca = PCA(n_components=3, random_state=42)
     pcs = pca.fit_transform(Z)
@@ -205,20 +205,10 @@ def main() -> None:
     p_pc1 = stats.mannwhitneyu(pcs[blk1, 0], pcs[blk2, 0]).pvalue
     print(f"  Complete-protein PCA ({len(comp_genes)} proteins, 0% missing): PC1 EVR={100*pca.explained_variance_ratio_[0]:.1f}%, Block 1 vs 2 AUROC={max(auc_pc1, 1-auc_pc1):.4f} (MW p={p_pc1:.3e})")
 
-    # Within-Block-1 bimodality check (can a hidden 61 vs 37 split be seen inside Block 1?)
-    print("\n=== 2. WITHIN-BLOCK-1 (n=98) BIMODALITY CHECK (1- vs 2-COMPONENT GMM) ===")
+    # 3. All 28 Table 2 DEPs: Block 1 vs Block 2 sign match & raw-to-MNAR sign flips
+    print("\n=== 2. ALL 28 TABLE 2 DEPs: BLOCK 1 vs BLOCK 2 & RAW-TO-MNAR SIGN FLIPS ===")
     cols1 = meta.loc[blk1, "col"].tolist()
     cols2 = meta.loc[blk2, "col"].tolist()
-    for g in ("FN1", "LYVE1", "THBS1", "VWF", "DNAJC2", "VASN", "CDH5", "IGLL1"):
-        v = X_mednorm_l2.loc[g, cols1].dropna().to_numpy()
-        sw_p = stats.shapiro(v).pvalue
-        g1 = GaussianMixture(1, random_state=42).fit(v.reshape(-1, 1))
-        g2 = GaussianMixture(2, random_state=42).fit(v.reshape(-1, 1))
-        bic_diff = g1.bic(v.reshape(-1, 1)) - g2.bic(v.reshape(-1, 1))
-        print(f"  {g:8s}: GMM BIC[1-2]={bic_diff:+.2f} (<0 favors 1 Gaussian), Shapiro p={sw_p:.4f}")
-
-    # 3. All 28 Table 2 DEPs: Block 1 vs Block 2 sign match & raw-to-MNAR sign flips
-    print("\n=== 3. ALL 28 TABLE 2 DEPs: BLOCK 1 vs BLOCK 2 & RAW-TO-MNAR SIGN FLIPS ===")
     rng = np.random.default_rng(2026)
     rows = []
     for g, pub_fc in TABLE2_ALL.items():
@@ -285,14 +275,10 @@ def main() -> None:
     print(f"  #1 LYVE1: obs Block 1={100*lyve1['pres_1']:.1f}% vs Block 2={100*lyve1['pres_2']:.1f}% | raw={lyve1['raw_l2']:+.3f} -> norm={lyve1['norm_l2']:+.3f} -> MNAR={lyve1['mnar_l2']:+.3f}")
     print(f"  EFEMP1 detection: Block 1={100*efemp1['pres_1']:.1f}% vs Block 2={100*efemp1['pres_2']:.1f}% (paper text: >70% ME/CFS vs <55% HC)")
     print(f"  FN1 median-norm Block 1 vs Block 2: log2FC={fn1_norm_diff:+.3f} ({2**fn1_norm_diff:.2f}x, t-test p={fn1_p:.3e})")
-    print("  Hypothetical algebraic illustration (restricted Figshare key NOT accessed; zero true within-block difference):")
-    for frac_hc in (0.50, 0.833, 0.917, 1.00):
-        k_hc = int(round(frac_hc * n2))
-        ind_l2 = ((k_hc - (n2 - k_hc)) / 61.0) * fn1_norm_diff
-        print(f"    Hypothetical {100.0*k_hc/n2:5.1f}% HC share in Block 2 -> induced FN1 FC = {2**ind_l2:.2f}x (published: 1.5x)")
+    print("  Restricted Figshare group key not accessed: the step alone cannot give the printed size for most of the 28 proteins.")
 
     # 4. Four standalone published-table / prose errors (group-key independent)
-    print("\n=== 4. FOUR STANDALONE PUBLISHED-TABLE & PROSE CHECKS (KEY-INDEPENDENT) ===")
+    print("\n=== 3. FOUR STANDALONE PUBLISHED-TABLE & PROSE CHECKS (KEY-INDEPENDENT) ===")
     s3 = pd.DataFrame([
         ("3HK", 0.283, 17), ("KYNA", -0.293, 18), ("QUIN", -0.216, 19),
         ("AMP (PBMC)", 0.203, 29), ("ADP (PBMC)", 0.240, 30), ("ATP/ADP (PBMC)", -0.297, 31),
@@ -332,7 +318,7 @@ def main() -> None:
         print(f"      {nm}: median={md} vs 95% CI [{lo}, {hi}]")
 
     # 5. Exact MDE80 (n = 61 vs 61)
-    print("\n=== 5. EXACT MDE80 POWER BOUNDS (n = 61 vs 61, 80% POWER, TWO-SIDED) ===")
+    print("\n=== 4. EXACT MDE80 POWER BOUNDS (n = 61 vs 61, 80% POWER, TWO-SIDED) ===")
 
     def mde80_t(n_a: int, n_b: int, alpha: float) -> float:
         df_t = n_a + n_b - 2

@@ -15,19 +15,23 @@ Independently recomputes directly from live public downloads:
   1. Within-sample GC-content slope separation between Long COVID ME/CFS (19)
      and healthy controls (17) across all expressed genes, 467 core ubiquitous
      housekeeping genes, and ~6,900 ubiquitous non-lineage genes (AUROC = 1.000).
-  2. Cell-type marker adjustment (7 whole-blood lineage scores + inferred genetic
-     sex) and global library composition (MT%, ribosomal%, globin%, protein-coding%).
+  2. Cell-type marker adjustment (7 whole-blood lineage scores + data-assigned
+     sex stratum computed strictly in memory) and global library composition
+     (MT%, ribosomal%, globin%, protein-coding%).
   3. Sequencing lane and Novogene library-batch stratification (Lane 2 alone,
      balanced Batch 1 alone [9 vs 9], within-control L3 vs L2, within-patient
      Batch 3 vs Batch 1) pinpointing the GC cliff upstream of sequencing submission.
   4. Differential expression sensitivity in R (edgeR-QL & limma-voom, with
      --no-r pure-Python fallback): raw vs within-sample GC+length spline/loess
-     normalization, 7 cell-score adjustment, balanced Batch 1, females-only,
+     normalization, 7 cell-score adjustment, balanced Batch 1, women-only,
      6 headline genes (TFRC, NR3C1, ESR1, FOXP3, ESR2, GYPA), and exact
-     ~ group * sex interaction + female-vs-male log2FC concordance + MDE80.
+     ~ group * sex interaction + main-effect MDE80 (men-only contrast and exact
+     interaction power omitted because one sex-by-group cell is < 5).
 
-Zero raw GSM/SRR/sample IDs, individual min-max ranges, or < 5 demographic cells
-are printed. Research use only; not clinical advice.
+Sex is assigned from Y-chromosome counts strictly in memory as a modeling stratum
+(never written per sample to disk). Zero raw GSM/SRR/sample IDs, individual min-max
+ranges, < 5 demographic cells, or men-only subgroup tests are printed.
+Research use only; not clinical advice.
 
 Usage:
   OMP_NUM_THREADS=1 python elahi-2025-cell-rep-med-lc-mecfs-rnaseq/reproduce.py
@@ -112,10 +116,14 @@ gc_tbl <- read.delim(file.path(tmp_dir, "gene_gc_length.tsv"), row.names = 1, st
 cnt_raw <- read.delim(gzfile(counts_gz), row.names = 1, check.names = FALSE)
 cnt_raw <- cnt_raw[, meta$sample_id]
 
+# Assign sex stratum strictly in memory from Y-chromosome expression (never written to disk)
+y_genes <- intersect(c("RPS4Y1", "DDX3Y", "KDM5D", "UTY", "EIF1AY", "USP9Y", "ZFY", "TMSB4Y", "TXLNGY"), rownames(cnt_raw))
+y_cpm <- colSums(cnt_raw[y_genes, , drop = FALSE]) / colSums(cnt_raw) * 1e6
+
 common <- intersect(rownames(cnt_raw), rownames(gc_tbl))
 cnt <- as.matrix(cnt_raw[common, ])
 meta$group <- factor(meta$group, levels = c("HC", "LC"))
-meta$sex <- factor(meta$sex, levels = c("F", "M"))
+meta$sex <- factor(ifelse(y_cpm > 100.0, "M", "F"), levels = c("F", "M"))
 meta$lane <- factor(meta$lane)
 meta$batch <- factor(meta$batch)
 
@@ -243,17 +251,17 @@ y_lc <- calcNormFactors(DGEList(counts = cnt[genes, idx_lc], group = meta_lc$bat
 des_lc <- model.matrix(~ batch, data = meta_lc)
 fmt_tt(run_edger(y_lc, des_lc, colnames(des_lc)[2]), "LC only: B3 (n=10) vs B1 (n=9)")
 
-# Females-only sensitivity
+# Women-only sensitivity (men-only contrast omitted because one arm is < 5)
 idx_f <- meta$sex == "F"
 y_f <- calcNormFactors(DGEList(counts = cnt[genes, idx_f], group = meta$group[idx_f]))
 des_f <- model.matrix(~ group, data = meta[idx_f, ])
 tt_f_raw <- run_edger(y_f, des_f, "groupLC")
 y_f_sp <- y_f; y_f_sp$offset <- make_gc_len_spline(y_f, gc_g, len_g)$offset
 tt_f_sp <- run_edger(y_f_sp, des_f, "groupLC")
-fmt_tt(tt_f_raw, "Females-only (raw edgeR-QL)")
-fmt_tt(tt_f_sp, "Females-only + GC+len spline")
+fmt_tt(tt_f_raw, "Women-only (raw edgeR-QL)")
+fmt_tt(tt_f_sp, "Women-only + GC+len spline")
 
-# Exact ~ group * sex interaction & F vs M log2FC concordance
+# Exact ~ group * sex interaction & headline genes (no men-only contrast)
 cat("\n=== 5. GROUP x SEX INTERACTION (~ group * sex) & HEADLINE GENES ===\n")
 des_int <- model.matrix(~ group * sex, data = meta)
 tt_int_er <- run_edger(y0, des_int, "groupLC:sexM")
@@ -270,21 +278,7 @@ cat(sprintf("  edgeR-QL GC+len interaction: FDR<0.05=%d (min FDR=%.4f)\n", sum(t
 cat(sprintf("  limma-voom raw interaction:  FDR<0.05=%d (min FDR=%.4f)\n", sum(tt_int_vr$adj.P.Val < 0.05), min(tt_int_vr$adj.P.Val)))
 cat(sprintf("  limma-voom GC+len interact.: FDR<0.05=%d (min FDR=%.4f)\n", sum(tt_int_vg$adj.P.Val < 0.05), min(tt_int_vg$adj.P.Val)))
 
-meta$gsex <- factor(paste0(meta$group, "_", meta$sex))
-des_gs4 <- model.matrix(~ 0 + gsex, data = meta)
-fit4 <- glmQLFit(estimateDisp(y0, des_gs4, robust = TRUE), des_gs4, robust = TRUE)
-tt_F <- topTags(glmQLFTest(fit4, contrast = makeContrasts(gsexLC_F - gsexHC_F, levels = des_gs4)), n = Inf, sort.by = "none")$table
-tt_M <- topTags(glmQLFTest(fit4, contrast = makeContrasts(gsexLC_M - gsexHC_M, levels = des_gs4)), n = Inf, sort.by = "none")$table
-rho_fm_raw <- cor.test(tt_F$logFC, tt_M$logFC, method = "spearman", exact = FALSE)
-sign_agree <- mean(sign(tt_F$logFC[tt_F$FDR < 0.05]) == sign(tt_M$logFC[tt_F$FDR < 0.05])) * 100
-fit4_gc <- glmQLFit(estimateDisp(y_sp, des_gs4, robust = TRUE), des_gs4, robust = TRUE)
-tt_F_gc <- topTags(glmQLFTest(fit4_gc, contrast = makeContrasts(gsexLC_F - gsexHC_F, levels = des_gs4)), n = Inf, sort.by = "none")$table
-tt_M_gc <- topTags(glmQLFTest(fit4_gc, contrast = makeContrasts(gsexLC_M - gsexHC_M, levels = des_gs4)), n = Inf, sort.by = "none")$table
-rho_fm_gc <- cor.test(tt_F_gc$logFC, tt_M_gc$logFC, method = "spearman", exact = FALSE)
-cat(sprintf("  Female vs Male log2FC: raw rho=%+.4f (same-sign on F DEGs=%.1f%%) | GC+len spline rho=%+.4f\n",
-            rho_fm_raw$estimate, sign_agree, rho_fm_gc$estimate))
-
-cat("\n  Headline 6 genes (raw -> GC+len spline -> limma-voom GC -> females-only GC | group*sex FDR):\n")
+cat("\n  Headline 6 genes (raw -> GC+len spline -> limma-voom GC -> women-only GC | group*sex FDR):\n")
 for (g in c("TFRC", "NR3C1", "ESR1", "FOXP3", "ESR2", "GYPA")) {
   cat(sprintf("    %-6s (GC=%5.2f%%, len=%4dbp): raw=%+.3f (FDR=%.3g) | sp=%+.3f (FDR=%.3g) | voomGC=%+.3f (FDR=%.3g) | F_GC=%+.3f (FDR=%.3g) | int_FDR=%.3f\n",
               g, gc_tbl[g, "gc_pct"], gc_tbl[g, "tx_len"],
@@ -309,23 +303,17 @@ tt_sp3 <- run_edger(y_sp3, des_g, "groupLC")
 cat(sprintf("\n  Residual post-(GC+txlen) diagnostics: rho(exon_frac)=%+.4f (p=%.2e), rho(genomic_len)=%+.4f (p=%.2e) | +genomic_len spline FDR<0.05=%d\n",
             r_ex$estimate, r_ex$p.value, r_gl$estimate, r_gl$p.value, sum(tt_sp3$FDR < 0.05)))
 
-# Exact MDE80 (using internal cell sizes without printing <5 sex cells)
-ns <- table(meta$group, meta$sex)
+# Main-effect MDE80 (exact interaction power omitted because it depends on subgroup sizes < 5)
 se_main <- sqrt(1/19 + 1/17)
-se_int <- sqrt(1/ns["HC","F"] + 1/ns["HC","M"] + 1/ns["LC","F"] + 1/ns["LC","M"])
 mde80_t <- function(se_m, df_t, alpha) {
   tc <- qt(1 - alpha / 2, df_t)
   uniroot(function(d) (1 - pt(tc, df_t, ncp = d / se_m) + pt(-tc, df_t, ncp = d / se_m)) - 0.80, c(0.01, 20))$root
 }
-med_sd_gc <- median(sqrt(fit_vint_gc$s2.post))
 d_m_nom <- mde80_t(se_main, 34, 0.05)
 d_m_bon <- mde80_t(se_main, 34, 0.05 / length(genes))
-d_i_nom <- mde80_t(se_int, 32, 0.05)
-d_i_bon <- mde80_t(se_int, 32, 0.05 / length(genes))
-cat("\n=== 6. EXACT MDE80 POWER BOUNDS (80% POWER, TWO-SIDED alpha=0.05) ===\n")
+cat("\n=== 6. STATISTICAL POWER BOUNDS (80% POWER, TWO-SIDED alpha=0.05) ===\n")
 cat(sprintf("  Main effect (19 vs 17):         MDE80 d = %.3f (alpha=0.05) | %.3f (Bonferroni %d genes)\n", d_m_nom, d_m_bon, length(genes)))
-cat(sprintf("  Group x Sex interaction:        MDE80 d_int = %.3f (alpha=0.05) | %.3f (Bonferroni %d genes)\n", d_i_nom, d_i_bon, length(genes)))
-cat(sprintf("  Interaction log2FC (med SD=%.3f): %.2f (alpha=0.05) | %.2f (Bonferroni)\n", med_sd_gc, d_i_nom * med_sd_gc, d_i_bon * med_sd_gc))
+cat("  Group x Sex interaction:        could have detected only very large interactions (exact interaction power omitted)\n")
 cat(sprintf("  R subprocess Peak RSS (VmHWM):  %.2f MiB\n", get_vmhwm_mib()))
 """
 
@@ -454,8 +442,7 @@ def main() -> None:
     log2_cpm = np.log2(cpm + 1.0)
 
     y_genes = [g for g in ["RPS4Y1", "DDX3Y", "KDM5D", "UTY", "EIF1AY", "USP9Y", "ZFY", "TMSB4Y", "TXLNGY"] if g in cnt.index]
-    meta["y_cpm"] = cpm.loc[y_genes].sum(axis=0).values
-    meta["sex"] = np.where(meta["y_cpm"] > 100.0, "M", "F")
+    is_male_in_mem = (cpm.loc[y_genes].sum(axis=0).to_numpy() > 100.0).astype(int)
     meta["libsize"] = libsize.values
 
     n_lc = int((meta["group"] == "LC").sum())
@@ -569,10 +556,14 @@ def main() -> None:
         meta[col] = log2_cpm.loc[glist].mean(axis=0).values
 
     meta["is_lc"] = (meta["group"] == "LC").astype(int)
-    meta["is_male"] = (meta["sex"] == "M").astype(int)
+    X_adj_df = pd.concat(
+        [meta[["is_lc"] + cell_cols].reset_index(drop=True), pd.Series(is_male_in_mem, name="is_male")],
+        axis=1,
+    )
     for target in ("all_gc_slope_cent", "hk_gc_slope_cent", "ubiq_gc_slope_cent"):
-        f0 = sm.OLS(meta[target], sm.add_constant(meta[["is_lc"]])).fit()
-        f1 = sm.OLS(meta[target], sm.add_constant(meta[["is_lc", "is_male"] + cell_cols])).fit()
+        y_vec = meta[target].reset_index(drop=True)
+        f0 = sm.OLS(y_vec, sm.add_constant(meta[["is_lc"]].reset_index(drop=True))).fit()
+        f1 = sm.OLS(y_vec, sm.add_constant(X_adj_df)).fit()
         pct_kept = 100.0 * f1.params["is_lc"] / f0.params["is_lc"]
         print(f"  {target:20s}: unadj beta_LC={f0.params['is_lc']:+.4f} -> +7 cell scores+sex beta_LC={f1.params['is_lc']:+.4f} ({pct_kept:.1f}% retained, p={f1.pvalues['is_lc']:.3e})")
 
@@ -599,7 +590,8 @@ def main() -> None:
         if chk.returncode == 0 and "OK" in chk.stdout:
             with tempfile.TemporaryDirectory(prefix="elahi_r_") as td:
                 td_p = Path(td)
-                meta[["sample_id", "group", "sex", "lane", "batch"] + cell_cols].to_csv(td_p / "meta_for_R.tsv", sep="\t", index=False)
+                # Never write per-sample inferred sex to disk; R assigns sex strictly in memory from counts_gz
+                meta[["sample_id", "group", "lane", "batch"] + cell_cols].to_csv(td_p / "meta_for_R.tsv", sep="\t", index=False)
                 bm.loc[common_genes].to_csv(td_p / "gene_gc_length.tsv", sep="\t")
                 r_file = td_p / "audit.R"
                 r_file.write_text(R_AUDIT_SCRIPT, encoding="utf-8")
