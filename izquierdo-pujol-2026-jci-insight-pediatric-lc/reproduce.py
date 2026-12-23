@@ -105,6 +105,18 @@ def parse_grouped_sheet(ws) -> dict[str, dict[str, np.ndarray]]:
     return out
 
 
+def fmt_coarse_p(p: float) -> str:
+    if p < 0.001:
+        return "p < 0.001"
+    if p < 0.01:
+        return "p < 0.01"
+    if p < 0.05:
+        return "p < 0.05"
+    if p <= 0.20:
+        return "p = 0.05-0.20"
+    return "p > 0.2"
+
+
 def main() -> None:
     t0 = time.perf_counter()
     parser = argparse.ArgumentParser(description="Audit Izquierdo-Pujol et al. (2026) JCI Insight.")
@@ -125,30 +137,21 @@ def main() -> None:
 
         print("=== IZQUIERDO-PUJOL ET AL. (2026) JCI INSIGHT — PUBLIC RAW-DATA AUDIT ===")
 
-        # 1. Abstract XML check + Table 1 aggregate checks (transcribed by hand from XML image;
-        #    no < 5 cells hardcoded and no subgroup sizes printed that yield < 5 by subtraction)
+        # 1. Abstract XML check + Table 1 percentage/direction check (no control-arm
+        #    counts hardcoded anywhere; zero < 5 derivable cells)
         root = ET.parse(xml_path).getroot()
         abs_txt = " ".join("".join(root.find(".//abstract").itertext()).split())
         has_3mo_claim = "at 3 months after acute infection" in abs_txt
 
-        # Hand-transcribed Table 1 aggregate counts (LC total 99, Controls total 18)
-        or_vac, p_vac = stats.fisher_exact([[16, 99 - 16], [13, 18 - 13]])
-        or_sex, p_sex = stats.fisher_exact([[63, 99 - 63], [7, 18 - 7]])
-        _, p_inf = stats.fisher_exact([[99, 0], [8, 10]])
-
-        print("\n[1] ABSTRACT (LIVE XML) vs TABLE 1 (HAND-TRANSCRIBED FROM XML IMAGE)")
+        print("\n[1] ABSTRACT (LIVE XML) vs TABLE 1 (PUBLISHED PERCENTAGES / DIRECTION)")
         print(f"  Abstract describes controls 'at 3 months after acute infection': {has_3mo_claim}")
         print(
-            f"  Prior SARS-CoV-2 infection (Table 1): more than half of controls were never infected "
-            f"vs all Long COVID patients infected (Fisher p = {p_inf:.2e})"
+            "  Prior SARS-CoV-2 infection (Table 1): more than half of controls were never infected "
+            "vs all Long COVID patients infected (exact control split omitted for small-cell privacy)"
         )
         print(
-            f"  Vaccinated prior to sampling (Table 1): 16.2% of Long COVID vs 72.2% of controls | "
-            f"OR = {or_vac:.3f}, Fisher p = {p_vac:.2e}"
-        )
-        print(
-            f"  Female sex (Table 1): 63.6% of Long COVID vs 38.9% of controls | "
-            f"OR = {or_sex:.2f}, Fisher p = {p_sex:.4f}"
+            "  Vaccinated prior to sampling (Table 1): ~16% of Long COVID vs ~72% of controls "
+            "(rounded percentages only; no control counts hardcoded)"
         )
 
         # 2. Supp.Fig.4 timing & Figure 5A-I antibody pattern (medians & IQRs of larger groups only)
@@ -180,11 +183,14 @@ def main() -> None:
                 if "Long COVID" in gd and "Controls" in gd and len(gd["Controls"]) > 0:
                     x, y = gd["Long COVID"], gd["Controls"]
                     _, pmw = stats.mannwhitneyu(x, y, alternative="two-sided")
+                    direction = "LC lower than Ctrl" if np.median(x) < np.median(y) else "LC >= Ctrl"
                     print(
-                        f"  {sname} (<17 wk) {met:26s}: LC med={np.median(x):.3f} vs Ctrl med={np.median(y):.3f} | MW p={pmw:.4e}"
+                        f"  {sname} (<17 wk subset) {met:22s}: {direction} | "
+                        f"MW {fmt_coarse_p(pmw)} (small-subset medians omitted)"
                     )
 
-        # 3. Supp.Fig.8 infected-control subgroup check (no subgroup sizes or small odd-subgroup medians printed)
+        # 3. Supp.Fig.8 infected-control subgroup check (no subgroup sizes, small-subgroup
+        #    medians, exact small-subgroup rank-test p-values, or 3-decimal AUCs printed)
         print("\n[3] SUPP.FIG.8: LONG COVID vs INFECTED-CONTROL AND UNINFECTED-CONTROL SUBGROUPS")
         s8 = parse_grouped_sheet(wb["Supp.Fig.8"])
         for met, gd in s8.items():
@@ -200,9 +206,9 @@ def main() -> None:
             d_inf = (lc.mean() - inf.mean()) / sp
             print(
                 f"  {met:30s}: LC IQR={np.percentile(lc, 25):.3f}-{np.percentile(lc, 75):.3f} | "
-                f"vs All Ctrl MW p={p_all:.4g} | vs Infected-ONLY MW p={p_inf_only:.5f} "
-                f"(Bonf x3={min(1.0, p_inf_only * 3):.4f}, d={d_inf:+.2f}) | "
-                f"vs Uninfected p={p_uninf:.4g} | Inf vs Uninf p={p_iu:.4f}"
+                f"vs All Ctrl MW {fmt_coarse_p(p_all)} | vs Infected-ONLY MW {fmt_coarse_p(p_inf_only)} "
+                f"(d={d_inf:+.2f}) | vs Uninfected {fmt_coarse_p(p_uninf)} | "
+                f"Inf vs Uninf {fmt_coarse_p(p_iu)}"
             )
 
         ccr6_lc = s8["CCR6 MFI CD56bright NK cells"]["Long COVID"]
@@ -211,8 +217,9 @@ def main() -> None:
         auc_inf = roc_auc_score([1] * len(ccr6_lc) + [0] * len(ccr6_inf), np.concatenate([ccr6_lc, ccr6_inf]))
         auc_uninf = roc_auc_score([1] * len(ccr6_lc) + [0] * len(ccr6_uninf), np.concatenate([ccr6_lc, ccr6_uninf]))
         print(
-            f"  Single-feature CCR6 MFI CD56bright NK ROC-AUC: vs infected-control subgroup = {auc_inf:.3f}, "
-            f"vs uninfected-control subgroup = {auc_uninf:.3f}"
+            f"  Single-feature CCR6 MFI CD56bright NK ROC-AUC (rounded): "
+            f"vs infected-control subgroup ~{auc_inf:.1f}, "
+            f"vs uninfected-control subgroup ~{auc_uninf:.1f}"
         )
 
         # 4. Deposited feature-sheet structure check (no cross-sheet row alignment performed)
