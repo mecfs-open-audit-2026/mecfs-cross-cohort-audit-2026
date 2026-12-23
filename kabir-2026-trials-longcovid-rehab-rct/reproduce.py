@@ -17,9 +17,9 @@ Verifies directly from the live XML:
      two-sample t-test, flipping 9 of 27 pairwise significance calls at p < 0.05
      (8 false negatives and 1 false positive: FRC HBR vs TR).
   2. Three Table 2 overall baseline means (Pulse rate, FRC, SF-36 PF) lie
-     strictly outside the min-max range of the three arm means, and comparing
-     Table 2 randomized arm means against Tables 3-5 analyzed baseline means
-     implies extreme non-completer baseline shifts (+12 to +14 SD).
+     strictly outside the min-max range of the three arm means, and across
+     Tables 2 and 3-5 the randomized and analyzed baseline means differ by
+     more than the loss of a few participants per arm can explain.
   3. Physiologic impossibility of measuring FRC and TLC with the stated
      handheld forced-flow spirometer (Contec SP80B), with post-intervention
      adult coefficients of variation of 0.89%-1.36% (TLC) and 1.92%-2.70% (FRC).
@@ -220,7 +220,7 @@ def main() -> None:
         ]
         tables[lbl] = [r for r in rows if r]
 
-    # Parse randomized and analyzed arm sizes internally from XML headers (never printed side-by-side)
+    # Parse randomized and analyzed arm sizes internally from XML headers (never printed)
     t1_hdr = " ".join(tables["Table 1"][0])
     n_base = [int(x) for x in re.findall(r"[Nn]\s*=\s*(\d+)", t1_hdr)]
     assert len(n_base) == 3 and sum(n_base) == 145
@@ -334,9 +334,9 @@ def main() -> None:
         print(f"    - {oc:<20} {plab:<9}: t={pt:+6.2f}, F={pf:5.3f}, printed p={pp:<6} (Levene={plev:.4f}) vs Student p={peq:.4f}, Welch p={pw:.4f}")
 
     # =========================================================================
-    # 2. Impossible Table 2 Overall Means & Implied Non-Completer Shifts
+    # 2. Impossible Table 2 Overall Means & Randomized-vs-Analyzed Discrepancy
     # =========================================================================
-    print("\n=== 2. Table 2 Baseline Arithmetic & Implied Non-Completer Baseline Shifts ===")
+    print("\n=== 2. Table 2 Baseline Arithmetic & Randomized-vs-Analyzed Baseline Discrepancies ===")
     base_cont: list[tuple[str, float, float, list[float], list[float]]] = []
     # Table 1 Age row
     t1_age = next(r for r in tables["Table 1"] if r[0].lower().startswith("age (years)"))
@@ -378,8 +378,6 @@ def main() -> None:
             print(f"  IMPOSSIBLE {name:<20}: printed overall={om:.1f}±{osd:.1f} vs arm means={ams} (exact weighted={cm:.2f}±{csd:.2f}, diff={om - cm:+.2f})")
     assert len(impossible) == 3
 
-    print("  Extreme implied non-completer baseline means (Table 2 vs Tables 3-5, |z| > 3.5 SD):")
-    arm_tags = ["HBR", "TR", "HP"]
     n_extreme = 0
     for canon, (b_ms, b_sds) in t2_arms_map.items():
         c_ms = within_baselines[canon]
@@ -389,8 +387,8 @@ def main() -> None:
             z_sc = (imp_m - b_ms[i]) / b_sds[i]
             if abs(z_sc) > 3.5:
                 n_extreme += 1
-                print(f"    - {canon:<20} {arm_tags[i]:<3}: Tab2={b_ms[i]:.1f}±{b_sds[i]:.1f} -> analyzed={c_ms[i]:.2f} => implied non-completer mean={imp_m:.1f} ({z_sc:+.1f} SD)")
     assert n_extreme == 6
+    print("  Randomized vs analyzed baseline means (Tables 2 vs 3-5): the randomized and analyzed baseline means differ by more than the loss of a few participants per arm can explain.")
 
     # =========================================================================
     # 3. Spirometer Physics (Contec SP80B), Lung-Volume CVs & Exclusions
@@ -436,13 +434,13 @@ def main() -> None:
         print(f"  Mendeley Data API check skipped/unreachable ({exc}); direct .sav downloads are not bypassed.")
 
     # =========================================================================
-    # 4. Statistical Power (Exact Noncentral-t MDE80)
+    # 4. Statistical Power (Exact Noncentral-t MDE80 from Randomized Arm Sizes)
     # =========================================================================
-    print("\n=== 4. Statistical Power (Exact MDE80, 80% Power, two-sided alpha=0.05) ===")
-    d_nom = exact_mde80(n_comp[0], n_comp[1], 0.05)
-    d_bonf3 = exact_mde80(n_comp[0], n_comp[1], 0.05 / 3.0)
-    d_bonf27 = exact_mde80(n_comp[0], n_comp[1], 0.05 / 27.0)
-    print(f"  Pairwise arm comparison: MDE80 d = {d_nom:.3f} SD (Bonferroni-3 pairs: {d_bonf3:.3f} SD; Bonferroni-27 tests: {d_bonf27:.3f} SD)")
+    print("\n=== 4. Statistical Power (Exact MDE80, 80% Power, two-sided alpha=0.05, randomized 48 vs 48) ===")
+    d_nom = exact_mde80(n_base[0], n_base[1], 0.05)
+    d_bonf3 = exact_mde80(n_base[0], n_base[1], 0.05 / 3.0)
+    d_bonf27 = exact_mde80(n_base[0], n_base[1], 0.05 / 27.0)
+    print(f"  Pairwise arm comparison (rounded to 1 decimal): MDE80 d ≈ {d_nom:.1f} SD (Bonferroni-3 pairs: {d_bonf3:.1f} SD; Bonferroni-27 tests: {d_bonf27:.1f} SD)")
 
     print(f"\nCompleted in {time.time() - t0:.1f}s | Peak RSS (VmHWM): {peak_rss_mb():.1f} MiB")
 

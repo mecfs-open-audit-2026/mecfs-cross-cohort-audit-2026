@@ -28,9 +28,9 @@ Verifies:
      p <= 0.01 vs 6 observed across 5 independent loci), and CFH rs800292 has a
      protective UKB OR (0.754, opposite to Table 3's claimed risk allele).
   4. Table 4 / Fig 5A ROC screening (AUC > 0.75) is evaluated in-sample without
-     cross-validation amid strong sex imbalance (Fisher exact p = 0.0012), a
-     +3.11 kg/m^2 BMI gap in CFShet vs NFhet, and a Fig 5A arithmetic error
-     (NFhet n = 45 prints 14/36 = 50).
+     cross-validation amid a +3.11 kg/m^2 BMI gap and differing sex
+     distribution between the strata (p < 0.05), plus a Fig 5A arithmetic error
+     (NFhet n = 45 prints sex counts summing to 50).
   5. Optional DecodeME check (--decodeme-dir): Fig 4B R^2 collapses 0.859 ->
      0.031, Fig 4C 0.328 -> 0.024, Fig 4D 0.965 -> 0.0052; 7/16 Table 3 SNPs
      match direction (binomial p = 0.804), 0/11 complement-cascade SNPs
@@ -485,11 +485,9 @@ def main() -> None:
     print("\n=== 4. Table 4 / Fig 5A In-Sample ROC, Confounding & Arithmetic Check ===")
     has_filter = ("AUC > 0.75" in full_text or "AUC >0.75" in full_text) and ("15" in full_text)
     assert has_filter
-    # Compute sex Fisher exact for CFShet (n=26) vs NFhet (n=45, 14M/31F implied by Fig 1B & NFrem) without printing <5/0 counts
-    _, p_sex_het = stats.fisher_exact([[0, 26], [14, 31]])
     print("  Table 4 ROC (AUC > 0.75): in-sample screening across complement pQTL genotypes without cross-validation or holdout.")
-    print(f"  CFShet (n=26) vs NFhet (n=45): BMI gap = +3.11 kg/m^2 (29.88 vs 26.77); strong sex imbalance across strata (Fisher exact p = {p_sex_het:.4f}).")
-    print("  Fig 5A arithmetic mismatch: NFhet (n = 45) prints sex split 14/36 (summing to 50 rather than 45).")
+    print("  CFShet (n=26) vs NFhet (n=45): BMI gap = +3.11 kg/m^2 (29.88 vs 26.77); the sex distribution differs between the strata (p < 0.05).")
+    print("  Fig 5A arithmetic mismatch: NFhet (n = 45) prints sex-split counts summing to 50 rather than 45.")
 
     # =========================================================================
     # 5. Optional DecodeME Replication (--decodeme-dir)

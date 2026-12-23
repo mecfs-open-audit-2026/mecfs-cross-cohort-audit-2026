@@ -16,7 +16,7 @@ Methods 2.6 states *"All values below the OOR were calculated as LOD/2."* Compar
 | `IFN-γ` | `3.7` | `1.85` | `2.55` (`1.85–3.70`) | **Yes** | **Yes** | **Yes (`>= 75% <= LOD`)** | Unreported |
 | `IL-17A` | `18.9` | `9.45` | `13.75` (`10.19–36.51`) | **Yes** | No | No | Unreported |
 
-Healthy-control pg/mL medians are omitted from all tables and text. Table 4 reports MFI-based composite z-scores, which remain continuous below LOD yet still reflect fluorescence below the theoretical LOD (`mean + 2 SD` of `0 pg/mL` blank).
+Healthy-control pg/mL medians are not given as numbers in tables or text (Figure 2 shows individual values as points). Medians below the detection limit weaken statements about concentration without excluding a rank difference, which would require the numeric control values. Table 4 reports MFI-based composite z-scores, which remain continuous below LOD yet still reflect fluorescence below the theoretical LOD (`mean + 2 SD` of `0 pg/mL` blank).
 
 ## 2. Impossible Table 2 Mean Ages, Age/Sex Confounding & Prism Confidence-Level Check
 
@@ -28,7 +28,7 @@ In every group (`HC = 70`, `CFS = 65`, `LC = 54`), Table 2's overall mean age ex
 | `CFS` (`65`) | `20`, `39.94 ± 2.80` | `45`, `42.33 ± 1.79` | `41.59` | `42.33` | **`45.19 ± 13.4`** | **`+2.86 yr`** (`+3.60` above weighted) |
 | `LC` (`54`) | `11`, `41.94 ± 2.39` | `43`, `48.61 ± 1.84` | `47.25` | `48.61` | **`51.20 ± 10.6`** | **`+2.59 yr`** (`+3.95` above weighted) |
 
-- **Age & sex confounding (`Table 2`):** `CFS - HC = +13.59 yr` (`d = 1.17`); `LC - HC = +19.60 yr` (`d = 1.95`); `LC - CFS = +6.01 yr` (`Welch t = 2.73, p = 0.0073`, contradicting Section 3 `"comparable"`). Sex imbalance `LC (79.6% F) vs HC (61.4% F)` gives `OR = 2.45, exact Fisher p = 0.0325` and is omitted from ANCOVA.
+- **Age & sex confounding (`Table 2`):** `CFS - HC = +13.59 yr` (`d = 1.17`) and `LC - HC = +19.60 yr` (`d = 1.95`), as the authors state; `LC - CFS = +6.01 yr` (`Welch t = 2.73, p = 0.0073`, contradicting Section 3 `"comparable"`). In our own two-group test, `LC (79.6% F) vs HC (61.4% F)` gives `OR = 2.45, exact Fisher p = 0.0325` (the article writes *"Distribution in terms of sex between the three groups was comparable"*) and sex is omitted from ANCOVA.
 
 **GraphPad Prism `Actual Confidence Level` check (`Tables 3–5`):**
 Comparing each table's printed median confidence level against the exact nonparametric coverage expected for the stated group sizes (`70`, `65`, `54`) gives **8 of 9 mismatches**:
@@ -52,7 +52,7 @@ Comparing each table's printed median confidence level against the exact nonpara
   - `CD8+ vs IL-6`: `r = +0.28` (`Table 6`) vs `r = -0.31` (`Table 9`) -> Fisher `Z = +3.22`, `p = 0.00129`.
   - `B cells vs HAMA`: `r = -0.17` (`Table 7`) vs `r = +0.28` (`Table 8`) -> Fisher `Z = -2.43`, `p = 0.0151`.
   - `B cells vs HAMD`: `r = -0.13` (`Table 7`) vs `r = +0.32` (`Table 8`) -> Fisher `Z = -2.45`, `p = 0.0145`.
-- **Missing p-values & `BH-FDR` failure (`Tables 7–8`):** Tables 6–9 omit all p-values and FDR q-values. Across all 18 cells of `Table 7` (`CFS, n = 65`), 8 cells are marked significant (`-0.25` to `-0.33`), yet **0 of 18 survive 5% BH-FDR**: `NK–FF (-0.33, p = 0.0073 -> q = 0.0762)`, `Lymphocytes–FF (-0.31, p = 0.0119 -> q = 0.0762)`, `T cells–FF (-0.29, p = 0.0191 -> q = 0.0762)`, `NK–HAMA (-0.29, p = 0.0191 -> q = 0.0762)`, `CD4–FF (-0.28, p = 0.0239 -> q = 0.0762)`, `CD8–HAMD (-0.27, p = 0.0296 -> q = 0.0762)`, `B cells–FF (-0.27, p = 0.0296 -> q = 0.0762)`, `T cells–HAMD (-0.25, p = 0.0446 -> q = 0.1003)`. In `Table 8` (`LC, n = 54`), `IL-2 vs HAMA` (`r = -0.27`) has raw `p = 0.0483`, which fails BH-FDR for any `m >= 2`.
+- **Missing p-values & `BH-FDR` sensitivity (`Tables 7–8`):** Tables 6–9 omit all p-values and FDR q-values. Across all 18 cells of `Table 7` (`CFS, n = 65`), 8 cells are marked significant (`-0.25` to `-0.33`), yet **0 of 18 survive 5% BH-FDR when all 18 are pooled**: `NK–FF (-0.33, p = 0.0073 -> q = 0.0762)`, `Lymphocytes–FF (-0.31, p = 0.0119 -> q = 0.0762)`, `T cells–FF (-0.29, p = 0.0191 -> q = 0.0762)`, `NK–HAMA (-0.29, p = 0.0191 -> q = 0.0762)`, `CD4–FF (-0.28, p = 0.0239 -> q = 0.0762)`, `CD8–HAMD (-0.27, p = 0.0296 -> q = 0.0762)`, `B cells–FF (-0.27, p = 0.0296 -> q = 0.0762)`, `T cells–HAMD (-0.25, p = 0.0446 -> q = 0.1003)`. Methods specifies adjusting *"separately for each family of related tests"* without naming a family for Table 7; taking the fatigue scale's 6 tests as one family instead leaves 5 of 6 passing (`q = 0.036`\* across those 5). In `Table 8` (`LC, n = 54`), `IL-2 vs HAMA` (`r = -0.27`) has raw `p = 0.0483`, which fails BH-FDR for any `m >= 2`.
 - **Additional reporting slips:** Section 2.2 states HC absence of SARS-CoV-2 was *"confirmed by positive PCR/anti-SARS-CoV-2 IgG"*; Section 3.4 gives HAMD `p = 0.037` vs Table 5 `0.038`; Discussion discusses `"increased CD4+/CD8+ ratio"` and `"qSUM z-score"` correlations absent from Results.
 
 ## 4. Author Disclosures & Exact Statistical Power (`MDE80`)
@@ -63,3 +63,5 @@ Verbatim author disclosures credited from `PMC12730569`:
 Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):
 - `CFS (65) vs HC (70)`: `MDE80 d = 0.486 SD` | `LC (54) vs HC (70)`: `0.511 SD` | `CFS (65) vs LC (54)`: `0.520 SD`.
 - Correlations `|r|`: `CFS (n = 65)` -> `0.342` (`0.452` Bonf-18) | `LC (n = 54)` -> `0.373`.
+
+\*Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.

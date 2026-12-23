@@ -18,7 +18,7 @@ Maya and colleagues at the Centers for Disease Control and Prevention (CDC) test
 | Figure 4B–4D coupling & DecodeME (`--decodeme-dir`) | R² = 0.859 (4B `C3`), 0.328 (4C `Bb`), 0.965 (4D `Bb` comp) | Null coupling (zero genetic effect) matches 26 of 27 `C3` signs (r = +0.932, R² = 0.869, p = 1.61e-12); in DecodeME, R² drops to 0.031 (4B, p = 0.389), 0.024 (4C, p = 0.424), and 0.0052 (4D, p = 0.908) |
 | Direct DecodeME lookup of Table 3 (`--decodeme-dir`) | 11 complement & 5 non-complement risk variants | 16 of 16 matched: 7 of 16 share direction (binomial p = 0.804); 0 of 11 complement variants replicate (`C2`, `CFB`, `MASP1`, `SERPINA5` null p = 0.25–0.82; all 5 `CFH` opposite, p = 0.010–0.033); non-complement `GRK4 rs1801058` shows OR = 1.044 (p = 9.51e-4, null `C3` pQTL q = 0.946) |
 | Table 5 UKB overlap & direction | 6 fatigue SNPs with *"consistent"* directions | Top-50 per trait × 4 UKB endpoints yields 1,640–1,748 lookups (16.4–17.5 expected at p <= 0.01 vs 6 observed across 5 independent loci); `CFH rs800292` UKB OR = 0.754 (p = 0.010) is protective, opposite to Table 3; 0 of 6 replicate in claimed risk direction in DecodeME |
-| Table 4 & Fig 5A receiver operating characteristic (ROC) | Stratified `C3` (area under curve, AUC = 0.84) & C-reactive protein (`CRP`, 0.85) | In-sample screening (AUC > 0.75) with no cross-validation; `CFShet` (n = 26) vs `NFhet` (n = 45) has strong sex imbalance (Fisher exact p = 0.0012) and +3.11 kg/m² body mass index (BMI) gap; Fig 5A prints 14/36 for `NFhet` (50 rather than 45) |
+| Table 4 & Fig 5A receiver operating characteristic (ROC) | Stratified `C3` (area under curve, AUC = 0.84) & C-reactive protein (`CRP`, 0.85) | In-sample screening (AUC > 0.75) with no cross-validation; in `CFShet` (n = 26) vs `NFhet` (n = 45), the sex distribution differs between the strata (p < 0.05) alongside a +3.11 kg/m² body mass index (BMI) gap; Fig 5A prints sex counts for `NFhet` summing to 50 rather than 45 |
 
 ## What holds up and limits
 
@@ -28,7 +28,7 @@ The known `C5 rs17611` to `C5a` positive control (p = 1.61e-27, plus seven chr9 
 
 1. Do the Figure 4B–4D correlations persist when disease status is added as a covariate to the `C3` and `Bb` pQTL regressions in Section 4.3.6?
 2. Why do none of Table 3's 11 complement-cascade variants replicate in DecodeME (with all five `CFH` variants opposite), and how does `CFH rs800292`'s protective UKB OR (0.754) fit Section 2.7's statement of consistent directions?
-3. What is the cross-validated AUC of Table 4's `C3` and `CRP` models separating sex and BMI from protein levels, and can Figure 5A's `NFhet` count (14/36 vs n = 45) be corrected?
+3. What is the cross-validated AUC of Table 4's `C3` and `CRP` models separating sex and BMI from protein levels, and can Figure 5A's `NFhet` sex counts (summing to 50 vs n = 45) be corrected?
 4. Could the de-identified complement, genotype, and covariate dataset be shared under controlled access?
 
 ## Reproduce

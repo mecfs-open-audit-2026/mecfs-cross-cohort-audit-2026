@@ -4,12 +4,12 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 1. Study Collinearity (`EPIME` vs `EPISIP`), ComBat & Post-Correction PCs
 
-Live ClinicalTrials.gov records confirm non-overlapping two-year collection periods:
+Live ClinicalTrials.gov records confirm almost entirely separate two-year collection periods (overlapping briefly in April 2023); as the authors state, each illness came from its own study alongside matched healthy controls:
 - **`EPIME` (`NCT04378634`, ethics `EC-2020-205`):** actual dates `2021-04-01` to `2023-04-30`, female only, healthy volunteers included; contributes all analyzed ME/CFS participants (`n = 71`) plus matched healthy controls, processed on Plates 1–2 (`MOESM2` Figure S2-3A & S2-4A).
 - **`EPISIP` (`NCT06475859`, ethics `EC-2022-118`):** actual dates `2023-04-19` to `2025-04-18`, female only, healthy volunteers included; contributes all analyzed fibromyalgia participants (`n = 44`) plus matched healthy controls, processed on Plates 3–4 (`MOESM2` Figure S2-2A & S2-4A).
-- **Omitted checks & cross-references:** `MOESM2` describes sequential within-study ComBat (`column` in `EPIME`, `plate` in `EPISIP`) followed by cross-study `"project (EPIME vs. EPISIP)"` ComBat, without specifying whether a biological covariate matrix (`mod`) was passed. Across the full XML text and all supplementary files, `EPIME` healthy controls versus `EPISIP` healthy controls is tested `0` times, and within-group or diagnostic-group-adjusted PC–symptom regressions appear `0` times. Note also a minor cross-reference inversion in `MOESM2` prose (`Figure S2-2A/B` vs `S2-3A/B` captions/images swapped), identical copied ANOVA values in `Table S1-6` for `VAS cold pooled` and `VAS pressure pooled` (`F = 18.19, Raw p = 6.24e-8, FDR = 1.09e-7`), and an incorrect IRB reference in `Declarations` (`ref. 2016/134`, from the earlier `PMC12840744` cohort, contradicting Methods `EC-2020-205` and `EC-2022-118`).
+- **Omitted checks & cross-references:** `MOESM2` describes sequential within-study ComBat (`column` in `EPIME`, `plate` in `EPISIP`) followed by cross-study `"project (EPIME vs. EPISIP)"` ComBat, without specifying whether a biological covariate matrix (`mod`) was passed. Across the full XML text and all supplementary files, `EPIME` healthy controls versus `EPISIP` healthy controls is tested `0` times, and within-group or diagnostic-group-adjusted PC–symptom regressions appear `0` times. Note also a minor cross-reference inversion in `MOESM2` prose (`Figure S2-2A/B` vs `S2-3A/B` captions/images swapped), identical copied ANOVA values in `Table S1-6` for `VAS cold pooled` and `VAS pressure pooled` (`F = 18.19, Raw p = 6.24e-8, FDR = 1.09e-7`), and a different ethics reference from Methods in `Declarations` (`ref. 2016/134`, from the earlier `PMC12840744` cohort, versus Methods `EC-2020-205` and `EC-2022-118`).
 
-Post-ComBat 3-group model (`Table S4-3`, adjusted for age, BMI, and EpiDISH cell composition) — 6 of the first 8 principal components separate diagnostic groups at `FDR < 0.05` (four with zero clinical symptom links):
+Post-ComBat 3-group model (`Table S4-3`, adjusted for age, BMI, and EpiDISH cell composition) — 6 of the first 8 principal components separate diagnostic groups at `FDR < 0.05` (the authors themselves note *"Among the other components, PC2, PC3, and PC7 were found significantly different between groups in the 3-group model, but showed no associations with clinical symptoms"*):
 
 | Component | 3-group raw `p` | 3-group `FDR` | Clinical symptom associations (`FDR < 0.05`) |
 |---|---:|---:|---|
@@ -20,7 +20,7 @@ Post-ComBat 3-group model (`Table S4-3`, adjusted for age, BMI, and EpiDISH cell
 | `PC7` | `4.47e-04` | `1.10e-02` | None |
 | `PC6` | `6.81e-04` | `1.37e-02` | TS, Pain, WPI, PEM, Sleep, CSI, BAI, `Pack years` (`FDR = 0.0137`) |
 
-## 2. Exact Law-of-Total-Covariance Decomposition (`r_within = 0` Null)
+## 2. Approximate Law-of-Total-Covariance Decomposition (`r_within = 0` Null)
 
 From `Table S4-4` pairwise contrasts and SEs (`N = 188`: `73` HC, `44` FM, `71` ME), within-group residual standard deviations agree within `< 0.5%` across all three pairs:
 - **`PC5`:** centered group means `HC = -9.85`, `FM = -20.86`, `ME = +23.06`; `s_within = 23.39`, `SD_total = 29.69`, group `eta^2 = 38.6%`.
@@ -39,6 +39,8 @@ From `Table S4-4` pairwise contrasts and SEs (`N = 188`: `73` HC, `44` FM, `71` 
 | `PC6 – Sleep` | `--` | `+0.136` | `+6.840` | `+4.296` | 62.8% | `+0.098` | `0.1911` (NS) | `0.0336` / `0.0420` |
 | `PC6 – CSI` | `--` | `+0.216` | `+0.330` | `+0.292` | 88.6% | `+0.051` | `0.4977` (NS) | `0.0160` / `0.0218` |
 | `PC6 – BAI` | `--` | `+0.179` | `+0.770` | `+0.515` | 66.9% | `+0.125` | `0.0955` (NS) | `0.0106` / `0.0132` |
+
+Allowing for input rounding gives `82%–101%`\* of the `PC5–PEM` slope and `87%–110%`\* of the `PC5–cognition` slope from group means, with implied within-group correlation 95% confidence intervals of `-0.10 to +0.19`\* (`PC5–PEM`) and `-0.14 to +0.15`\* (`PC5–cognition`), so small within-group links are not excluded. Independent checking of `PC5–PEM` printed `"FDR-adjusted p"` (`5.6e-5`) likewise fits an unadjusted p-value (`5.4e-5`\*).
 
 ## 3. Smoking Omission, `MOESM5` DMRs & `MOESM6` Functional Enrichment
 
@@ -65,7 +67,7 @@ From `Table S4-4` pairwise contrasts and SEs (`N = 188`: `73` HC, `44` FM, `71` 
 | `KEGG_CpG_PC6_p<0.05` | `14` | `1.47e-3` | `0.5453` | **`0`** | Zero CpG-level hits |
 | `KEGG_DMR_PC5` | `32` | `2.10e-4` | `0.0780` | **`0`** | `Neuroactive ligand` `0.078`; `PI3K-Akt`/`Calcium` `0.218`; `PPAR`/`Arachidonic` `0.258`; `Wnt` `0.334` |
 | `KEGG_DMR_PC6` | `36` | `2.05e-4` | `0.0761` | **`0`** | `Cell cycle` `0.076`; all 6 Abstract/Table 2 immune pathways (`Cytokine-cytokine`, `NF-κB`, `JAK-STAT`, `TGF-β`, `Notch`, `Osteoclast`) sit at **`FDR = 0.4025`** |
-| `GO_DMR_PC5` / `GO_DMR_PC6` | `323` / `130` | `5.87e-18` / `1.04e-14` | `< 1e-4` | `323` / `130` | Broad generic GO categories across 1,000–2,500 genes after dropping `|Δβ|` filter in `MOESM2` |
+| `GO_DMR_PC5` / `GO_DMR_PC6` | `323` / `130` | `5.87e-18` / `1.04e-14` | `< 1e-4` | `323` / `130` (`453`\* total) | Broad generic GO categories across 1,000–2,500 genes after dropping `|Δβ|` filter in `MOESM2` |
 
 ## 4. Author Disclosures & Exact Statistical Power (`MDE80`)
 
@@ -77,3 +79,5 @@ Verbatim author disclosures credited from `PMC13625321` XML:
 Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):
 - `ME (71) vs HC (73)`: `MDE80 d = 0.470 SD` | `FM (44) vs HC (73)`: `0.539 SD` | `ME (71) vs FM (44)`: `0.542 SD`.
 - Correlations `|r|`: pooled `N = 188` -> `0.203` | within `ME (n = 71)` -> `0.327` | within `FM (n = 44)` -> `0.412`.
+
+\*Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.

@@ -35,21 +35,24 @@ Methods 4.6 uses uncorrected Fisher's least significant difference (`LSD`). Appl
 | `OPRM1 mean` | `4.874 ± 0.158` | `4.349 ± 0.166` | `+0.525` | `+0.524 (0.065–0.983)` | OK | `0.026` | `0.0760` | `0.0507` | `--` |
 
 - Non-redundant 3-test family (`Global 5mC`, `Global 5hmC`, `OPRM1 mean`): `q = [0.4240, 0.1905, 0.0780]` (`0 / 3 < 0.05`).
-- **`Table S3` inter-plate assay variability:** `OPRM1` positive control readings across wells are `93.28%` and `94.57%` (`1.29%` difference) — **`2.46×` larger** than the `+0.524%` patient–control gap (`3.82×` below the `2.00%` biological-relevance filter used in Polli et al.'s Aug 2026 `PMC13625321`).
+- **`Table S3` positive-control readings:** One pair of `OPRM1` positive-control readings across wells (`93.28%` and `94.57%`) differed by `1.29%` — larger than the `+0.524%` patient–control gap, though measured on assay control wells at a far higher methylation level (above `90%`, vs `4%–6%` in participants). For context, Polli et al.'s August 2026 EWAS (`PMC13625321`) powered for *"a mean between-group methylation difference of 2%"* (`3.82×` larger; its region-filtering thresholds sit in Supplementary Material S2 rather than the main text).
 
 ## 3. Clinical Nulls, Day-4 Non-Replication, Cross-Study EWAS & Reporting Checks
 
-- **Clinical & QST links (`Tables 3–4`):** `0 / 6` associations reach significance (PCA symptom factor `beta = -0.269, p = 0.210`; CPT `p = 0.122`; HPT `p = 0.529`; PPT `p = 0.420`; C-CPM `p = 0.165`; H-CPM `p = 0.616`). Adding CPM (`Table 4`) attenuates the group difference to `+0.460%` (`95% CI -0.011 to 0.930`, `p = 0.055` NS).
+- **Clinical & QST links (`Tables 3–4`):** `0 / 6` associations reach significance (PCA symptom factor `beta = -0.269, p = 0.210`; CPT `p = 0.122`; HPT `p = 0.529`; PPT `p = 0.420`; C-CPM `p = 0.165`; H-CPM `p = 0.616`). Adding CPM (`Table 4`) lowers the group estimate by `12%`\* to `+0.460%` (`95% CI -0.011 to 0.930`, `p = 0.055` NS) — as the authors state, *"the between-group difference in methylation disappeared."*
 - **Day-4 temporal instability (`Table 5`):** None of the three Day-1 `OPRM1–COMT` correlations (`S-COMT Amp2 r = -0.484, p < 0.001`; `S-COMT Amp3 p = 0.035`; `Exon IV p = 0.037`) replicates 4 days later (`p = 0.496`, `0.856`, `0.197`). Additionally, `MB-COMT Amp1` at T1 (`r = -0.188, p = 0.416`) implies `n ~ 21` rather than `54` (`p = 0.173` at `n = 54`), consistent with the failed `MB-COMTa` positive control noted in `Table S3`.
-- **Cross-study non-replication in Polli et al. (Aug 2026, `PMC13625321`):** Live scan of `12967_2026_8824_MOESM5_ESM.pdf` (`844` high-confidence DMRs across 5 sheets + `5,960` top `PC5`/`PC6` CpGs) finds **`0` `OPRM1`, `0` `BDNF`, and `0` `COMT`** hits.
+- **Cross-study lookup in Polli et al. (Aug 2026, `PMC13625321`):** Live scan of `12967_2026_8824_MOESM5_ESM.pdf` (`844` reported high-confidence DMRs across 5 sheets + `5,960` top `PC5`/`PC6` CpGs) shows `OPRM1`, `BDNF`, and `COMT` do not appear among the reported regions or top CpGs.
 - **Chronology & miscited references:** Section 4.1 dates data collection from `August 2015` to `March 2017` while dating ethics approval (`ref. 2016/134`) to `8 July 2016` (11 months after recruitment began). `Ref 44` (cited for age/BMI epigenetics) is Alshehri et al. (2024) on sitting posture in low back pain; `Ref 56` (cited as `"Jones et al."` for 1–2% methylation relevance) is Linnstaedt et al. (2016) on `CRHBP` genetic variants.
 
 ## 4. Author Disclosures & Exact Statistical Power (`MDE80`)
 
 Verbatim author disclosures credited from `PMC12840744`:
+- Sample-size framing & pain-modulation attenuation: sample size was *"primarily calculated to measure differences in OPRM1 methylation"*, and after adding CPM the authors state *"the between-group difference in methylation disappeared."*
 - Three-CpG snapshot, blood vs CNS, and missing functional readouts: *"we analysed three CpG sites in the OPRM1 promoter region... this 'snapshot' approach is a limitation... we used epigenetic markers in peripheral blood cells as a measure for the epigenetic state in the central nervous system... no transcriptional (mRNA) or translational (protein) analyses were performed... not in a position to investigate OPRM1 polymorphisms."*
 - Plate randomization (`Table S3` footnote): *"all samples are randomised, and the repeated measure design allowed us to test each subject twice."*
 
 Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):
 - `Patients (28) vs HC (26)`: `MDE80 d = 0.777 SD` (`0.981 SD` Bonferroni-adjusted across 6 tests).
 - Correlations `|r|`: pooled `N = 54` -> `0.373` | within patients `n = 28` -> `0.508`.
+
+\*Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.

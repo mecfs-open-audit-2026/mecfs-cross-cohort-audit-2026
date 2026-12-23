@@ -22,7 +22,7 @@ Resulting internal text contradictions verified in the XML:
 - Abstract claims HBR was superior to TR (`p < 0.0001`), whereas Results and Discussion cite the Levene p-values to claim *no significant difference* between HBR and TR for CFS (`p = 0.246`), SF-36 PF (`p = 0.178`), and DALYs (`p = 0.793`), while claiming a significant difference for FRC (`p = 0.004`).
 - Results text swaps the HBR-vs-HP (`-11.74`) and TR-vs-HP (`-8.70`) CFS differences; Abstract swaps the HP within-group p-values for fatigue (`0.321`, actually SF-36 PF) and physical functioning (`0.057`, actually CFS); Conclusion closes with *"However, home programmes showed comparable efficacy."*
 
-## 2. Mathematically Impossible Table 2 Baseline Means & Extreme Implied Non-Completer Shifts
+## 2. Mathematically Impossible Table 2 Baseline Means & Randomized-vs-Analyzed Discrepancies
 
 Three Table 2 overall baseline means (`N = 145`) lie strictly outside the minimum-to-maximum range of the three randomized arm means:
 
@@ -32,16 +32,7 @@ Three Table 2 overall baseline means (`N = 145`) lie strictly outside the minimu
 | FRC (mL) | **`2,193.0 ± 61.1`** | `2,201.8` | `2,208.1` | `2,201.0` | **`2,203.62 ± 55.86`** | `-10.62` (below all 3 arms) |
 | SF-36 PF | **`27.6 ± 6.4`** | `24.3` | `24.5` | `25.4` | **`24.74 ± 4.89`** | `+2.86` (above all 3 arms) |
 
-Comparing Table 2 randomized baseline means against Tables 3–5 analyzed baseline means under small per-arm attrition implies extreme non-completer baseline averages (`|z| > 3.5` SD from arm mean):
-
-| Variable | Arm | Table 2 baseline (`Mean ± SD`) | Analyzed baseline mean | Implied non-completer mean | Shift from arm mean |
-|---|---|---:|---:|---:|---:|
-| Pulse rate (bpm) | `TR` | `81.0 ± 5.9` | `75.53` | **`163.1`** | **`+13.9 SD`** |
-| Pulse rate (bpm) | `HP` | `82.3 ± 7.2` | `78.57` | **`139.5`** | **`+7.9 SD`** |
-| FRC (mL) | `HBR` | `2,201.8 ± 63.5` | `2,168.48` | **`2,968.2`** | **`+12.1 SD`** |
-| TLC (mL) | `HP` | `5,623.1 ± 57.3` | `5,639.78` | **`5,367.3`** | **`-4.5 SD`** |
-| TLC (mL) | `HBR` | `5,606.7 ± 62.5` | `5,595.86` | **`5,856.0`** | **`+4.0 SD`** |
-| SF-36 PF | `HP` | `25.4 ± 2.0` | `24.80` | **`34.6`** | **`+4.6 SD`** |
+Across Tables 2 and 3–5, the randomized and analyzed baseline means differ by more than the loss of a few participants per arm can explain (per-arm analyzed baseline means and implied values for participants who left are omitted so small per-arm losses cannot be inferred).
 
 ## 3. Spirometer Physics, Exclusions, Registry Conflicts & Arithmetic Slips
 
@@ -56,5 +47,5 @@ Verbatim author disclosures credited from `PMC13508266`:
 - Non-ITT analysis (*Statistical analysis*): *"This study did not employ an intention-to-treat analysis."*
 - Follow-up, selection bias & digital meters (*Discussion*): *"Due to the delay in conducting the study, there were challenges in maintaining follow-up with all participants. We also observe some selection bias during referral and multicentre rehabilitation. Additionally, while some cardiorespiratory parameters were measured using digital meters, these may have had variable reliability and validity."*
 
-Exact statistical power (`80%` power, two-sided `alpha = 0.05`, noncentral-t):
-- Pairwise two-arm comparison: `MDE80 d = 0.594 SD` (`0.690 SD` Bonferroni-3 pairs; `0.852 SD` Bonferroni-27 pairwise tests).
+Exact statistical power (`80%` power, two-sided `alpha = 0.05`, noncentral-t, computed from randomized arm sizes `48` vs `48` and rounded to one decimal place):
+- Pairwise two-arm comparison: `MDE80 d ≈ 0.6 SD` (`0.7 SD` Bonferroni-3 pairs; `0.8 SD` Bonferroni-27 pairwise tests).

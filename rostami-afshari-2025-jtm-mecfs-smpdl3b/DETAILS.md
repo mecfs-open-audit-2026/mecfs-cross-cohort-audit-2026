@@ -5,7 +5,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 ## 1. Sex Balance & Live `NCT02229942` Norwegian Cohort Verification
 
 - **Methods quote (`PMC12236014`):** *"Controls were frequency-matched to the ME patient group based on age and sex distribution at the group level."*
-- **Canadian case-control sex split (`Table 1`):** ME `208 / 249` female (`83.53%`), `41 / 249` male (`16.47%`) vs HC `33 / 63` female (`52.38%`), `30 / 63` male (`47.62%`) -> **31.15-percentage-point gap**, `OR = 4.612`, exact Fisher `p = 9.393e-7`.
+- **Canadian case-control sex split (`Table 1`):** ME `208 / 249` female (`83.53%`), `41 / 249` male (`16.47%`) vs HC `33 / 63` female (`52.38%`), `30 / 63` male (`47.62%`) -> **31.15-percentage-point gap**, `OR = 4.612`, exact Fisher `p = 9.393e-7`. Imbalance alone would require a difference between the sexes of `3.2×` the overall Canadian gap\*, and corrected Figure 2c compares within each sex, leaving the sex-adjusted patient–control difference unresolved without raw data.
 - **Canadian `< 30` vs `>= 30 ng/mL` sex split (`Table S1`):** `>= 30 ng/mL` is `110 / 123` female (`89.43%`) vs `< 30 ng/mL` `98 / 126` female (`77.78%`) -> `OR = 2.418`, exact Fisher `p = 0.0164` (`Table S1` leaves the sex p-value cell blank).
 - **Norwegian cohort (`NCT02229942`, RituxME):** Live API record confirms `151` enrolled ME/CFS patients (`2014–2017`), `healthyVolunteers = false`, **0 healthy controls** (`141` plasma samples analyzed here: `119` F, `22` M, `84.4%` F).
 
@@ -14,10 +14,10 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 | Cohort & variable | Female (`n`, mean ± SEM) | Male (`n`, mean ± SEM) | Printed `All` | Exact weighted mean ± pooled SEM | Unweighted `(F+M)/2` | Check |
 |---|---:|---:|---:|---:|---:|---|
 | Canadian ME Age (yr) | `208`, `48.9 ± 0.8` | `41`, `46.9 ± 2.1` | `47.9 ± 0.8` | `48.57 ± 0.75` | **`47.90`** | Matches unweighted `(F+M)/2` |
-| Canadian ME BMI (kg/m²) | `208`, `26.0 ± 0.4` | `41`, `26.2 ± 0.5` | `26.1 ± 0.4` | `26.03 ± 0.34` | **`26.10`** | Matches unweighted `(F+M)/2` |
+| Canadian ME BMI (kg/m²) | `208`, `26.0 ± 0.4` | `41`, `26.2 ± 0.5` | `26.1 ± 0.4` | `26.03 ± 0.34` | **`26.10`** | Matches unweighted `(F+M)/2` (also fits weighted mean\*) |
 | Canadian ME Duration (yr) | `208`, `6.8 ± 0.4` | `41`, `7.4 ± 0.3` | **`7.1 ± 0.6`** | `6.90 ± 0.34` | **`7.10`** | Unweighted `(F+M)/2`; SEM `1.76×` too large |
 | Canadian HC Age (yr) | `33`, `50.0 ± 2.1` | `30`, `48.0 ± 2.0` | `49.0 ± 1.4` | `49.05 ± 1.45` | `49.00` | OK |
-| Canadian HC BMI (kg/m²) | `33`, `23.9 ± 1.0` | `30`, `26.7 ± 0.6` | `25.3 ± 0.7` | `25.23 ± 0.62` | **`25.30`** | Matches unweighted `(F+M)/2` |
+| Canadian HC BMI (kg/m²) | `33`, `23.9 ± 1.0` | `30`, `26.7 ± 0.6` | `25.3 ± 0.7` | `25.23 ± 0.62` | **`25.30`** | Matches unweighted `(F+M)/2` (also fits weighted mean\*) |
 | Norwegian ME Age (yr) | `119`, `36.8 ± 1.0` | `22`, `36.7 ± 2.3` | `36.8 ± 1.0` | `36.78 ± 0.91` | `36.75` | OK |
 | Norwegian ME BMI (kg/m²) | `119`, `25.0 ± 0.5` | `22`, `25.1 ± 0.7` | `25.0 ± 0.4` | `25.02 ± 0.44` | `25.05` | OK |
 | Norwegian ME Duration (yr) | `119`, `7.5 ± 0.3` | `22`, `7.6 ± 0.6` | **`7.5 ± 0.1`** | `7.52 ± 0.27` | `7.55` | SEM `2.7×` too small (impossible) |
@@ -60,3 +60,5 @@ Under Gaussian assumptions, `AUC = 0.84` requires standardized separation `d = 1
 - **Open Targets Platform v4 GraphQL:** `SMPDL3B` (`ENSG00000130762`, 97 associated traits) and `PLCXD1` (`ENSG00000182378`, 24 associated traits) each return `0` ME/CFS (`MONDO_0005404`) genetic associations among top 100 traits.
 - **Author disclosures credited:** Female predominance, cross-sectional design, predominantly Caucasian cohorts, small male sample size precluding male odds ratios, and micromolar *Bacillus cereus* PI-PLC inhibition requiring alternative formulations (*"improved drug formulations, including transdermal approaches, may enable lower, more targeted dosing with better bioavailability"*).
 - **Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):** Canadian ME vs HC (`249` vs `63`) `d = 0.396`; Female (`208` vs `33`) `0.527`; Male (`41` vs `30`) `0.683`; Female `< 30` vs `>= 30` (`98` vs `110`) `0.391` (`0.520` Bonf-12); Male `< 30` vs `>= 30` (`28` vs `13`) `0.964` (`1.314` Bonf-12).
+
+\*Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.

@@ -10,7 +10,7 @@ Companion technical notes for [README.md](README.md). Research use only; not cli
 
 ## 2. Supplement Table 1 Sample-Size Consistency & Non-Monotonic BH-FDR
 
-Solving the standard two-tailed correlation t-test across `Supplement Table 1` shows that all 8 bacteria–SCFA pairs imply an undisclosed subset of **about a fifth of the cohort** (rather than 40 patients or 80 total), whereas all 7 clinical pairs match **roughly the full combined cohort**:
+Under the usual two-tailed correlation t-test formula across `Supplement Table 1`, seven of the eight bacteria–SCFA pairs fit a sample size of **about a fifth of the cohort**\* (*Alistipes*–butyrate was not reproduced exactly\*; the article does not state the number), whereas all 7 clinical pairs fit **sizes around the full combined cohort**\*:
 
 | Block & pair (`Supplement Table 1`) | Printed `r` | Printed `p` | Printed `q` (Table / Text) | Exact `p` at `N = 40` | Exact `p` at `N = 80` | Audit note |
 |---|---:|---:|---|---:|---:|---|
@@ -44,7 +44,7 @@ Solving the standard two-tailed correlation t-test across `Supplement Table 1` s
 | Table 1 `FT3` (pmol/L) | HC `4.23 ± 0.82` | CFS `4.51 ± 1.12` | `-0.934` (`0.351`) | `-1.276` (`0.206`) | Mismatch |
 | Table 2 Age (yr) | LFD `41.30 ± 11.33` | HFD `39.00 ± 13.40` | `+0.583` (`0.564`) | `+0.585` (`0.562`) | OK |
 | Table 2 BMI (kg/m²) | LFD `21.69 ± 1.90` | HFD `21.04 ± 1.84` | `+1.076` (`0.289`) | `+1.073` (`0.290`) | OK |
-| Table 2 Fiber (g/day) | LFD `23.32 ± 1.11` | HFD `31.90 ± 3.18` | `-12.180` (`< 0.001`) | `-12.214` (`< 0.001`) | OK |
+| Table 2 Fiber (g/day) | LFD `23.32 ± 1.11` | HFD `31.90 ± 3.18` | `-12.180` (`< 0.01`) | `-12.214` (`< 0.001`) | OK |
 
 Table 1 omits healthy-control BMI, smoking, alcohol, and dietary fiber even though healthy controls were restricted to BMI `18.5–24.9 kg/m²`.
 
@@ -57,3 +57,5 @@ Verbatim author disclosures credited from `PMC12700865`:
 Exact statistical power (`80%` power, two-sided `alpha = 0.05`, `nct.sf + finite_neg_tail`):
 - `CFS (40) vs HC (40)`: `MDE80 d = 0.634 SD` (`0.809 SD` Bonf-7 SCFAs) | `LFD (24) vs HFD (16)`: `0.928 SD`.
 - Correlations `|r|`: `N = 80` -> `0.309` | `n = 40` -> `0.431`.
+
+\*Independent re-derivation on the same public files; exact script outputs are reproduced by `reproduce.py`.
