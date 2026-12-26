@@ -49,7 +49,11 @@ p = 0.057, two-sided intention-to-treat p = 0.269), TENS neuromodulation
 (`NCT05681455`, N = 16 analyzed, null clinical interactions, Abstract-vs-Table-2
 contradictions, and impossible F = 0.302, p = 0.021). Separately, 10 completed
 blinded pipeline trials (11 ClinicalTrials.gov records, N = 1,839 actual) have
-0 posted results, and 0 blinded Daratumumab PAIS trials are registered.
+0 posted results, and 0 blinded Daratumumab PAIS trials are listed on
+ClinicalTrials.gov (a randomized, double-blind, placebo-controlled Phase II
+ME/CFS Daratumumab trial, ResetME, is registered in the European CTIS registry
+under `EU CT 2024-520094-13-00`, target N = 66, with no blinded results posted
+yet).
 
 | Blinded-placebo & net-effect meta-analysis (REML + Hartung–Knapp) | k | Estimate | 95% CI | 95% PI | `I²` |
 |---|---:|---:|---:|---:|---:|

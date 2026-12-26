@@ -7,7 +7,7 @@ chronic ILD/feasibility/safety pilots, 2 acute-COVID prevention trials, 2
 separate Fibromyalgia companion trials, 14 unblinded/single-blind/active-dose
 comparators, 7 explicitly verified exclusions, 2 held records, 10 completed-yet-
 unpublished blinded pipeline trials (11 CT.gov records, N = 1,839), a live
-Daratumumab PAIS registry census (0 trials), and empirical blinded-placebo
+Daratumumab PAIS CT.gov census (0 on CT.gov; ResetME EU CTIS 2024-520094-13-00 noted), and empirical blinded-placebo
 random-effects meta-analyses (SF-36/RAND-36 PF, clinical responder rates,
 active-minus-placebo net Hedges' g, single-arm pilot calibration, and 2027
 Phase 2 ME/CFS sample-size derivation).
@@ -1774,7 +1774,7 @@ def audit_core6_expansion_and_pipeline(cache_dir: Path) -> tuple[list[dict], dic
         )
         pipe_rows.append(rec)
         print(f"    {rec['trial']:30s} ({rec['nct']}): {rec['status']:9s} | {str(rec['mask']):9s} | N={rec['n']:3d} | comp={rec['comp']:10s} | hasResults={rec['has_results']}")
-    print(f"  Pipeline total: N = {sum(r['n'] for r in pipe_rows):,} actual across {len(pipe_rows)} records ({sum(r['has_results'] for r in pipe_rows)} CT.gov results); blinded Daratumumab PAIS trials on CT.gov = {n_dara}")
+    print(f"  Pipeline total: N = {sum(r['n'] for r in pipe_rows):,} actual across {len(pipe_rows)} records ({sum(r['has_results'] for r in pipe_rows)} CT.gov results); blinded Daratumumab PAIS trials on CT.gov = {n_dara} (EU CTIS ResetME 2024-520094-13-00 registered in Europe, target N = 66, no posted results)")
     return core6, psych_outlier, hope_pf_live, pipe_rows, n_dara
 
 
@@ -1789,8 +1789,8 @@ def audit_late2026_ext2_and_prev2_blinded(cache_dir: Path) -> tuple[list[dict], 
     d_nin = fetch_ctgov("NCT04619680", cache_dir)
     n_nin = d_nin["protocolSection"]["designModule"]["enrollmentInfo"]["count"]
     ab_nin = clean_xml_text(re.sub(r"<[^>]+>", " ", fetch_epmc_record("EXT_ID:42316804", "pmid42316804", cache_dir).get("abstractText") or ""))
-    m_nfvc = re.search(r"difference,\s*([-0-9.]+)\s*mL;\s*95%\s*CI:\s*([-0-9.]+)\s+to\s+([0-9.]+)", ab_nin)
-    m_nfib = re.search(r"difference,\s*([-0-9.]+);\s*95%\s*CI:\s*([-0-9.]+)\s+to\s+([0-9.]+)", ab_nin)
+    m_nfvc = re.search(r"difference,\s*([-−0-9.]+)\s*mL[;\s\[]+95%\s*CI[:,\s]+([-−0-9.]+)\s+to\s+([0-9.]+)", ab_nin)
+    m_nfib = re.search(r"difference,\s*([-−0-9.]+)[;\s\[]+95%\s*CI[:,\s]+([-−0-9.]+)\s+to\s+([0-9.]+)", ab_nin)
     assert m_nfvc and m_nfib
     ext2.append(dict(
         trial="Nintedanib Post-COVID ILD (AATS)", nct="NCT04619680", n=n_nin, status="NULL (ILD)",
@@ -2363,7 +2363,7 @@ def main() -> None:
     print(f"  + 3 Extended chronic pilots (E-1..E-3) & 2 Acute prev (A-1..2):N = {sum(r['n'] for r in ext3 + prev2):,} -> {len(all51_pais)} listed PAIS trials (N = {sum(r['n'] for r in all51_pais):,}).")
     print(f"  Separate Fibromyalgia Companion Benchmark (2 trials):         Rozanolixizumab anti-FcRn NULL (N={fm2[0]['n']}, p=0.129) vs TNX-102 SL RESILIENT Phase 3 POSITIVE (N={fm2[1]['n']}, ES=0.38, p<0.001).")
     print("  Blinded IgG/plasma-removal trials (PAIS + FM):                5/5 null at 2-sided 5% (N = 224).")
-    print(f"  Completed-yet-unpublished blinded pipeline (11 CT.gov recs):  N = {sum(r['n'] for r in pipe_rows):,} actual, 0 CT.gov results; blinded Daratumumab PAIS trials on CT.gov = {n_dara}.")
+    print(f"  Completed-yet-unpublished blinded pipeline (11 CT.gov recs):  N = {sum(r['n'] for r in pipe_rows):,} actual, 0 CT.gov results; blinded Daratumumab PAIS trials on CT.gov = {n_dara} (EU CTIS ResetME 2024-520094-13-00 registered, no results yet).")
 
     run_placebo_and_net_meta_analysis(sur_pf, hope_pf_live, args.cache_dir)
 

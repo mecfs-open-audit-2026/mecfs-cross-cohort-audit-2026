@@ -8,7 +8,7 @@ ledger, segregated psychiatric-only outlier (`P-1`), extended chronic pilots
 Fibromyalgia companion benchmark (`FM-A`, `FM-B`), all 14 separate unblinded or
 single-blind comparators, 7 explicitly verified exclusions, 2 held records, the
 10-trial completed-yet-unpublished blinded pipeline (11 ClinicalTrials.gov
-records, N = 1,839; 0 blinded Daratumumab PAIS trials registered), and complete
+records, N = 1,839; 0 blinded Daratumumab PAIS trials listed on ClinicalTrials.gov, with ResetME registered in EU CTIS under `2024-520094-13-00` and no posted results yet), and complete
 blinded-placebo random-effects meta-analysis and 2027 Phase 2 sample-size
 tables. Every live check and statistical calculation is recomputed directly by
 `reproduce.py`. No small counts or range ends are printed. Research use only;
@@ -340,9 +340,13 @@ Empirical median placebo `SD_change` is 19.41 points across the 10-trial core
 ## 4. Ten Completed-Yet-Unpublished Blinded Pipeline Trials (11 CT.gov Records, N = 1,839) & Daratumumab Census
 
 Live ClinicalTrials.gov v2 verification confirms 0 blinded Daratumumab trials
-registered for ME/CFS or Long COVID, and 10 major completed blinded trials (11
-registry records, actual N = 1,839) with `hasResults = False` and no
-peer-reviewed primary RCT results indexed on Europe PMC:
+listed on ClinicalTrials.gov for ME/CFS or Long COVID — though a randomized,
+double-blind, placebo-controlled Phase II ME/CFS Daratumumab trial (**ResetME**,
+protocol `KTS-11-2024`, sponsor Haukeland University Hospital, target N = 66) is
+registered in the European CTIS registry under **`EU CT 2024-520094-13-00`**
+with no blinded efficacy results posted yet — and 10 major completed blinded
+trials (11 ClinicalTrials.gov records, actual N = 1,839) have `hasResults = False`
+and no peer-reviewed primary RCT results indexed on Europe PMC:
 
 | Trial | NCT | Condition | Masking | Actual N | Study Completion | Live Status |
 |---|---|---|---|---:|---|---|
